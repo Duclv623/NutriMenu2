@@ -39,6 +39,12 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    private String recoveryDigest;
+    private String otpHash;
+    private Instant recoveryExpires;
+    private Instant recoveryRequested;
+    private int recoveryAttempts;
+
     @PrePersist
     void onCreate() {
         createdAt = Instant.now();
