@@ -152,7 +152,7 @@ public class MealOptimizerService {
                 .weightProfile(wp)
                 .build();
 
-        CpSatMealOptimizationEngine.SolverExecutionResult baseRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
+        CpSatMealOptimizationEngine.SolverExecutionResult baseRes = executeInsideBulkhead(baseCtx);
         if (baseRes.getStatus() != SolverRunStatus.INFEASIBLE) {
             return InfeasibilityDiagnosisResponse.builder()
                     .isFeasibleUnderStandardRules(true)
@@ -162,7 +162,7 @@ public class MealOptimizerService {
         }
 
         baseCtx.setEnforcePerMealCarbAndGlCeiling(false);
-        CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = cpSatEngine.solveOptimalMealPlan(baseCtx);
+        CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = executeInsideBulkhead(baseCtx);
         if (relaxCarbRes.getStatus() != SolverRunStatus.INFEASIBLE) {
             conflicts.add("Xung đột tại Ràng buộc [Meal Carb & GL Ceiling]: Khoảng [minNetCarbG, maxNetCarbG] hoặc trần maxGl của từng bữa quá hẹp so với định lượng các món hiện có.");
             recommendations.add("Nới rộng khoảng minNetCarbG..maxNetCarbG trong MealSlotTemplate thêm +/- 10g.");
@@ -723,14 +723,7 @@ public class MealOptimizerService {
 
     private CpSatMealOptimizationEngine.SolverExecutionResult executeInsideBulkhead(
             CpSatMealOptimizationEngine.SolverInputContext ctx) {
-        try {
-            return CompletableFuture.supplyAsync(() -> cpSatEngine.solveOptimalMealPlan(ctx), solverExecutor)
-                    .get(5, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.error("Lỗi khi thực thi CP-SAT trong Bulkhead ThreadPool", e);
-            throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Bộ giải tối ưu thực đơn đang quá tải, vui lòng thử lại sau giây lát.");
-        }
+        return SolverExecution.run(cpSatEngine, ctx, solverExecutor);
     }
 
     private void populateItemSnapshotFromSolverDto(MealPlanItem item, DishSolverDto dish, int servingScaledX2) {

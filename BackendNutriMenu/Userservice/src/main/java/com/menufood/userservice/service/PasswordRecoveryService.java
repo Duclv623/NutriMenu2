@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 @Service
 @RequiredArgsConstructor
 public class PasswordRecoveryService {
+    private final com.menufood.userservice.dao.repository.RecoveryAliasRepository aliases;
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final ObjectProvider<JavaMailSender> senders;
@@ -37,8 +38,13 @@ public class PasswordRecoveryService {
         String challenge = token();
         Instant now = Instant.now();
         users.findLockedByEmail(email.strip().toLowerCase(Locale.ROOT)).filter(User::isEnabled)
-                .filter(user -> user.getRecoveryRequested() == null || user.getRecoveryRequested().isBefore(now.minusSeconds(60)))
                 .ifPresent(user -> {
+                    if (user.getRecoveryRequested() != null && user.getOtpHash() != null
+                            && user.getRecoveryRequested().isAfter(now.minusSeconds(60))) {
+                        aliases.save(new com.menufood.userservice.entity.RecoveryAlias(digest(challenge),
+                                user.getRecoveryDigest(), user.getRecoveryExpires()));
+                        return;
+                    }
                     String otp = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
                     user.setRecoveryDigest(digest(challenge));
                     user.setOtpHash(encoder.encode(otp));
@@ -52,12 +58,16 @@ public class PasswordRecoveryService {
                     message.setText("Mã xác minh của bạn là " + otp + ". Mã có hiệu lực 10 phút.");
                     sender.send(message);
                 });
+        aliases.deleteExpired(now);
         return challenge;
     }
 
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public String verify(String challenge, String otp) {
-        User user = lookup(challenge);
+        String suppliedDigest = digest(challenge);
+        String challengeDigest = aliases.findById(suppliedDigest)
+                .map(com.menufood.userservice.entity.RecoveryAlias::getChallengeDigest).orElse(suppliedDigest);
+        User user = lookupDigest(challengeDigest);
         if (user.getOtpHash() == null || user.getRecoveryAttempts() >= 5) throw invalid();
         if (!encoder.matches(otp, user.getOtpHash())) {
             user.setRecoveryAttempts(user.getRecoveryAttempts() + 1);
@@ -72,15 +82,15 @@ public class PasswordRecoveryService {
 
     @Transactional
     public void reset(String token, String password) {
-        User user = lookup(token);
+        User user = lookupDigest(digest(token));
         if (user.getOtpHash() != null) throw invalid();
         user.setPasswordHash(encoder.encode(password));
         user.setRecoveryDigest(null);
         user.setRecoveryExpires(null);
     }
 
-    private User lookup(String token) {
-        return users.findLockedByRecoveryDigest(digest(token)).filter(User::isEnabled)
+    private User lookupDigest(String challengeDigest) {
+        return users.findLockedByRecoveryDigest(challengeDigest).filter(User::isEnabled)
                 .filter(user -> user.getRecoveryExpires().isAfter(Instant.now()))
                 .orElseThrow(this::invalid);
     }

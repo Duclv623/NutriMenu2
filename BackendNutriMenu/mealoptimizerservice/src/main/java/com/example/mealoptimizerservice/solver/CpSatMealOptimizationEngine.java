@@ -79,6 +79,10 @@ public class CpSatMealOptimizationEngine {
     }
 
     public SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx) {
+        return solveOptimalMealPlan(ctx, Long.MAX_VALUE);
+    }
+
+    public SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx, long deadline) {
         long startTime = System.currentTimeMillis();
         CpModel model = new CpModel();
 
@@ -304,10 +308,18 @@ public class CpSatMealOptimizationEngine {
 
         // 7. KÍCH HOẠT CP-SAT SOLVER
         CpSolver solver = new CpSolver();
-        solver.getParameters().setMaxTimeInSeconds(wp.getMaxTimeSeconds());
+        double remaining = deadline == Long.MAX_VALUE ? wp.getMaxTimeSeconds()
+                : (deadline - System.nanoTime()) / 1_000_000_000.0;
+        if (remaining <= 0 || Thread.currentThread().isInterrupted()) {
+            throw new java.util.concurrent.CancellationException("Solver deadline reached");
+        }
+        solver.getParameters().setMaxTimeInSeconds(Math.min(wp.getMaxTimeSeconds(), remaining));
         solver.getParameters().setNumSearchWorkers(wp.getNumSearchWorkers());
 
         CpSolverStatus status = solver.solve(model);
+        if (status == CpSolverStatus.UNKNOWN && deadline != Long.MAX_VALUE) {
+            throw new java.util.concurrent.CancellationException("Solver timed out without a solution");
+        }
         long elapsedMs = System.currentTimeMillis() - startTime;
 
         if (status == CpSolverStatus.OPTIMAL || status == CpSolverStatus.FEASIBLE) {
