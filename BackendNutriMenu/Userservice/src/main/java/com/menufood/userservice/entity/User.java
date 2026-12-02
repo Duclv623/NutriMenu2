@@ -40,6 +40,7 @@ public class User {
     private Instant updatedAt;
 
     private String recoveryDigest;
+    private boolean redisOtpPending;
     private String otpHash;
     private Instant recoveryExpires;
     private Instant recoveryRequested;

@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 public class PasswordRecoveryService {
     private final com.menufood.userservice.dao.repository.RecoveryAliasRepository aliases;
     private final UserRepository users;
+    private final RedisOtpStore otpStore;
     private final PasswordEncoder encoder;
     private final ObjectProvider<JavaMailSender> senders;
     private final SecureRandom random = new SecureRandom();
@@ -39,6 +40,8 @@ public class PasswordRecoveryService {
         Instant now = Instant.now();
         users.findLockedByEmail(email.strip().toLowerCase(Locale.ROOT)).filter(User::isEnabled)
                 .ifPresent(user -> {
+                    if (user.isRedisOtpPending()
+                            && otpStore.reuseDuringCooldown(user.getRecoveryDigest(), digest(challenge))) return;
                     if (user.getRecoveryRequested() != null && user.getOtpHash() != null
                             && user.getRecoveryRequested().isAfter(now.minusSeconds(60))) {
                         aliases.save(new com.menufood.userservice.entity.RecoveryAlias(digest(challenge),
@@ -47,7 +50,9 @@ public class PasswordRecoveryService {
                     }
                     String otp = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
                     user.setRecoveryDigest(digest(challenge));
-                    user.setOtpHash(encoder.encode(otp));
+                    otpStore.create(user.getRecoveryDigest(), encoder.encode(otp));
+                    user.setRedisOtpPending(true);
+                    user.setOtpHash(null);
                     user.setRecoveryAttempts(0);
                     user.setRecoveryRequested(now);
                     user.setRecoveryExpires(now.plusSeconds(600));
@@ -65,16 +70,22 @@ public class PasswordRecoveryService {
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public String verify(String challenge, String otp) {
         String suppliedDigest = digest(challenge);
-        String challengeDigest = aliases.findById(suppliedDigest)
+        String redisDigest = otpStore.resolveAlias(suppliedDigest);
+        String challengeDigest = redisDigest != null ? redisDigest : aliases.findById(suppliedDigest)
                 .map(com.menufood.userservice.entity.RecoveryAlias::getChallengeDigest).orElse(suppliedDigest);
         User user = lookupDigest(challengeDigest);
-        if (user.getOtpHash() == null || user.getRecoveryAttempts() >= 5) throw invalid();
-        if (!encoder.matches(otp, user.getOtpHash())) {
+        if (user.isRedisOtpPending()) {
+            String hash = otpStore.takeAttempt(challengeDigest);
+            if (hash == null || !encoder.matches(otp, hash)) throw invalid();
+        } else if (user.getOtpHash() == null || user.getRecoveryAttempts() >= 5) {
+            throw invalid();
+        } else if (!encoder.matches(otp, user.getOtpHash())) {
             user.setRecoveryAttempts(user.getRecoveryAttempts() + 1);
             throw invalid();
         }
         String resetToken = token();
         user.setRecoveryDigest(digest(resetToken));
+        user.setRedisOtpPending(false);
         user.setOtpHash(null);
         user.setRecoveryExpires(Instant.now().plusSeconds(600));
         return resetToken;
@@ -83,7 +94,7 @@ public class PasswordRecoveryService {
     @Transactional
     public void reset(String token, String password) {
         User user = lookupDigest(digest(token));
-        if (user.getOtpHash() != null) throw invalid();
+        if (user.isRedisOtpPending() || user.getOtpHash() != null) throw invalid();
         user.setPasswordHash(encoder.encode(password));
         user.setRecoveryDigest(null);
         user.setRecoveryExpires(null);
