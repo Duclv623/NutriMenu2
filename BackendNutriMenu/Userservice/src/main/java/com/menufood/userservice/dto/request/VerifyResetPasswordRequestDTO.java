@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 public class VerifyResetPasswordRequestDTO {
     @NotBlank
-    @Size(max = 64)
+    @Size(max = 4096)
     private String otpResetToken;
 
     @NotNull

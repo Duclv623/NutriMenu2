@@ -26,6 +26,7 @@ public class PasswordRecoveryService {
     private final com.menufood.userservice.dao.repository.RecoveryAliasRepository aliases;
     private final UserRepository users;
     private final RedisOtpStore otpStore;
+    private final RecoveryJwtService recoveryJwt;
     private final PasswordEncoder encoder;
     private final ObjectProvider<JavaMailSender> senders;
     private final SecureRandom random = new SecureRandom();
@@ -36,7 +37,7 @@ public class PasswordRecoveryService {
     public String start(String email) {
         JavaMailSender sender = senders.getIfAvailable();
         if (sender == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Email service unavailable");
-        String challenge = token();
+        String challenge = recoveryJwt.issue(RecoveryJwtService.Purpose.VERIFY_OTP);
         Instant now = Instant.now();
         users.findLockedByEmail(email.strip().toLowerCase(Locale.ROOT)).filter(User::isEnabled)
                 .ifPresent(user -> {
@@ -69,6 +70,7 @@ public class PasswordRecoveryService {
 
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public String verify(String challenge, String otp) {
+        recoveryJwt.validate(challenge, RecoveryJwtService.Purpose.VERIFY_OTP);
         String suppliedDigest = digest(challenge);
         String redisDigest = otpStore.resolveAlias(suppliedDigest);
         String challengeDigest = redisDigest != null ? redisDigest : aliases.findById(suppliedDigest)
@@ -83,7 +85,7 @@ public class PasswordRecoveryService {
             user.setRecoveryAttempts(user.getRecoveryAttempts() + 1);
             throw invalid();
         }
-        String resetToken = token();
+        String resetToken = recoveryJwt.issue(RecoveryJwtService.Purpose.RESET_PASSWORD);
         user.setRecoveryDigest(digest(resetToken));
         user.setRedisOtpPending(false);
         user.setOtpHash(null);
@@ -93,6 +95,7 @@ public class PasswordRecoveryService {
 
     @Transactional
     public void reset(String token, String password) {
+        recoveryJwt.validate(token, RecoveryJwtService.Purpose.RESET_PASSWORD);
         User user = lookupDigest(digest(token));
         if (user.isRedisOtpPending() || user.getOtpHash() != null) throw invalid();
         user.setPasswordHash(encoder.encode(password));
@@ -108,12 +111,6 @@ public class PasswordRecoveryService {
 
     private ResponseStatusException invalid() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired verification");
-    }
-
-    private String token() {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        return HexFormat.of().formatHex(bytes);
     }
 
     private String digest(String token) {
