@@ -243,8 +243,8 @@ export function MealChangeModal({
             <div>
               <strong>{food.name}</strong>
               <span>
-                {number(food.grams * servingMultiplier)} g ·{" "}
-                {number(food.nutrition.energyKcal * servingMultiplier)} kcal
+                {number(food.grams == null ? null : food.grams * servingMultiplier)} g ·{" "}
+                {number(food.nutrition.energyKcal == null ? null : food.nutrition.energyKcal * servingMultiplier)} kcal
               </span>
             </div>
           </div>

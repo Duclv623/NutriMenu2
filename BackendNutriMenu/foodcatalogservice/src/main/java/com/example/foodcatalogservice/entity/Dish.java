@@ -32,6 +32,22 @@ public class Dish {
     @Column(nullable = false, unique = true, length = 50)
     private String code;
 
+    @Column(name = "source_record_id", insertable = false, updatable = false, length = 100)
+    private String sourceRecordId;
+
+    @Column(name = "source_url", insertable = false, updatable = false, length = 500)
+    private String sourceUrl;
+
+    @Column(name = "nutrition_basis", insertable = false, updatable = false, length = 50)
+    private String nutritionBasis;
+
+    @Column(name = "nutrition_quality_json", insertable = false, updatable = false, columnDefinition = "text")
+    private String nutritionQualityJson;
+
+    @Column(name = "serving_weight_basis", insertable = false, updatable = false, length = 60)
+    private String servingWeightBasis;
+
+
     @Column(name = "name_vi", nullable = false, length = 200)
     private String nameVi;
 

@@ -9,6 +9,7 @@ public final class PreparationGuide {
     private PreparationGuide() {}
     public static List<String> steps(Dish dish) {
         if (dish.getIngredients()==null || dish.getIngredients().isEmpty() || dish.getCookingMethod()==null) return List.of();
+        if (dish.getIngredients().stream().anyMatch(i -> i.getRawWeightG() == null)) return List.of();
         List<String> steps = new ArrayList<>();
         String quantities = dish.getIngredients().stream()
                 .map(i -> i.getIngredient().getNameVi()+": "+i.getRawWeightG().stripTrailingZeros().toPlainString()+" g")
@@ -16,6 +17,7 @@ public final class PreparationGuide {
         steps.add("Cân nguyên liệu sống cho một khẩu phần: "+quantities+". Nhân theo số khẩu phần bạn chọn.");
         steps.add("Sơ chế từng loại nguyên liệu riêng; rửa rau củ và cắt thành miếng vừa ăn. Dùng dụng cụ riêng cho nguyên liệu sống và thức ăn đã chín.");
         steps.add(switch(dish.getCookingMethod()) {
+            case AS_TESTED -> "Xem cách chế biến trong nguồn của món.";
             case RAW -> "Dùng nguyên liệu có thể ăn ngay theo hướng dẫn của sản phẩm; không dùng thịt, cá hoặc trứng sống chỉ vì món có nhãn RAW.";
             case BOILED -> "Luộc nguyên liệu cần lâu chín trước, thêm nguyên liệu nhanh chín sau. Kiểm tra phần thực phẩm cần nấu đã chín trước khi dùng.";
             case STEAMED -> "Xếp nguyên liệu vào dụng cụ hấp, đậy nắp và hấp đến khi chín; kiểm tra phần dày nhất trước khi dùng.";

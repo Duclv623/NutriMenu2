@@ -52,7 +52,7 @@ export function generateDemo(input: GenerateInput, state: UserData): Plan {
           ? input.target * 0.32
           : input.target * 0.28;
     const rawServings =
-      Number.isFinite(food.nutrition.energyKcal) && food.nutrition.energyKcal > 0
+      food.nutrition.energyKcal != null && Number.isFinite(food.nutrition.energyKcal) && food.nutrition.energyKcal > 0
         ? mealTarget / food.nutrition.energyKcal
         : 1;
     const servingMultiplier = Math.max(

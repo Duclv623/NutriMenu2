@@ -31,6 +31,9 @@ public class DishIngredient {
     @Column(name = "raw_weight_g", nullable = false, precision = 6, scale = 2)
     private BigDecimal rawWeightG;
 
+    @Column(name = "source_amount_text", length = 500, insertable = false, updatable = false)
+    private String sourceAmountText;
+
     @Column(name = "applied_yield_factor", nullable = false, precision = 5, scale = 3)
     private BigDecimal appliedYieldFactor;
 

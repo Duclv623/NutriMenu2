@@ -1,3 +1,4 @@
+import { OptimizerGenerateDialog } from "../../meals/components/PlanTools";
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
 import { demoReply, loadConversation, rag, ragDocumentUrl } from "../services/chatService";
 import {
@@ -84,6 +85,7 @@ export function ChatPage() {
   const [deleteChat, setDeleteChat] = useState<Conversation | null>(null);
   const [applying, setApplying] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [generateOpen, setGenerateOpen] = useState(false);
   const [contextRetry, setContextRetry] = useState(0);
   const [editing, setEditing] = useState<{
     itemId: string;
@@ -481,6 +483,7 @@ export function ChatPage() {
         description="Hỏi đáp bữa ăn, thực đơn và dinh dưỡng tiểu đường"
         actions={
           <div className="actions">
+            {API_MODE === "api" && <Button disabled={busy || !!applying} onClick={() => setGenerateOpen(true)}>Tạo thực đơn</Button>}
             <Button variant="secondary" onClick={() => setHelpOpen(true)}>
               <HelpCircle size={15} />
               Cách thử
@@ -1038,6 +1041,7 @@ export function ChatPage() {
           </div>
         </Modal>
       )}
+      {generateOpen && <OptimizerGenerateDialog date={localDate()} onClose={() => setGenerateOpen(false)} />}
       {deleteChat && (
         <Confirm
           title="Xóa cuộc trò chuyện?"

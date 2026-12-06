@@ -1,3 +1,4 @@
+import { foodCategoryLabel } from "../utils/foodLabels";
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, Heart, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
@@ -51,7 +52,7 @@ export function FoodLibraryPage({
     return w.foods
       .filter(
         (f) =>
-          (favoritesOnly || f.listed !== false) &&
+          (favoritesOnly || (f.listed !== false && !f.isHistoricalOnly)) &&
           (!favoritesOnly ||
             (preference === "favorite"
               ? w.favorites.includes(f.id)
@@ -64,7 +65,7 @@ export function FoodLibraryPage({
       )
       .sort((a, b) =>
         sort === "energyKcal"
-          ? a.nutrition.energyKcal - b.nutrition.energyKcal
+          ? (a.nutrition.energyKcal ?? Infinity) - (b.nutrition.energyKcal ?? Infinity)
           : sort === "time"
             ? (a.minutes ?? Infinity) - (b.minutes ?? Infinity)
             : a.name.localeCompare(b.name, "vi"),
@@ -184,12 +185,12 @@ export function FoodLibraryPage({
         <div className="chips">
           {categories.map((c) => (
             <button
-              key={c}
+              key={foodCategoryLabel(c)}
               className={`chip ${category === c ? "active" : ""}`}
               aria-pressed={category === c}
               onClick={() => filter(() => setCategory(c))}
             >
-              {c}
+              {foodCategoryLabel(c)}
             </button>
           ))}
         </div>
@@ -245,7 +246,7 @@ export function FoodLibraryPage({
                       }
                     />
                   </IconButton>
-                  <span>{food.category}</span>
+                  <span>{foodCategoryLabel(food.category)}</span>
                 </div>
                 <div className="food-card-content">
                   <h2>

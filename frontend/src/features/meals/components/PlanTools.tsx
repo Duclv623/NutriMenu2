@@ -322,10 +322,10 @@ export function PlanToolDialog({
         onClose={onClose}
         initial={{
           alreadyEatenSlots: eaten.map((slot) => slots[slot]),
-          consumedCaloriesKcal: totals.energyKcal.toFixed(1),
-          consumedNetCarbG: totals.netCarbG.toFixed(1),
-          consumedProteinG: totals.proteinG.toFixed(1),
-          consumedFatG: totals.fatG.toFixed(1),
+          consumedCaloriesKcal: totals.energyKcal?.toFixed(1) ?? "",
+          consumedNetCarbG: totals.netCarbG?.toFixed(1) ?? "",
+          consumedProteinG: totals.proteinG?.toFixed(1) ?? "",
+          consumedFatG: totals.fatG?.toFixed(1) ?? "",
         }}
         description={
           <p>

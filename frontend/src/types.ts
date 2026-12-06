@@ -7,10 +7,18 @@ export type Nutrients = {
   sodiumMg: number;
 };
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
-export type Ingredient = { id: string; name: string; grams: number };
+export type CatalogNutrients = { [K in keyof Nutrients]: number | null };
+export type Ingredient = {
+  id: string;
+  name: string;
+  grams: number | null;
+  sourceAmountText?: string | null;
+};
 export type Food = {
+  estimatedGi?: number | null;
+  glycemicLoad?: number | null;
+  giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
   listed?: boolean;
-  giLevel?: "NONE" | "LOW" | "MEDIUM" | "HIGH";
   id: string;
   name: string;
   category: string;
@@ -19,17 +27,31 @@ export type Food = {
   color: string;
   image: string;
   minutes: number | null;
-  grams: number;
+  grams: number | null;
   meals: MealType[];
   allergens: string[];
+  allergenEvidence?: Record<string, { status: string }>;
   ingredients: Ingredient[];
-  nutrition: Nutrients;
+  nutrition: CatalogNutrients;
   steps: string[];
   preparationGuideKind?: string;
   role?: string;
   servingRules?: { min: number; max: number; step: number };
   ingredientsComplete?: boolean;
-  ingredientBasis?: "raw" | "cooked";
+  exclusionIngredientsComplete?: boolean;
+  ingredientBasis?: "raw" | "cooked" | "source";
+  sourceRecordId?: string | null;
+  recipeSource?: string;
+  sourceUrl?: string | null;
+  nutritionBasis?: string | null;
+  carbohydrateDefinition?: string | null;
+  nutritionQualityJson?: string | null;
+  browseStudyReference?: boolean;
+  solverEligible?: boolean | null;
+  catalogSelectable?: boolean;
+  isHistoricalOnly?: boolean;
+  servingWeightBasis?: string | null;
+  householdUnitLabel?: string | null;
 };
 export type Profile = {
   name: string;
@@ -50,15 +72,17 @@ export type Profile = {
   version: number;
 };
 export type PlanItem = {
+  completed?: boolean;
   name?: string;
   id: string;
   dishId: string;
   meal: MealType;
   servingMultiplier: number;
   locked: boolean;
-  completed?: boolean;
   // Snapshot for this item including servingMultiplier; supplied by the optimizer.
-  nutrition?: Nutrients;
+  nutrition?: CatalogNutrients;
+  carbohydrateDefinition?: string | null;
+  estimatedGlycemicLoad?: boolean;
 };
 export type SolverStatus =
   | "OPTIMAL"
@@ -67,7 +91,10 @@ export type SolverStatus =
   | "UNKNOWN"
   | "MODEL_INVALID"
   | "NOT_RUN";
+export type PlanningMode = "MEDICAL" | "GENERAL_REFERENCE";
 export type Plan = {
+  planningMode?: PlanningMode;
+  medicalReference?: boolean;
   skippedItems?: PlanItem[];
   rating?: number | null;
   feedback?: string | null;
@@ -85,6 +112,11 @@ export type Plan = {
   validationPassed?: boolean;
 };
 export type GenerateInput = {
+  planningMode?: PlanningMode;
+  medicalRiskPresent?: boolean;
+  replacePlanId?: string;
+  baseVersion?: number;
+  replacementConfirmed?: boolean;
   date: string;
   target: number;
   snacks: boolean;
@@ -101,12 +133,16 @@ export type Citation = {
   section?: string;
   pdf_pages?: number[];
 };
+export type FoodChoice = { id: string; name: string; dataset?: string };
+
 export type Message = {
   id: string;
   role: "user" | "assistant";
   text: string;
   citations?: Citation[];
   warnings?: string[];
+  clarificationQuestion?: string;
+  foodChoices?: FoodChoice[];
   feedback?: string;
   remoteId?: string;
   historySaved?: boolean;
@@ -139,7 +175,11 @@ export type UserData = {
   conversations: Conversation[];
   completedMeals: string[];
   capabilities?: {
+    weeklyGeneration?: boolean;
+    swapOptions?: boolean;
+    medicalCoverage?: boolean;
     generate: boolean;
+    regenerate?: boolean;
     swap: boolean;
     favoriteRemoval: boolean;
     cookingTime: boolean;
@@ -149,6 +189,13 @@ export type UserData = {
 };
 
 export type MealResult = {
+  view?: string;
+  generation?: {
+    date: string;
+    days: 1 | 7;
+    target?: number;
+    planningMode?: PlanningMode;
+  };
   editor?: {
     planId: string;
     baseVersion: number;
@@ -157,6 +204,11 @@ export type MealResult = {
     excludedTerms?: string[];
     preferredTerms?: string[];
     requestedServings?: number;
+    keepDish?: boolean;
+    servingDirection?: number;
+    servingFactor?: number;
+    nutrientDirections?: Partial<Record<keyof Nutrients, number>>;
+    wholeDay?: boolean;
   };
   dataMode?: string;
   context?: {

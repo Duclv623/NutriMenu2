@@ -165,11 +165,11 @@ export function MealPlannerPage() {
         const heading = `\n${MEALS[i.meal].name}: ${food?.name || i.name || "Món trong thực đơn"}\nKhẩu phần: ${number(i.servingMultiplier, 2)} phần`;
         return food
           ? heading +
-              ` · ${number(food.grams * i.servingMultiplier)} g\n` +
+              ` · ${number(food.grams == null ? null : food.grams * i.servingMultiplier)} g\n` +
               food.ingredients
                 .map(
                   (ingredient) =>
-                    `${ingredient.name}: ${number(ingredient.grams * i.servingMultiplier)} g`,
+                    `${ingredient.name}: ${number(ingredient.grams == null ? null : ingredient.grams * i.servingMultiplier)} g`,
                 )
                 .join("\n")
           : heading;
@@ -347,7 +347,7 @@ export function MealPlannerPage() {
                                   {food && (
                                     <>
                                       {" "}
-                                      · {number(food.grams * item.servingMultiplier)} g
+                                      · {number(food.grams == null ? null : food.grams * item.servingMultiplier)} g
                                     </>
                                   )}
                                   {food && food.minutes !== null && (

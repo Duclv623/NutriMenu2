@@ -17,6 +17,12 @@ import java.util.Set;
 public class DishDetailResponse {
     private Long id;
     private String code;
+    private String sourceRecordId;
+    private String sourceUrl;
+    private String nutritionBasis;
+    private String nutritionQualityJson;
+    private String servingWeightBasis;
+
     private String nameVi;
     private String imageUrl;
     private String diabeticCookingTip;
@@ -56,6 +62,7 @@ public class DishDetailResponse {
                 .ingredientId(di.getIngredient().getId())
                 .ingredientNameVi(di.getIngredient().getNameVi())
                 .rawWeightG(di.getRawWeightG())
+                .sourceAmountText(di.getSourceAmountText())
                 .appliedYieldFactor(di.getAppliedYieldFactor())
                 .cookedWeightG(di.getCookedWeightG())
                 .isMainIngredient(Boolean.TRUE.equals(di.getIsMainIngredient()))
@@ -65,6 +72,12 @@ public class DishDetailResponse {
         return DishDetailResponse.builder()
                 .id(d.getId())
                 .code(d.getCode())
+                .sourceRecordId(d.getSourceRecordId())
+                .sourceUrl(d.getSourceUrl())
+                .nutritionBasis(d.getNutritionBasis())
+                .nutritionQualityJson(d.getNutritionQualityJson())
+                .servingWeightBasis(d.getServingWeightBasis())
+
                 .nameVi(d.getNameVi())
                 .imageUrl(d.getImageUrl())
                 .diabeticCookingTip(d.getDiabeticCookingTip())
@@ -92,7 +105,7 @@ public class DishDetailResponse {
                 .estimatedGi(d.getEstimatedGi())
                 .giLevel(d.getGiLevel())
                 .glycemicLoad(d.getGlycemicLoad())
-                .trafficLightBadge(TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
+                .trafficLightBadge(d.getEstimatedGi() == null || d.getGlycemicLoad() == null ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
                 .mealSlots(d.getMealSlots())
                 .medicalTags(d.getMedicalTags())
                 .createdByUserId(d.getCreatedByUserId())
