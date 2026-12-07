@@ -15,6 +15,7 @@ import { downloadFile, localDate } from "../../../utils";
 
 
 import { createDemoData } from "../../../data/seed";
+import { ChangePasswordForm } from "./ChangePasswordForm";
 
 export function SettingsPage() {
   const { userData: w, update, toast } = useApp();
@@ -42,6 +43,7 @@ export function SettingsPage() {
       />
       <div className="settings-layout">
         <div className="stack">
+          {API_MODE === "api" && <ChangePasswordForm />}
           <section className="panel form-panel">
             <div className="section-title">
               <div>
