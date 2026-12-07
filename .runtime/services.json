@@ -1,41 +1,38 @@
-﻿{
-    "value":  [
-                  {
-                      "service":  "users",
-                      "pid":  376,
-                      "started":  "2026-12-06T16:42:04.1294730Z",
-                      "port":  8083
-                  },
-                  {
-                      "service":  "catalog",
-                      "pid":  32232,
-                      "started":  "2026-12-06T16:42:04.1677943Z",
-                      "port":  8081
-                  },
-                  {
-                      "service":  "optimizer",
-                      "pid":  30076,
-                      "started":  "2026-12-06T16:42:04.1897011Z",
-                      "port":  8082
-                  },
-                  {
-                      "service":  "gateway",
-                      "pid":  20524,
-                      "started":  "2026-12-06T16:40:25.3799201Z",
-                      "port":  8080
-                  },
-                  {
-                      "service":  "chatbot",
-                      "pid":  35572,
-                      "started":  "2026-12-06T16:42:30.9506153Z",
-                      "port":  8000
-                  },
-                  {
-                      "service":  "frontend",
-                      "pid":  31192,
-                      "started":  "2026-12-06T16:40:25.4411366Z",
-                      "port":  5173
-                  }
-              ],
-    "Count":  6
-}
+﻿[
+    {
+        "service":  "users",
+        "pid":  26708,
+        "started":  "2026-12-06T19:03:33.6016233Z",
+        "port":  8083
+    },
+    {
+        "service":  "catalog",
+        "pid":  36160,
+        "started":  "2026-12-06T19:03:33.6452594Z",
+        "port":  8081
+    },
+    {
+        "service":  "optimizer",
+        "pid":  15664,
+        "started":  "2026-12-06T19:03:33.6650384Z",
+        "port":  8082
+    },
+    {
+        "service":  "gateway",
+        "pid":  17984,
+        "started":  "2026-12-06T19:03:33.6835897Z",
+        "port":  8080
+    },
+    {
+        "service":  "chatbot",
+        "pid":  23636,
+        "started":  "2026-12-06T19:04:19.5438784Z",
+        "port":  8000
+    },
+    {
+        "service":  "frontend",
+        "pid":  37884,
+        "started":  "2026-12-06T19:03:33.7761252Z",
+        "port":  5173
+    }
+]

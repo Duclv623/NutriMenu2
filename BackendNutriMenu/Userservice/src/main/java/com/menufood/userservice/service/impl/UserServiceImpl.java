@@ -20,6 +20,7 @@ import java.util.Locale;
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.menufood.userservice.service.RegistrationVerificationService verification;
 
     @Transactional
     @Override
@@ -33,7 +34,10 @@ public class UserServiceImpl implements UserService {
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setFullName(request.getFullName().strip());
-        return toResponse(userRepository.saveAndFlush(user));
+        user.setEmailVerified(false);
+        User saved = userRepository.saveAndFlush(user);
+        verification.send(saved);
+        return toResponse(saved);
     }
 
     @Transactional(readOnly = true)

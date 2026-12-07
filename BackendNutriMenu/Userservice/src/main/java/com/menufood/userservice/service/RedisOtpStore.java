@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 public class RedisOtpStore {
-    static final Duration LIFETIME = Duration.ofMinutes(10);
+    static final Duration LIFETIME = Duration.ofMinutes(2);
     private static final String PREFIX = "nutrimenu:recovery:";
     private final StringRedisTemplate redis;
 
@@ -33,7 +33,8 @@ public class RedisOtpStore {
 
     public boolean reuseDuringCooldown(String digest, String alias) {
         Long remaining = redis.getExpire(PREFIX + digest, TimeUnit.MILLISECONDS);
-        if (remaining == null || remaining <= LIFETIME.minusSeconds(60).toMillis()) return false;
+        if (remaining == null || remaining > LIFETIME.toMillis()
+                || remaining <= LIFETIME.minusSeconds(60).toMillis()) return false;
         redis.opsForValue().set(PREFIX + "alias:" + alias, digest, Duration.ofMillis(remaining));
         return true;
     }

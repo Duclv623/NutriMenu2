@@ -28,6 +28,19 @@ public class AuthController {
     private final UserService userService;
     private final TokenService tokenService;
     private final RSAKey signingKey;
+    private final com.menufood.userservice.service.RegistrationVerificationService verification;
+
+    @PostMapping("/register/verify")
+    public CustomResponse<Void> verifyEmail(@Valid @RequestBody com.menufood.userservice.dto.request.VerifyEmailRequestDTO request) {
+        verification.verify(request.email(), request.otp());
+        return new CustomResponse<>(true, null, "Xác thực email thành công. Bạn có thể đăng nhập.");
+    }
+
+    @PostMapping("/register/resend")
+    public CustomResponse<Void> resendVerification(@Valid @RequestBody com.menufood.userservice.dto.request.ForgotPasswordRequestDTO request) {
+        verification.resend(request.getEmail());
+        return new CustomResponse<>(true, null, "Nếu tài khoản cần xác thực, mã sẽ được gửi qua email. Mỗi lần gửi cách nhau ít nhất 60 giây.");
+    }
     @Value("${app.auth.secure-cookie:false}")
     private boolean secureCookie;
 
@@ -60,6 +73,6 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public CustomResponse<UserResponseDTO> register(@Valid @RequestBody RegisterRequestDTO request) {
-        return new CustomResponse<>(true, userService.register(request), "Đăng ký thành công");
+        return new CustomResponse<>(true, userService.register(request), "Đăng ký thành công. Vui lòng nhập mã xác thực gửi qua email; mã có hiệu lực 2 phút.");
     }
 }

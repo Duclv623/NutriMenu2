@@ -22,6 +22,7 @@ public class CurrentUserService {
         if (authentication.getPrincipal() instanceof Jwt jwt) {
             User user = users.findById(UUID.fromString(jwt.getSubject()))
                     .filter(User::isEnabled)
+                    .filter(User::isEmailVerified)
                     .orElseThrow(() -> new BadCredentialsException("Tài khoản không còn hoạt động"));
             return user.getEmail();
         }

@@ -33,6 +33,12 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    private boolean emailVerified;
+    private String registrationOtpHash;
+    private Instant registrationOtpExpires;
+    private Instant registrationOtpRequested;
+    private int registrationOtpAttempts;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

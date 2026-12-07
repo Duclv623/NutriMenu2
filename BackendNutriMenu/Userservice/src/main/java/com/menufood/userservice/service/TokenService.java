@@ -32,6 +32,11 @@ public class TokenService {
         if (!user.isEnabled() || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Email hoặc mật khẩu không chính xác");
         }
+        if (!user.isEmailVerified()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Vui lòng xác thực email trước khi đăng nhập.");
+        }
         Instant now = Instant.now();
         Instant expires = now.plusSeconds(ttl);
         JwtClaimsSet claims = JwtClaimsSet.builder().issuer(issuer).subject(user.getId().toString())

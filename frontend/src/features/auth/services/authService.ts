@@ -33,9 +33,11 @@ export async function authenticate(
   register: boolean,
 ): Promise<User> {
   if (API_MODE === "api") {
-    const result = register
-      ? await registerAccount(name, email, password)
-      : await loginAccount(email, password);
+    if (register)
+      throw new Error(
+        "Vui lòng đăng ký và xác thực email trước khi đăng nhập.",
+      );
+    const result = await loginAccount(email, password);
     if (
       !result.user?.id ||
       result.user.demo ||
@@ -84,19 +86,32 @@ export const demoUser: User = {
 
 async function authRequest<T>(path: string, body: unknown): Promise<T> {
   sessionStorage.removeItem("nutriguide.token");
-  const csrf = await request<{ headerName: string; token: string }>("/auth/csrf");
+  const csrf = await request<{ headerName: string; token: string }>(
+    "/auth/csrf",
+  );
   return request<T>(path, {
-    method: "POST", headers: { [csrf.headerName]: csrf.token }, body: json(body),
+    method: "POST",
+    headers: { [csrf.headerName]: csrf.token },
+    body: json(body),
   });
 }
 
 async function loginAccount(email: string, password: string) {
-  const result = await authRequest<{ data: {
-    accessToken: string; user: { id: string; fullName: string; email: string; role?: string };
-  } }>("/auth/login", { email, password });
+  const result = await authRequest<{
+    data: {
+      accessToken: string;
+      user: { id: string; fullName: string; email: string; role?: string };
+    };
+  }>("/auth/login", { email, password });
   return {
     accessToken: result.data.accessToken,
-    user: { id: result.data.user.id, role: result.data.user.role, name: result.data.user.fullName, email: result.data.user.email, demo: false },
+    user: {
+      id: result.data.user.id,
+      role: result.data.user.role,
+      name: result.data.user.fullName,
+      email: result.data.user.email,
+      demo: false,
+    },
   };
 }
 
@@ -104,7 +119,41 @@ export async function logoutAccount() {
   await request<void>("/auth/logout", { method: "POST" });
 }
 
-async function registerAccount(name: string, email: string, password: string) {
+export async function registerAccount(
+  name: string,
+  email: string,
+  password: string,
+) {
   await authRequest("/auth/register", { fullName: name, email, password });
-  return loginAccount(email, password);
+}
+
+export async function verifyRegistration(email: string, otp: string) {
+  await authRequest("/auth/register/verify", { email, otp });
+}
+
+export async function resendRegistration(email: string) {
+  await authRequest("/auth/register/resend", { email });
+}
+
+export async function startPasswordRecovery(email: string) {
+  const result = await authRequest<{ data: { otpResetToken: string } }>(
+    "/auth/forgot-password",
+    { email },
+  );
+  return result.data.otpResetToken;
+}
+
+export async function verifyPasswordRecovery(
+  otpResetToken: string,
+  otp: string,
+) {
+  const result = await authRequest<{ data: { resetToken: string } }>(
+    "/auth/reset-password/verify",
+    { otpResetToken, otp },
+  );
+  return result.data.resetToken;
+}
+
+export async function resetPassword(resetToken: string, newPassword: string) {
+  await authRequest("/auth/reset-password", { resetToken, newPassword });
 }

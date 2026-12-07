@@ -31,7 +31,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/jwks").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/register/verify", "/api/auth/register/resend").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/forgot-password",
                                 "/api/auth/reset-password/verify", "/api/auth/reset-password").permitAll()
                         .anyRequest().authenticated())

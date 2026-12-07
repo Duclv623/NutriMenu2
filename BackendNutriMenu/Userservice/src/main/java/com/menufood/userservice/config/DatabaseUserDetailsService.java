@@ -25,7 +25,7 @@ public class DatabaseUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
                 .roles(user.getRole())
-                .disabled(!user.isEnabled())
+                .disabled(!user.isEnabled() || !user.isEmailVerified())
                 .build();
     }
 }

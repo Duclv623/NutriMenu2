@@ -37,7 +37,7 @@ public class RecoveryJwtService {
         Instant now = Instant.now();
         var claims = JwtClaimsSet.builder().issuer(issuer).audience(List.of(audience))
                 .subject(purpose.name()).id(UUID.randomUUID().toString())
-                .issuedAt(now).expiresAt(now.plusSeconds(600)).build();
+                .issuedAt(now).expiresAt(now.plusSeconds(purpose == Purpose.VERIFY_OTP ? 120 : 600)).build();
         return encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
     }

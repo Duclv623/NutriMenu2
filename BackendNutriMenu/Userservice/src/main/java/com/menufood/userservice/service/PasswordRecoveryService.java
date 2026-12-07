@@ -56,12 +56,12 @@ public class PasswordRecoveryService {
                     user.setOtpHash(null);
                     user.setRecoveryAttempts(0);
                     user.setRecoveryRequested(now);
-                    user.setRecoveryExpires(now.plusSeconds(600));
+                    user.setRecoveryExpires(now.plusSeconds(120));
                     SimpleMailMessage message = new SimpleMailMessage();
                     message.setFrom(from);
                     message.setTo(user.getEmail());
                     message.setSubject("NutriMenu - mã đặt lại mật khẩu");
-                    message.setText("Mã xác minh của bạn là " + otp + ". Mã có hiệu lực 10 phút.");
+                    message.setText("Mã xác minh của bạn là " + otp + ". Mã có hiệu lực 2 phút.");
                     sender.send(message);
                 });
         aliases.deleteExpired(now);

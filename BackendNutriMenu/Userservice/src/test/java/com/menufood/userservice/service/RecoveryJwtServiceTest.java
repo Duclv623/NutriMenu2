@@ -17,6 +17,9 @@ class RecoveryJwtServiceTest {
         var accessDecoder = config.jwtDecoder(key, issuer, "nutrimenu");
         var verify = service.issue(VERIFY_OTP);
         var reset = service.issue(RESET_PASSWORD);
+        var otpClaims = com.nimbusds.jwt.SignedJWT.parse(verify).getJWTClaimsSet();
+        assertEquals(120_000, otpClaims.getExpirationTime().getTime() - otpClaims.getIssueTime().getTime());
+        assertEquals(java.time.Duration.ofMinutes(2), RedisOtpStore.LIFETIME);
         service.validate(verify, VERIFY_OTP);
         service.validate(reset, RESET_PASSWORD);
         assertNotEquals(verify, service.issue(VERIFY_OTP));

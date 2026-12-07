@@ -20,6 +20,8 @@ Flyway chạy migration `src/main/resources/db/migration/V1__create_users_and_pr
 |---|---|---|
 | GET | `/api/auth/csrf` | Lấy token CSRF và cookie phiên |
 | POST | `/api/auth/register` | Đăng ký tài khoản, trả HTTP 201 |
+| POST | `/api/auth/register/verify` | Xác thực email bằng `{ "email": "...", "otp": "123456" }` |
+| POST | `/api/auth/register/resend` | Gửi lại OTP đăng ký bằng `{ "email": "..." }` |
 | GET | `/api/users/me` | Xem tài khoản đang xác thực |
 | GET | `/api/users/me/profile` | Xem hồ sơ; trả 404 nếu chưa tạo |
 | PUT | `/api/users/me/profile` | Tạo hoặc thay thế toàn bộ hồ sơ |
@@ -43,6 +45,10 @@ Ví dụ đăng ký:
 ```
 
 Email được chuẩn hóa thành chữ thường. Mật khẩu dài 8–64 ký tự và tối đa 72 byte UTF-8 do giới hạn BCrypt. API không trả mật khẩu hoặc giá trị băm. Người đăng ký luôn có vai trò `USER`.
+
+Tài khoản mới phải xác thực email trước khi đăng nhập. Sau đăng ký, nhập OTP 6 số gửi qua email, sau đó đăng nhập bằng email và mật khẩu. Có thể gửi lại mã cách nhau ít nhất 60 giây. OTP hết hạn sau 2 phút, tối đa 5 lần thử cho mỗi mã và chỉ dùng một lần. OTP đăng ký được lưu băm riêng với OTP quên mật khẩu; yêu cầu ở luồng này không ghi đè luồng kia. OTP quên mật khẩu cũng có hạn 2 phút; token đặt mật khẩu sau khi xác minh vẫn có hạn 10 phút.
+
+Điền cấu hình `spring.mail.*` và `app.mail.from` trong `../.env` theo mẫu `../.env.example`, hoặc dùng biến môi trường chuẩn `SPRING_MAIL_*`. Không có SMTP thì đăng ký sẽ báo dịch vụ email chưa sẵn sàng. Khởi động lại User Service và gateway sau khi cập nhật; Flyway V7 bổ sung các cột xác thực, giữ tài khoản đã tồn tại ở trạng thái đã xác thực để không chặn người dùng cũ.
 
 Ví dụ PUT hồ sơ:
 
@@ -90,7 +96,7 @@ Test dùng H2 ở chế độ PostgreSQL và chạy cùng migration Flyway; khô
 
 ## Phần chưa triển khai
 
-Thu hồi JWT trước khi hết hạn, xác minh email, đổi/quên mật khẩu, quản trị tài khoản, sửa họ tên, lịch sử cân nặng và lưu hồ sơ nháp.
+Thu hồi JWT trước khi hết hạn, đổi mật khẩu khi đang đăng nhập, quản trị tài khoản, sửa họ tên, lịch sử cân nặng và lưu hồ sơ nháp.
 
 User Service chưa tính nhu cầu dinh dưỡng, gợi ý thực đơn hoặc chatbot. Trường `OTHER` hiện chỉ lưu lựa chọn giới tính; service tính mục tiêu dinh dưỡng cần thống nhất cách xử lý dữ liệu này.
 
