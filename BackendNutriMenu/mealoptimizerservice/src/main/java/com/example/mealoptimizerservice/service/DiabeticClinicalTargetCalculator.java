@@ -1,16 +1,12 @@
 package com.example.mealoptimizerservice.service;
 
-import com.example.mealoptimizerservice.dto.*;
 import com.example.mealoptimizerservice.dto.request.PatientProfileMealRequest.ComputedClinicalTargetsDto;
-import com.example.mealoptimizerservice.entity.*;
 import com.example.mealoptimizerservice.entity.enums.*;
-import com.example.mealoptimizerservice.dao.repository.*;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import com.example.mealoptimizerservice.dto.request.*;
-import com.example.mealoptimizerservice.dto.response.*;
 
 // --- FILE MỚI: DiabeticClinicalTargetCalculator.java ---
 @Component

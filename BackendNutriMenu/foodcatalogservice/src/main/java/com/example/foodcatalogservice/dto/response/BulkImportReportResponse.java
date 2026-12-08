@@ -1,6 +1,5 @@
 package com.example.foodcatalogservice.dto.response;
 import lombok.*;
-import jakarta.validation.constraints.*;
 
 import java.util.List;
 

@@ -1,6 +1,5 @@
 package com.example.mealoptimizerservice.entity;
 
-import com.example.mealoptimizerservice.entity.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
 

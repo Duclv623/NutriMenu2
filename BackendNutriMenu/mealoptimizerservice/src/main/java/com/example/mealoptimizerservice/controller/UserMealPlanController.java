@@ -1,7 +1,5 @@
 package com.example.mealoptimizerservice.controller;
 
-import com.example.mealoptimizerservice.dto.*;
-import com.example.mealoptimizerservice.entity.*;
 import com.example.mealoptimizerservice.service.MealOptimizerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

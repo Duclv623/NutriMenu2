@@ -1,10 +1,5 @@
 package com.example.foodcatalogservice.service;
 
-import com.example.foodcatalogservice.dto.request.*;
-import com.example.foodcatalogservice.dto.response.*;
-import com.example.foodcatalogservice.entity.*;
-import com.example.foodcatalogservice.entity.enums.*;
-import com.example.foodcatalogservice.dao.repository.*;
 
 import java.text.Normalizer;
 import java.util.*;
