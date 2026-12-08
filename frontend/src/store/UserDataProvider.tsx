@@ -110,7 +110,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
           !Array.isArray(next.foods) ||
           !Array.isArray(next.plans)
         )
-          throw new Error("Dữ liệu backend không đúng hợp đồng tích hợp.");
+          throw new Error("Không thể đọc dữ liệu tài khoản. Vui lòng thử tải lại.");
       } else {
         const saved = localStorage.getItem(
           `nutriguide.workspace.v1.${user.id}`,

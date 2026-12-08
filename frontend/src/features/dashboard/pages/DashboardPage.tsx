@@ -84,14 +84,13 @@ export function DashboardPage() {
             {dateLabel(today)}
           </div>
           <h1>
-            Chào {w.profile.name.split(" ").at(-1)},<br />
-            <span>hôm nay bạn ăn gì?</span>
+            Tổng quan hôm nay
           </h1>
-          <p>Chăm sóc sức khỏe, bắt đầu từ những bữa ăn quen thuộc.</p>
+          <p>{hasMenu ? "Theo dõi các bữa ăn và lượng dinh dưỡng đã ghi nhận trong ngày." : "Tạo thực đơn để bắt đầu ghi nhận các bữa ăn hôm nay."}</p>
         </div>
         <Link to="/thuc-don" className="button primary">
           <Plus size={17} />
-          Lên thực đơn
+          {hasMenu ? "Xem thực đơn" : "Lên thực đơn"}
         </Link>
       </div>
       {plan && planUsesHistoricalData(plan, w.foods) && (
@@ -358,7 +357,7 @@ export function DashboardPage() {
               to={`/thuc-don?date=${addDays(today, 1)}`}
               className="text-link"
             >
-              Lên thực đơn trước <ArrowRight size={15} />
+              {hasMenu ? "Xem thực đơn" : "Lên thực đơn"} trước <ArrowRight size={15} />
             </Link>
           </section>
         </aside>

@@ -51,10 +51,10 @@ import {
 const solverLabels = {
   OPTIMAL: "Tối ưu",
   FEASIBLE: "Có phương án",
-  INFEASIBLE: "Không có nghiệm",
+  INFEASIBLE: "Chưa có thực đơn phù hợp",
   UNKNOWN: "Chưa tìm được phương án",
   MODEL_INVALID: "Cấu hình không hợp lệ",
-  NOT_RUN: "Mẫu giao diện · Chưa tối ưu",
+  NOT_RUN: "Thực đơn mẫu",
 };
 export function MealPlannerPage() {
   const { userData: w, update, reload, toast } = useApp();
@@ -702,7 +702,7 @@ function GenerateModal({
             }
           />
           <small>
-            Giá trị để thử giao diện. Bản demo chưa tối ưu theo mục tiêu này.
+            Thực đơn mẫu chưa tính khẩu phần theo mục tiêu này.
           </small>
         </label>
         <label>

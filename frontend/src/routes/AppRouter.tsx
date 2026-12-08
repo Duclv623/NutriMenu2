@@ -100,6 +100,7 @@ function Shell() {
       ...personal,
       { to: "/ho-so", label: "Hồ sơ dinh dưỡng" },
       { to: "/cai-dat", label: "Cài đặt" },
+      { to: "/quan-tri", label: "Quản trị" },
     ].find((n) => n.to === location.pathname)?.label || "NutriGuide";
   return (
     <div className="app-shell">
@@ -116,7 +117,7 @@ function Shell() {
             <Leaf size={24} />
           </span>
           <span>
-            NutriGuide<small>ĂN LÀNH · SỐNG KHỎE</small>
+            NutriGuide
           </span>
         </Link>
         <IconButton
@@ -127,7 +128,7 @@ function Shell() {
         >
           <X size={20} />
         </IconButton>
-        <div className="nav-label">KHÔNG GIAN CỦA BẠN</div>
+        <div className="nav-label">Hằng ngày</div>
         <nav aria-label="Điều hướng chính">
           {navigation.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === "/"}>
@@ -136,7 +137,7 @@ function Shell() {
             </NavLink>
           ))}
         </nav>
-        <div className="nav-label personal-label">THƯ VIỆN CÁ NHÂN</div>
+        <div className="nav-label personal-label">Thư viện</div>
         <nav aria-label="Thư viện cá nhân">
           {personal.map((n) => (
             <NavLink key={n.to} to={n.to}>
@@ -150,7 +151,7 @@ function Shell() {
             {user.role === "ADMIN" && <NavLink to="/quan-tri">Quản trị</NavLink>}
             <NavLink to="/cai-dat">
               <Settings size={19} />
-              Cài đặt & kết nối
+              Cài đặt
             </NavLink>
             <button
               onClick={() => {
@@ -189,9 +190,7 @@ function Shell() {
               <Search size={17} />
               <span>Tìm món ăn…</span>
             </Link>
-            <span className={`mode-dot ${API_MODE}`}>
-              {API_MODE === "demo" ? "Bản demo" : "Kết nối API"}
-            </span>
+            {API_MODE === "demo" && <span className="mode-dot demo">Dữ liệu mẫu</span>}
             <Link className="user-menu" to="/ho-so" aria-label="Hồ sơ cá nhân">
               <span className="avatar">
                 {(userData.profile.name || user.name)
@@ -223,7 +222,7 @@ function Shell() {
         </main>
         {!isChat && (
           <footer className="footer">
-            <span>NutriGuide · Đồng hành cùng bữa ăn Việt</span>
+            <span>NutriGuide</span>
             <span>Thông tin tham khảo, không thay thế tư vấn chuyên môn.</span>
           </footer>
         )}

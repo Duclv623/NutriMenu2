@@ -71,7 +71,6 @@ export function ProfilePage() {
   return (
     <div className="stack-lg">
       <PageTitle
-        eyebrow="HIỂU BẠN HƠN MỖI NGÀY"
         title="Hồ sơ dinh dưỡng"
         description="Thông tin của bạn là điểm bắt đầu cho một thực đơn phù hợp."
         actions={<Badge tone="neutral">Phiên bản {w.profile.version}</Badge>}

@@ -40,7 +40,6 @@ export function ProgressPage() {
   return (
     <div className="stack-lg">
       <PageTitle
-        eyebrow="GHI NHẬN TỪNG THAY ĐỔI"
         title="Theo dõi sức khỏe"
         description="Lưu các chỉ số bạn tự ghi nhận, để hiểu hơn hành trình của mình."
         actions={

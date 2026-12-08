@@ -258,7 +258,7 @@ export function MealChangeModal({
             <Alert>
               {API_MODE === "demo"
                 ? "Đây là xem trước phép cộng dữ liệu mẫu; chưa xác nhận ràng buộc của thực đơn."
-                : "Backend sẽ giải lại và kiểm tra ràng buộc khi áp dụng. Nếu không hợp lệ, thực đơn cũ được giữ nguyên."}
+                : "Khi bạn đổi món, hệ thống sẽ kiểm tra lại khẩu phần và mục tiêu dinh dưỡng trước khi lưu."}
             </Alert>
           </>
         )}

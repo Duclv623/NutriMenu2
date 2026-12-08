@@ -1,4 +1,5 @@
 import { API_MODE } from "../../../lib/config";
+import { ApiError } from "../../../lib/api";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
@@ -38,9 +39,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     setError("");
     setBusy(true);
     const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") || "").trim();
+    setNotice("");
     try {
       const name = String(form.get("name") || "").trim(),
-        email = String(form.get("email") || "").trim(),
         password = String(form.get("password") || "");
       if (register && (!name || !accepted))
         throw new Error("Vui lòng nhập họ tên và xác nhận thông tin đăng ký.");
@@ -52,7 +54,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         login(await authenticate(name, email, password, register));
       }
     } catch (e) {
-      setError((e as Error).message);
+      if (!register && e instanceof ApiError && e.status === 403 && e.message.includes("xác thực email")) {
+        setVerificationEmail(email);
+      } else {
+        setError((e as Error).message);
+      }
     } finally {
       setBusy(false);
     }
@@ -65,25 +71,24 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             <Leaf size={24} />
           </span>
           <span>
-            NutriGuide<small>ĂN LÀNH · SỐNG KHỎE</small>
+            NutriGuide
           </span>
         </Link>
         <div className="auth-form">
-          <div className="eyebrow">BỮA ĂN VIỆT, DÀNH CHO BẠN</div>
           <h1>
             {recovering
-              ? "Đặt lại mật khẩu."
+              ? "Đặt lại mật khẩu"
               : verificationEmail !== null
-                ? "Xác thực email của bạn."
+                ? "Xác thực email"
                 : register
-                  ? "Bắt đầu hành trình của bạn."
-                  : "Chào bạn, mừng trở lại."}
+                  ? "Tạo tài khoản"
+                  : "Đăng nhập"}
           </h1>
-          <p>
+          {!recovering && verificationEmail === null && <p>
             {register
               ? "Tạo tài khoản để lưu hồ sơ và khám phá thực đơn mỗi ngày."
-              : "Một bữa ăn tốt là khởi đầu cho một ngày khỏe hơn."}
-          </p>
+              : "Truy cập hồ sơ và thực đơn cá nhân của bạn."}
+          </p>}
           {notice && <p role="status">{notice}</p>}
           {recovering ? (
             <PasswordRecoveryForm
@@ -112,19 +117,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
           ) : (
             <>
               {error && <Alert error>{error}</Alert>}
-              {!register && API_MODE === "api" && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setError("");
-                    setNotice("");
-                    setRecovering(true);
-                  }}
-                >
-                  Quên mật khẩu?
-                </Button>
-              )}
               <form onSubmit={submit} className="stack">
                 {register && (
                   <label>
@@ -151,11 +143,24 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                     />
                   </div>
                 </label>
-                <label>
-                  Mật khẩu
+                <div className="auth-password-field">
+                  <div className="auth-password-heading">
+                    <label htmlFor="account-password">Mật khẩu</label>
+                    {!register && API_MODE === "api" && (
+                      <button type="button" className="password-recovery-link" disabled={busy}
+                        onClick={() => {
+                          setError("");
+                          setNotice("");
+                          setRecovering(true);
+                        }}>
+                        Quên mật khẩu?
+                      </button>
+                    )}
+                  </div>
                   <div className="input-icon">
                     <LockKeyhole size={17} />
                     <input
+                      id="account-password"
                       name="password"
                       type={visible ? "text" : "password"}
                       required
@@ -164,7 +169,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                       autoComplete={
                         register ? "new-password" : "current-password"
                       }
-                      placeholder="Ít nhất 8 ký tự"
+                      placeholder={register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
                     />
                     <IconButton
                       label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
@@ -174,7 +179,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                       {visible ? <EyeOff size={17} /> : <Eye size={17} />}
                     </IconButton>
                   </div>
-                </label>
+                </div>
                 {register && (
                   <label className="native-checkbox">
                     <input
@@ -202,19 +207,6 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   {register ? "Đăng nhập" : "Đăng ký ngay"}
                 </Link>
               </p>
-              {API_MODE === "api" && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    setError("");
-                    setNotice("");
-                    setVerificationEmail("");
-                  }}
-                >
-                  Xác thực email / Gửi lại mã
-                </Button>
-              )}
             </>
           )}
           {API_MODE === "demo" && (
@@ -227,17 +219,17 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                 className="full"
                 onClick={() => login(demoUser)}
               >
-                Trải nghiệm bản demo <ArrowRight size={16} />
+                Dùng thử với dữ liệu mẫu <ArrowRight size={16} />
               </Button>
               <p className="fineprint">
-                Tài khoản demo chỉ lưu trên trình duyệt này. Không dùng mật khẩu
+                Tài khoản dùng thử chỉ lưu trên trình duyệt này. Không dùng mật khẩu
                 hoặc hồ sơ sức khỏe thật.
               </p>
             </>
           )}
         </div>
         <small className="auth-copyright">
-          © 2026 NutriGuide. Đồ án tốt nghiệp.
+          © {new Date().getFullYear()} NutriGuide
         </small>
       </div>
       <div className="auth-story">

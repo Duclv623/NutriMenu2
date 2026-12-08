@@ -150,6 +150,6 @@ export function demoReply(
     message_id: uid(),
     citations: [],
     warnings: [],
-    answer: `Bạn vừa hỏi: “${message}”.\n\nĐây là bản xem trước giao diện hội thoại. Để nhận câu trả lời có dẫn nguồn từ kho tài liệu của nhóm, hãy kết nối dịch vụ chatbot trong phần Cài đặt. Bạn có thể tiếp tục thử nhập câu hỏi, tạo hội thoại và xóa lịch sử tại đây.`,
+    answer: `Bạn vừa hỏi: “${message}”.\n\nBạn đang dùng hội thoại mẫu. Trợ lý trực tuyến chưa được bật nên chưa thể trả lời câu hỏi này.`,
   };
 }

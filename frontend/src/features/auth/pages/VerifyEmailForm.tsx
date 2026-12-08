@@ -20,7 +20,7 @@ export function VerifyEmailForm({
   const [error, setError] = useState("");
   const [message, setMessage] = useState(
     initialEmail
-      ? "Mã xác thực đã được gửi đến email của bạn. Mã có hiệu lực 2 phút."
+      ? "Nhập mã trong email đăng ký. Nếu mã đã hết hạn, hãy chọn “Gửi lại mã”."
       : "Nhập email đã đăng ký để yêu cầu mã xác thực.",
   );
 

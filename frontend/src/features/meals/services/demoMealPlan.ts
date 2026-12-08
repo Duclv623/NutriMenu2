@@ -72,7 +72,7 @@ export function generateDemo(input: GenerateInput, state: UserData): Plan {
     target: input.target,
     createdAt: new Date().toISOString(),
     notes: [
-      "Mẫu được chọn theo bộ lọc giao diện; chưa tối ưu theo năng lượng hoặc chạy CP-SAT.",
+      "Các món mẫu được chọn theo bộ lọc. Khẩu phần chưa được tính theo mục tiêu năng lượng.",
     ],
   };
 }

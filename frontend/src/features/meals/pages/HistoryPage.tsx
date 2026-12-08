@@ -60,7 +60,6 @@ export function HistoryPage() {
   return (
     <div className="stack-lg">
       <PageTitle
-        eyebrow="NHÌN LẠI NHỮNG BỮA ĂN"
         title="Lịch sử thực đơn"
         description="Mỗi kế hoạch đều được lưu cùng ngày và phiên bản hồ sơ."
       />
@@ -81,8 +80,8 @@ export function HistoryPage() {
           onChange={(e) => setFilter(e.target.value)}
         >
           <option value="all">Tất cả thực đơn</option>
-          <option value="demo">Thực đơn demo</option>
-          <option value="api">Thực đơn từ API</option>
+          <option value="demo">Thực đơn mẫu</option>
+          <option value="api">Thực đơn cá nhân</option>
         </select>
       </div>
       {plans.length ? (
@@ -138,7 +137,7 @@ export function HistoryPage() {
                   </TableCell>
                   <TableCell label="Trạng thái">
                     <Badge tone={p.dataMode === "demo" ? "amber" : "green"}>
-                      {p.dataMode === "demo" ? "Mẫu giao diện" : p.solverStatus}
+                      {p.dataMode === "demo" ? "Thực đơn mẫu" : p.solverStatus}
                     </Badge>
                   </TableCell>
                   <TableCell label="Hồ sơ">

@@ -4937,3 +4937,64 @@ td > div > a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Account navigation */
+.sidebar {
+  background: #183f33;
+  border-color: #183f33;
+}
+.sidebar .brand, .sidebar .mobile-close {
+  color: #fff;
+}
+.sidebar .brand-icon {
+  background: #d4ead9;
+  color: #184332;
+}
+.sidebar .nav-label {
+  color: #b1cabe;
+  letter-spacing: .02em;
+  font-weight: 600;
+}
+.sidebar nav a, .sidebar nav > button {
+  color: #e1ece5;
+}
+.sidebar nav a:hover, .sidebar nav > button:hover {
+  color: #fff;
+  background: #285342;
+}
+.sidebar nav a.active, .sidebar nav a.active > svg {
+  color: #153e2e;
+}
+.sidebar nav a.active {
+  background: #d9ecdd;
+}
+.sidebar-bottom nav {
+  border-color: #416453;
+}
+.sidebar :focus-visible {
+  outline-color: #f8d486;
+}
+.settings-account {
+  width: min(100%, 52rem);
+}
+
+.auth-password-field {
+  display: grid;
+  gap: var(--space-2);
+}
+.auth-password-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.password-recovery-link {
+  border: 0;
+  padding: .25rem 0;
+  background: transparent;
+  color: var(--brand-dark);
+  font-size: var(--text-caption);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

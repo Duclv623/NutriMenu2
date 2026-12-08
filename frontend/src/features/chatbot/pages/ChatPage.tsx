@@ -489,7 +489,7 @@ export function ChatPage() {
               Cách thử
             </Button>
             <Badge tone={RAG_ENABLED ? "green" : "amber"}>
-              {RAG_ENABLED ? "Chatbot RAG" : "Xem trước hội thoại"}
+              {RAG_ENABLED ? "Tra cứu tài liệu" : "Hội thoại mẫu"}
             </Badge>
           </div>
         }

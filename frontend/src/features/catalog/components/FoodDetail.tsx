@@ -366,8 +366,7 @@ function FoodDetailContent({
       )}</>}
       {API_MODE === "demo" && (
         <p className="fineprint">
-          Công thức và dinh dưỡng minh họa để thử giao diện; cần thay bằng dữ
-          liệu chuẩn hóa của Food Service trước khi sử dụng thực tế.
+          Công thức và giá trị dinh dưỡng của món mẫu chỉ dùng để tham khảo.
         </p>
       )}
     </>

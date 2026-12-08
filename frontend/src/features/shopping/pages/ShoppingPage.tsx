@@ -90,8 +90,7 @@ export function ShoppingPage() {
   return (
     <div className="stack-lg">
       <PageTitle
-        eyebrow="CHUẨN BỊ CHO BỮA ĂN"
-        title="Đi chợ, nhẹ nhàng hơn."
+        title="Danh sách mua sắm"
         description="Nguyên liệu được gom từ những món trong thực đơn bạn chọn."
         actions={
           <Button
