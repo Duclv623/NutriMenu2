@@ -52,6 +52,7 @@ public class RecoveryJwtService {
         } catch (JwtException invalid) {
             // Use the same response for invalid signatures, expiry and wrong purpose.
         }
-        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired recovery token");
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Yêu cầu đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu mã mới.");
     }
 }

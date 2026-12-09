@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Database, FlaskConical, UtensilsCrossed } from "lucide-react";
+import { Carrot, ChevronRight, ListChecks, Search, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import { ActionForm } from "../../../components/common/ServiceAction";
 import { Alert, Button, Loading, PageTitle } from "../../../components/common/ui";
@@ -13,10 +13,10 @@ import {
 import { useApp } from "../../../store/UserDataProvider";
 
 const groups = [
-  { id: "ingredients", title: "Nguyên liệu", icon: Database },
-  { id: "dishes", title: "Danh mục món", icon: UtensilsCrossed },
-  { id: "solver", title: "Bộ tối ưu", icon: FlaskConical },
-  { id: "diagnostics", title: "Kiểm tra dữ liệu", icon: FlaskConical },
+  { id: "ingredients", title: "Nguyên liệu", icon: Carrot },
+  { id: "dishes", title: "Danh mục món ăn", icon: UtensilsCrossed },
+  { id: "solver", title: "Cấu hình thực đơn", icon: SlidersHorizontal },
+  { id: "diagnostics", title: "Kiểm tra dữ liệu", icon: ListChecks },
 ] as const;
 
 function actionGroup(path: string) {
@@ -60,77 +60,58 @@ export function ServiceAdministration() {
   if (!role) return <Loading />;
   if (role !== "ADMIN")
     return <Alert error>Cần quyền quản trị để mở trang này.</Alert>;
-  const actions = operations.filter(
-    (action) =>
-      actionGroup(action.path) === group &&
-      action.label
-        .toLocaleLowerCase("vi")
-        .includes(search.trim().toLocaleLowerCase("vi")),
-  );
-  const action = actions.find((entry) => actionKey(entry) === selected);
+  const currentGroup = groups.find((item) => item.id === group)!;
+  const actions = operations.filter((entry) => actionGroup(entry.path) === group);
+  const normalize = (value: string) => value.toLocaleLowerCase("vi")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+  const matches = actions.filter((entry) => normalize(entry.label).includes(normalize(search)));
+  const action = actions.find((entry) => actionKey(entry) === selected)
+    ?? actions.find((entry) => entry.method === "GET") ?? actions[0];
+
   return (
-    <div className="stack-lg">
-      <PageTitle title="Quản trị món ăn và thực đơn" />
-      <div className="workflow-tabs" aria-label="Nhóm quản trị">
+    <div className="stack-lg admin-page">
+      <PageTitle title="Quản trị dinh dưỡng" />
+      <nav className="admin-sections" aria-label="Phân hệ quản trị">
         {groups.map(({ id, title, icon: Icon }) => (
-          <Button
-            key={id}
-            variant={group === id ? "primary" : "secondary"}
-            aria-pressed={group === id}
+          <button type="button" key={id} aria-pressed={id === group}
             onClick={() => {
+              if (group === id) return;
               setGroup(id);
               setSelected("");
               setSearch("");
-            }}
-          >
-            <Icon size={17} />
+            }}>
+            <Icon size={20} aria-hidden="true" />
             {title}
-          </Button>
+          </button>
         ))}
-      </div>
+      </nav>
       <div className="workflow-admin">
-        <section
-          className="panel workflow-panel stack"
-          aria-label="Thao tác quản trị"
-        >
-          <label>
-            Tìm thao tác
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
+        <section className="panel admin-tools" aria-label="Thao tác quản trị">
+          <h2>{currentGroup.title}</h2>
+          <label className="admin-search">
+            <Search size={17} aria-hidden="true" />
+            <input type="search" aria-label="Tìm thao tác trong nhóm" placeholder="Tìm thao tác…"
+              value={search} onChange={(event) => setSearch(event.target.value)} />
           </label>
-          <div className="workflow-tool-list">
-            {actions.map((entry) => (
-              <button
-                type="button"
-                key={actionKey(entry)}
-                className="workflow-tool"
-                aria-pressed={action === entry}
-                onClick={() => setSelected(actionKey(entry))}
-              >
+          <div className="admin-tool-list">
+            {matches.map((entry) => (
+              <button type="button" key={actionKey(entry)} aria-pressed={entry === action}
+                onClick={() => setSelected(actionKey(entry))}>
                 {entry.label}
+                <ChevronRight size={16} aria-hidden="true" />
               </button>
             ))}
-            {!actions.length && <p>Không tìm thấy thao tác phù hợp.</p>}
+            {!matches.length && <div role="status">
+              <p>Không tìm thấy thao tác phù hợp.</p>
+              <Button variant="secondary" onClick={() => setSearch("")}>Xóa bộ lọc</Button>
+            </div>}
           </div>
         </section>
-        <section className="panel workflow-panel stack">
-          {action ? (
-            <>
-              <h2>{action.label}</h2>
-              <ActionForm
-                action={action}
-                key={actionKey(action)}
-                submitLabel={
-                  action.method === "GET" ? "Tải dữ liệu" : undefined
-                }
-              />
-            </>
-          ) : (
-            <p>Chọn thao tác để xem và cập nhật dữ liệu.</p>
-          )}
-        </section>
+        {action && <section className="panel workflow-panel stack admin-editor" aria-labelledby="admin-action-title">
+          <h2 id="admin-action-title">{action.label}</h2>
+          <ActionForm key={actionKey(action)} action={action}
+            submitLabel={action.method === "GET" ? "Xem dữ liệu" : undefined} />
+        </section>}
       </div>
     </div>
   );

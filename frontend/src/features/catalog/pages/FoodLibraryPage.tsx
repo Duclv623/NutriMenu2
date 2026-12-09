@@ -13,7 +13,6 @@ import {
   Empty,
   FoodMark,
   IconButton,
-  Nutrition,
   PageTitle,
 } from "../../../components/common/ui";
 import { FoodDetail } from "../components/FoodDetail";
@@ -264,12 +263,12 @@ export function FoodLibraryPage({
                         {food.minutes} phút
                       </span>
                     )}
-                    <span>{number(food.grams)} g / phần</span>
+                    {food.grams != null && <span>{number(food.grams)} g / phần</span>}
                     {w.disliked?.includes(food.id) && (
                       <Badge tone="neutral">Không thích</Badge>
                     )}
                   </div>
-                  <Nutrition value={food.nutrition} summary />
+                  <CatalogMetrics food={food} />
                 </div>
               </article>
             ))}
@@ -342,5 +341,26 @@ export function FoodLibraryPage({
         />
       )}
     </div>
+  );
+}
+
+function CatalogMetrics({ food }: { food: Food }) {
+  const values = [
+    { label: "Năng lượng", amount: food.nutrition.energyKcal, unit: "kcal" },
+    { label: food.browseStudyReference ? "Carb phần thử" : "Carb", amount: food.nutrition.netCarbG, unit: "g" },
+    { label: "Chất đạm", amount: food.nutrition.proteinG, unit: "g" },
+    { label: "GI", amount: food.estimatedGi, unit: "" },
+  ].filter(({ amount }) => amount != null && Number.isFinite(amount));
+
+  if (!values.length) return null;
+  return (
+    <dl className="catalog-metrics">
+      {values.map(({ label, amount, unit }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{number(amount!, 1)} {unit}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

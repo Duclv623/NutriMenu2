@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { CircleCheck } from "lucide-react";
 import { Alert, Button } from "../../../components/common/ui";
 import { json, request } from "../../../lib/api";
 
@@ -31,7 +32,12 @@ export function ChangePasswordForm() {
       <label>Mật khẩu mới<input name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={64} required /></label>
       <label>Xác nhận mật khẩu mới<input name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={64} required /></label>
       {error && <Alert error>{error}</Alert>}
-      {success && <p role="status">Đã đổi mật khẩu thành công.</p>}
+      {success && (
+        <div className="password-success" role="status">
+          <CircleCheck size={18} aria-hidden="true" />
+          <span>Đã đổi mật khẩu thành công.</span>
+        </div>
+      )}
       <Button type="submit" busy={busy}>Lưu mật khẩu mới</Button>
     </form>
   </section>;

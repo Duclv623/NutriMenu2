@@ -36,7 +36,8 @@ public class PasswordRecoveryService {
     @Transactional
     public String start(String email) {
         JavaMailSender sender = senders.getIfAvailable();
-        if (sender == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Email service unavailable");
+        if (sender == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "Hiện chưa thể gửi email. Vui lòng thử lại sau.");
         String challenge = recoveryJwt.issue(RecoveryJwtService.Purpose.VERIFY_OTP);
         Instant now = Instant.now();
         users.findLockedByEmail(email.strip().toLowerCase(Locale.ROOT)).filter(User::isEnabled)
@@ -110,7 +111,8 @@ public class PasswordRecoveryService {
     }
 
     private ResponseStatusException invalid() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid or expired verification");
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Mã xác thực không đúng hoặc đã hết hiệu lực. Bạn có thể yêu cầu mã mới.");
     }
 
     private String digest(String token) {

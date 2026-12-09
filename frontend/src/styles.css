@@ -21,6 +21,7 @@
   --border-subtle: #e0e7de;
   --border-control: #78877a;
   --focus: #245940;
+  --field-focus: #525252;
   --accent-energy: #73561d;
   --surface-energy: #faf4e7;
   --accent-danger: #7e524e;
@@ -42,11 +43,11 @@
 
   /* Typography */
   --text-caption: 0.875rem;
-  --text-body: 1rem;
-  --text-emphasis: 1.125rem;
-  --text-subheading: 1.25rem;
-  --text-section: 1.5rem;
-  --text-title: 2.125rem;
+  --text-body: .9375rem;
+  --text-emphasis: 1rem;
+  --text-subheading: 1.125rem;
+  --text-section: 1.25rem;
+  --text-title: 1.75rem;
 
   /* Spacing and control sizing */
   --space-1: 0.25rem;
@@ -144,13 +145,19 @@ a:focus-visible {
   outline-offset: 3px;
   outline: 3px solid var(--focus);
 }
-input:focus,
+input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-color: var(--focus);
+  outline: none;
+  border-color: var(--field-focus);
   box-shadow: none;
+}
+@media (forced-colors: active) {
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    border-color: Highlight;
+  }
 }
 input,
 select,
@@ -639,7 +646,7 @@ code {
   align-items: center;
   padding: 0 var(--space-8);
   background: var(--surface-card);
-  min-height: 4.75rem;
+  min-height: 4rem;
   padding-block: var(--space-2);
 }
 .breadcrumb {
@@ -1480,7 +1487,7 @@ code {
 }
 /* Food library */
 .library-filters {
-  padding: var(--space-4);
+  padding: var(--space-3);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1506,9 +1513,19 @@ code {
   font-size: var(--text-body);
   outline-offset: 0;
 }
+.search-input:focus-within {
+  border-color: var(--field-focus);
+}
+.search-input input:focus {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .search-input:focus-within {
+    outline: 1px solid Highlight;
+  }
+}
 .library-filters > select {
   width: auto;
-  max-width: 220px;
   font-size: var(--text-body);
 }
 .library-subfilters {
@@ -2725,19 +2742,32 @@ td a {
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  border: 1px solid var(--border-control);
+  border: 1px solid #a3a3a3;
+  background: var(--surface-card);
   border-radius: var(--radius-md);
   padding: 0 var(--space-3);
   color: var(--text-secondary);
 }
 .input-icon:focus-within {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 2px var(--focus);
+  border-color: var(--field-focus);
 }
 .input-icon input {
   border: 0;
+  border-radius: 0;
   box-shadow: none;
   padding-left: 0;
+}
+.input-icon input:focus {
+  outline: none;
+}
+.input-icon input:-webkit-autofill {
+  box-shadow: inset 0 0 0 1000px var(--surface-card);
+  -webkit-text-fill-color: var(--text-primary);
+}
+@media (forced-colors: active) {
+  .input-icon:focus-within {
+    outline: 1px solid Highlight;
+  }
 }
 .input-icon .icon-button {
   width: 25px;
@@ -3017,7 +3047,7 @@ td {
 }
 @media (min-width: 1600px) {
   .content {
-    padding-top: var(--space-10);
+    padding-top: var(--space-6);
   }
   .overview-grid,
   .dashboard-lower {
@@ -4307,8 +4337,12 @@ td > div > a {
   align-items: center;
 }
 .chat-page .chat-composer > form:focus-within {
-  outline: 2px solid #d3e4cd;
-  border-color: var(--brand);
+  border-color: var(--field-focus);
+}
+@media (forced-colors: active) {
+  .chat-page .chat-composer > form:focus-within {
+    outline: 1px solid Highlight;
+  }
 }
 .chat-page .chat-composer textarea {
   padding: 8px 12px;
@@ -4923,7 +4957,33 @@ td > div > a {
 
 .library-filters:has(> select:nth-of-type(3)) {
   display: grid;
-  grid-template-columns: minmax(12rem, 1.5fr) repeat(3, minmax(8rem, 1fr));
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+}
+.library-filters:has(> select:nth-of-type(3)) > * {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  .library-filters:has(> select:nth-of-type(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) and (pointer: fine) {
+  .app-shell .button,
+  .library-filters select,
+  .library-filters .search-input input {
+    min-block-size: 2.5rem;
+    padding-block: .4375rem;
+    font-size: .875rem;
+  }
+  .library-subfilters .chip {
+    min-block-size: 2rem;
+    padding: .25rem .625rem;
+  }
+  .sidebar nav a, .sidebar nav > button {
+    padding-block: .5rem;
+    font-size: .875rem;
+  }
 }
 
 .food-detail-title > .actions {
@@ -4997,4 +5057,126 @@ td > div > a {
   font-size: var(--text-caption);
   text-decoration: underline;
   text-underline-offset: .2em;
+}
+
+.food-grid .food-card {
+  display: flex;
+  flex-direction: column;
+}
+.food-card .food-card-top {
+  background: transparent;
+  border-bottom: 0;
+  padding: .875rem 1.125rem 0;
+  min-height: auto;
+}
+.food-card .food-card-top > span {
+  font-weight: 550;
+  color: var(--brand-dark);
+}
+.food-card .food-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: .65rem 1.125rem 1rem;
+}
+.food-card-content h2 {
+  margin: 0;
+}
+.food-card-content .food-name {
+  min-block-size: auto;
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.food-card-content .food-name:hover,
+.food-card-content .food-name:focus-visible {
+  text-decoration: underline;
+}
+.food-card-meta:empty {
+  display: none;
+}
+.catalog-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin: auto 0 0;
+  padding: .75rem 0 0;
+}
+.catalog-metrics > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+  font-size: .875rem;
+}
+.catalog-metrics dt {
+  color: var(--text-secondary);
+}
+.catalog-metrics dd {
+  margin: 0;
+  font-weight: 650;
+  color: var(--brand-dark);
+}
+
+.admin-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .6rem;
+}
+.admin-sections button, .admin-tool-list button {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  text-align: left;
+  color: var(--text-primary);
+  min-height: var(--target);
+  line-height: 1.4;
+}
+.admin-sections button {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  padding: 1rem;
+  font-weight: 600;
+}
+.admin-sections button[aria-pressed="true"] {
+  color: white;
+  background: var(--brand-dark);
+}
+.admin-tools {
+  padding: 1rem;
+  min-width: 0;
+}
+.admin-tools h2 { font-size: var(--text-emphasis); margin: 0 0 .75rem; }
+.admin-search { position: relative; display: block; }
+.admin-search svg { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+.admin-search input { padding-left: 2.25rem; }
+.admin-tool-list { display: grid; gap: .2rem; margin-top: .8rem; }
+.admin-tool-list > button {
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: .6rem .7rem;
+}
+.admin-tool-list > button:hover, .admin-tool-list > button[aria-pressed="true"] {
+  background: var(--surface-soft);
+  color: var(--brand-dark);
+}
+.admin-tool-list > button[aria-pressed="true"] { font-weight: 650; }
+.admin-editor { min-width: 0; }
+.admin-editor > h2 { padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); }
+@media (max-width: 760px) {
+  .admin-page .workflow-admin { grid-template-columns: minmax(0, 1fr); }
+  .admin-tool-list { max-height: 14rem; overflow-y: auto; }
+}
+.password-success {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .7rem 1rem;
+  border-radius: var(--radius-md);
+  background: #eaf6ed;
+  color: #225c37;
+  font-weight: 500;
 }
