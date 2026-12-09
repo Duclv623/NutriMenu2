@@ -22,6 +22,7 @@ import {
 } from "../components/CatalogTools";
 import { ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
 import { MEALS } from "../../../data/seed";
+const PAGE_SIZE = 12;
 export function FoodLibraryPage({
   favoritesOnly = false,
 }: {
@@ -81,7 +82,7 @@ export function FoodLibraryPage({
     preference,
   ]);
   useEffect(() => {
-    setPage((p) => Math.max(1, Math.min(p, Math.ceil(foods.length / 9))));
+    setPage((p) => Math.max(1, Math.min(p, Math.ceil(foods.length / PAGE_SIZE))));
   }, [foods.length, favoritesOnly]);
   const filter = (fn: () => void) => {
     fn();
@@ -212,7 +213,7 @@ export function FoodLibraryPage({
       {foods.length ? (
         <>
           <div className="food-grid">
-            {foods.slice((page - 1) * 9, page * 9).map((food) => (
+            {foods.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((food) => (
               <article className="food-card panel" key={food.id}>
                 <div className="food-card-top">
                   <FoodMark food={food} />
@@ -278,10 +279,10 @@ export function FoodLibraryPage({
               Trang trước
             </button>
             <span>
-              Trang {page} / {Math.ceil(foods.length / 9)}
+              Trang {page} / {Math.ceil(foods.length / PAGE_SIZE)}
             </span>
             <button
-              disabled={page >= Math.ceil(foods.length / 9)}
+              disabled={page >= Math.ceil(foods.length / PAGE_SIZE)}
               onClick={() => setPage(page + 1)}
             >
               Trang sau
