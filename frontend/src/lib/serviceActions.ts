@@ -293,7 +293,7 @@ const weights = [
   num("weightFiberBonus", "Trọng số chất xơ", 15),
   num("weightPreferenceBonus", "Trọng số sở thích", 12),
   num("maxTimeSeconds", "Thời gian giải tối đa (giây)", 1.5, 0.1, 5, 0.1),
-  num("numSearchWorkers", "Số luồng solver", 2, 1, 8),
+  num("numSearchWorkers", "Số luồng tính toán", 2, 1, 8),
 ];
 const prefixFields = (prefix: string, fields: Field[]) =>
   fields.map((field) => ({ ...field, name: prefix + "." + field.name }));
@@ -367,7 +367,7 @@ export const serviceActions: Action[] = [
   catalog(
     "POST",
     "internal/dishes/candidates",
-    "Xem ứng viên đã lọc cho solver",
+    "Xem món phù hợp với điều kiện lọc",
     [
       ...coverage,
       multi("requiredMealSlots", "Bữa cần kiểm tra", slots),
@@ -378,7 +378,7 @@ export const serviceActions: Action[] = [
   catalog(
     "GET",
     "internal/dishes/{id}/solver-dto",
-    "Xem thông số solver của một món",
+    "Xem thông số tối ưu của món",
     [dish(), bool("?activeOnly", "Chỉ lấy món đang hoạt động", true)],
   ),
   catalog("POST", "internal/dishes/batch", "Xem nhiều món theo ID", [
@@ -471,7 +471,7 @@ export const serviceActions: Action[] = [
   catalog(
     "POST",
     "admin/diagnostics/solver-coverage",
-    "Kiểm tra độ phủ danh mục cho solver",
+    "Kiểm tra số món đáp ứng điều kiện",
     coverage,
   ),
 
@@ -592,8 +592,8 @@ export const serviceActions: Action[] = [
     num("reqSoup", "Số món canh", 1),
     num("reqSnack", "Số món phụ", 0),
   ]),
-  settings("GET", "audit-logs", "Xem nhật ký solver", page),
-  settings("GET", "metrics/summary", "Xem số liệu vận hành solver"),
+  settings("GET", "audit-logs", "Xem nhật ký tối ưu", page),
+  settings("GET", "metrics/summary", "Xem số liệu vận hành"),
   settings("POST", "curated-plans", "Tạo thực đơn dự phòng", [
     str("titleVi", "Tên thực đơn", true),
     num("targetCalorieLevel", "Mức năng lượng (kcal)", 1600, 1),
@@ -607,8 +607,8 @@ export const serviceActions: Action[] = [
     },
   ]),
   settings("GET", "curated-plans", "Xem thực đơn dự phòng"),
-  settings("POST", "dry-run", "Chạy thử solver", daily),
-  settings("POST", "benchmark-profiles", "So sánh hai cấu hình solver", [
+  settings("POST", "dry-run", "Chạy thử tối ưu thực đơn", daily),
+  settings("POST", "benchmark-profiles", "So sánh hai cấu hình tối ưu", [
     num("profileIdA", "ID cấu hình thứ nhất", undefined, 1),
     num("profileIdB", "ID cấu hình thứ hai", undefined, 1),
     ...prefixFields("sampleRequest", daily),

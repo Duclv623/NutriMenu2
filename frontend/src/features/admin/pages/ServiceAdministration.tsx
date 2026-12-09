@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Carrot, ChevronRight, ListChecks, Search, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
 import { Navigate } from "react-router-dom";
-import { ActionForm } from "../../../components/common/ServiceAction";
+import { ActionForm, asObject, ResultValue } from "../../../components/common/ServiceAction";
 import { Alert, Button, Loading, PageTitle } from "../../../components/common/ui";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -20,7 +20,8 @@ const groups = [
 ] as const;
 
 function actionGroup(path: string) {
-  if (path.startsWith("internal/") || path.includes("/diagnostics/"))
+  if (path.startsWith("internal/") || path.includes("/diagnostics/") ||
+      /\/(audit-logs|metrics\/summary|dry-run|benchmark-profiles)$/.test(path))
     return "diagnostics";
   if (path.startsWith("admin/optimizer/")) return "solver";
   return path.startsWith("admin/dishes") ? "dishes" : "ingredients";
@@ -32,6 +33,28 @@ const operations = serviceActions.filter(
     action.path.startsWith("internal/dishes/") ||
     action.path === "internal/optimizer/capabilities",
 );
+
+function IngredientResults({ value }: { value: unknown }) {
+  if (!asObject(value) || !Array.isArray(value.content)) return <ResultValue value={value} />;
+  const rows = value.content.filter(asObject);
+  if (!rows.length) return <p>Không có nguyên liệu phù hợp với bộ lọc.</p>;
+  return (
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Kết quả tìm nguyên liệu">
+      <table>
+        <caption>Danh sách nguyên liệu</caption>
+        <thead><tr><th>Nguyên liệu</th><th>Mã nguyên liệu</th><th>Năng lượng (kcal/100 g)</th><th>Chi tiết</th></tr></thead>
+        <tbody>{rows.map((row) => (
+          <tr key={String(row.id)}>
+            <th scope="row">{String(row.nameVi ?? "—")}</th>
+            <td>{String(row.vfcCode ?? "—")}</td>
+            <td>{String(row.caloriesPer100g ?? "—")}</td>
+            <td><details><summary>Xem</summary><ResultValue value={row} /></details></td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
 
 export function ServiceAdministration() {
   const { user } = useApp();
@@ -66,7 +89,9 @@ export function ServiceAdministration() {
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
   const matches = actions.filter((entry) => normalize(entry.label).includes(normalize(search)));
   const action = actions.find((entry) => actionKey(entry) === selected)
-    ?? actions.find((entry) => entry.method === "GET") ?? actions[0];
+    ?? actions.find((entry) => entry.method === "GET")
+    ?? actions.find((entry) => entry.path === "admin/dishes" && entry.method === "POST")
+    ?? actions[0];
 
   return (
     <div className="stack-lg admin-page">
@@ -88,6 +113,10 @@ export function ServiceAdministration() {
       <div className="workflow-admin">
         <section className="panel admin-tools" aria-label="Thao tác quản trị">
           <h2>{currentGroup.title}</h2>
+          <select className="admin-action-picker" aria-label="Chọn thao tác quản trị"
+            value={action ? actionKey(action) : ""} onChange={(event) => setSelected(event.target.value)}>
+            {actions.map((entry) => <option key={actionKey(entry)} value={actionKey(entry)}>{entry.label}</option>)}
+          </select>
           <label className="admin-search">
             <Search size={17} aria-hidden="true" />
             <input type="search" aria-label="Tìm thao tác trong nhóm" placeholder="Tìm thao tác…"
@@ -95,7 +124,7 @@ export function ServiceAdministration() {
           </label>
           <div className="admin-tool-list">
             {matches.map((entry) => (
-              <button type="button" key={actionKey(entry)} aria-pressed={entry === action}
+              <button type="button" key={actionKey(entry)} className={entry.method === "DELETE" ? "admin-delete" : undefined} aria-pressed={entry === action}
                 onClick={() => setSelected(actionKey(entry))}>
                 {entry.label}
                 <ChevronRight size={16} aria-hidden="true" />
@@ -110,7 +139,10 @@ export function ServiceAdministration() {
         {action && <section className="panel workflow-panel stack admin-editor" aria-labelledby="admin-action-title">
           <h2 id="admin-action-title">{action.label}</h2>
           <ActionForm key={actionKey(action)} action={action}
-            submitLabel={action.method === "GET" ? "Xem dữ liệu" : undefined} />
+            advanced={action.method === "GET" ? ["?page", "?size"] : []}
+            renderResult={action.method === "GET" && action.path === "admin/ingredients"
+              ? (value) => <IngredientResults value={value} /> : undefined}
+            submitLabel={action.label} />
         </section>}
       </div>
     </div>

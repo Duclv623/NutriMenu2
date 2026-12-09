@@ -5180,3 +5180,12 @@ td > div > a {
   color: #225c37;
   font-weight: 500;
 }
+
+.admin-action-picker { display: none; }
+.admin-tool-list > .admin-delete { color: var(--accent-danger); }
+.admin-editor .table-wrap th[scope="row"] { text-align: left; }
+.admin-editor .table-wrap summary { cursor: pointer; }
+@media (max-width: 760px) {
+  .admin-action-picker { display: block; }
+  .admin-tools .admin-search, .admin-tools .admin-tool-list { display: none; }
+}
