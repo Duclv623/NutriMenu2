@@ -47,6 +47,12 @@ public class MealPlanToolsService {
 
     private void configure(String token, MealAccount account, GenerateDailyMealRequest daily) {
         var profile = account.profile();
+        personal.requireGeneralReferenceProfile(profile, true);
+        if (daily.getMaxGiAllowed() == null || daily.getMaxDailyGl() == null || daily.getMaxDailySodiumMg() == null
+                || daily.getMaxDailyCholesterolMg() == null || daily.getMinDailyFiberG() == null)
+            throw new OptimizerBusinessException(BAD_REQUEST, "Cần điền đủ các giới hạn dinh dưỡng của mẫu thực đơn.");
+        daily.setGeneralReference(true);
+        daily.setCombinedType2(true);
         daily.setSourceProfileVersion(profile.version());
         var tags = personal.allergyTags(profile);
         if (daily.getPatientContraindications() != null) tags.addAll(daily.getPatientContraindications());
@@ -61,7 +67,9 @@ public class MealPlanToolsService {
         var account = account(token, version);
         configure(token, account, daily);
         requireAvailableDates(account.serviceUserId(), daily.getPlanDate(), 1);
-        return optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), daily);
+        var result = optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), daily);
+        personal.recheckProfile(token, version);
+        return result;
     }
 
     public List<MealPlanResponse> weekly(String token, long version, GenerateWeeklyMealRequest weekly) {
@@ -71,7 +79,9 @@ public class MealPlanToolsService {
         daily.setPlanDate(weekly.getStartDate());
         configure(token, account, daily);
         requireAvailableDates(account.serviceUserId(), weekly.getStartDate(), 7);
-        return optimizer.generateWeeklyMealPlans(account.serviceUserId(), weekly);
+        var result = optimizer.generateWeeklyMealPlans(account.serviceUserId(), weekly);
+        personal.recheckProfile(token, version);
+        return result;
     }
 
     public Map<String,Object> fromProfile(String token, long version, PatientProfileMealRequest input) {
@@ -93,7 +103,9 @@ public class MealPlanToolsService {
         var daily = calculator.toDailyMealRequest(input, targets);
         configure(token, account, daily);
         requireAvailableDates(account.serviceUserId(), daily.getPlanDate(), 1);
-        return Map.of("computedClinicalTargets", targets, "optimalMealPlan", optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), daily));
+        var result = optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), daily);
+        personal.recheckProfile(token, version);
+        return Map.of("computedClinicalTargets", targets, "optimalMealPlan", result);
     }
 
     public InfeasibilityDiagnosisResponse feasibility(String token, long version, GenerateDailyMealRequest daily) {

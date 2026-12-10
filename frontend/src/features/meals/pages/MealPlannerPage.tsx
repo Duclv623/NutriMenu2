@@ -76,6 +76,9 @@ export function MealPlannerPage() {
     setParams({ date: value });
   };
   const totals = plan ? sumNutrition(plan.items, w.foods) : null;
+  const teamRecipe = plan?.planningMode === "TEAM_TYPE2_REFERENCE";
+  const type2Reference = teamRecipe || plan?.planningMode === "TYPE2_REFERENCE" || plan?.planningMode === "COMBINED_TYPE2";
+  const usesSourcePortions = type2Reference || plan?.planningMode === "GENERAL_REFERENCE";
   const stale = plan && plan.profileVersion !== w.profile.version;
   const hasSkipped = !!plan?.skippedItems?.length;
   const rejected =
@@ -162,10 +165,10 @@ export function MealPlannerPage() {
       `Trạng thái: ${solverLabels[plan.solverStatus]}`,
       ...plan.items.map((i) => {
         const food = w.foods.find((f) => f.id === i.dishId);
-        const heading = `\n${MEALS[i.meal].name}: ${food?.name || i.name || "Món trong thực đơn"}\nKhẩu phần: ${number(i.servingMultiplier, 2)} phần`;
+        const heading = `\n${MEALS[i.meal].name}: ${food?.name || i.name || "Món trong thực đơn"}\nKhẩu phần: ${number(i.servingMultiplier, 2)} phần${usesSourcePortions ? " theo nguồn" : ""}`;
         return food
           ? heading +
-              ` · ${number(food.grams == null ? null : food.grams * i.servingMultiplier)} g\n` +
+              (food.grams == null ? "\n" : ` · ${number(food.grams * i.servingMultiplier)} g\n`) +
               food.ingredients
                 .map(
                   (ingredient) =>
@@ -174,7 +177,7 @@ export function MealPlannerPage() {
                 .join("\n")
           : heading;
       }),
-      `\nTổng: ${number(totals.energyKcal)} kcal; Carb ${number(totals.netCarbG, 1)} g; Đạm ${number(totals.proteinG, 1)} g; Béo ${number(totals.fatG, 1)} g; Xơ ${number(totals.fiberG, 1)} g; Natri ${number(totals.sodiumMg)} mg.`,
+      `\nTổng: ${number(totals.energyKcal)} kcal; ${teamRecipe ? "Carb khả dụng ước tính" : usesSourcePortions ? "Glucid theo nguồn" : "Carb"} ${number(totals.netCarbG, 1)} g; Đạm ${number(totals.proteinG, 1)} g; Béo ${number(totals.fatG, 1)} g; Xơ ${number(totals.fiberG, 1)} g; Natri ${number(totals.sodiumMg)} mg.`,
       ...plan.notes,
     ];
     downloadFile(`thuc-don-${date}.txt`, lines.join("\n"));
@@ -193,7 +196,7 @@ export function MealPlannerPage() {
               <Download size={16} />
               Xuất thực đơn
             </Button>
-            {API_MODE === "api" && (
+            {API_MODE === "api" && plan?.planningMode === "MEDICAL" && (
               <Button
                 variant="secondary"
                 onClick={() => setTool({ kind: "feasibility" })}
@@ -310,6 +313,12 @@ export function MealPlannerPage() {
                         <div>
                           <div>
                             <h3>{MEALS[meal].name}</h3>
+                            {type2Reference && plan.mainMealGlucidLimitG != null && (
+                              <span>
+                                {number(sumNutrition(items, w.foods).netCarbG, 2)} g glucid · Giới hạn{" "}
+                                {number(meal === "snack" ? plan.snackGlucidLimitG : plan.mainMealGlucidLimitG)} g
+                              </span>
+                            )}
                             {API_MODE === "demo" && (
                               <span>{MEALS[meal].time}</span>
                             )}
@@ -343,11 +352,12 @@ export function MealPlannerPage() {
                                   </strong>
                                 )}
                                 <p>
-                                  {number(item.servingMultiplier, 2)} khẩu phần
-                                  {food && (
+                                  {number(item.servingMultiplier, 2)}{" "}
+                                  {usesSourcePortions ? "phần theo nguồn" : "khẩu phần"}
+                                  {food && food.grams != null && (
                                     <>
                                       {" "}
-                                      · {number(food.grams == null ? null : food.grams * item.servingMultiplier)} g
+                                      · {number(food.grams * item.servingMultiplier)} g
                                     </>
                                   )}
                                   {food && food.minutes !== null && (
@@ -360,7 +370,7 @@ export function MealPlannerPage() {
                                 </p>
                                 <div className="mini-macros">
                                   <span>
-                                    Carb{" "}
+                                    {usesSourcePortions ? "Glucid" : "Carb"}{" "}
                                     <strong>
                                       {number(
                                         item.nutrition?.netCarbG ??
@@ -396,6 +406,14 @@ export function MealPlannerPage() {
                                     </strong>
                                   </span>
                                 </div>
+                                {type2Reference && food?.type2GiReference && (
+                                  <small className="fineprint">
+                                    GI tham chiếu {number(food.type2GiReference.gi, 1)}
+                                    {food.type2GiReference.screeningGl != null && (
+                                      <> · GL ước tính {number(food.type2GiReference.screeningGl * item.servingMultiplier, 2)}</>
+                                    )}
+                                  </small>
+                                )}
                               </div>
                             </div>
                             <div className="planned-actions">
@@ -449,38 +467,24 @@ export function MealPlannerPage() {
                               <details className="workflow-details planned-more">
                                 <summary>Tùy chọn món</summary>
                                 <div className="actions">
-                                  <Button
-                                    variant="secondary"
-                                    disabled={
-                                      !!busy ||
-                                      !!stale ||
-                                      item.locked ||
-                                      completed ||
-                                      hasSkipped ||
-                                      !food
-                                    }
-                                    onClick={() =>
-                                      setTool({ kind: "swap", item })
-                                    }
-                                  >
-                                    Tự tìm món thay thế
-                                  </Button>
-                                  <Button
-                                    variant="secondary"
-                                    disabled={
-                                      !!busy ||
-                                      !!stale ||
-                                      item.locked ||
-                                      completed ||
-                                      hasSkipped ||
-                                      !food
-                                    }
-                                    onClick={() =>
-                                      setTool({ kind: "replace", item })
-                                    }
-                                  >
-                                    Thay món trực tiếp
-                                  </Button>
+                                  {!usesSourcePortions && (
+                                    <>
+                                      <Button
+                                        variant="secondary"
+                                        disabled={!!busy || !!stale || item.locked || completed || hasSkipped || !food}
+                                        onClick={() => setTool({ kind: "swap", item })}
+                                      >
+                                        Tự tìm món thay thế
+                                      </Button>
+                                      <Button
+                                        variant="secondary"
+                                        disabled={!!busy || !!stale || item.locked || completed || hasSkipped || !food}
+                                        onClick={() => setTool({ kind: "replace", item })}
+                                      >
+                                        Thay món trực tiếp
+                                      </Button>
+                                    </>
+                                  )}
                                   <Button
                                     variant="ghost"
                                     disabled={
@@ -534,7 +538,8 @@ export function MealPlannerPage() {
               <section className="panel">
                 <span className="eyebrow">TỔNG DINH DƯỠNG</span>
                 <h2>Cả ngày của bạn</h2>
-                {totals && <Nutrition value={totals} compact />}
+                {totals && <Nutrition value={totals} compact
+                  carbLabel={teamRecipe ? "Carb khả dụng ước tính" : usesSourcePortions ? "Glucid theo nguồn" : undefined} />}
                 <div className="summary-target">
                   <span>Mục tiêu năng lượng</span>
                   <strong>{number(plan.target)} kcal</strong>
@@ -547,13 +552,15 @@ export function MealPlannerPage() {
                     >
                       Chi tiết dinh dưỡng
                     </Button>
-                    <Button
-                      variant="secondary"
-                      disabled={!!stale || !!busy}
-                      onClick={() => setTool({ kind: "rebalance" })}
-                    >
-                      Cân bằng các bữa còn lại
-                    </Button>
+                    {!usesSourcePortions && (
+                      <Button
+                        variant="secondary"
+                        disabled={!!stale || !!busy}
+                        onClick={() => setTool({ kind: "rebalance" })}
+                      >
+                        Cân bằng các bữa còn lại
+                      </Button>
+                    )}
                     <Button
                       variant="secondary"
                       onClick={() => setTool({ kind: "rate" })}

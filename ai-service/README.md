@@ -49,9 +49,9 @@ assets, manifests, original references and reproducible catalog inputs.
 Chroma stores corpus/vectors; PostgreSQL stores account-scoped conversation history.
 Do not delete database files or configured storage as part of source cleanup.
 
-scripts/, evals/ and contracts/ contain offline data collection/evaluation utilities,
-not request-time gateway code. requirements-data.txt is for offline data processing;
-requirements-dev.txt supplies lint tooling. Unit-test source has been removed.
+`scripts/` contains offline data collection and evaluation tools. The evaluation
+commands that read question sets require a dataset in `evals/`.
+`requirements-data.txt` is for offline data processing and `requirements-dev.txt` supplies lint tooling.
 
 Provider keys and indexed documents are needed for knowledge answers. Meal-context
 readback uses real Java data. Autonomous chat swaps require complete backend policy

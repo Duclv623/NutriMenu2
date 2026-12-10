@@ -28,8 +28,10 @@ class Store(ChromaCorpus):
         with Store(directory) as target:
             target.replace_index(chunks, metadata, vectors)
 
-    def save_message(self, owner, session, message, question, response):
-        return self.history_db.save_message(owner, session, message, question, response)
+    def save_message(self, owner, session, message, question, response, *, existing_only=False):
+        return self.history_db.save_message(
+            owner, session, message, question, response, existing_only=existing_only,
+        )
 
     def session_exists(self, owner, session):
         return self.history_db.session_exists(owner, session)

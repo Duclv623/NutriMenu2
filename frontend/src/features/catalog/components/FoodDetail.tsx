@@ -1,6 +1,7 @@
 import { Clock3, Heart, ThumbsDown } from "lucide-react";
 import { useState } from "react";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
+import { dishChoices, isListedFood, variantLabel } from "../utils/catalogSelection";
 import type { Food } from "../../../types";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
@@ -37,9 +38,11 @@ import {
 
 export function FoodDetail({
   food: original,
+  variants,
   onClose,
 }: {
   food: Food;
+  variants?: Food[];
   onClose: () => void;
 }) {
   const { userData } = useApp();
@@ -48,7 +51,15 @@ export function FoodDetail({
     userData.foods.find((entry) => entry.id === selectedId) ?? original;
   return (
     <Modal title="Chi tiết món ăn" onClose={onClose} wide>
-      {food.id !== original.id && (
+      {variants && variants.length > 1 && variants.some(entry => entry.id === food.id) && (
+        <label>
+          Phiên bản món ăn
+          <select value={food.id} onChange={event => setSelectedId(event.target.value)}>
+            {variants.map(entry => <option key={entry.id} value={entry.id}>{variantLabel(entry)}</option>)}
+          </select>
+        </label>
+      )}
+      {food.id !== original.id && !variants?.some(entry => entry.id === food.id) && (
         <Button variant="ghost" onClick={() => setSelectedId(null)}>
           Quay lại {original.name}
         </Button>
@@ -72,7 +83,8 @@ function FoodDetailContent({
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
   let sourceAnnotations: string[] = [];
-  const currentSource = isCurrentCatalogCode(food.recipeSource ?? "");
+  const currentSource = food.nutritionBasis === "NIN_SOURCE_PORTION" ||
+    isCurrentCatalogCode(food.recipeSource ?? "");
   let sourceGiStatus = "";
   let measuredGiSourceUrl: string | undefined;
   let pendingGiReference: { gi: number; url?: string } | undefined;
@@ -171,6 +183,7 @@ function FoodDetailContent({
         <div>
           <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
           <FoodSource food={food} />
+          {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
           <h2>{food.name}</h2>
           <p>
             <Clock3 size={15} />
@@ -207,7 +220,7 @@ function FoodDetailContent({
         </div>
       </div>
       <p>{food.description}</p>
-      {isSourceFood(food) && (
+      {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
         <div className="stack">
           {!food.browseStudyReference && <p className="fineprint">
             {sourceNutritionNote(food)}{" "}
@@ -216,9 +229,18 @@ function FoodDetailContent({
                 "SOURCE_RAW_IMAGE_AMOUNT_NOT_COOKED") &&
               "Chưa có khối lượng món sau chế biến."}
           </p>}
-          {currentSource && (
+          {(currentSource || food.nutritionBasis === "NHOM_RECIPE") && (
             <p className="fineprint">
-              {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
+              {food.type2GiReference ? <>
+                GI tham chiếu {number(food.type2GiReference.gi, 1)} của mẫu {food.type2GiReference.food}.
+                {food.type2GiReference.screeningGl != null && (
+                  <> GL ước tính {number(food.type2GiReference.screeningGl, 2)} {food.nutritionBasis === "NHOM_RECIPE" ? "cho một khẩu phần công thức (GI tham chiếu × carb khả dụng ÷ 100)." : "cho phần NIN (GI tham chiếu × glucid nguồn ÷ 100)."}</>
+                )}{" "}
+                {food.type2GiReference.limitation}{" "}
+                <a href={safeUrl(food.type2GiReference.source)} target="_blank" rel="noreferrer">
+                  {food.type2GiReference.locator}
+                </a>
+              </> : sourceGiStatus === "LOW_CARB_PROXY" ? "GL thấp ước tính theo quy ước hệ thống. Giá trị GI và GL còn thiếu." : sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
                 ? "GI không áp dụng. GL bằng 0 vì khẩu phần đã đối chiếu không có carbohydrate khả dụng."
                 : sourceGiStatus === "LOW_CARB_GL_SCREENING" || sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
                   ? `GL sàng lọc${screeningGl === undefined ? "" : ` ${number(screeningGl, 2)}`} theo giả định GI 100 và lượng Glucid theo nguồn NIN. GI và GL của món đang chờ xác minh.`
@@ -238,7 +260,7 @@ function FoodDetailContent({
               <a href={referenceNutritionUrl} target="_blank" rel="noreferrer">Xem bảng thành phần</a>
             </p>
           )}
-          {sourceGiStatus && !currentSource && (
+          {sourceGiStatus && !currentSource && food.nutritionBasis !== "NHOM_RECIPE" && (
             <p className="fineprint">
               {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
                 ? "GI không áp dụng vì món không có carbohydrate khả dụng theo dữ liệu đã đối chiếu."
@@ -277,8 +299,20 @@ function FoodDetailContent({
           )}
         </div>
       )}
-      {food.allergenEvidence && <p className="fineprint">{Object.entries(food.allergenEvidence).map(([tag, evidence]) =>
-        foodAllergenLabel(tag) + ": " + (evidence.status === "PRESENT" ? "có" : evidence.status === "ABSENT_CONFIRMED" ? "đã xác minh không có" : "chưa rõ")).join(" · ")}</p>}
+      {Object.entries(food.allergenEvidence ?? {}).map(([tag, finding]) => {
+        const source = safeUrl(finding.sourceUrl);
+        const summary = finding.status === "PRESENT" ? "có trong thành phần"
+          : finding.status === "ABSENT_CONFIRMED" ? "đã xác minh không có" : "chưa rõ";
+        return (
+          <p className="fineprint" key={tag}>
+            <strong>{foodAllergenLabel(tag)}</strong> · {summary}
+            {finding.evidence && <> · {finding.evidence}</>}
+            {source && <> · <a className="text-link" href={source} target="_blank" rel="noopener noreferrer">
+              {finding.method === "NIN_INGREDIENT_IMAGE" ? "Xem ảnh thành phần" : "Xem nguồn"}
+            </a></>}
+          </p>
+        );
+      })}
       <Nutrition value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} />
       {food.allergens.length > 0 && (
         <Alert>
@@ -322,9 +356,7 @@ function FoodDetailContent({
           fixed={tool.fixed}
           advanced={tool.advanced}
           choices={{
-            "?dish2": userData.foods
-              .filter((item) => item.listed !== false && item.id !== food.id)
-              .map((item) => [item.id, item.name]),
+            "?dish2": dishChoices(userData.foods.filter(item => isListedFood(item) && item.id !== food.id)),
           }}
           renderResult={tool.render}
         />

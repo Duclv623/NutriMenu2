@@ -18,6 +18,7 @@ import java.util.Set;
 @Repository
 public interface DishRepository extends JpaRepository<Dish, Long> {
     Optional<Dish> findByCode(String code);
+    List<Dish> findByCodeIn(List<String> codes);
 
     @Query("""
         SELECT DISTINCT d FROM Dish d
@@ -25,6 +26,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         WHERE d.isActive = true
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
           AND d.estimatedGi <= :maxGi
+          AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND ms IN :slots
           AND (:hasExcludedIds = false OR d.id NOT IN :excludedDishIds)
           AND NOT EXISTS (
@@ -41,6 +43,19 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
             @Param("excludedDishIds") Set<Long> excludedDishIds,
             @Param("excludedTags") Set<MedicalTag> excludedTags
     );
+
+    @Query("""
+        SELECT DISTINCT d FROM Dish d JOIN d.mealSlots ms
+        WHERE d.isActive = true AND d.createdByUserId IS NULL
+          AND d.nutritionBasis = 'NIN_SOURCE_PORTION'
+          AND ms IN :slots
+          AND (:hasExcludedIds = false OR d.id NOT IN :excludedDishIds)
+        ORDER BY d.popularityScore DESC, d.id
+    """)
+    List<Dish> findNinCandidates(@Param("slots") Set<MealSlot> slots, @Param("hasExcludedIds") boolean hasExcludedIds,
+                                 @Param("excludedDishIds") Set<Long> excludedDishIds);
+
+    List<Dish> findBySourceAndIsActiveTrue(String source);
 
     @Query("""
         SELECT DISTINCT d FROM Dish d
@@ -67,6 +82,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         WHERE d.isActive = true
           AND d.createdByUserId IS NULL
           AND d.id <> :currentDishId
+          AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND d.dishRole = :role
           AND (:slot IS NULL OR :slot MEMBER OF d.mealSlots)
           AND d.giLevel IN ('NONE', 'LOW', 'MEDIUM')

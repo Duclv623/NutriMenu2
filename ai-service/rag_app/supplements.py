@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter
 from decimal import Decimal
 from html import escape
@@ -12,6 +13,7 @@ from rag_app.config import ROOT
 from rag_app.domain import Chunk, Hit
 from rag_app.food_data import FoodItem, FoodPlan, canonical, normalized
 from rag_app.retrieval import fold
+from rag_app.routing import label_reading_request
 from rag_app.safety import is_intake_advice
 
 DATA = ROOT / "data/structured/supplements"
@@ -142,7 +144,9 @@ class SupplementCatalog:
 
     def detect(self, question):
         q = fold(question)
-        if is_intake_advice(question):
+        orig = unicodedata.normalize("NFC", question).lower()
+        has_accents = orig != q
+        if is_intake_advice(question) or label_reading_request(question):
             return None
         explicit = re.search(r"\bsupp-[a-z0-9-]+\b", q)
         if explicit and explicit[0] in self.records:
@@ -155,21 +159,45 @@ class SupplementCatalog:
             and re.search(r"\b(?:sua|tra|nuoc|banh|gio)\b", q)
         ):
             return "label"
-        if re.search(r"\b(?:cong thuc|nguyen lieu|thanh pham|quy cach chao|bt04|dd04|tm04)\b", q):
-            return "recipe"
         definition = bool(re.search(r"\b(?:la gi|dinh nghia|nghia la|phuong phap|do the nao)\b", q))
+        non_recipe_context = definition or bool(re.search(
+            r"\b(?:can nang ly tuong|chi so|bmi|theo (?:bo y te|qd ?5481|ada|niddk|cdc|vien dinh duong)|"
+            r"tren nhan|nhan dinh duong|bua (?:sang|trua|toi|phu)|thuc don)\b", q
+        ))
+        if (re.search(r"\b(?:quy cach chao|bt04|dd04|tm04)\b", q)
+                or (not non_recipe_context and re.search(r"\b(?:cong thuc|nguyen lieu|thanh pham)\b", q))):
+            return "recipe"
         if re.search(r"\b(?:giu chat|retention)\b", q) and not definition:
             return "retention"
         if re.search(r"\b(?:he so song.?chin|hssc|cooking yield|yield)\b", q) and not definition:
             return "yield"
         # Vietnamese 'gì' is a question word, not the GI abbreviation.
-        if (
-            re.search(r"\b(?:gi|gl)\b", question, re.I) or "chi so duong huyet" in q
-        ) and not definition:
+        gi_explicit = bool(re.search(r"\b(?:GI|GL)\b", question)) or "chi so duong huyet" in q
+        gi_unaccented_ctx = (
+            not re.search(r"\bgì\b", orig)
+            and bool(re.search(
+                r"\b(?:chi so|thap|cao|trung binh|tra|bang|bao nhieu)\b.*\b(?:gi|gl)\b"
+                r"|\b(?:gi|gl)\b.*\b(?:cua|la bao nhieu|cao|thap|trung binh)\b", q
+            ))
+        )
+        if (gi_explicit or gi_unaccented_ctx) and not definition:
             return "gi"
-        if re.search(r"\b(?:bat|to|gap|quy doi)\b", q) and re.search(
-            r"\b(?:gram|gam|nang|khoi luong|250|280|bao nhieu g)\b", q
-        ):
+        # Distinguish 'bát/tô/gắp/nặng' from 'bắt buộc/tổ chức/gặp/năng lượng'.
+        q_weight = re.sub(r"\bnang luong\b", " ", q)
+        vessel_match = (
+            re.search(r"\b(?:bát|tô|gắp|quy đổi)\b", orig)
+            if has_accents else
+            re.search(
+                r"\b(?:bat|to)\s+(?:com|canh|pho|bun|chao|nho|vua|lon|250|280|day|mieng|1/2|2/3)\b"
+                r"|\b(?:mot|1|2|3|nua)\s+(?:bat|to|gap)\b|\bquy doi\b", q
+            )
+        )
+        weight_match = (
+            re.search(r"\b(?:gram|gam|nặng|khối lượng|250|280|bao nhiêu g)\b", orig)
+            if has_accents else
+            re.search(r"\b(?:gram|gam|nang|khoi luong|250|280|bao nhieu g)\b", q_weight)
+        )
+        if vessel_match and weight_match:
             return "portion"
         if "cdc" in q and re.search(r"\b(?:bang|tra|khau phan|cup|oz)\b", q):
             return "carb_choice"

@@ -161,7 +161,15 @@ def run_case_direct(case, cfg, provider, ledger):
             break
     after_chat = gateway.snapshot(owner).model_dump(mode="json")
     apply_result = None
-    if case.get("apply_after_turn") is not None and first_proposal:
+    if (case.get("apply_after_turn") is not None and first_proposal
+            and ((last_chat or {}).get("meal_result") or {}).get("view") == "applied"):
+        # Current chat flow may commit a concrete, unexpired proposal after
+        # explicit text confirmation. Do not issue a second commit; it should
+        # be rejected as a duplicate and would misreport the successful chat.
+        apply_result = {"action": "explicit_chat_confirmation",
+            "http_status": 200, "response": last_chat,
+            "note": "The chat confirmation already applied the proposal."}
+    elif case.get("apply_after_turn") is not None and first_proposal:
         body = ApplySwap(plan_id=first_proposal.get("plan_id", first_proposal.get("planId")),
             proposal_id=first_proposal["id"],
             base_version=first_proposal.get("base_version", first_proposal.get("baseVersion")))

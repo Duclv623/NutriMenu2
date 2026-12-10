@@ -317,6 +317,24 @@ class HttpMealGateway(DisabledMealGateway):
     def status(self):
         return {"mode": self.mode, "configured": True, "connected": time.monotonic() - self.last_success < 60 if self.last_success else False}
 
+    @staticmethod
+    def _clean_unset_profile_zeros(payload):
+        if not isinstance(payload, dict):
+            return payload
+        profile = payload.get("profile")
+        if not isinstance(profile, dict):
+            return payload
+        cleaned_profile = dict(profile)
+        changed = False
+        for key in ("age", "height", "weight", "targetWeight"):
+            value = cleaned_profile.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and value == 0:
+                cleaned_profile[key] = None
+                changed = True
+        if not changed:
+            return payload
+        return {**payload, "profile": cleaned_profile}
+
     def _request(self, method, path, authorization, model, **kwargs):
         if not authorization or not authorization.startswith("Bearer ") or not authorization[7:].strip() or "\n" in authorization or "\r" in authorization:
             raise MealServiceError("AUTH_REQUIRED")
@@ -331,7 +349,10 @@ class HttpMealGateway(DisabledMealGateway):
                     except (ValueError, AttributeError):
                         pass
                 raise MealServiceError(code)
-            value = model.model_validate(response.json())
+            raw_payload = response.json()
+            if model is MealSnapshot:
+                raw_payload = self._clean_unset_profile_zeros(raw_payload)
+            value = model.model_validate(raw_payload)
             if value.data_mode != "http":
                 raise MealServiceError("SERVICE_UNAVAILABLE")
             if isinstance(value, MealSnapshot) and value.plan.solver_status not in {"OPTIMAL", "FEASIBLE"}:
@@ -342,8 +363,92 @@ class HttpMealGateway(DisabledMealGateway):
             raise MealServiceError("SERVICE_UNAVAILABLE") from error
 
     def snapshot(self, owner, authorization=None, plan_id=None):
-        return self._request("GET", "me/meal-context", authorization, MealSnapshot,
-                             params={"planId": plan_id} if plan_id else {})
+        value = self._request("GET", "me/meal-context", authorization, MealSnapshot,
+                              params={"planId": plan_id} if plan_id else {})
+        if value.profile.scope_status == "unknown":
+            enriched = self._enrich_profile_from_user_service(owner, authorization, value.profile)
+            if enriched is not value.profile:
+                return value.model_copy(update={"profile": enriched})
+        return value
+
+    def _enrich_profile_from_user_service(self, owner, authorization, profile):
+        """Infer scopeStatus from User Service when backend meal-context leaves scopeStatus unknown."""
+        try:
+            user_profile = self.profile_snapshot(owner, authorization)
+        except MealServiceError:
+            return profile
+        if user_profile is None:
+            return profile
+        merged = {}
+        if user_profile.scope_status != "unknown":
+            merged["scope_status"] = user_profile.scope_status
+        for field in ("age", "gender", "height", "weight", "target_weight", "activity_level", "goal"):
+            if getattr(profile, field) is None and getattr(user_profile, field) is not None:
+                merged[field] = getattr(user_profile, field)
+        if not profile.preferences and user_profile.preferences:
+            merged["preferences"] = list(user_profile.preferences)
+        return profile.model_copy(update=merged) if merged else profile
+
+    def profile_snapshot(self, owner, authorization=None):
+        """Read authenticated User Service profile when no daily meal plan exists yet."""
+        if not authorization or not authorization.startswith("Bearer ") or not authorization[7:].strip() or "\n" in authorization or "\r" in authorization:
+            raise MealServiceError("AUTH_REQUIRED")
+        base_path = str(self.client.base_url).rstrip("/")
+        if base_path.endswith("/api/internal"):
+            path = "../me/profile"
+        elif base_path.endswith("/api"):
+            path = "me/profile"
+        else:
+            return None
+        try:
+            response = self.client.request("GET", path, headers={"Authorization": authorization})
+            if response.status_code >= 300:
+                code = {401: "AUTH_REQUIRED", 403: "NOT_FOUND", 404: "NOT_FOUND"}.get(response.status_code, "SERVICE_UNAVAILABLE")
+                raise MealServiceError(code)
+            data = response.json()
+            version = int(data.get("version") or 0)
+            raw_age = data.get("age")
+            age = raw_age if isinstance(raw_age, int) and not isinstance(raw_age, bool) and raw_age > 0 else None
+            if version == 0 and age is None and not any(data.get(k) for k in ("height", "weight", "confirmed", "pregnant", "specialDiet")):
+                return None
+            raw_height = data.get("height")
+            height = float(raw_height) if isinstance(raw_height, (int, float)) and raw_height > 0 else None
+            raw_weight = data.get("weight")
+            weight = float(raw_weight) if isinstance(raw_weight, (int, float)) and raw_weight > 0 else None
+            raw_target = data.get("targetWeight")
+            target_weight = float(raw_target) if isinstance(raw_target, (int, float)) and raw_target > 0 else None
+            pregnant = bool(data.get("pregnant"))
+            special_diet = bool(data.get("specialDiet"))
+            confirmed = bool(data.get("confirmed"))
+            scope_status = (
+                "out_of_scope" if (pregnant or special_diet or (age is not None and age < 18))
+                else "eligible" if (confirmed and age is not None and age >= 18)
+                else "unknown"
+            )
+            prefs_raw = data.get("preferences") or ""
+            prefs = [p.strip() for p in prefs_raw.split(",") if p.strip()] if isinstance(prefs_raw, str) else list(prefs_raw)
+            allergies = list(data.get("allergies") or []) if confirmed or data.get("allergies") else None
+            excluded = list(data.get("excludedFoods") or []) if confirmed or data.get("excludedFoods") else None
+            self.last_success = time.monotonic()
+            return NutritionProfile.model_validate({
+                "profileVersion": max(version, 0) + 1,
+                "age": age,
+                "gender": data.get("gender") or None,
+                "height": height,
+                "weight": weight,
+                "targetWeight": target_weight,
+                "activityLevel": data.get("activityLevel") or None,
+                "goal": data.get("goal") or None,
+                "allergies": allergies,
+                "restrictedIngredients": excluded,
+                "preferences": prefs,
+                "scopeStatus": scope_status,
+                "restrictionsResolved": False,
+            })
+        except MealServiceError:
+            raise
+        except (httpx.HTTPError, ValueError, TypeError, ValidationError) as error:
+            raise MealServiceError("SERVICE_UNAVAILABLE") from error
 
     def preview(self, owner, request, authorization=None):
         snapshot = self.snapshot(owner, authorization, request.plan_id)

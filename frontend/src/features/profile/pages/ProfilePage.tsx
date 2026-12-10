@@ -1,5 +1,6 @@
 import { API_MODE } from "../../../lib/config";
 import { profileService } from "../services/profileService";
+import { isListedFood } from "../../catalog/utils/catalogSelection";
 import { useState, type FormEvent } from "react";
 import { Check, HeartPulse, Save, ShieldCheck, UserRound } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
@@ -266,7 +267,7 @@ export function ProfilePage() {
                 <datalist id="excluded-food-options">
                   {[
                     ...new Set(
-                      w.foods.flatMap((food) => [
+                      w.foods.filter(isListedFood).flatMap((food) => [
                         food.name,
                         ...food.ingredients.map((i) => i.name),
                       ]),
@@ -296,8 +297,8 @@ export function ProfilePage() {
               <div>
                 <h2>Phạm vi hỗ trợ</h2>
                 <p>
-                  Phiên bản này dành cho người trưởng thành mắc đái tháo đường
-                  típ 2.
+                  Hệ thống tạo thực đơn cho người trưởng thành.
+                  Hồ sơ có dị ứng cần danh mục món đã xác minh thành phần.
                 </p>
               </div>
             </div>

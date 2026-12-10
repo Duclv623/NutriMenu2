@@ -21,6 +21,11 @@ public class MealPlanResponse {
     private java.time.LocalDateTime createdAt;
     private String changeSignature;
     private boolean validationPassed;
+    private boolean generalReference;
+    private boolean teamRecipe;
+    private boolean combinedType2;
+    private Integer mainMealGlucidLimitG;
+    private Integer snackGlucidLimitG;
     private LocalDate planDate;
     private SolverRunStatus solverStatus;
     private Long solveTimeMs;
@@ -45,11 +50,17 @@ public class MealPlanResponse {
     public static MealPlanResponse fromEntity(MealPlan plan, MathematicalBreakdownDto math, List<String> warnings) {
         Map<MealSlot, List<MealPlanItemResponse>> grouped = new EnumMap<>(MealSlot.class);
         for (MealPlanItem item : plan.getItems()) {
+            MealPlanItemResponse row = MealPlanItemResponse.fromEntity(item);
+            if (plan.isGeneralReference()) row.setGlycemicLoad(null);
             grouped.computeIfAbsent(item.getMealSlot(), k -> new ArrayList<>())
-                    .add(MealPlanItemResponse.fromEntity(item));
+                    .add(row);
         }
+        var currentItems = plan.getItems().stream().filter(item -> item.getStatus() != MealItemStatus.SKIPPED).toList();
         return MealPlanResponse.builder()
                 .planId(plan.getId())
+                .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
+                .mainMealGlucidLimitG(plan.getMainMealGlucidLimitG())
+                .snackGlucidLimitG(plan.getSnackGlucidLimitG())
                 .userId(plan.getUserId())
                 .version(plan.getVersion())
                 .sourceProfileVersion(plan.getSourceProfileVersion()).createdAt(plan.getCreatedAt())
@@ -60,19 +71,19 @@ public class MealPlanResponse {
                 .actualCaloriesKcal(plan.getActualCaloriesKcal())
                 .targetNetCarbG(plan.getTargetNetCarbG())
                 .actualNetCarbG(plan.getActualNetCarbG())
-                .actualFiberG(plan.getActualFiberG())
+                .actualFiberG(currentItems.stream().anyMatch(MealPlanItem::isFiberUnavailable) ? null : plan.getActualFiberG())
                 .targetProteinG(plan.getTargetProteinG())
                 .actualProteinG(plan.getActualProteinG())
                 .targetFatG(plan.getTargetFatG())
                 .actualFatG(plan.getActualFatG())
-                .actualTotalGl(plan.getActualTotalGl())
-                .actualSodiumMg(plan.getActualSodiumMg())
-                .actualCholesterolMg(plan.getActualCholesterolMg())
+                .actualTotalGl(plan.isGeneralReference() ? null : plan.getActualTotalGl())
+                .actualSodiumMg(currentItems.stream().anyMatch(MealPlanItem::isSodiumUnavailable) ? null : plan.getActualSodiumMg())
+                .actualCholesterolMg(currentItems.stream().anyMatch(MealPlanItem::isCholesterolUnavailable) ? null : plan.getActualCholesterolMg())
                 .userRating(plan.getUserRating())
                 .userFeedback(plan.getUserFeedback())
                 .mealsBySlot(grouped)
                 .medicalWarnings(warnings != null ? warnings : Collections.emptyList())
-                .mathBreakdown(math)
+                .mathBreakdown(plan.isGeneralReference() ? null : math)
                 .build();
     }
 }

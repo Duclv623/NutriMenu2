@@ -17,7 +17,7 @@ async function api(path, options = {}) {
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     const detail = typeof data.detail === "string" ? data.detail : data.detail && data.detail.message ? data.detail.message : `Yêu cầu thất bại (${response.status}). Kiểm tra dữ liệu nhập.`;
-    throw new Error(detail);
+    throw Object.assign(new Error(detail), {status: response.status});
   }
   return response.status === 204 ? null : response.json();
 }
@@ -313,7 +313,7 @@ async function refreshSessions() {
         const requestEpoch = ++uiEpoch;
         const messages = await api(`/api/sessions/${session.id}`);
         if (requestEpoch !== uiEpoch) return;
-        $("messages").replaceChildren(); sessionId = session.id; $("save-history").checked = true; pendingMealAction = null;
+        $("messages").replaceChildren(); sessionId = session.id; pendingMealAction = null;
         mealContext = messages.findLast(message => message.response.meal_result?.context)?.response.meal_result.context ?? null;
         for (const message of messages) { addMessage("user", message.question); addMessage("assistant", message.response.answer, message.response, message.question); }
       } catch (error) { showError(error); }
@@ -323,7 +323,9 @@ async function refreshSessions() {
     remove.addEventListener("click", async () => {
       if (busy || !confirm("Xóa lịch sử cuộc trò chuyện này trên máy chủ?")) return;
       try {
-        await api(`/api/sessions/${session.id}`, {method: "DELETE"});
+        await api(`/api/sessions/${session.id}`, {method: "DELETE"}).catch(error => {
+          if (error.status !== 404) throw error;
+        });
         if (sessionId === session.id) newChat();
         await refreshSessions();
       } catch (error) { showError(error); }
@@ -358,7 +360,7 @@ $("chat-form").addEventListener("submit", async (event) => {
   const pending = addMessage("assistant", "Đang xử lý câu trả lời và kiểm tra nguồn…");
   try {
     const action = pendingMealAction; pendingMealAction = null;
-    const result = await api("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message, session_id: sessionId, save_history: $("save-history").checked, meal_context: mealContext, meal_action: action})});
+    const result = await api("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message, session_id: sessionId, save_history: true, meal_context: mealContext, meal_action: action})});
     if (requestEpoch !== uiEpoch) { pending.remove(); return; }
     pending.remove();
     const answer = addMessage("assistant", result.answer, result, message);

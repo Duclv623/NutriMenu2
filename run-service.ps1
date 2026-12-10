@@ -2,8 +2,8 @@ param([Parameter(Mandatory=$true)][ValidateSet('users','catalog','optimizer','ga
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 $ports = @{ users=8083; catalog=8081; optimizer=8082; gateway=8080; chatbot=8000; frontend=5173 }
-try { $Host.UI.RawUI.WindowTitle = "NutriMenu2 - $Service ($($ports[$Service]))" } catch {}
-Write-Host "=== NutriMenu2: $Service (port $($ports[$Service])) ===" -ForegroundColor Cyan
+try { $Host.UI.RawUI.WindowTitle = "Nutri3 - $Service ($($ports[$Service]))" } catch {}
+Write-Host "=== Nutri3: $Service (port $($ports[$Service])) ===" -ForegroundColor Cyan
 if ($env:JAVA_HOME -and (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
     $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 }

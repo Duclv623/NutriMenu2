@@ -4,7 +4,7 @@ spring:
   application:
     name: meal-optimizer-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/diabetes_meal_optimizer_db}
+    url: ${MEAL_OPTIMIZER_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_meal_optimizer}}
     username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
     password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:123}}
     driver-class-name: org.postgresql.Driver

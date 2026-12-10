@@ -17,6 +17,9 @@ public class NutritionCalculationEngine {
     private final YieldFactorRepository yieldFactorRepository;
 
     public void computeNutritionAndMedicalTags(Dish dish, List<DishIngredient> items) {
+        if (dish.isTeamRecipe() || items.stream().anyMatch(i -> i.getIngredient().getComponentSource()!=null))
+            throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.");
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
         BigDecimal totalCalories = BigDecimal.ZERO;
         BigDecimal totalCarb = BigDecimal.ZERO;

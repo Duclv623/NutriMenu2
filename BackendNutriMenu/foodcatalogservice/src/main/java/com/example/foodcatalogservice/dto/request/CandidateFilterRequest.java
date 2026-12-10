@@ -14,6 +14,9 @@ import java.util.Set;
 @Builder
 public class CandidateFilterRequest {
     private Long userId;
+    private Boolean generalReference;
+    private Boolean type2Reference;
+    private Boolean teamRecipe;
     @Builder.Default
     @DecimalMax("100.0")
     private BigDecimal maxGiAllowed = new BigDecimal("50.0");

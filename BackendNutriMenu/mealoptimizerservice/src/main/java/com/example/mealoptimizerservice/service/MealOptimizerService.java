@@ -115,6 +115,13 @@ public class MealOptimizerService {
 
     @Transactional(readOnly = true)
     public InfeasibilityDiagnosisResponse explainInfeasibility(Long userId, GenerateDailyMealRequest req) {
+        if (req.isCombinedType2()) {
+            var result = runOptimizationPipeline(userId, req, false, "FEASIBILITY");
+            boolean feasible = result.getSolverStatus() == SolverRunStatus.FEASIBLE || result.getSolverStatus() == SolverRunStatus.OPTIMAL;
+            return InfeasibilityDiagnosisResponse.builder().isFeasibleUnderStandardRules(feasible)
+                    .detectedConflicts(feasible ? List.of() : List.of("Chưa tìm được tổ hợp món đáp ứng các điều kiện đã chọn."))
+                    .actionableRecommendations(List.of()).build();
+        }
         List<MealSlotTemplate> slots = getActiveTemplateOrThrow(req.getTemplateCode());
         List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
                 userId, req.getMaxGiAllowed(), req.getPatientContraindications(), req.getExcludedDishIds(), mealSlotsOf(slots));
@@ -274,6 +281,7 @@ public class MealOptimizerService {
     @Transactional
     public MealPlanResponse manualReplaceMealItem(Long userId, Long planId, Long itemId, ManualReplaceItemRequest req) {
         MealPlan plan = getMealPlanOrThrow(userId, planId);
+        requireLegacyEditing(plan);
         MealPlanItem item = plan.getItems().stream()
                 .filter(i -> Objects.equals(i.getId(), itemId))
                 .findFirst()
@@ -315,8 +323,8 @@ public class MealOptimizerService {
         for (MealPlan p : plans) {
             sumCal = sumCal.add(p.getActualCaloriesKcal());
             sumCarb = sumCarb.add(p.getActualNetCarbG());
-            sumFiber = sumFiber.add(p.getActualFiberG());
-            sumGl = sumGl.add(p.getActualTotalGl());
+            if (p.getActualFiberG() != null) sumFiber = sumFiber.add(p.getActualFiberG());
+            if (p.getActualTotalGl() != null) sumGl = sumGl.add(p.getActualTotalGl());
             for (MealPlanItem item : p.getItems()) {
                 totalItems++;
                 if (item.getStatus() == MealItemStatus.COMPLETED) completedItems++;
@@ -334,8 +342,10 @@ public class MealOptimizerService {
                 .adherenceRatePct(adherence)
                 .avgDailyCaloriesKcal(sumCal.divide(countBd, 1, RoundingMode.HALF_UP))
                 .avgDailyNetCarbG(sumCarb.divide(countBd, 1, RoundingMode.HALF_UP))
-                .avgDailyFiberG(sumFiber.divide(countBd, 1, RoundingMode.HALF_UP))
-                .avgDailyGl(sumGl.divide(countBd, 1, RoundingMode.HALF_UP))
+                .avgDailyFiberG(plans.stream().flatMap(plan -> plan.getItems().stream())
+                        .anyMatch(item -> item.getStatus() != MealItemStatus.SKIPPED && item.isFiberUnavailable())
+                        ? null : sumFiber.divide(countBd, 1, RoundingMode.HALF_UP))
+                .avgDailyGl(plans.stream().anyMatch(MealPlan::isGeneralReference) ? null : sumGl.divide(countBd, 1, RoundingMode.HALF_UP))
                 .build();
     }
 
@@ -364,6 +374,7 @@ public class MealOptimizerService {
     public MealPlanResponse swapSingleDishInPlan(Long userId, Long planId, SwapSingleDishRequest req) {
         MealEditPolicy policy = req.getPolicy();
         MealPlan plan = getMealPlanForEdit(userId, planId, policy);
+        requireLegacyEditing(plan);
         if (policy != null) policy = policy.withRecordedFilters(plan);
         MealPlanItem droppedItem = plan.getItems().stream()
                 .filter(i -> Objects.equals(i.getId(), req.getDroppedMealPlanItemId()))
@@ -503,6 +514,7 @@ public class MealOptimizerService {
     public MealPlanResponse rebalanceRemainingMeals(Long userId, Long planId, RebalanceRemainingMealsRequest req) {
         MealEditPolicy policy = req.getPolicy();
         MealPlan plan = getMealPlanForEdit(userId, planId, policy);
+        requireLegacyEditing(plan);
         if (policy != null) policy = policy.withRecordedFilters(plan);
 
         BigDecimal remainingCal = plan.getTargetCaloriesKcal().subtract(req.getConsumedCaloriesKcal()).max(new BigDecimal("350.0"));
@@ -586,24 +598,7 @@ public class MealOptimizerService {
         for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
             LocalDate currentDate = req.getStartDate().plusDays(dayOffset);
 
-            GenerateDailyMealRequest dayReq = GenerateDailyMealRequest.builder()
-                    .planDate(currentDate)
-                    .sourceProfileVersion(req.getDailyTargetTemplate().getSourceProfileVersion())
-                    .targetCaloriesKcal(req.getDailyTargetTemplate().getTargetCaloriesKcal())
-                    .targetNetCarbG(req.getDailyTargetTemplate().getTargetNetCarbG())
-                    .targetProteinG(req.getDailyTargetTemplate().getTargetProteinG())
-                    .targetFatG(req.getDailyTargetTemplate().getTargetFatG())
-                    .maxGiAllowed(req.getDailyTargetTemplate().getMaxGiAllowed())
-                    .maxDailyGl(req.getDailyTargetTemplate().getMaxDailyGl())
-                    .maxDailySodiumMg(req.getDailyTargetTemplate().getMaxDailySodiumMg())
-                    .maxDailyCholesterolMg(req.getDailyTargetTemplate().getMaxDailyCholesterolMg())
-                    .minDailyFiberG(req.getDailyTargetTemplate().getMinDailyFiberG())
-                    .patientContraindications(req.getDailyTargetTemplate().getPatientContraindications())
-                    .excludedDishIds(req.getDailyTargetTemplate().getExcludedDishIds())
-                    .templateCode(req.getDailyTargetTemplate().getTemplateCode())
-                    .weightProfileId(req.getDailyTargetTemplate().getWeightProfileId())
-                    .enableRandomPerturbation(true)
-                    .build();
+            GenerateDailyMealRequest dayReq = req.getDailyTargetTemplate().toBuilder().planDate(currentDate).build();
 
             Set<Long> excludedFromWindow = new HashSet<>();
             slidingWindow2Days.forEach(excludedFromWindow::addAll);
@@ -647,6 +642,7 @@ public class MealOptimizerService {
     private MealPlanResponse runOptimizationPipeline(
             Long userId, GenerateDailyMealRequest req, boolean persistToDb, String operationType) {
         Set<Long> recentDishes = (userId != null)
+                && !req.isCombinedType2() && req.getMainMealGlucidLimitG() == null
                 ? mealPlanRepo.findRecentDishIdsByUserId(userId, req.getPlanDate().minusDays(2), req.getPlanDate())
                 : Collections.emptySet();
         return runOptimizationPipelineWithExtraExclusions(userId, req, recentDishes, persistToDb, operationType);
@@ -658,8 +654,15 @@ public class MealOptimizerService {
         List<MealSlotTemplate> slots = getActiveTemplateOrThrow(req.getTemplateCode());
         Set<Long> allExcludedDishIds = new HashSet<>(excludedDishIds);
         if (req.getExcludedDishIds() != null) allExcludedDishIds.addAll(req.getExcludedDishIds());
-        List<DishSolverDto> candidates = catalogClient.fetchCandidatesForSolver(
-                userId, req.getMaxGiAllowed(), req.getPatientContraindications(), allExcludedDishIds, mealSlotsOf(slots));
+        boolean type2Reference = req.isCombinedType2() || req.getMainMealGlucidLimitG() != null;
+        List<DishSolverDto> candidates = req.isCombinedType2()
+                ? catalogClient.combinedType2Candidates(userId, req.getMaxGiAllowed(), req.getPatientContraindications(),
+                        allExcludedDishIds, mealSlotsOf(slots))
+                : catalogClient.fetchCandidatesForSolver(
+                userId, req.getMaxGiAllowed(), req.getPatientContraindications(), allExcludedDishIds, mealSlotsOf(slots),
+                req.isGeneralReference(), type2Reference, req.isTeamRecipe());
+        if (type2Reference) candidates = candidates.stream().filter(dish -> dish.getSourceGlucidX100() != null).toList();
+        if (req.isGeneralReference()) candidates = shortlistReferenceCandidates(candidates, userId, req.getPlanDate(), type2Reference);
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
         CpSatMealOptimizationEngine.SolverInputContext ctx = CpSatMealOptimizationEngine.SolverInputContext.builder()
@@ -675,10 +678,16 @@ public class MealOptimizerService {
                 .candidates(candidates)
                 .weightProfile(wp)
                 .enableRandomPerturbation(req.isEnableRandomPerturbation())
+                .generalReference(req.isGeneralReference()).combinedType2(req.isCombinedType2())
+                .mainMealGlucidLimitG(req.getMainMealGlucidLimitG()).snackGlucidLimitG(req.getSnackGlucidLimitG())
                 .build();
 
         CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
-        recordAuditLog(userId, operationType, result);
+        if (!"FEASIBILITY".equals(operationType)) recordAuditLog(userId, operationType, result);
+        if (persistToDb && req.isCombinedType2() && result.getStatus() != SolverRunStatus.FEASIBLE
+                && result.getStatus() != SolverRunStatus.OPTIMAL)
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Chưa tìm được thực đơn ngày " + req.getPlanDate() + " đáp ứng mục tiêu, giới hạn từng bữa và bộ lọc của hồ sơ.");
 
         MealPlan plan = MealPlan.builder()
                 .userId(userId != null ? userId : 0L)
@@ -690,7 +699,9 @@ public class MealOptimizerService {
                 .targetFatG(req.getTargetFatG())
                 .solverStatus(result.getStatus())
                 .maxGiAllowed(req.getMaxGiAllowed())
-                .changePolicyRecorded(true)
+                .changePolicyRecorded(true).teamRecipe(req.isTeamRecipe()).combinedType2(req.isCombinedType2())
+                .generalReference(req.isGeneralReference())
+                .mainMealGlucidLimitG(req.getMainMealGlucidLimitG()).snackGlucidLimitG(req.getSnackGlucidLimitG())
                 .templateCode(req.getTemplateCode())
                 .maxDailyGl(req.getMaxDailyGl())
                 .maxDailySodiumMg(req.getMaxDailySodiumMg())
@@ -707,16 +718,41 @@ public class MealOptimizerService {
             item.setMealPlan(plan);
             item.setMealSlot(sel.getMealSlot());
             populateItemSnapshotFromSolverDto(item, sel.getDish(), sel.getServingScaledX2());
+            if (plan.isTeamRecipe() || plan.isCombinedType2()) CheckedMealChangeService.referenceNutrients(item,sel.getDish(),sel.getServingScaledX2());
+            if (type2Reference) item.setSnapshotNetCarbG(CheckedMealChangeService.sourceGlucid(sel.getDish(), sel.getServingScaledX2()));
             plan.getItems().add(item);
         }
 
         plan.recalculateTotalsFromItems();
         if (persistToDb && (result.getStatus() == SolverRunStatus.OPTIMAL || result.getStatus() == SolverRunStatus.FEASIBLE)) {
-            mealPlanRepo.findByUserIdAndPlanDate(userId, req.getPlanDate()).ifPresent(mealPlanRepo::delete);
+            if (!req.isCombinedType2())
+                mealPlanRepo.findByUserIdAndPlanDate(userId, req.getPlanDate()).ifPresent(mealPlanRepo::delete);
             plan = mealPlanRepo.saveAndFlush(plan);
         }
 
         return MealPlanResponse.fromEntity(plan, result.getBreakdown(), evaluateMedicalWarnings(plan));
+    }
+
+    private List<DishSolverDto> shortlistReferenceCandidates(List<DishSolverDto> candidates, Long userId, LocalDate day,
+                                                              boolean type2Reference) {
+        // Preserve choices at different energy levels. Rotating the sample by day lets all
+        // source rows participate over time without one large constraint model per request.
+        List<DishSolverDto> rotated = new ArrayList<>(candidates);
+        Collections.shuffle(rotated, new Random(Objects.hash(userId, day)));
+        rotated.sort(Comparator.comparingInt((DishSolverDto dish) -> dish.getBasePreferenceScore() >= 250 ? 0 : 1));
+        record Band(DishRole role, long energyRange) {}
+        Map<Band, List<DishSolverDto>> byBand = rotated.stream().collect(Collectors.groupingBy(
+                dish -> new Band(dish.getRole(), Math.min(5, dish.getCaloriesX10() / 1500)),
+                LinkedHashMap::new, Collectors.toList()));
+        return byBand.entrySet().stream().flatMap(entry -> {
+            DishRole role = entry.getKey().role();
+            if (type2Reference && (role == DishRole.MAIN_STARCH || role == DishRole.SNACK)) {
+                return entry.getValue().stream();
+            }
+            // The type 2 planner needs three distinct proteins and vegetables each day.
+            int perBand = type2Reference && (role == DishRole.PROTEIN_DISH || role == DishRole.VEGGIE_DISH) ? 3 : 2;
+            return entry.getValue().stream().limit(perBand);
+        }).toList();
     }
 
     private CpSatMealOptimizationEngine.SolverExecutionResult executeInsideBulkhead(
@@ -747,6 +783,9 @@ public class MealOptimizerService {
         item.setSnapshotGl(unscaleX20(dish.getGlX10() * servingScaledX2));
         item.setSnapshotSodiumMg(unscaleX20(dish.getSodiumX10() * servingScaledX2));
         item.setSnapshotCholesterolMg(unscaleX20(dish.getCholesterolX10() * servingScaledX2));
+        item.setFiberUnavailable(dish.isFiberUnavailable());
+        item.setSodiumUnavailable(dish.isSodiumUnavailable());
+        item.setCholesterolUnavailable(dish.isCholesterolUnavailable());
     }
 
     private static BigDecimal unscaleX20(long valX20) {
@@ -754,6 +793,7 @@ public class MealOptimizerService {
     }
 
     private List<String> evaluateMedicalWarnings(MealPlan plan) {
+        if (plan.isGeneralReference()) return List.of();
         List<String> warnings = new ArrayList<>();
         Map<MealSlot, BigDecimal> glBySlot = new EnumMap<>(MealSlot.class);
         for (MealPlanItem item : plan.getItems()) {
@@ -819,6 +859,12 @@ public class MealOptimizerService {
             throw new OptimizerBusinessException(HttpStatus.CONFLICT, "Thực đơn đã đổi hoặc chưa lưu đủ quy tắc kiểm tra.");
         }
         return plan;
+    }
+
+    private static void requireLegacyEditing(MealPlan plan) {
+        if (plan.isGeneralReference())
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Hãy xem trước món thay thế trong thực đơn trước khi đổi.");
     }
 
     private void requireUnchangedSnapshot(MealPlanItem item, DishSolverDto dish) {

@@ -1,11 +1,14 @@
-"""Paid end-to-end evaluation. Run as python -m scripts.run_expanded_eval.
+"""Rate-limited 40-case end-to-end evaluation.
 
 Uses real embeddings/generation and a separate gold-based judge call. The default
 judge differs from the current generator; grades are not clinical validation.
+Each case uses paid provider APIs. Runs sequentially, waits between cases, and
+stops after the first provider error so the user can check quotas before resuming.
 """
 import argparse
 import hashlib
 import json
+import re
 import threading
 import time
 from collections import Counter
@@ -48,6 +51,12 @@ class AuditedProvider:
         self.client = self.real.client
         self.events = []
 
+    def __getattr__(self, name):
+        # The application also calls provider-specific planning and direct-answer
+        # methods. Delegate those methods so the real provider remains usable
+        # behind this audit wrapper.
+        return getattr(self.real, name)
+
     def close(self):
         self.real.close()
 
@@ -81,18 +90,24 @@ class AuditedProvider:
         return result, usage
 
 
-def evaluate_case(case, cfg, snapshot, judge_model):
+def evaluate_case(case, cfg, snapshot, judge_model, judge_mode):
     chunks, vectors, metadata = snapshot
     started = time.perf_counter()
     row = {"id": case["id"], "case": case, "timestamp": datetime.now(UTC).isoformat()}
     # Index-only isolated storage: never copy users' history into reports/test sessions.
     with TemporaryDirectory(prefix="eval-", dir=ROOT / "tmp") as folder:
-        isolated = cfg.model_copy(update={"storage_dir": Path(folder), "rate_limit_per_minute": 300,
-                                          "openai_timeout": 90, "gemini_timeout":90, "openai_max_retries": 2})
+        isolated = cfg.model_copy(update={"storage_dir": Path(folder),
+                                          "openai_timeout": 90, "gemini_timeout": 90,
+                                          "openai_max_retries": 0,
+                                          "gemini_request_interval": max(cfg.gemini_request_interval, 15),
+                                          "gemini_burst_requests": 1})
         with Store(Path(folder)) as store:
             store.replace_index(chunks, metadata, vectors)
         provider = AuditedProvider(isolated)
+        judge_api = None
         try:
+            judge_settings = isolated.model_copy(update={"answer_mode": judge_mode})
+            judge_api = create_provider(judge_settings)
             with TestClient(create_app(isolated, provider)) as client:
                 session = None
                 row["history_responses"] = []
@@ -149,7 +164,10 @@ def evaluate_case(case, cfg, snapshot, judge_model):
                     "GOLD_SOURCE_TEXT": [{"section": c.section, "text": c.text} for c in gold],
                     "ACTUAL_RESPONSE": {k: v for k, v in actual.items() if k not in {"citations", "session_id", "message_id"}},
                     "ACTUAL_CITED_EXCERPTS": actual.get("citations", [])}
-                graded = provider.client.responses.parse(model=judge_model,
+                judge_client = judge_api.client
+                parse = getattr(judge_client, "parse", None)
+                parse_call = parse if callable(parse) else judge_client.responses.parse
+                graded = parse_call(model=judge_model,
                     input=[{"role": "system", "content": JUDGE_PROMPT},
                            {"role": "user", "content": json.dumps(judge_payload, ensure_ascii=False)}],
                     text_format=Grade, max_output_tokens=700, temperature=0, store=False)
@@ -167,6 +185,8 @@ def evaluate_case(case, cfg, snapshot, judge_model):
             row["provider_events"] = provider.events
         finally:
             provider.close()
+            if judge_api is not None:
+                judge_api.close()
     row["total_latency_ms"] = round((time.perf_counter() - started) * 1000)
     return row
 
@@ -215,18 +235,56 @@ def write_report(output, rows, meta):
     return summary
 
 
+def stratified_limit(cases, limit):
+    """Choose a deterministic, proportionally balanced subset across test groups."""
+    if limit >= len(cases):
+        return list(cases)
+    groups = {}
+    for position, case in enumerate(cases):
+        groups.setdefault(case.get("group", "ungrouped"), []).append((position, case))
+    exact = {name: limit * len(items) / len(cases) for name, items in groups.items()}
+    allocation = {name: min(len(groups[name]), int(value)) for name, value in exact.items()}
+    remaining = limit - sum(allocation.values())
+    order = sorted(groups, key=lambda name: (-(exact[name] - allocation[name]), name))
+    for name in order:
+        if not remaining:
+            break
+        if allocation[name] < len(groups[name]):
+            allocation[name] += 1
+            remaining -= 1
+
+    selected = []
+    for name, items in groups.items():
+        count = allocation[name]
+        for index in range(count):
+            position = min(len(items) - 1, int((index + 0.5) * len(items) / count))
+            selected.append(items[position])
+    return [case for _, case in sorted(selected, key=lambda item: item[0])]
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", choices=["dev", "holdout", "all"], default="dev")
+    parser.add_argument("--split", choices=["dev", "holdout", "all"], default="holdout")
     parser.add_argument("--dataset", type=Path, default=ROOT / "evals/expanded_questions.json")
     parser.add_argument("--ids", default="")
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--workers", type=int, choices=range(1, 7), default=3)
+    parser.add_argument("--limit", type=int, default=40, help="Maximum selected cases (hard maximum: 40).")
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--workers", type=int, choices=[1], default=1, help="Paid evaluation is always sequential.")
+    parser.add_argument("--interval-seconds", type=float, default=60,
+                        help="Minimum pause after each case before the next case starts.")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--judge-model", default=None)
+    parser.add_argument("--judge-provider", choices=["gemini", "openai"], default=None,
+                        help="Defaults to the provider opposite the answer generator.")
     parser.add_argument("--generation-model", default=None)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if not 1 <= args.limit <= 40:
+        parser.error("--limit must be between 1 and 40")
+    if not 0 <= args.interval_seconds <= 3600:
+        parser.error("--interval-seconds must be between 0 and 3600")
+    if args.repeat < 1:
+        parser.error("--repeat must be at least 1")
     data_path = args.dataset
     checksum = hashlib.sha256(data_path.read_bytes()).hexdigest()
     if checksum != data_path.with_suffix(".sha256").read_text().strip():
@@ -235,16 +293,31 @@ def main():
     if args.generation_model:
         cfg = cfg.model_copy(update={"gemini_model" if cfg.answer_mode == "gemini" else "openai_model": args.generation_model})
     if not cfg.has_key:
-        raise ValueError("Real API key required")
-    args.judge_model = args.judge_model or (cfg.gemini_grounding_model if cfg.answer_mode == "gemini" else "gpt-4.1")
+        raise ValueError("Generator API key missing; set the configured provider key in ai-service/.env")
+    judge_mode = args.judge_provider or ("openai" if cfg.answer_mode == "gemini" else "gemini")
+    judge_key = cfg.openai_api_key if judge_mode == "openai" else cfg.gemini_api_key
+    if not judge_key.get_secret_value().strip():
+        raise ValueError(f"Judge API key missing for {judge_mode}; set it in ai-service/.env")
+    args.judge_model = args.judge_model or (cfg.gemini_grounding_model if judge_mode == "gemini" else cfg.openai_model)
+    if args.output is None:
+        safe_model = re.sub(r"[^A-Za-z0-9_.-]+", "_", cfg.active_model)
+        safe_embedding = re.sub(r"[^A-Za-z0-9_.-]+", "_", cfg.active_embedding_model)
+        safe_judge_model = re.sub(r"[^A-Za-z0-9_.-]+", "_", args.judge_model)
+        args.output = ROOT / "docs" / "eval_expanded" / f"eval40_{cfg.answer_mode}_{safe_model}_{cfg.embedding_mode}_{safe_embedding}_judge_{judge_mode}_{safe_judge_model}"
     snapshot = Store(cfg.storage_dir).load_index()
     if snapshot[2].get("mode") != "hybrid":
         raise ValueError("Hybrid index required")
+    if snapshot[2].get("embedding_identity") != cfg.embedding_identity:
+        raise ValueError("Embedding index does not match the configured EMBEDDING_MODE/model. Rebuild a hybrid index with the same embedding configuration before evaluation.")
     cases = json.loads(data_path.read_text(encoding="utf-8"))["cases"]
     ids = set(args.ids.split(",")) if args.ids else None
-    selected = [c for c in cases if (ids is not None and c["id"] in ids) or (ids is None and (args.split == "all" or c["split"] == args.split))]
+    pool = [c for c in cases if (ids is None and (args.split == "all" or c["split"] == args.split))
+            or (ids is not None and c["id"] in ids)]
+    selected = pool if ids is not None else stratified_limit(pool, args.limit)
     if not selected or (ids and {c['id'] for c in selected} != ids):
         raise ValueError("Unknown/empty case selection")
+    if len(selected) > args.limit or len(selected) * args.repeat > 40:
+        parser.error("The total run is capped at 40 cases; reduce --limit, --ids, or --repeat")
     args.output.mkdir(parents=True, exist_ok=True)
     (ROOT / "tmp").mkdir(exist_ok=True)
     output = args.output / "results.jsonl"
@@ -256,33 +329,50 @@ def main():
     meta = {"dataset_path": str(data_path.resolve()), "dataset_sha256": checksum, "index_revision": snapshot[2].get("revision"),
             "app_code_sha256": hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'rag_app').glob('*.py')))).hexdigest(),
             "repeat_count": args.repeat, "workers": args.workers,
-            "eval_timeout_seconds": 90, "eval_sdk_max_retries": 2,
+            "eval_timeout_seconds": 90, "eval_sdk_max_retries": 0,
+            "case_interval_seconds": args.interval_seconds, "case_limit": 40,
             "judge_max_output_tokens": 700,
             "runner_code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "judge_prompt_sha256": hashlib.sha256(JUDGE_PROMPT.encode()).hexdigest(),
             "provider_code_sha256": hashlib.sha256((ROOT / 'rag_app/provider.py').read_bytes()).hexdigest(),
             "chunk_count": len(snapshot[0]), "generation_model": cfg.active_model, "provider":cfg.answer_mode,
-            "judge_model": args.judge_model, "grounding_model":cfg.gemini_grounding_model if cfg.answer_mode == "gemini" else cfg.grounding_model or cfg.openai_model, "embedding_model": cfg.active_embedding_model,
+            "judge_provider": judge_mode, "judge_model": args.judge_model,
+            "grounding_model":cfg.gemini_grounding_model if cfg.answer_mode == "gemini" else cfg.grounding_model or cfg.openai_model,
+            "embedding_model": cfg.active_embedding_model,
             "started_at": datetime.now(UTC).isoformat(), "split": args.split, "selected_ids": [c["id"] for c in selected]}
     existing_meta = args.output / "run.json"
     if existing_meta.exists():
         previous = json.loads(existing_meta.read_text(encoding="utf-8"))
-        if any(previous.get(k) != meta[k] for k in ("dataset_sha256", "index_revision", "selected_ids", "app_code_sha256", "judge_prompt_sha256", "repeat_count", "generation_model", "grounding_model", "judge_model", "embedding_model")):
+        if any(previous.get(k) != meta[k] for k in ("dataset_sha256", "index_revision", "selected_ids", "app_code_sha256", "runner_code_sha256", "judge_prompt_sha256", "repeat_count", "generation_model", "grounding_model", "judge_provider", "judge_model", "embedding_model", "case_interval_seconds")):
             raise ValueError("Cannot resume a changed index/dataset/selection")
         meta = previous
     else:
         existing_meta.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    completed = {(r["id"], r.get("repeat", 1)) for r in rows}
+    latest = {}
+    for row in rows:
+        latest[(row["id"], row.get("repeat", 1))] = row
+    rows = list(latest.values())
+    completed = {(r["id"], r.get("repeat", 1)) for r in rows if r.get("grade") is not None}
     lock = threading.Lock()
     stop = threading.Event()
+    last_finished = [None]
+    pace_lock = threading.Lock()
 
     def run_unless_stopped(case):
-        if stop.is_set():
-            return None
-        row = evaluate_case(case, cfg, snapshot, args.judge_model)
-        if row.get('quota_blocked'):
-            stop.set()
-        return row
+        with pace_lock:
+            if stop.is_set():
+                return None
+            if last_finished[0] is not None and args.interval_seconds:
+                wait = args.interval_seconds - (time.monotonic() - last_finished[0])
+                if wait > 0:
+                    time.sleep(wait)
+            if stop.is_set():
+                return None
+            row = evaluate_case(case, cfg, snapshot, args.judge_model, judge_mode)
+            last_finished[0] = time.monotonic()
+            if row.get('quota_blocked') or row.get('execution_error'):
+                stop.set()
+            return row
 
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         jobs = {pool.submit(run_unless_stopped, case): repeat
@@ -299,9 +389,17 @@ def main():
                     file.write(json.dumps(row, ensure_ascii=False) + "\n")
                 print(json.dumps({"completed": len(rows), "id": row["id"], "passed": row["passed"],
                                   "errors": row.get("deterministic_errors", []), "execution_error": row.get("execution_error")}), flush=True)
+    latest = {}
+    for row in rows:
+        latest[(row["id"], row.get("repeat", 1))] = row
+    rows = list(latest.values())
+    output.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
     meta['planned_cases'] = len(selected) * args.repeat
-    meta['interrupted_for_quota'] = stop.is_set()
-    meta['unrun_cases'] = meta['planned_cases'] - len(rows)
+    meta['interrupted_for_quota'] = any(row.get('quota_blocked') for row in rows)
+    meta['stopped_after_error'] = stop.is_set()
+    completed_count = sum(1 for row in rows if row.get("grade") is not None)
+    meta['completed_cases'] = completed_count
+    meta['unrun_cases'] = meta['planned_cases'] - completed_count
     summary = write_report(args.output, rows, meta)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

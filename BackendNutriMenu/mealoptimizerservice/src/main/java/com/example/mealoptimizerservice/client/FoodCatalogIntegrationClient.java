@@ -43,11 +43,32 @@ public class FoodCatalogIntegrationClient {
     public List<DishSolverDto> fetchCandidatesForSolver(
             Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
             Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots) {
+        return fetchCandidatesForSolver(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots, false);
+    }
+
+    public List<DishSolverDto> fetchCandidatesForSolver(
+            Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
+            Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference) {
+        return fetchCandidatesForSolver(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,
+                generalReference, false);
+    }
+
+    public List<DishSolverDto> fetchCandidatesForSolver(
+            Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
+            Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference, boolean type2Reference) {
+        return fetchCandidatesForSolver(userId,maxGi,contraindications,excludedDishIds,requiredMealSlots,
+                generalReference,type2Reference,false);
+    }
+
+    public List<DishSolverDto> fetchCandidatesForSolver(Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
+            Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference,
+            boolean type2Reference, boolean teamRecipe) {
         try {
             List<DishSolverDto> dishes = restClient.post()
                     .uri(DISHES_PATH + "/candidates")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots))
+                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,
+                            generalReference, type2Reference, teamRecipe))
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<DishSolverDto>>() {});
             if (dishes == null) {
@@ -57,6 +78,24 @@ public class FoodCatalogIntegrationClient {
         } catch (RestClientException e) {
             throw catalogFailure(e);
         }
+    }
+
+    public List<DishSolverDto> combinedType2Candidates(Long userId, BigDecimal maxGi, Set<MedicalTag> tags,
+            Set<Long> excludedIds, Set<MealSlot> slots) {
+        Set<MedicalTag> allergies = java.util.EnumSet.noneOf(MedicalTag.class);
+        for (MedicalTag tag : tags) {
+            if (tag.name().startsWith("ALLERGEN_")) allergies.add(tag);
+            else if (tag != MedicalTag.HIGH_GI && tag != MedicalTag.HIGH_GL)
+                throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                        "Hai nguồn món chưa đủ dữ liệu để kiểm tra nhãn " + tag + ".");
+        }
+        var candidates = new java.util.ArrayList<>(fetchCandidatesForSolver(userId, maxGi, allergies,
+                excludedIds, slots, true, true, true));
+        if (allergies.isEmpty())
+            candidates.addAll(fetchCandidatesForSolver(userId, maxGi, Set.of(), excludedIds, slots, true, true, false));
+        return candidates.stream().filter(d -> d.getSourceGlucidX100() != null)
+                .filter(d -> d.getReferenceGlX100() == null || (d.getReferenceGi() != null
+                        && d.getReferenceGi().compareTo(maxGi) <= 0)).toList();
     }
 
     public Optional<DishSolverDto> findDishById(Long dishId, Long userId, boolean activeOnly) {
@@ -112,6 +151,8 @@ public class FoodCatalogIntegrationClient {
             BigDecimal maxGiAllowed,
             Set<MedicalTag> excludedMedicalTags,
             Set<Long> excludedRecentDishIds,
-            Set<MealSlot> requiredMealSlots) {
+            Set<MealSlot> requiredMealSlots,
+            boolean generalReference,
+            boolean type2Reference, boolean teamRecipe) {
     }
 }

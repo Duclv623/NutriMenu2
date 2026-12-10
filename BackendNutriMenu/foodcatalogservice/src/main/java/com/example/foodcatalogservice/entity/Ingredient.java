@@ -29,6 +29,12 @@ public class Ingredient {
 
     @Column(name = "vfc_code", unique = true, length = 30)
     private String vfcCode;
+    private String sourceFoodCode;
+    private String componentSource;
+    private String carbBasis;
+    private BigDecimal sourceCarbG;
+    private Integer fctPage;
+    private BigDecimal availableCarbG;
 
     @Column(name = "name_vi", nullable = false, length = 150)
     private String nameVi;
@@ -49,11 +55,11 @@ public class Ingredient {
     private BigDecimal caloriesPer100g = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "total_carb_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "total_carb_g", precision = 6, scale = 2)
     private BigDecimal totalCarbG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "fiber_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "fiber_g", precision = 6, scale = 2)
     private BigDecimal fiberG = BigDecimal.ZERO;
 
     @Builder.Default
@@ -108,6 +114,7 @@ public class Ingredient {
     }
 
     public BigDecimal getNetCarbPer100g() {
+        if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
     }
 }

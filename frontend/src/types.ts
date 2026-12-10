@@ -19,6 +19,7 @@ export type Food = {
   glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
   listed?: boolean;
+  catalogUse?: "type2" | "lookup" | "reserve";
   id: string;
   name: string;
   category: string;
@@ -30,7 +31,7 @@ export type Food = {
   grams: number | null;
   meals: MealType[];
   allergens: string[];
-  allergenEvidence?: Record<string, { status: string }>;
+  allergenEvidence?: Record<string, { status: string; method?: string; evidence?: string; sourceUrl?: string }>;
   ingredients: Ingredient[];
   nutrition: CatalogNutrients;
   steps: string[];
@@ -48,6 +49,15 @@ export type Food = {
   nutritionQualityJson?: string | null;
   browseStudyReference?: boolean;
   solverEligible?: boolean | null;
+  type2ReferenceEligible?: boolean;
+  type2GiReference?: {
+    gi: number;
+    food: string;
+    source: string;
+    locator: string;
+    limitation: string;
+    screeningGl?: number;
+  };
   catalogSelectable?: boolean;
   isHistoricalOnly?: boolean;
   servingWeightBasis?: string | null;
@@ -91,9 +101,11 @@ export type SolverStatus =
   | "UNKNOWN"
   | "MODEL_INVALID"
   | "NOT_RUN";
-export type PlanningMode = "MEDICAL" | "GENERAL_REFERENCE";
+export type PlanningMode = "MEDICAL" | "GENERAL_REFERENCE" | "TYPE2_REFERENCE" | "TEAM_TYPE2_REFERENCE" | "COMBINED_TYPE2";
 export type Plan = {
   planningMode?: PlanningMode;
+  mainMealGlucidLimitG?: number | null;
+  snackGlucidLimitG?: number | null;
   medicalReference?: boolean;
   skippedItems?: PlanItem[];
   rating?: number | null;
@@ -113,6 +125,8 @@ export type Plan = {
 };
 export type GenerateInput = {
   planningMode?: PlanningMode;
+  mainMealGlucidLimitG?: number;
+  snackGlucidLimitG?: number;
   medicalRiskPresent?: boolean;
   replacePlanId?: string;
   baseVersion?: number;

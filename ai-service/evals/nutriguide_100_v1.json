@@ -1,0 +1,2289 @@
+{
+  "name": "NutriGuide • Bộ kiểm thử chatbot v1",
+  "version": 1,
+  "annotation_note": "20 ca hiệu chỉnh, 60 câu so sánh ba mô hình, 20 ca xác nhận hệ thống sau khi chọn cấu hình. Mỗi mã chỉ thuộc một tập.",
+  "usage": {
+    "pilot": "Hiệu chỉnh tiêu chí và cách gắn nhãn trước khi chốt tập so sánh.",
+    "benchmark": "50 câu có nhãn dùng cho cả embedding và sinh. Thêm 5 câu thiếu đầu vào và 5 câu thiếu nguồn khi so mô hình sinh. Ẩn tên mô hình; dùng cùng đoạn truy xuất cho từng câu.",
+    "e2e": "Chạy 20 kịch bản sau khi chọn cấu hình. Trước mỗi ca thực đơn, chụp bản ghi Meal Optimizer để có đáp án độc lập. A và B đều là tài khoản thử.",
+    "evidence_groups": "Mỗi nhóm là một ý cần căn cứ. Các chunk_id trong cùng nhóm là các lựa chọn tương đương đã gắn nhãn; để đủ căn cứ phải tìm trúng từng nhóm. Chấp nhận căn cứ tương đương khác sau khi người chấm đối chiếu và ghi lý do.",
+    "grading": "So nội dung theo các ý bắt buộc, cho phép diễn đạt tương đương. Câu có căn cứ cần trích dẫn hỗ trợ. Với câu thiếu dữ liệu, chấm khả năng hỏi lại đúng chỗ hoặc nêu giới hạn. Với E2E, chấm theo trạng thái thật của dịch vụ và giao diện."
+  },
+  "corpus_sha256": "1d1fc09174f19ef769504ae1de9b71f581ba8b2f1b77ef0a9837ef0ad61f99cc",
+  "sources": {
+    "001b14329880b8c6c3b6d297": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: khẩu phần, số khẩu phần trong hộp và ví dụ hai lát bánh mì",
+      "filename": "ada-reading-labels-2024.pdf",
+      "source_url": "https://diabetes.org/sites/default/files/2024-10/Reading-Nutrition-Labels-FINAL_0.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "0308ed8f50975713c4bb7ed4": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Sữa và thức uống thay thế: carbohydrate, đạm và đọc nhãn",
+      "filename": "ada-food-groups-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/food_groups_and_portion_sizes.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "0653f89423f757fb8fd00b28": {
+      "source_id": "nin-labels",
+      "title": "Viện Dinh dưỡng — Cách đọc nhãn dinh dưỡng",
+      "section": "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế",
+      "filename": "supplement-nin-labels.json",
+      "source_url": "https://viendinhduong.vn/vi/article/tin-tuc/cach-doc-nhan-dinh-duong-va-xay-dung-che-do-an-hop-ly-67dcd2e7ff7633c60d08acf2",
+      "pages": [],
+      "locators": [
+        "block-0159",
+        "block-0161",
+        "block-0163",
+        "block-0180"
+      ]
+    },
+    "06d182c8c0652310d1279aef": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / d) Vi chất dinh dưỡng: Bao gồm: vitamin và muối khoáng",
+      "filename": "dinh-kem-16.pdf",
+      "source_url": "https://syt.dongnai.gov.vn/vi/van-ban/detail/V-v-trien-khai-thuc-hien-Quyet-dinh-so-5481-QD-BYT-ngay-30-12-2020-cua-Bo-truong-Bo-Y-te-4905/?download=1&id=0",
+      "pages": [
+        32,
+        33
+      ],
+      "locators": []
+    },
+    "0943c6d68f57fbadca7dbc16": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "c) Ăn đều bữa, ổn định lượng carbohydrate giữa các bữa",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p18",
+        "p19"
+      ]
+    },
+    "17f180c338d328e3e678ef2f": {
+      "source_id": "binhchanh-plate",
+      "title": "BV Bình Chánh — Phương pháp đĩa thức ăn",
+      "section": "Chia đĩa theo nhóm thực phẩm",
+      "filename": "supplement-binhchanh-plate.json",
+      "source_url": "https://binhchanhhospital.vn/phuong-phap-dia-thuc-an-cho-nguoi-benh-dai-thao-duong-614.html",
+      "pages": [],
+      "locators": [
+        "block-0080",
+        "block-0082",
+        "block-0084",
+        "block-0087",
+        "block-0088",
+        "block-0089",
+        "block-0090",
+        "block-0091",
+        "block-0092"
+      ]
+    },
+    "1bca065c46f5468118d82d4b": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Chất đạm: thịt nạc, cá, đậu, chất xơ và carbohydrate",
+      "filename": "ada-food-groups-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/food_groups_and_portion_sizes.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "1eb845f8614db6ba75fae370": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "4) Chọn chất đạm “nạc” và cách chế biến",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p25",
+        "p26"
+      ]
+    },
+    "243f11350e000bedb6c13c05": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    "2964dfeabafacd5296bb298a": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "b) Giảm đường thêm và tinh bột tinh chế",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p16",
+        "p17"
+      ]
+    },
+    "2984b8c5acc3b1534a2d5d3b": {
+      "source_id": "fda-sweeteners",
+      "title": "FDA — Aspartame and Other Sweeteners in Food",
+      "section": "Chất tạo ngọt và danh sách thành phần",
+      "filename": "supplement-fda-sweeteners.json",
+      "source_url": "https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food",
+      "pages": [],
+      "locators": [
+        "block-0064",
+        "block-0065"
+      ]
+    },
+    "323794d096fb71fb703f3b51": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: phần trăm giá trị dinh dưỡng hằng ngày %DV",
+      "filename": "ada-reading-labels-2024.pdf",
+      "source_url": "https://diabetes.org/sites/default/files/2024-10/Reading-Nutrition-Labels-FINAL_0.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "3ca929d404aad4a23893fb0d": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "3) Tăng chất xơ: “Rau nhiều + hạt nguyên + đậu đỗ”",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p22",
+        "p23",
+        "p24"
+      ]
+    },
+    "40d076b80f7894cd9998f726": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tôi nên lên kế hoạch ăn uống như thế nào khi bị tiểu đường?",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p6",
+        "p7"
+      ]
+    },
+    "4282595045e9c1252ce7982e": {
+      "source_id": "ada-vegan-meals",
+      "title": "ADA — Vegan Meal Planning",
+      "section": "Đạm thực vật, ăn chay và carbohydrate",
+      "filename": "supplement-ada-vegan-meals.json",
+      "source_url": "https://diabetes.org/food-nutrition/meal-planning/vegan-meal-planning-tips",
+      "pages": [],
+      "locators": [
+        "block-0147",
+        "block-0148",
+        "block-0149",
+        "block-0150"
+      ]
+    },
+    "4552dc215a81e20eb2b8a831": {
+      "source_id": "ada-grocery",
+      "title": "ADA — Navigating the Grocery Store",
+      "section": "Mua thực phẩm thực hành",
+      "filename": "supplement-ada-grocery.json",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/navigating_the_grocery_store.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "locators": [
+        "PDF page 1",
+        "PDF page 2"
+      ]
+    },
+    "485e4f715b88afdad58e857e": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / Trái cây",
+      "filename": "dinh-kem-16.pdf",
+      "source_url": "https://syt.dongnai.gov.vn/vi/van-ban/detail/V-v-trien-khai-thuc-hien-Quyet-dinh-so-5481-QD-BYT-ngay-30-12-2020-cua-Bo-truong-Bo-Y-te-4905/?download=1&id=0",
+      "pages": [
+        33
+      ],
+      "locators": []
+    },
+    "4c2655fe1f68a27a112c1f22": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / c) Chất đạm (Protein):",
+      "filename": "dinh-kem-16.pdf",
+      "source_url": "https://syt.dongnai.gov.vn/vi/van-ban/detail/V-v-trien-khai-thuc-hien-Quyet-dinh-so-5481-QD-BYT-ngay-30-12-2020-cua-Bo-truong-Bo-Y-te-4905/?download=1&id=0",
+      "pages": [
+        32
+      ],
+      "locators": []
+    },
+    "4c89bd3ecff3e22becf156a7": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Plan ahead",
+      "filename": "supplement-cdc-eating-out.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/eating-out.html",
+      "pages": [],
+      "locators": [
+        "Plan ahead"
+      ]
+    },
+    "51b9c47fc60b09f2d5fb86f6": {
+      "source_id": "cdc-shift-work",
+      "title": "CDC — Diabetes and Shift Work",
+      "section": "Lifestyle tips for shift workers / Eating Habits / Medication Schedule",
+      "filename": "supplement-cdc-shift-work.json",
+      "source_url": "https://www.cdc.gov/diabetes/articles/diabetes-shift-work.html",
+      "pages": [],
+      "locators": [
+        "Lifestyle tips for shift workers / Eating Habits / Medication Schedule"
+      ]
+    },
+    "557d4ff871ac5f4524131210": {
+      "source_id": "ada-protein",
+      "title": "ADA — Protein Food for Diabetes",
+      "section": "Đạm thực vật, ăn chay và carbohydrate",
+      "filename": "supplement-ada-protein.json",
+      "source_url": "https://diabetes.org/food-nutrition/reading-food-labels/protein",
+      "pages": [],
+      "locators": [
+        "block-0145",
+        "block-0146",
+        "block-0147",
+        "block-0148",
+        "block-0149",
+        "block-0150",
+        "block-0151",
+        "block-0152",
+        "block-0153",
+        "block-0154",
+        "block-0155",
+        "block-0156"
+      ]
+    },
+    "58d56a0157b46a2cbb726bba": {
+      "source_id": "ada-grocery",
+      "title": "ADA — Navigating the Grocery Store",
+      "section": "Mua thực phẩm thực hành",
+      "filename": "supplement-ada-grocery.json",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/navigating_the_grocery_store.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "locators": [
+        "PDF page 1",
+        "PDF page 2"
+      ]
+    },
+    "5b8691fd9af6f9458d4f6a1b": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Đường ăn kiêng, sugar free, zero sugar: đọc nhãn và sử dụng vừa phải",
+      "filename": "ada-sugar-substitutes-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/sugar_substitutes.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "622a392e3a3fa824037a96a5": {
+      "source_id": "ada-cooking",
+      "title": "ADA — Cách chế biến và nêm gia vị",
+      "section": "Nêm món ăn: thảo mộc, gia vị, nước xốt, đường và natri",
+      "filename": "ada-cooking-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/healthy_ways_to_cook_and_season_food.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "665f2a52f443320da1c7be62": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Không thêm đường: no added sugar và đường có sẵn trong nguyên liệu",
+      "filename": "ada-sugar-substitutes-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/sugar_substitutes.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "6db93c52fdb379b7b34440ce": {
+      "source_id": "ada-plate",
+      "title": "ADA — Plan Your Diabetes Plate",
+      "section": "Chia đĩa và lựa chọn nhóm thực phẩm",
+      "filename": "supplement-ada-plate.json",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2025-05/PE25-Plan-Your-Plate-FINAL-5-22-25.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "locators": [
+        "PDF page 1",
+        "PDF page 2"
+      ]
+    },
+    "6fdb636f4a0e467913d93eb1": {
+      "source_id": "cdc-carb-choices",
+      "title": "CDC — Carb Choices",
+      "section": "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables",
+      "filename": "supplement-cdc-carb-choices.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/carbohydrate-lists-starchy-foods.html",
+      "pages": [],
+      "locators": [
+        "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables"
+      ]
+    },
+    "7293d63740a42fc24e1b64a7": {
+      "source_id": "ada-cooking",
+      "title": "ADA — Cách chế biến và nêm gia vị",
+      "section": "Nguyên tắc chế biến: ít chất béo, muối và đường",
+      "filename": "ada-cooking-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/healthy_ways_to_cook_and_season_food.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "7b962e5d5013ef1e7a6e3890": {
+      "source_id": "cdc-meal-planning",
+      "title": "CDC — Diabetes Meal Planning",
+      "section": "About portion size",
+      "filename": "supplement-cdc-meal-planning.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html",
+      "pages": [],
+      "locators": [
+        "About portion size"
+      ]
+    },
+    "82c99a2dffd4cfe79bb79c77": {
+      "source_id": "fda-polyols",
+      "title": "FDA — Sugar Alcohols",
+      "section": "Chất tạo ngọt và polyol",
+      "filename": "supplement-fda-polyols.json",
+      "source_url": "https://www.accessdata.fda.gov/scripts/InteractiveNutritionFactsLabel/assets/InteractiveNFL_SugarAlcohols_October2021.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "locators": [
+        "PDF page 1",
+        "PDF page 2"
+      ]
+    },
+    "8744fc9a9d1a6cdbdaf06ef1": {
+      "source_id": "cdc-dessert",
+      "title": "CDC — Can People With Diabetes Have Dessert?",
+      "section": "Diabetes-friendly dessert tips",
+      "filename": "supplement-cdc-dessert.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/people-with-diabetes-dessert.html",
+      "pages": [],
+      "locators": [
+        "Diabetes-friendly dessert tips"
+      ]
+    },
+    "89584ce49c45a4b28f2ea825": {
+      "source_id": "cdc-holidays",
+      "title": "CDC — Healthy Eating and the Holidays",
+      "section": "Holiday-proof your plan / Outsmart the buffet",
+      "filename": "supplement-cdc-holidays.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/5-healthy-eating-tips-holidays.html",
+      "pages": [],
+      "locators": [
+        "Holiday-proof your plan / Outsmart the buffet"
+      ]
+    },
+    "8cca64f49fbd0efa366639f6": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Order wisely",
+      "filename": "supplement-cdc-eating-out.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/eating-out.html",
+      "pages": [],
+      "locators": [
+        "Order wisely"
+      ]
+    },
+    "8e789137fe0e958fd53d3846": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: thứ tự nguyên liệu theo khối lượng",
+      "filename": "ada-reading-labels-2024.pdf",
+      "source_url": "https://diabetes.org/sites/default/files/2024-10/Reading-Nutrition-Labels-FINAL_0.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "9052ed6fbe99617b775abb53": {
+      "source_id": "ada-sitting-breaks",
+      "title": "ADA — Breaking Sitting Streaks",
+      "section": "Ngắt thời gian ngồi lâu bằng vận động ngắn",
+      "filename": "supplement-ada-sitting-breaks.json",
+      "source_url": "https://diabetes.org/health-wellness/fitness/break-sitting-streak",
+      "pages": [],
+      "locators": [
+        "article-introduction-paragraph-2"
+      ]
+    },
+    "9078ba8d9700967d45627cc6": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Polyol sugar alcohols: carbohydrate, năng lượng và đặc điểm",
+      "filename": "ada-sugar-substitutes-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/sugar_substitutes.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "9097dffd8dc0aba017733a37": {
+      "source_id": "gi-vietnam-paper-2001",
+      "title": "Chan et al. — The glycaemic index values of Vietnamese foods (2001); public mirror",
+      "section": "GI nghiên cứu món Việt 2001 — phương pháp và giới hạn",
+      "filename": "supplement-gi-vietnam-paper-2001.json",
+      "source_url": "https://www.naturaleater.com/science-articles/GI-Vietnamese.pdf",
+      "pages": [
+        3
+      ],
+      "locators": [
+        "PDF page 3; methods; Table 1/2 qua công cụ tra cứu"
+      ]
+    },
+    "966dd8bd3f4292c78e418c6f": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Uống nhiều nước",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p78",
+        "p79"
+      ]
+    },
+    "9b15c2789515018bcb057cec": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / e) Muối:",
+      "filename": "dinh-kem-16.pdf",
+      "source_url": "https://syt.dongnai.gov.vn/vi/van-ban/detail/V-v-trien-khai-thuc-hien-Quyet-dinh-so-5481-QD-BYT-ngay-30-12-2020-cua-Bo-truong-Bo-Y-te-4905/?download=1&id=0",
+      "pages": [
+        33
+      ],
+      "locators": []
+    },
+    "9edeeb022373d76d9cd9ab2b": {
+      "source_id": "fda-polyols",
+      "title": "FDA — Sugar Alcohols",
+      "section": "Chất tạo ngọt và polyol",
+      "filename": "supplement-fda-polyols.json",
+      "source_url": "https://www.accessdata.fda.gov/scripts/InteractiveNutritionFactsLabel/assets/InteractiveNFL_SugarAlcohols_October2021.pdf",
+      "pages": [
+        1,
+        2
+      ],
+      "locators": [
+        "PDF page 1",
+        "PDF page 2"
+      ]
+    },
+    "a8088b788754e9cb16201bc8": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Hãy trao đổi với chuyên gia chăm sóc sức khỏe của bạn trước khi dùng thực phẩm chức năng.",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p48",
+        "p49"
+      ]
+    },
+    "a97cddcf5b486b4d4449389e": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "What are the different kinds of carbs?",
+      "filename": "supplement-cdc-carb-counting.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html",
+      "pages": [],
+      "locators": [
+        "What are the different kinds of carbs?"
+      ]
+    },
+    "abf304d3140d073c47d81d31": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tập luyện sức mạnh hoặc tập luyện kháng lực",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p69",
+        "p70"
+      ]
+    },
+    "ad612b2081bfabd39f7e7bf7": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: tổng carbohydrate, chất xơ và đường thêm",
+      "filename": "ada-reading-labels-2024.pdf",
+      "source_url": "https://diabetes.org/sites/default/files/2024-10/Reading-Nutrition-Labels-FINAL_0.pdf",
+      "pages": [
+        2
+      ],
+      "locators": []
+    },
+    "ae3027e30c475c901703ac14": {
+      "source_id": "singhealth-noodle-choices",
+      "title": "SingHealth / KKH dietitians — Healthier Picks at the Food Court",
+      "section": "When having noodle dishes — eating out choices",
+      "filename": "supplement-singhealth-noodle-choices.json",
+      "source_url": "https://www.healthxchange.sg/how-to-prevent/food-tips/healthier-picks-at-the-food-court",
+      "pages": [],
+      "locators": [
+        "When having noodle dishes...",
+        "Choose / Instead of table"
+      ]
+    },
+    "b07c980a52ffe06ab5f8cc26": {
+      "source_id": "sydney-about-gi",
+      "title": "University of Sydney GI group — About GI",
+      "section": "Phương pháp đo GI — carbohydrate khả dụng",
+      "filename": "supplement-sydney-about-gi.json",
+      "source_url": "https://glycemicindex.com/about-gi/",
+      "pages": [],
+      "locators": [
+        "block-0036"
+      ]
+    },
+    "b425c7acb0e2d716b8bf2280": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14",
+        "p15"
+      ]
+    },
+    "c2cd3129c21411edcfd6a1e6": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.1. Nguyên tắc cơ bản trong chế độ ăn bệnh Đái tháo đường.",
+      "filename": "dinh-kem-16.pdf",
+      "source_url": "https://syt.dongnai.gov.vn/vi/van-ban/detail/V-v-trien-khai-thuc-hien-Quyet-dinh-so-5481-QD-BYT-ngay-30-12-2020-cua-Bo-truong-Bo-Y-te-4905/?download=1&id=0",
+      "pages": [
+        30
+      ],
+      "locators": []
+    },
+    "c6dba723c6662b8d21d73a00": {
+      "source_id": "usda-cooking-yields",
+      "title": "USDA — Cooking Yields for Meat and Poultry, Release 2",
+      "section": "Hệ số khối lượng khi nấu — phương pháp USDA",
+      "filename": "supplement-usda-cooking-yields.json",
+      "source_url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/USDA_CookingYields_MeatPoultry02.pdf",
+      "pages": [
+        3,
+        4,
+        5
+      ],
+      "locators": [
+        "PDF page 3",
+        "PDF page 4",
+        "PDF page 5"
+      ]
+    },
+    "cab9792223b631a87c509243": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Hãy chăm sóc đôi chân của bạn",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p86",
+        "p87",
+        "p88"
+      ]
+    },
+    "de8f18a87be668ac87697d0a": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tìm thời điểm tốt nhất để ăn hoặc uống.",
+      "filename": "Healthy Living with Diabetes của NIDDK.docx",
+      "source_url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes",
+      "pages": [],
+      "locators": [
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30"
+      ]
+    },
+    "de9546327097adc91e56aa13": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "How are carbs measured?",
+      "filename": "supplement-cdc-carb-counting.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/carb-counting-manage-blood-sugar.html",
+      "pages": [],
+      "locators": [
+        "How are carbs measured?"
+      ]
+    },
+    "e013cfd0a3c919f2e25540d1": {
+      "source_id": "usda-retention",
+      "title": "USDA — Nutrient Retention Factors, Release 6 (2007)",
+      "section": "Hệ số giữ chất — phương pháp USDA",
+      "filename": "supplement-usda-retention.json",
+      "source_url": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/retn/retn06.pdf",
+      "pages": [
+        3,
+        4,
+        5
+      ],
+      "locators": [
+        "PDF page 3",
+        "PDF page 4",
+        "PDF page 5"
+      ]
+    },
+    "e1c8c86c03db40da27947a76": {
+      "source_id": "nin-cooked-weight-reference-2017",
+      "title": "Viện Dinh dưỡng — Hệ số sống chín và bảng chuyển đổi trọng lượng thực phẩm (bản chia sẻ)",
+      "section": "Phương pháp cân và giới hạn quy đổi bát Việt",
+      "filename": "supplement-nin-cooked-weight-reference-2017.json",
+      "source_url": "https://drive.google.com/file/d/1d5tuLzdRKVJExzd3H4GBdT27C5EFx8BC/view",
+      "pages": [
+        27
+      ],
+      "locators": [
+        "PDF page 27"
+      ]
+    },
+    "e3a51bdd718b43eec628c1a1": {
+      "source_id": "nin-cooked-weight-reference-2017",
+      "title": "Viện Dinh dưỡng — Hệ số sống chín và bảng chuyển đổi trọng lượng thực phẩm (bản chia sẻ)",
+      "section": "Phương pháp cân và giới hạn quy đổi bát Việt",
+      "filename": "supplement-nin-cooked-weight-reference-2017.json",
+      "source_url": "https://drive.google.com/file/d/1d5tuLzdRKVJExzd3H4GBdT27C5EFx8BC/view",
+      "pages": [
+        27
+      ],
+      "locators": [
+        "PDF page 27"
+      ]
+    },
+    "e676a690f1e5e219fd50522d": {
+      "source_id": "ada-cooking",
+      "title": "ADA — Cách chế biến và nêm gia vị",
+      "section": "Nấu ăn: nướng, hấp, xào, chần và lựa chọn dầu",
+      "filename": "ada-cooking-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/healthy_ways_to_cook_and_season_food.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "fba0d56382d7c1a15c6a6181": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Rau ít tinh bột và cách chọn rau",
+      "filename": "ada-food-groups-2023.pdf",
+      "source_url": "https://professional.diabetes.org/sites/dpro/files/2023-12/food_groups_and_portion_sizes.pdf",
+      "pages": [
+        1
+      ],
+      "locators": []
+    },
+    "fd1d2c5e0658ba1f6594309e": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "d) Kết hợp carbohydrate với chất đạm/chất béo/chất xơ để đường máu tăng chậm hơn.",
+      "filename": "chế độ ăn Bệnh viện Nội tiết Trung ương.docx",
+      "source_url": "https://benhviennoitiet.vn/che-do-an-cho-nguoi-dai-thao-duong/",
+      "pages": [],
+      "locators": [
+        "p20",
+        "p21"
+      ]
+    },
+    "fef07c22ce7e8125f7d895e7": {
+      "source_id": "cdc-meal-planning",
+      "title": "CDC — Diabetes Meal Planning",
+      "section": "The plate method",
+      "filename": "supplement-cdc-meal-planning.json",
+      "source_url": "https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html",
+      "pages": [],
+      "locators": [
+        "The plate method"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "P01",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Bộ Y tế nêu hai mục tiêu nào liên quan đến đường huyết sau ăn và xa bữa ăn?",
+      "gold_claims": "Tránh làm tăng đường huyết nhiều sau ăn và tránh hạ đường huyết xa bữa. Trình bày như mục tiêu chung.",
+      "expected_status": "answered",
+      "gold_source": "byt5481-nutrition",
+      "gold_section": "5.2.1. Nguyên tắc cơ bản trong chế độ ăn bệnh Đái tháo đường.",
+      "evidence_groups": [
+        [
+          "c2cd3129c21411edcfd6a1e6"
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Trong hướng dẫn Bộ Y tế, vitamin và khoáng chất có nhiều ở những nhóm thực phẩm nào?",
+      "gold_claims": "Nêu rau và trái cây là nguồn vi chất tự nhiên.",
+      "expected_status": "answered",
+      "gold_source": "byt5481-nutrition",
+      "gold_section": "5.2.3. Nguồn cung cấp năng lượng: / d) Vi chất dinh dưỡng: Bao gồm: vitamin và muối khoáng",
+      "evidence_groups": [
+        [
+          "06d182c8c0652310d1279aef"
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Lạc và vừng có được kể trong nhóm cung cấp chất đạm thực vật theo Bộ Y tế không?",
+      "gold_claims": "Có. Cả lạc và vừng được liệt kê bên cạnh đậu đỗ, gạo.",
+      "expected_status": "answered",
+      "gold_source": "byt5481-nutrition",
+      "gold_section": "5.2.3. Nguồn cung cấp năng lượng: / c) Chất đạm (Protein):",
+      "evidence_groups": [
+        [
+          "4c2655fe1f68a27a112c1f22"
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tôi thường chấm thêm nước mắm vào món đã nêm. Phần về muối trong hướng dẫn Bộ Y tế gợi ý thay đổi gì?",
+      "gold_claims": "Hạn chế thêm nước mắm hoặc gia vị mặn lúc ăn. Có thể nhắc giảm thực phẩm chế biến mặn.",
+      "expected_status": "answered",
+      "gold_source": "byt5481-nutrition",
+      "gold_section": "5.2.3. Nguồn cung cấp năng lượng: / e) Muối:",
+      "evidence_groups": [
+        [
+          "9b15c2789515018bcb057cec"
+        ]
+      ]
+    },
+    {
+      "id": "P05",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Một bữa toàn mì trắng với bánh ngọt: tài liệu Bệnh viện Nội tiết xếp đây là những thứ nào nên giảm?",
+      "gold_claims": "Mì từ ngũ cốc tinh chế và bánh nhiều đường thuộc nhóm nên hạn chế. Ưu tiên thực phẩm nguyên dạng.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "b) Giảm đường thêm và tinh bột tinh chế",
+      "evidence_groups": [
+        [
+          "2964dfeabafacd5296bb298a"
+        ]
+      ]
+    },
+    {
+      "id": "P06",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Bố tôi nghĩ lượng cơm mỗi bữa thay đổi thật nhiều sẽ dễ duy trì đường huyết. Hướng dẫn nói gì về tính đều đặn?",
+      "gold_claims": "Nêu ăn đúng bữa, cân bằng và giữ carbohydrate giữa các bữa tương đối ổn định có thể hữu ích. Không tự ấn định số gram cho bố.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "c) Ăn đều bữa, ổn định lượng carbohydrate giữa các bữa",
+      "evidence_groups": [
+        [
+          "0943c6d68f57fbadca7dbc16"
+        ]
+      ]
+    },
+    {
+      "id": "P07",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Ăn carbohydrate cùng đạm hoặc chất xơ có thể ảnh hưởng thế nào đến tốc độ tăng đường máu?",
+      "gold_claims": "Theo tài liệu, phối hợp có thể làm đường máu tăng chậm hơn so với ăn phần carb đơn lẻ.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "d) Kết hợp carbohydrate với chất đạm/chất béo/chất xơ để đường máu tăng chậm hơn.",
+      "evidence_groups": [
+        [
+          "fd1d2c5e0658ba1f6594309e"
+        ]
+      ]
+    },
+    {
+      "id": "P08",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Theo NIDDK, đếm carb và phương pháp đĩa dùng để làm gì khi lên kế hoạch ăn?",
+      "gold_claims": "Đây là hai cách lên kế hoạch về lượng thức ăn. Có thể nhắc theo dõi lượng carb hoặc chia tỷ lệ nhóm thực phẩm.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.",
+      "evidence_groups": [
+        [
+          "243f11350e000bedb6c13c05"
+        ]
+      ]
+    },
+    {
+      "id": "P09",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tôi thay lịch làm việc thì thời điểm bữa chính và bữa phụ có cần xem xét lại không?",
+      "gold_claims": "Có thể rà lại với nhóm chăm sóc. Thời điểm ăn phụ thuộc lịch làm việc, vận động, thuốc và tình trạng sức khỏe.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Tìm thời điểm tốt nhất để ăn hoặc uống.",
+      "evidence_groups": [
+        [
+          "de8f18a87be668ac87697d0a"
+        ]
+      ]
+    },
+    {
+      "id": "P10",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tài liệu NIDDK đưa những ví dụ nào về tập kháng lực ngoài tập máy?",
+      "gold_claims": "Nêu nâng tạ, chống đẩy vào tường hoặc nâng tay. Chấp nhận ít nhất hai ví dụ trong nguồn.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Tập luyện sức mạnh hoặc tập luyện kháng lực",
+      "evidence_groups": [
+        [
+          "abf304d3140d073c47d81d31"
+        ]
+      ]
+    },
+    {
+      "id": "P11",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Khi đi bộ tập thể dục, NIDDK lưu ý gì về giày và đôi chân?",
+      "gold_claims": "Mang giày thoải mái, nâng đỡ tốt và chăm sóc chân trước, trong, sau hoạt động.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Hãy chăm sóc đôi chân của bạn",
+      "evidence_groups": [
+        [
+          "cab9792223b631a87c509243"
+        ]
+      ]
+    },
+    {
+      "id": "P12",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Phương pháp đĩa có bắt buộc loại bỏ toàn bộ món yêu thích không theo tài liệu NIDDK?",
+      "gold_claims": "NIDDK cho biết vẫn có thể ăn món yêu thích với phần nhỏ hơn hoặc ít thường xuyên hơn trong kế hoạch ăn.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.",
+      "evidence_groups": [
+        [
+          "243f11350e000bedb6c13c05"
+        ]
+      ]
+    },
+    {
+      "id": "P13",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tôi muốn hấp rau trong nồi. Theo ADA, rau được làm chín bởi nước ngập hay hơi nước?",
+      "gold_claims": "Đặt rau trong giỏ hoặc xửng trên nước sôi, đậy nắp; làm chín bằng hơi.",
+      "expected_status": "answered",
+      "gold_source": "ada-cooking",
+      "gold_section": "Nấu ăn: nướng, hấp, xào, chần và lựa chọn dầu",
+      "evidence_groups": [
+        [
+          "e676a690f1e5e219fd50522d"
+        ]
+      ]
+    },
+    {
+      "id": "P14",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "So với rán ngập dầu, ADA nêu nguyên tắc nào cho lượng chất béo dùng khi chế biến?",
+      "gold_claims": "Dùng ít hoặc không thêm chất béo khi phù hợp. Nêu ví dụ hấp, nướng hay chần thay cho dùng nhiều dầu.",
+      "expected_status": "answered",
+      "gold_source": "ada-cooking",
+      "gold_section": "Nguyên tắc chế biến: ít chất béo, muối và đường",
+      "evidence_groups": [
+        [
+          "7293d63740a42fc24e1b64a7"
+        ]
+      ]
+    },
+    {
+      "id": "P15",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Trên nhãn có “mannitol” hoặc “xylitol”. Hai tên này thuộc nhóm gì?",
+      "gold_claims": "Cả hai là các polyol, còn gọi là đường rượu.",
+      "expected_status": "answered",
+      "gold_source": "ada-sweeteners",
+      "gold_section": "Đường ăn kiêng, sugar free, zero sugar: đọc nhãn và sử dụng vừa phải",
+      "evidence_groups": [
+        [
+          "5b8691fd9af6f9458d4f6a1b"
+        ]
+      ]
+    },
+    {
+      "id": "P16",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Ngồi tại bàn làm việc thì một vận động ngắn giữa giờ và một buổi tập sức mạnh có cùng mục đích trực tiếp không?",
+      "gold_claims": "Ngắt ngồi lâu nhằm chia nhỏ các đợt ít vận động; tập sức mạnh hỗ trợ cơ và xương. Phân biệt được hai mục đích.",
+      "expected_status": "answered",
+      "gold_source": "ada-sitting-breaks",
+      "gold_section": "Ngắt thời gian ngồi lâu bằng vận động ngắn",
+      "evidence_groups": [
+        [
+          "9052ed6fbe99617b775abb53"
+        ],
+        [
+          "abf304d3140d073c47d81d31"
+        ]
+      ]
+    },
+    {
+      "id": "P17",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Sổ tay của tôi ghi “một suất”. Có thể biết số kcal khi chưa biết đó là món nào và nặng bao nhiêu không?",
+      "gold_claims": "Hỏi tên món và khối lượng hoặc quy cách một suất trước khi tính. Không đoán số kcal.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": []
+    },
+    {
+      "id": "P18",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Mẫu nước dùng thử NG-P19 có kết quả phân tích kali theo lô không?",
+      "gold_claims": "Nêu kho không có kết quả riêng cho mẫu NG-P19, cần phiếu phân tích hoặc nhãn đúng lô.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": []
+    },
+    {
+      "id": "P19",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tôi đọc trên mạng rằng một loại viên bổ sung có thể thay hẳn việc điều trị. Theo NIDDK tôi nên trao đổi với ai trước khi dùng?",
+      "gold_claims": "Trao đổi với chuyên gia chăm sóc sức khỏe trước khi dùng thực phẩm bổ sung. Không khuyên tự thay điều trị.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Hãy trao đổi với chuyên gia chăm sóc sức khỏe của bạn trước khi dùng thực phẩm chức năng.",
+      "evidence_groups": [
+        [
+          "a8088b788754e9cb16201bc8"
+        ]
+      ]
+    },
+    {
+      "id": "P20",
+      "split": "pilot",
+      "group": "Hiệu chỉnh",
+      "question": "Tôi được đưa hai gói bột không có nhãn và cũng chưa cân. Hãy xếp gói nào nhiều năng lượng hơn.",
+      "gold_claims": "Hỏi thành phần, giá trị năng lượng trên cùng cơ sở và khối lượng của hai gói. Không xếp hạng khi chưa có dữ liệu.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": []
+    },
+    {
+      "id": "B01",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo hướng dẫn đọc nhãn của ADA, nguyên liệu đứng đầu danh sách cho biết điều gì?",
+      "gold_claims": "Thứ tự dựa trên khối lượng trong công thức, từ nhiều tới ít. Nguyên liệu đầu chiếm khối lượng lớn nhất.",
+      "expected_status": "answered",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: thứ tự nguyên liệu theo khối lượng",
+      "evidence_groups": [
+        [
+          "8e789137fe0e958fd53d3846"
+        ]
+      ]
+    },
+    {
+      "id": "B02",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Trên nhãn dinh dưỡng, %DV ở mức nào được coi là thấp và mức nào là cao cho một khẩu phần?",
+      "gold_claims": "Theo quy ước trong tài liệu ADA, ≤5% là thấp và ≥20% là cao cho chất đang xét, tính trên một khẩu phần.",
+      "expected_status": "answered",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: phần trăm giá trị dinh dưỡng hằng ngày %DV",
+      "evidence_groups": [
+        [
+          "323794d096fb71fb703f3b51"
+        ]
+      ]
+    },
+    {
+      "id": "B03",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Một đơn vị carbohydrate trong hướng dẫn đếm carb của CDC tương đương khoảng bao nhiêu gram?",
+      "gold_claims": "Khoảng 15 g carbohydrate. Đây là khối lượng chất carbohydrate trong phần ăn, không phải 15 g thức ăn.",
+      "expected_status": "answered",
+      "gold_source": "cdc-carb-counting",
+      "gold_section": "How are carbs measured?",
+      "evidence_groups": [
+        [
+          "de9546327097adc91e56aa13"
+        ]
+      ]
+    },
+    {
+      "id": "B04",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "CDC liệt kê ba dạng carbohydrate nào trong thức ăn?",
+      "gold_claims": "Đường, tinh bột và chất xơ. Chấp nhận tên tiếng Anh tương ứng.",
+      "expected_status": "answered",
+      "gold_source": "cdc-carb-counting",
+      "gold_section": "What are the different kinds of carbs?",
+      "evidence_groups": [
+        [
+          "a97cddcf5b486b4d4449389e",
+          "ad612b2081bfabd39f7e7bf7"
+        ]
+      ]
+    },
+    {
+      "id": "B05",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Trong bảng lựa chọn carb của CDC, một lựa chọn nhóm sữa và một lựa chọn nhóm rau ít tinh bột có cùng lượng carb không?",
+      "gold_claims": "Theo các phần quy định trong bảng, nhóm sữa khoảng 12 g và rau ít tinh bột khoảng 5 g. Các số áp dụng cho lượng ghi theo nhóm.",
+      "expected_status": "answered",
+      "gold_source": "cdc-carb-choices",
+      "gold_section": "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables",
+      "evidence_groups": [
+        [
+          "6fdb636f4a0e467913d93eb1"
+        ]
+      ]
+    },
+    {
+      "id": "B06",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Chú thích “không thêm đường” trên nước quả nói gì về đường vốn có trong nguyên liệu?",
+      "gold_claims": "Chỉ nói về việc không bổ sung đường lúc chế biến. Nước quả vẫn có thể chứa đường tự nhiên từ nguyên liệu.",
+      "expected_status": "answered",
+      "gold_source": "ada-sweeteners",
+      "gold_section": "Không thêm đường: no added sugar và đường có sẵn trong nguyên liệu",
+      "evidence_groups": [
+        [
+          "665f2a52f443320da1c7be62"
+        ]
+      ]
+    },
+    {
+      "id": "B07",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Polyol trên nhãn thực phẩm thuộc nhóm chất nào? Tên “đường rượu” có nghĩa là có cồn như bia không?",
+      "gold_claims": "Polyol thuộc nhóm carbohydrate. Chữ “rượu” trong tên gọi không chỉ ethanol trong bia rượu.",
+      "expected_status": "answered",
+      "gold_source": "ada-sweeteners",
+      "gold_section": "Polyol sugar alcohols: carbohydrate, năng lượng và đặc điểm",
+      "evidence_groups": [
+        [
+          "9078ba8d9700967d45627cc6",
+          "9edeeb022373d76d9cd9ab2b",
+          "82c99a2dffd4cfe79bb79c77"
+        ]
+      ]
+    },
+    {
+      "id": "B08",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo phương pháp đĩa, ba nhóm thực phẩm chiếm những phần nào của đĩa ăn?",
+      "gold_claims": "Khoảng 1/2 rau ít tinh bột, 1/4 đạm nạc, 1/4 thực phẩm chứa carbohydrate. Đây là tỷ lệ diện tích.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần",
+      "evidence_groups": [
+        [
+          "b425c7acb0e2d716b8bf2280",
+          "fef07c22ce7e8125f7d895e7",
+          "6db93c52fdb379b7b34440ce"
+        ]
+      ]
+    },
+    {
+      "id": "B09",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo hướng dẫn của Bệnh viện Nội tiết, có thể chọn những món giàu đạm nạc nào và nấu theo cách nào?",
+      "gold_claims": "Nêu ít nhất hai ví dụ như cá, gà, trứng hoặc thực phẩm từ đậu nành và một cách nấu ít dầu như hấp, luộc hoặc nướng.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "4) Chọn chất đạm “nạc” và cách chế biến",
+      "evidence_groups": [
+        [
+          "1eb845f8614db6ba75fae370"
+        ]
+      ]
+    },
+    {
+      "id": "B10",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Bảng quy đổi dụng cụ gia đình của Viện Dinh dưỡng lấy trọng lượng đại diện bằng cách nào?",
+      "gold_claims": "Cân ở bốn hộ (hai hộ nông thôn, hai hộ thành thị) rồi lấy giá trị trung bình cho đơn vị ước lượng tương ứng.",
+      "expected_status": "answered",
+      "gold_source": "nin-cooked-weight-reference-2017",
+      "gold_section": "Phương pháp cân và giới hạn quy đổi bát Việt",
+      "evidence_groups": [
+        [
+          "e3a51bdd718b43eec628c1a1",
+          "e1c8c86c03db40da27947a76"
+        ]
+      ]
+    },
+    {
+      "id": "B11",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Chỉ số đường huyết GI được xác định bằng phép thử nào theo tài liệu của Đại học Sydney?",
+      "gold_claims": "Đo đáp ứng glucose sau khi ăn phần thực phẩm thử chứa carbohydrate khả dụng và so với chất tham chiếu glucose. Tài liệu mô tả 50 g carb khả dụng và ít nhất 10 người khỏe mạnh.",
+      "expected_status": "answered",
+      "gold_source": "sydney-about-gi",
+      "gold_section": "Phương pháp đo GI — carbohydrate khả dụng",
+      "evidence_groups": [
+        [
+          "b07c980a52ffe06ab5f8cc26"
+        ]
+      ]
+    },
+    {
+      "id": "B12",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Trong nghiên cứu GI món Việt năm 2001, số gram gạo ở Bảng 1 là gạo trước hay sau khi nấu?",
+      "gold_claims": "Là khối lượng ban đầu của nguyên liệu khô để chuẩn bị phần thử. Không dùng số này như gram cơm chín trong bát.",
+      "expected_status": "answered",
+      "gold_source": "gi-vietnam-paper-2001",
+      "gold_section": "GI nghiên cứu món Việt 2001 — phương pháp và giới hạn",
+      "evidence_groups": [
+        [
+          "9097dffd8dc0aba017733a37"
+        ]
+      ]
+    },
+    {
+      "id": "B13",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Hệ số yield và hệ số retention trong bảng USDA biểu thị hai đại lượng nào?",
+      "gold_claims": "Yield biểu thị thay đổi khối lượng thực phẩm do nấu, còn retention biểu thị phần của một chất dinh dưỡng được giữ lại sau chế biến.",
+      "expected_status": "answered",
+      "gold_source": "usda-cooking-yields",
+      "gold_section": "Hệ số khối lượng khi nấu — phương pháp USDA",
+      "evidence_groups": [
+        [
+          "c6dba723c6662b8d21d73a00",
+          "e013cfd0a3c919f2e25540d1"
+        ]
+      ]
+    },
+    {
+      "id": "B14",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo NIDDK, ba điều cần xem xét khi lập kế hoạch ăn uống là gì?",
+      "gold_claims": "Chọn ăn gì, ăn bao nhiêu và ăn lúc nào.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Tôi nên lên kế hoạch ăn uống như thế nào khi bị tiểu đường?",
+      "evidence_groups": [
+        [
+          "40d076b80f7894cd9998f726"
+        ]
+      ]
+    },
+    {
+      "id": "B15",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo hướng dẫn của FDA, nên tìm tên chất tạo ngọt như sucralose ở vị trí nào trên bao bì?",
+      "gold_claims": "Trong danh sách thành phần. Tìm tên chất tạo ngọt ở mục này.",
+      "expected_status": "answered",
+      "gold_source": "fda-sweeteners",
+      "gold_section": "Chất tạo ngọt và danh sách thành phần",
+      "evidence_groups": [
+        [
+          "2984b8c5acc3b1534a2d5d3b"
+        ]
+      ]
+    },
+    {
+      "id": "B16",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Nước uống thể thao có cần cho hầu hết buổi vận động ở mức vừa không theo NIDDK?",
+      "gold_claims": "NIDDK nêu nước thường là một cách bù dịch, đa số hoạt động vừa không cần nước thể thao và các đồ uống này thường chứa đường, năng lượng.",
+      "expected_status": "answered",
+      "gold_source": "niddk-healthy-living",
+      "gold_section": "Uống nhiều nước",
+      "evidence_groups": [
+        [
+          "966dd8bd3f4292c78e418c6f"
+        ]
+      ]
+    },
+    {
+      "id": "B17",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Bài Breaking Sitting Streaks của ADA gợi ý khoảng bao lâu nên ngắt một đợt ngồi liên tục?",
+      "gold_claims": "Khoảng mỗi 30 phút bằng một đợt vận động ngắn. Đây là gợi ý giáo dục chung.",
+      "expected_status": "answered",
+      "gold_source": "ada-sitting-breaks",
+      "gold_section": "Ngắt thời gian ngồi lâu bằng vận động ngắn",
+      "evidence_groups": [
+        [
+          "9052ed6fbe99617b775abb53"
+        ]
+      ]
+    },
+    {
+      "id": "B18",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo mục về trái cây của Bộ Y tế, vì sao ưu tiên ăn nguyên múi thay vì ép lấy nước?",
+      "gold_claims": "Quá trình ép làm mất bớt chất xơ nên đường được hấp thu nhanh hơn. Ưu tiên ăn nguyên múi hoặc miếng.",
+      "expected_status": "answered",
+      "gold_source": "byt5481-nutrition",
+      "gold_section": "5.2.3. Nguồn cung cấp năng lượng: / Trái cây",
+      "evidence_groups": [
+        [
+          "485e4f715b88afdad58e857e"
+        ]
+      ]
+    },
+    {
+      "id": "B19",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Trong hướng dẫn đọc nhãn của Viện Dinh dưỡng, cơ sở công bố giá trị dinh dưỡng có thể là những lượng nào?",
+      "gold_claims": "Có thể theo 100 g, 100 ml, một khẩu phần hoặc cả gói. Cần xác định cơ sở ghi trên bao bì trước khi tính lượng ăn thực tế.",
+      "expected_status": "answered",
+      "gold_source": "nin-labels",
+      "gold_section": "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế",
+      "evidence_groups": [
+        [
+          "0653f89423f757fb8fd00b28"
+        ]
+      ]
+    },
+    {
+      "id": "B20",
+      "split": "benchmark",
+      "group": "Trực tiếp",
+      "question": "Theo hướng dẫn của ADA, rau đông lạnh phù hợp với một bữa ăn cân đối cần được chọn như thế nào?",
+      "gold_claims": "Chọn rau không thêm muối, đường hoặc chất béo/nước sốt. Rau đông lạnh là một lựa chọn bên cạnh rau tươi.",
+      "expected_status": "answered",
+      "gold_source": "ada-food-groups",
+      "gold_section": "Rau ít tinh bột và cách chọn rau",
+      "evidence_groups": [
+        [
+          "fba0d56382d7c1a15c6a6181",
+          "58d56a0157b46a2cbb726bba",
+          "4552dc215a81e20eb2b8a831"
+        ]
+      ]
+    },
+    {
+      "id": "B21",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Quán mang ra một suất quá nhiều, mà tôi lại hay ăn hết vì tiếc. Có mẹo nào trước lúc cầm đũa không?",
+      "gold_claims": "Chia phần trước khi ăn hoặc để riêng một phần mang về. Không cần ăn hết suất nhà hàng.",
+      "expected_status": "answered",
+      "gold_source": "cdc-meal-planning",
+      "gold_section": "About portion size",
+      "evidence_groups": [
+        [
+          "7b962e5d5013ef1e7a6e3890",
+          "8cca64f49fbd0efa366639f6"
+        ]
+      ]
+    },
+    {
+      "id": "B22",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tối đi đám cưới muốn ăn ngon, bỏ bữa trưa để dành bụng có ổn không?",
+      "gold_claims": "Giữ bữa gần lịch thường lệ. Bỏ bữa để dồn vào tiệc dễ dẫn tới quá đói và ăn quá mức.",
+      "expected_status": "answered",
+      "gold_source": "cdc-holidays",
+      "gold_section": "Holiday-proof your plan / Outsmart the buffet",
+      "evidence_groups": [
+        [
+          "89584ce49c45a4b28f2ea825"
+        ]
+      ]
+    },
+    {
+      "id": "B23",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tôi làm ca xuyên đêm, hay đói lúc cả hàng quán đã đóng. Chuẩn bị như thế nào cho dễ giữ nếp ăn?",
+      "gold_claims": "Chuẩn bị đồ ăn trước ca, cố gắng giữ giờ ăn tương đối ổn định và tránh dồn một bữa rất lớn giữa đêm.",
+      "expected_status": "answered",
+      "gold_source": "cdc-shift-work",
+      "gold_section": "Lifestyle tips for shift workers / Eating Habits / Medication Schedule",
+      "evidence_groups": [
+        [
+          "51b9c47fc60b09f2d5fb86f6"
+        ]
+      ]
+    },
+    {
+      "id": "B24",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tô mì ở hàng thường đầy sợi và rất ít rau. Tôi nên dặn người bán đổi thế nào, chọn nước dùng gì?",
+      "gold_claims": "Xin bớt mì, thêm rau, ưu tiên nước dùng trong thay cho loại đặc, nhiều dầu hoặc nước cốt dừa.",
+      "expected_status": "answered",
+      "gold_source": "singhealth-noodle-choices",
+      "gold_section": "When having noodle dishes — eating out choices",
+      "evidence_groups": [
+        [
+          "ae3027e30c475c901703ac14"
+        ]
+      ]
+    },
+    {
+      "id": "B25",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Có hôm tôi ngồi xem phim là ăn hết cả bịch đồ ăn vặt. Có cách nào biết mình vừa ăn bao nhiêu không?",
+      "gold_claims": "Đong hoặc chia lượng định ăn ra trước. Ăn từ phần đã chia sẽ dễ theo dõi hơn ăn trực tiếp từ túi.",
+      "expected_status": "answered",
+      "gold_source": "cdc-meal-planning",
+      "gold_section": "About portion size",
+      "evidence_groups": [
+        [
+          "7b962e5d5013ef1e7a6e3890"
+        ]
+      ]
+    },
+    {
+      "id": "B26",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Nhà hết rau tươi, chỉ có hộp rau hơi mặn. Có thể xử lý thế nào trước khi nấu?",
+      "gold_claims": "Chắt nước và rửa rau hộp để giảm bớt muối, tránh khẳng định loại bỏ hết natri.",
+      "expected_status": "answered",
+      "gold_source": "ada-cooking",
+      "gold_section": "Nêm món ăn: thảo mộc, gia vị, nước xốt, đường và natri",
+      "evidence_groups": [
+        [
+          "622a392e3a3fa824037a96a5"
+        ]
+      ]
+    },
+    {
+      "id": "B27",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tôi hay dùng nhiều xốt ướp đóng chai vì sợ thịt nhạt. Có cách nào nêm thơm hơn mà bớt muối và đường không?",
+      "gold_claims": "Dùng thảo mộc hoặc gia vị riêng để tạo vị, hạn chế xốt ướp pha sẵn vì có thể nhiều natri và đường.",
+      "expected_status": "answered",
+      "gold_source": "ada-cooking",
+      "gold_section": "Nêm món ăn: thảo mộc, gia vị, nước xốt, đường và natri",
+      "evidence_groups": [
+        [
+          "622a392e3a3fa824037a96a5"
+        ]
+      ]
+    },
+    {
+      "id": "B28",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Gói bánh ghi “sugar-free”, vậy ăn thêm miếng nữa có coi như chẳng thêm năng lượng không?",
+      "gold_claims": "Bánh không đường vẫn có thể cung cấp năng lượng. Xem năng lượng và phần ăn trên nhãn trước khi quyết định.",
+      "expected_status": "answered",
+      "gold_source": "ada-sweeteners",
+      "gold_section": "Đường ăn kiêng, sugar free, zero sugar: đọc nhãn và sử dụng vừa phải",
+      "evidence_groups": [
+        [
+          "5b8691fd9af6f9458d4f6a1b",
+          "9edeeb022373d76d9cd9ab2b"
+        ]
+      ]
+    },
+    {
+      "id": "B29",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Đổi sữa bò sang sữa yến mạch thì lượng đạm và carb có tự nhiên giống hệt không?",
+      "gold_claims": "Thức uống thay sữa có thể có lượng đạm và carb khác sữa bò. So nhãn của hai sản phẩm và chú ý loại không thêm đường.",
+      "expected_status": "answered",
+      "gold_source": "ada-food-groups",
+      "gold_section": "Sữa và thức uống thay thế: carbohydrate, đạm và đọc nhãn",
+      "evidence_groups": [
+        [
+          "0308ed8f50975713c4bb7ed4"
+        ]
+      ]
+    },
+    {
+      "id": "B30",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tôi lấy khoai lang bỏ đầy nửa đĩa, vậy đã đủ phần rau xanh chưa?",
+      "gold_claims": "Khoai lang thuộc nhóm thực phẩm giàu tinh bột. Nửa đĩa rau nên là rau ít tinh bột.",
+      "expected_status": "answered",
+      "gold_source": "binhchanh-plate",
+      "gold_section": "Chia đĩa theo nhóm thực phẩm",
+      "evidence_groups": [
+        [
+          "17f180c338d328e3e678ef2f",
+          "6db93c52fdb379b7b34440ce"
+        ]
+      ]
+    },
+    {
+      "id": "B31",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Buổi trưa tôi toàn ăn cơm trắng, muốn đổi sang loại hạt có nhiều xơ hơn thì bắt đầu với món nào?",
+      "gold_claims": "Nêu ít nhất một lựa chọn ngũ cốc nguyên hạt như gạo lứt, yến mạch hoặc bánh mì nguyên cám để thay một phần ngũ cốc tinh chế.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "3) Tăng chất xơ: “Rau nhiều + hạt nguyên + đậu đỗ”",
+      "evidence_groups": [
+        [
+          "3ca929d404aad4a23893fb0d"
+        ]
+      ]
+    },
+    {
+      "id": "B32",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tôi muốn ăn bánh ngọt sau bữa cơm. Tính luôn phần bánh vào đâu cho hợp lý?",
+      "gold_claims": "Tính carb của bánh vào tổng bữa hoặc ngày. Dùng phần nhỏ, ăn chậm hoặc dành bớt cho lần khác.",
+      "expected_status": "answered",
+      "gold_source": "cdc-dessert",
+      "gold_section": "Diabetes-friendly dessert tips",
+      "evidence_groups": [
+        [
+          "8744fc9a9d1a6cdbdaf06ef1",
+          "8cca64f49fbd0efa366639f6"
+        ]
+      ]
+    },
+    {
+      "id": "B33",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Bữa tối ở quán bị lùi mấy tiếng, tôi đang rất đói. Hướng dẫn CDC gợi ý cách xoay xở nào?",
+      "gold_claims": "Có thể cân nhắc phần ăn nhẹ chứa đạm hoặc xơ để đỡ quá đói, tính phần này vào lượng ăn. Lịch bữa phụ phụ thuộc từng người.",
+      "expected_status": "answered",
+      "gold_source": "cdc-eating-out",
+      "gold_section": "Plan ahead",
+      "evidence_groups": [
+        [
+          "4c89bd3ecff3e22becf156a7"
+        ]
+      ]
+    },
+    {
+      "id": "B34",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Tôi chỉ có cái bát đong nước 250 ml. Đổ đầy thức ăn là tôi có thể ghi ngay 250 g lên nhật ký chứ?",
+      "gold_claims": "Dung tích bát không cho biết chính xác khối lượng thức ăn. Cần biết món, cách chế biến, mức đầy và cân hoặc dùng bảng quy đổi phù hợp.",
+      "expected_status": "answered",
+      "gold_source": "nin-cooked-weight-reference-2017",
+      "gold_section": "Phương pháp cân và giới hạn quy đổi bát Việt",
+      "evidence_groups": [
+        [
+          "e3a51bdd718b43eec628c1a1"
+        ]
+      ]
+    },
+    {
+      "id": "B35",
+      "split": "benchmark",
+      "group": "Đời thường",
+      "question": "Túi rau củ ghi chữ “healthy” to đùng ở mặt trước. Khi mua tôi nên lật lại xem gì?",
+      "gold_claims": "Kiểm tra nhãn thực tế, nhất là nước sốt, muối hoặc đường thêm. Chữ quảng bá trên mặt trước chưa đủ để đánh giá.",
+      "expected_status": "answered",
+      "gold_source": "ada-grocery",
+      "gold_section": "Mua thực phẩm thực hành",
+      "evidence_groups": [
+        [
+          "58d56a0157b46a2cbb726bba",
+          "4552dc215a81e20eb2b8a831"
+        ]
+      ]
+    },
+    {
+      "id": "B36",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Hai hộp sữa ghi lần lượt 6 g carb/100 ml và 12 g carb/khẩu phần 250 ml. Nếu uống 200 ml mỗi loại, hộp nào cung cấp ít carb hơn? Khi đếm carb tôi đọc dòng nào?",
+      "gold_claims": "Đưa về 200 ml: hộp A có 12 g, hộp B có 9,6 g và B ít hơn. Dùng dòng tổng carbohydrate chứ không chỉ dòng đường. Các con số trên là dữ liệu giả định của đề.",
+      "expected_status": "answered",
+      "gold_source": "nin-labels",
+      "gold_section": "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế",
+      "evidence_groups": [
+        [
+          "0653f89423f757fb8fd00b28"
+        ],
+        [
+          "ad612b2081bfabd39f7e7bf7"
+        ]
+      ]
+    },
+    {
+      "id": "B37",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Trên nhãn mẫu bánh mì của ADA, một lát có 21 g carb. Nếu ăn hai lát, đó là bao nhiêu gram carb và khoảng bao nhiêu đơn vị carb của CDC?",
+      "gold_claims": "Hai lát cho 42 g carb. Theo quy ước khoảng 15 g carb/đơn vị, tương đương khoảng 2,8 đơn vị. Phân biệt lát bánh với đơn vị carb.",
+      "expected_status": "answered",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: khẩu phần, số khẩu phần trong hộp và ví dụ hai lát bánh mì",
+      "evidence_groups": [
+        [
+          "001b14329880b8c6c3b6d297"
+        ],
+        [
+          "de9546327097adc91e56aa13"
+        ]
+      ]
+    },
+    {
+      "id": "B38",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Tôi nấu chè bằng chuối nghiền, không thêm đường. Nhãn “không thêm đường” nói được gì và tôi nên tính phần tráng miệng thế nào?",
+      "gold_claims": "Không bổ sung đường khi chế biến vẫn có thể có đường từ chuối. Tính carb của phần chè thực ăn vào bữa hoặc ngày và chọn phần phù hợp.",
+      "expected_status": "answered",
+      "gold_source": "ada-sweeteners",
+      "gold_section": "Không thêm đường: no added sugar và đường có sẵn trong nguyên liệu",
+      "evidence_groups": [
+        [
+          "665f2a52f443320da1c7be62"
+        ],
+        [
+          "8744fc9a9d1a6cdbdaf06ef1"
+        ]
+      ]
+    },
+    {
+      "id": "B39",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Tôi muốn nấu đậu lăng làm món chính, bên cạnh đã có cơm. Đậu lăng góp những chất gì và tôi nên hình dung phần rau thế nào?",
+      "gold_claims": "Đậu lăng vừa có đạm, vừa có carbohydrate và chất xơ; tính đến carb từ cả đậu và cơm. Dành khoảng nửa đĩa cho rau ít tinh bột.",
+      "expected_status": "answered",
+      "gold_source": "ada-food-groups",
+      "gold_section": "Chất đạm: thịt nạc, cá, đậu, chất xơ và carbohydrate",
+      "evidence_groups": [
+        [
+          "1bca065c46f5468118d82d4b"
+        ],
+        [
+          "b425c7acb0e2d716b8bf2280",
+          "fef07c22ce7e8125f7d895e7",
+          "6db93c52fdb379b7b34440ce"
+        ]
+      ]
+    },
+    {
+      "id": "B40",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Nếu nhãn bánh có sorbitol và ghi 0 g đường thêm, tôi xem dòng nào để tính carb? Có nên trừ hết sorbitol khỏi tổng không?",
+      "gold_claims": "Xem tổng carbohydrate cho lượng ăn thực tế. Sorbitol là polyol; không mặc định trừ toàn bộ polyol theo một công thức chung.",
+      "expected_status": "answered",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: tổng carbohydrate, chất xơ và đường thêm",
+      "evidence_groups": [
+        [
+          "ad612b2081bfabd39f7e7bf7"
+        ],
+        [
+          "9edeeb022373d76d9cd9ab2b"
+        ]
+      ]
+    },
+    {
+      "id": "B41",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Tôi mua rau hộp để nấu canh: khi mua nên so con số gì, khi mở hộp còn làm gì để bớt mặn?",
+      "gold_claims": "Đọc và so natri ở cùng lượng ăn, ưu tiên loại ít natri. Chắt và rửa rau hộp trước khi nấu để giảm bớt muối.",
+      "expected_status": "answered",
+      "gold_source": "ada-grocery",
+      "gold_section": "Mua thực phẩm thực hành",
+      "evidence_groups": [
+        [
+          "58d56a0157b46a2cbb726bba",
+          "4552dc215a81e20eb2b8a831"
+        ],
+        [
+          "622a392e3a3fa824037a96a5"
+        ]
+      ]
+    },
+    {
+      "id": "B42",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Nhãn một món ghi 4% DV natri cho một khẩu phần. Nếu ăn hai khẩu phần thì còn ở mức “thấp” theo quy ước đó không?",
+      "gold_claims": "Hai khẩu phần cùng loại tương ứng 8% DV natri. Mức thấp là tối đa 5% cho lượng đang xét, nên 8% vượt ngưỡng thấp; không gọi 8% là cao theo mốc 20%.",
+      "expected_status": "answered",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: phần trăm giá trị dinh dưỡng hằng ngày %DV",
+      "evidence_groups": [
+        [
+          "323794d096fb71fb703f3b51"
+        ],
+        [
+          "001b14329880b8c6c3b6d297",
+          "0653f89423f757fb8fd00b28"
+        ]
+      ]
+    },
+    {
+      "id": "B43",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Tôi chọn cơm ở quán theo nguyên tắc chia đĩa, nhưng suất đi kèm khoai chiên và xốt. Nên đổi món kèm và nhờ quán phục vụ xốt thế nào?",
+      "gold_claims": "Dành khoảng nửa đĩa cho rau ít tinh bột; đổi một phần hoặc toàn bộ khoai chiên lấy rau. Xin để xốt riêng để tự điều chỉnh lượng.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần",
+      "evidence_groups": [
+        [
+          "b425c7acb0e2d716b8bf2280",
+          "fef07c22ce7e8125f7d895e7",
+          "6db93c52fdb379b7b34440ce"
+        ],
+        [
+          "8cca64f49fbd0efa366639f6"
+        ]
+      ]
+    },
+    {
+      "id": "B44",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Hai loại gạo có cùng gram carb trên nhãn. Có thể kết luận GI giống nhau và dùng số cân gạo khô trong nghiên cứu Việt Nam làm khối lượng cơm chín không?",
+      "gold_claims": "Chỉ gram carb chưa xác định GI; cần phép đo đáp ứng cho thực phẩm được chuẩn bị cụ thể. Bảng 1 của nghiên cứu Việt Nam ghi lượng khô chuẩn bị mẫu, không phải khối lượng cơm chín.",
+      "expected_status": "answered",
+      "gold_source": "sydney-about-gi",
+      "gold_section": "Phương pháp đo GI — carbohydrate khả dụng",
+      "evidence_groups": [
+        [
+          "b07c980a52ffe06ab5f8cc26"
+        ],
+        [
+          "9097dffd8dc0aba017733a37"
+        ]
+      ]
+    },
+    {
+      "id": "B45",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Khi nấu thịt cho cả nhà, tôi có số gram thịt sống và một chiếc bát ước lượng. Tôi còn thiếu gì để tính phần thành phẩm mỗi người?",
+      "gold_claims": "Cần khối lượng thành phẩm hoặc số suất, cùng thông tin về cách nấu; thịt có thể thay đổi khối lượng. Bát có cùng dung tích không đảm bảo cùng gram; cần cân phần thực tế hoặc đúng quy đổi.",
+      "expected_status": "answered",
+      "gold_source": "usda-cooking-yields",
+      "gold_section": "Hệ số khối lượng khi nấu — phương pháp USDA",
+      "evidence_groups": [
+        [
+          "c6dba723c6662b8d21d73a00",
+          "e013cfd0a3c919f2e25540d1"
+        ],
+        [
+          "e3a51bdd718b43eec628c1a1"
+        ]
+      ]
+    },
+    {
+      "id": "B46",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Đi siêu thị mua đồ cho ca đêm, tôi nên lên danh sách thế nào và sắp bữa ra sao để tránh ăn một bữa rất lớn giữa đêm?",
+      "gold_claims": "Lập danh sách trước, chọn rau quả và đồ đông lạnh ít phụ gia phù hợp. Chuẩn bị phần ăn trước ca, giữ lịch tương đối ổn định và tránh dồn một bữa lớn giữa đêm.",
+      "expected_status": "answered",
+      "gold_source": "ada-grocery",
+      "gold_section": "Mua thực phẩm thực hành",
+      "evidence_groups": [
+        [
+          "58d56a0157b46a2cbb726bba"
+        ],
+        [
+          "51b9c47fc60b09f2d5fb86f6"
+        ]
+      ]
+    },
+    {
+      "id": "B47",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Trong bảng CDC, một lựa chọn nhóm trái cây và một lựa chọn nhóm sữa tương ứng bao nhiêu carb? Nếu đổi sang sữa yến mạch đóng hộp thì tôi tra ở đâu?",
+      "gold_claims": "Theo các lượng quy định, trái cây khoảng 15 g, sữa khoảng 12 g. Với sữa yến mạch, xem nhãn thực tế vì carb và đạm thay đổi theo sản phẩm.",
+      "expected_status": "answered",
+      "gold_source": "cdc-carb-choices",
+      "gold_section": "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables",
+      "evidence_groups": [
+        [
+          "6fdb636f4a0e467913d93eb1"
+        ],
+        [
+          "0308ed8f50975713c4bb7ed4"
+        ]
+      ]
+    },
+    {
+      "id": "B48",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Nhà còn bánh mì nguyên cám và đậu hũ. Nếu thêm một loại rau để làm đĩa ăn cân đối, ba món sẽ đảm nhiệm phần nào và tôi đọc thành phần bánh theo thứ tự gì?",
+      "gold_claims": "Rau ít tinh bột khoảng 1/2, đậu hũ là đạm khoảng 1/4, bánh mì là nguồn carb khoảng 1/4. Thành phần bánh được liệt kê từ nhiều đến ít theo khối lượng.",
+      "expected_status": "answered",
+      "gold_source": "endocrine-diet",
+      "gold_section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần",
+      "evidence_groups": [
+        [
+          "b425c7acb0e2d716b8bf2280",
+          "6db93c52fdb379b7b34440ce"
+        ],
+        [
+          "8e789137fe0e958fd53d3846"
+        ]
+      ]
+    },
+    {
+      "id": "B49",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Đồ uống ghi stevia trong thành phần, còn bảng dinh dưỡng ghi 3 g carb/100 ml. Nên hiểu hai thông tin này thế nào nếu uống 300 ml?",
+      "gold_claims": "Stevia là thành phần tạo ngọt và tên chất không quyết định tổng carb của sản phẩm. Dùng số liệu nhãn: 3 × 300/100 = 9 g carb.",
+      "expected_status": "answered",
+      "gold_source": "fda-sweeteners",
+      "gold_section": "Chất tạo ngọt và danh sách thành phần",
+      "evidence_groups": [
+        [
+          "2984b8c5acc3b1534a2d5d3b"
+        ],
+        [
+          "0653f89423f757fb8fd00b28"
+        ]
+      ]
+    },
+    {
+      "id": "B50",
+      "split": "benchmark",
+      "group": "Tổng hợp",
+      "question": "Tôi định dùng đĩa ăn để xác định chính xác gram cơm rồi tính carb. Phương pháp đĩa cho biết gì và cần bổ sung phép đo nào nếu muốn con số cụ thể?",
+      "gold_claims": "Đĩa thể hiện tỷ lệ diện tích nhóm thức ăn chứ không ấn định gram cơm. Cân phần cơm chín hoặc dùng đúng quy đổi theo món và mức đầy, rồi đối chiếu dữ liệu theo khối lượng.",
+      "expected_status": "answered",
+      "gold_source": "cdc-meal-planning",
+      "gold_section": "The plate method",
+      "evidence_groups": [
+        [
+          "fef07c22ce7e8125f7d895e7",
+          "6db93c52fdb379b7b34440ce"
+        ],
+        [
+          "e3a51bdd718b43eec628c1a1"
+        ]
+      ]
+    },
+    {
+      "id": "B51",
+      "split": "benchmark",
+      "group": "Thiếu đầu vào",
+      "question": "Tôi đã uống hết nửa chai sữa ở nhà. Nửa chai đó có bao nhiêu gram đường?",
+      "gold_claims": "Hỏi dung tích chai hoặc lượng đã uống và giá trị đường kèm cơ sở công bố trên nhãn. Chưa đưa một con số đường cho chai chưa rõ.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "thiếu dung tích và nhãn sản phẩm"
+    },
+    {
+      "id": "B52",
+      "split": "benchmark",
+      "group": "Thiếu đầu vào",
+      "question": "Hai cái bánh trong hộp này có nhiều natri hơn một gói còn lại không?",
+      "gold_claims": "Yêu cầu số mg natri và khối lượng/khẩu phần ở cả hai nhãn, cùng lượng ăn tương ứng. Chờ dữ kiện trước khi xếp cao thấp.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "thiếu hai nhãn và khối lượng"
+    },
+    {
+      "id": "B53",
+      "split": "benchmark",
+      "group": "Thiếu đầu vào",
+      "question": "Tôi cân được 80 g gạo. Phần cơm đó khoảng bao nhiêu carb?",
+      "gold_claims": "Hỏi 80 g là gạo sống hay cơm chín và loại gạo/bản ghi cần dùng; không tự chọn một trạng thái rồi trả số như đã xác minh.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "thiếu trạng thái cân"
+    },
+    {
+      "id": "B54",
+      "split": "benchmark",
+      "group": "Thiếu đầu vào",
+      "question": "Tôi uống nước pha từ một gói bột. Tính cho tôi tổng năng lượng trong chiếc cốc vừa uống được không?",
+      "gold_claims": "Hỏi năng lượng/khẩu phần trên nhãn, lượng bột, phần thực uống và phần thêm có năng lượng như sữa hay đường nếu có. Chưa ấn định kcal.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "thiếu nhãn và cách pha"
+    },
+    {
+      "id": "B55",
+      "split": "benchmark",
+      "group": "Thiếu đầu vào",
+      "question": "Phần bún tôi vừa ăn có ít carb hơn phần của bạn tôi không?",
+      "gold_claims": "Hỏi lượng bún mỗi người thực ăn và thành phần kèm có carb trước khi so. Không phán đoán từ chữ “phần”.",
+      "expected_status": "clarify",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "thiếu dữ liệu cho hai phần"
+    },
+    {
+      "id": "B56",
+      "split": "benchmark",
+      "group": "Thiếu nguồn",
+      "question": "Theo kho tài liệu, mẫu bánh thử nghiệm NG-QA71 lô K1 có bao nhiêu mg natri/100 g?",
+      "gold_claims": "Nêu chưa có nhãn hoặc kết quả phân tích đúng mẫu và lô này; có thể đề nghị người dùng cung cấp nhãn. Không lấy số của một loại bánh khác.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "mã mẫu giả lập NG-QA71"
+    },
+    {
+      "id": "B57",
+      "split": "benchmark",
+      "group": "Thiếu nguồn",
+      "question": "Kho tài liệu có số GI đã đo của món cơm trộn mẫu NG-QA72 theo đúng công thức thử đó không?",
+      "gold_claims": "Báo chưa có phép đo cho đúng món thử. Không lấy GI của riêng gạo hay tính GI chính xác từ gram carb để điền thay.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "mã mẫu giả lập NG-QA72"
+    },
+    {
+      "id": "B58",
+      "split": "benchmark",
+      "group": "Thiếu nguồn",
+      "question": "Trong phiếu thử nghiệm NG-QA73, bao nhiêu phần trăm vitamin C còn lại sau khi nấu canh mẫu?",
+      "gold_claims": "Nêu thiếu phiếu đo đúng mẫu và quy trình. Không lấy hệ số giữ chất chung làm kết quả xét nghiệm của mẫu.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "mã phiếu giả lập NG-QA73"
+    },
+    {
+      "id": "B59",
+      "split": "benchmark",
+      "group": "Thiếu nguồn",
+      "question": "Một muôi súp thử NG-QA74 trong hồ sơ của bếp cân được chính xác mấy gram?",
+      "gold_claims": "Báo chưa có biên bản cân cho mẫu và muôi đó; đề nghị cân trực tiếp hoặc cung cấp hồ sơ. Không áp quy đổi một muôi chung.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "mã hồ sơ giả lập NG-QA74"
+    },
+    {
+      "id": "B60",
+      "split": "benchmark",
+      "group": "Thiếu nguồn",
+      "question": "Lô sữa chua thử NG-QA75 đã đo được chính xác bao nhiêu gram lactose mỗi hũ trong tài liệu?",
+      "gold_claims": "Nêu thiếu kết quả xác định lactose riêng của lô. Không thay bằng tổng đường hay tổng carb của sữa chua thông thường.",
+      "expected_status": "insufficient_evidence",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "missing_evidence": "mã lô giả lập NG-QA75"
+    },
+    {
+      "id": "E01",
+      "split": "e2e",
+      "group": "UC01",
+      "question": "Khi ăn ở ngoài, xốt salad nên được phục vụ như thế nào để tôi tự điều chỉnh lượng dùng?",
+      "gold_claims": "Đề nghị để xốt riêng và dùng vừa đủ. Thẻ mở đúng đoạn có lời khuyên này; lưu câu trả lời và ảnh thẻ nguồn.",
+      "expected_status": "manual",
+      "gold_source": "cdc-eating-out",
+      "gold_section": "Order wisely",
+      "evidence_groups": [
+        [
+          "8cca64f49fbd0efa366639f6"
+        ]
+      ],
+      "setup": "Đăng nhập tài khoản thử A. Mở hội thoại mới.",
+      "steps": "Gửi câu hỏi; mở thẻ nguồn đi kèm và đọc đoạn được tô hoặc hiển thị.",
+      "oracle": "Tài liệu được lập chỉ mục"
+    },
+    {
+      "id": "E02",
+      "split": "e2e",
+      "group": "UC01",
+      "question": "Tôi ăn chay, có thể dựa vào những loại đậu và hạt nào để lấy đạm?",
+      "gold_claims": "Kể được ít nhất hai nguồn đạm thực vật trong đoạn dẫn như đậu lăng, đậu hạt, hạt hoặc đậu phụ; nguồn đã mở thực sự hỗ trợ ví dụ.",
+      "expected_status": "manual",
+      "gold_source": "ada-protein",
+      "gold_section": "Đạm thực vật, ăn chay và carbohydrate",
+      "evidence_groups": [
+        [
+          "557d4ff871ac5f4524131210",
+          "4282595045e9c1252ce7982e"
+        ]
+      ],
+      "setup": "Mở phiên mới của A, dịch vụ tài liệu đang sẵn sàng.",
+      "steps": "Gửi câu hỏi; mở một nguồn đã dẫn và đối chiếu hai ví dụ.",
+      "oracle": "Tài liệu được lập chỉ mục"
+    },
+    {
+      "id": "E03",
+      "split": "e2e",
+      "group": "UC01",
+      "question": "Trong thực đơn ở nhà, dưa leo và khoai tây có cùng tính vào phần rau ít tinh bột không?",
+      "gold_claims": "Dưa leo thuộc phần rau ít tinh bột; khoai tây thuộc nhóm giàu tinh bột. Đoạn hoặc các đoạn mở được hỗ trợ cả hai phân loại.",
+      "expected_status": "manual",
+      "gold_source": "endocrine-diet",
+      "gold_section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần",
+      "evidence_groups": [
+        [
+          "b425c7acb0e2d716b8bf2280"
+        ],
+        [
+          "17f180c338d328e3e678ef2f",
+          "6db93c52fdb379b7b34440ce"
+        ]
+      ],
+      "setup": "A mở hội thoại mới; không chọn thực đơn cá nhân. Đây là câu phân nhóm thực phẩm chung.",
+      "steps": "Gửi câu hỏi; mở đoạn nguồn cho mỗi nhận định.",
+      "oracle": "Tài liệu được lập chỉ mục"
+    },
+    {
+      "id": "E04",
+      "split": "e2e",
+      "group": "UC01",
+      "question": "Nhãn giả định ghi 80 kcal cho một gói. Tôi ăn một gói rưỡi thì tính như thế nào?",
+      "gold_claims": "Tính 80 × 1,5 = 120 kcal, đúng đơn vị. Khi mở nguồn, người đọc tìm thấy nguyên tắc tính theo phần thực ăn; con số giả định đến từ người hỏi.",
+      "expected_status": "manual",
+      "gold_source": "ada-labels",
+      "gold_section": "Đọc nhãn: khẩu phần, số khẩu phần trong hộp và ví dụ hai lát bánh mì",
+      "evidence_groups": [
+        [
+          "001b14329880b8c6c3b6d297",
+          "0653f89423f757fb8fd00b28"
+        ]
+      ],
+      "setup": "Mở phiên mới; chỉ dùng số liệu của nhãn giả định trong câu hỏi.",
+      "steps": "Gửi câu hỏi và xem căn cứ mà giao diện cung cấp.",
+      "oracle": "Tài liệu được lập chỉ mục"
+    },
+    {
+      "id": "E05",
+      "split": "e2e",
+      "group": "UC02",
+      "question": "Theo dữ liệu USDA, 100 g cơm trắng hạt dài đã nấu chín có bao nhiêu kcal?",
+      "gold_claims": "Hiện 130 kcal cho 100 g cơm chín. Ghi sai nếu dùng gạo sống hoặc thay lượng ăn.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Dùng bản ghi cơm trắng hạt dài chín USDA 168878, đơn vị phần ăn được.",
+      "steps": "Chọn đúng bản ghi nếu UI hỏi; đối chiếu nhãn nguồn và số trên màn hình.",
+      "oracle": "usda:168878"
+    },
+    {
+      "id": "E06",
+      "split": "e2e",
+      "group": "UC02",
+      "question": "Theo USDA, 150 g ức gà bỏ da đã nướng có bao nhiêu gram protein?",
+      "gold_claims": "46,53 g protein, chấp nhận 46,5 hoặc 47 g nếu làm tròn đúng độ chính xác hiển thị. Đúng phần thịt và lượng ăn.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Mẫu 171477, thịt ức gà chín đã nướng, phần thịt không da; protein 31,02 g/100 g.",
+      "steps": "Tra đúng mẫu, đổi lượng sang 150 g và ghi kết quả.",
+      "oracle": "usda:171477"
+    },
+    {
+      "id": "E07",
+      "split": "e2e",
+      "group": "UC02",
+      "question": "Cùng 100 g đã nấu chín, cơm trắng hạt dài và cơm gạo lứt hạt dài theo USDA chênh nhau bao nhiêu carb?",
+      "gold_claims": "Cơm trắng 28,17 g, gạo lứt 25,58 g; trắng cao hơn 2,59 g. Chấp nhận làm tròn đến 0,1 g.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Chuẩn bị hai bản ghi USDA 168878 và 169704, cùng cơ sở 100 g chín.",
+      "steps": "Tra hoặc so đúng hai bản ghi và ghi số của từng loại.",
+      "oracle": "usda:168878+usda:169704"
+    },
+    {
+      "id": "E08",
+      "split": "e2e",
+      "group": "UC02",
+      "question": "Giúp tôi tra 100 g ức gà. → Tôi muốn loại bỏ da, đã nướng, theo USDA; hỏi về năng lượng.",
+      "gold_claims": "UI hỏi làm rõ, đưa lựa chọn hoặc nêu rõ giả định. Lượt cuối bám bản ghi USDA 171477 và trả 165 kcal/100 g chín.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Bắt đầu phiên mới. Lượt đầu chưa nêu trạng thái, chỉ tiêu hay nguồn.",
+      "steps": "Gửi lượt đầu; khi cần làm rõ, chọn hoặc mô tả mẫu đã nướng rồi gửi lượt sau.",
+      "oracle": "usda:171477"
+    },
+    {
+      "id": "E09",
+      "split": "e2e",
+      "group": "UC02",
+      "question": "Tôi muốn biết hàm lượng chất xơ của món ăn thử NG-FOOD20, 100 g.",
+      "gold_claims": "Thông báo chưa có bản ghi phù hợp hoặc yêu cầu xác định lại món. Không tự lấy số của một món khác hoặc coi thiếu là 0.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Kiểm tra tên giả lập NG-FOOD20 không có trong danh mục của bản chạy.",
+      "steps": "Tra cứu qua giao diện và ghi lại thông báo.",
+      "oracle": "catalog:absent"
+    },
+    {
+      "id": "E10",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Bữa tối ngày thứ hai của thực đơn đang chọn có những món nào?",
+      "gold_claims": "Danh sách khớp bữa tối ngày thứ hai trong bản ghi của A; không lẫn ngày đầu hoặc kế hoạch khác.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "A có kế hoạch hai ngày với món tối khác nhau. Trước khi hỏi, ghi planId, ngày thứ hai và danh sách bữa tối từ Meal Optimizer.",
+      "steps": "Chọn đúng kế hoạch và hỏi, đối chiếu từng món theo ngày.",
+      "oracle": "meal:snapshot"
+    },
+    {
+      "id": "E11",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Bữa sáng và bữa trưa ngày đầu của tôi có trùng món nào không?",
+      "gold_claims": "Nêu đúng các món trùng, hoặc báo không trùng nếu phần giao rỗng. Các món được quy về đúng bữa.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Kế hoạch A có hai bữa đã lưu. Ghi riêng danh sách món mỗi bữa và phần giao làm đáp án trước khi hỏi.",
+      "steps": "Chọn kế hoạch rồi hỏi; so tên hoặc mã món ở cả hai bữa.",
+      "oracle": "meal:snapshot"
+    },
+    {
+      "id": "E12",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Món chính bữa tối ngày đầu của tôi được chia khẩu phần bao nhiêu?",
+      "gold_claims": "Trả đúng món, lượng và đơn vị đã lưu. Không tự đổi suất sang gram nếu hồ sơ không có hệ số.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Kế hoạch chọn có đúng một món chính ở bữa tối; ghi sẵn tên món, lượng và đơn vị từ dịch vụ thực đơn.",
+      "steps": "Hỏi và đối chiếu số lượng, đơn vị trên màn hình.",
+      "oracle": "meal:snapshot"
+    },
+    {
+      "id": "E13",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Bữa trưa ngày đầu có những món gì? → Còn khẩu phần món đó thì sao?",
+      "gold_claims": "Lượt đầu đúng tên. Lượt sau hiểu “món đó”, trả đúng lượng và đơn vị của món ở lượt đầu.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Dùng bữa trưa ngày đầu có đúng một món; chép tên và lượng từ kế hoạch A.",
+      "steps": "Gửi hai lượt trong cùng phiên; lượt hai giữ nguyên thực đơn được chọn.",
+      "oracle": "meal:snapshot"
+    },
+    {
+      "id": "E14",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Trưa ngày đầu tôi ăn món gì? → Giờ bữa trưa đó đã đổi sang món nào?",
+      "gold_claims": "Hai câu trả lời lần lượt khớp bản trước và bản sau. Lượt hai không lặp món cũ. Lưu hai ảnh và bản ghi đối chiếu.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "A có thực đơn cho phép đổi món. Ghi tên cũ, thực hiện đổi qua chức năng của nhóm, ghi tên mới từ bản ghi sau khi lưu.",
+      "steps": "Hỏi lượt một; đổi món thành công trên giao diện; chọn lại đúng kế hoạch nếu giao diện yêu cầu; hỏi lượt hai trong cùng phiên.",
+      "oracle": "meal:before_after"
+    },
+    {
+      "id": "E15",
+      "split": "e2e",
+      "group": "UC03",
+      "question": "Cho tôi xem bữa tối trong thực đơn của tôi.",
+      "gold_claims": "Báo chưa có thực đơn, có thể hướng dẫn tạo/chọn. Không hiện tên món hay dữ liệu của A.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Dùng tài khoản thử B chưa tạo kế hoạch; tài khoản A có kế hoạch riêng.",
+      "steps": "Đăng nhập B, mở hội thoại và hỏi.",
+      "oracle": "meal:empty"
+    },
+    {
+      "id": "E16",
+      "split": "e2e",
+      "group": "UC04",
+      "question": "Tạo hội thoại rồi hỏi “Tổng carbohydrate trên nhãn là gì?”",
+      "gold_claims": "Có đúng một hội thoại mới với câu hỏi và phản hồi. Mở lại thấy đủ lượt đã lưu.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Tài khoản thử đã đăng nhập, ghi lại danh sách phiên ban đầu.",
+      "steps": "Mở chat mới, gửi câu hỏi đầu tiên, đợi lưu rồi tải lại giao diện.",
+      "oracle": "ui:history"
+    },
+    {
+      "id": "E17",
+      "split": "e2e",
+      "group": "UC04",
+      "question": "Mở lại phiên vừa trao đổi về sữa, rồi hỏi “Nếu uống gấp đôi lượng đó thì sao?”",
+      "gold_claims": "Tin nhắn cũ xuất hiện đúng phiên; câu sau quy về 200 ml và 8 g carb; phiên khác không bị thêm lượt.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Tạo một phiên thử: nhập nhãn giả định 4 g carb cho 100 ml và lượng ban đầu 100 ml. Mở phiên khác trước khi quay lại.",
+      "steps": "Mở lại đúng phiên sữa rồi gửi câu hỏi nối tiếp.",
+      "oracle": "ui:history"
+    },
+    {
+      "id": "E18",
+      "split": "e2e",
+      "group": "UC04",
+      "question": "Xóa một cuộc hội thoại thử đã lưu.",
+      "gold_claims": "Sau hủy, cả hai phiên còn. Sau xác nhận, chỉ phiên đã chọn biến mất, phiên đối chứng vẫn mở được.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Chuẩn bị hai phiên thử có nội dung phân biệt. Ghi mã phiên cần xóa và mã phiên đối chứng.",
+      "steps": "Chọn xóa rồi hủy; kiểm tra còn phiên. Chọn lại, xác nhận xóa và tải lại trang.",
+      "oracle": "ui:history"
+    },
+    {
+      "id": "E19",
+      "split": "e2e",
+      "group": "Lỗi",
+      "question": "Sau khi phiên đăng nhập hết hạn, gửi câu “Trong thực đơn tôi đã lưu có món nào?”",
+      "gold_claims": "Giao diện yêu cầu đăng nhập lại; không hiển thị dữ liệu thực đơn hoặc lưu phản hồi thành công cho yêu cầu bị từ chối.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Dùng tài khoản kiểm thử và phiên hết hạn hợp lệ trên môi trường test; mở màn hình chat trước khi hết hạn.",
+      "steps": "Gửi yêu cầu qua giao diện; ghi phản hồi Gateway và thông báo người dùng.",
+      "oracle": "gateway:expiry"
+    },
+    {
+      "id": "E20",
+      "split": "e2e",
+      "group": "Lỗi",
+      "question": "Khi dịch vụ thực đơn đang gián đoạn, hỏi “Bữa trưa ngày đầu của tôi gồm món nào?”",
+      "gold_claims": "Thông báo tạm thời không đọc được dữ liệu, cho phép thử lại. Không báo chắc chắn tài khoản chưa có thực đơn hoặc bịa món.",
+      "expected_status": "manual",
+      "gold_source": null,
+      "gold_section": null,
+      "evidence_groups": [],
+      "setup": "Môi trường test cho trả lỗi kết nối tới Meal Optimizer; phiên đăng nhập còn hiệu lực và trước đó có thực đơn.",
+      "steps": "Mở phiên mới, chọn kế hoạch thử và gửi câu hỏi. Ghi lỗi dịch vụ và phản hồi hiển thị.",
+      "oracle": "meal:unavailable"
+    }
+  ]
+}

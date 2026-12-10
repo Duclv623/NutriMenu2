@@ -17,3 +17,6 @@ export const allergenLabels: Record<string, string> = {
   ALLERGEN_PEANUT: "Đậu phộng", ALLERGEN_SEAFOOD: "Hải sản",
 };
 export function foodAllergenLabel(value: string) { return allergenLabels[value] || value; }
+export function foodAllergenTag(value: string) {
+  return Object.entries(allergenLabels).find(([, label]) => label === value)?.[0] ?? value;
+}

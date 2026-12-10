@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MEALS } from "../../../data/seed";
+import { canReplacePlanDish } from "../services/planDishSelection";
+import { dishChoices } from "../../catalog/utils/catalogSelection";
 import {
   MEAL_PLANS,
   actionKey,
@@ -349,14 +351,13 @@ export function PlanToolDialog({
       )
     : serviceAction("optimizer", "POST", MEAL_PLANS + "/{id}/swap-dish");
   fixed[direct ? "{itemId}" : "droppedMealPlanItemId"] = item.id;
-  const choices = foods
-    .filter(
+  const choices = dishChoices(
+    foods.filter(
       (option) =>
-        option.listed !== false &&
-        option.meals.includes(item.meal) &&
+        canReplacePlanDish(option, plan.planningMode, item.meal, userData.profile) &&
         (!food?.role || food.role === option.role),
-    )
-    .map((option): [string, string] => [option.id, option.name]);
+    ),
+  );
   return (
     <ServiceActionDialog
       action={action}

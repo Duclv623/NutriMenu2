@@ -60,8 +60,9 @@ public class FoodLibraryController {
     public SafetyCheckResponse safety(@RequestHeader("Authorization") String token, @PathVariable long id, @Valid @RequestBody SafetyCheckRequest request) {
         var dish = food(token, id);
         var profile = accounts.profile(token);
-        var labels = Map.of("Hải sản", "ALLERGEN_SEAFOOD", "Trứng", "ALLERGEN_EGG",
-                "Sữa", "ALLERGEN_DAIRY", "Đậu nành", "ALLERGEN_SOY", "Đậu phộng", "ALLERGEN_PEANUT");
+        var labels = Map.of("Cá", "ALLERGEN_FISH", "Hải sản", "ALLERGEN_SEAFOOD",
+                "Trứng", "ALLERGEN_EGG", "Sữa", "ALLERGEN_DAIRY", "Đậu nành", "ALLERGEN_SOY",
+                "Hạt", "ALLERGEN_NUT", "Đậu phộng", "ALLERGEN_PEANUT", "Lúa mì", "ALLERGEN_WHEAT");
         var tags = java.util.EnumSet.noneOf(com.example.foodcatalogservice.entity.enums.MedicalTag.class);
         if (request.getPatientContraindications() != null) tags.addAll(request.getPatientContraindications());
         boolean unknown = false;

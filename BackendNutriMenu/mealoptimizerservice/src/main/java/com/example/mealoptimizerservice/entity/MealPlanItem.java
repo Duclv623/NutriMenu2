@@ -65,7 +65,7 @@ public class MealPlanItem {
     @Column(name = "snapshot_net_carb_g", nullable = false, precision = 6, scale = 2)
     private BigDecimal snapshotNetCarbG;
 
-    @Column(name = "snapshot_fiber_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "snapshot_fiber_g", precision = 6, scale = 2)
     private BigDecimal snapshotFiberG;
 
     @Column(name = "snapshot_protein_g", nullable = false, precision = 6, scale = 2)
@@ -74,16 +74,23 @@ public class MealPlanItem {
     @Column(name = "snapshot_fat_g", nullable = false, precision = 6, scale = 2)
     private BigDecimal snapshotFatG;
 
-    @Column(name = "snapshot_gl", nullable = false, precision = 5, scale = 2)
+    @Column(name = "snapshot_gl", precision = 5, scale = 2)
     private BigDecimal snapshotGl;
 
     @Builder.Default
-    @Column(name = "snapshot_sodium_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "snapshot_sodium_mg", precision = 7, scale = 2)
     private BigDecimal snapshotSodiumMg = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "snapshot_cholesterol_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "snapshot_cholesterol_mg", precision = 7, scale = 2)
     private BigDecimal snapshotCholesterolMg = BigDecimal.ZERO;
+
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean fiberUnavailable;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean sodiumUnavailable;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean cholesterolUnavailable;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)

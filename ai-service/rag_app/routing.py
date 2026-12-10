@@ -71,10 +71,17 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
         r'\b(?:con du|con lai|bao nhieu tien|bao nhieu dong|tong tien|chua tinh|suat nao|gia|'
         r'goi|chon|mua|bao suat)\b', q) and not re.search(
         r'\b(?:calo|kcal|ham luong|protein|carb(?:ohydrate)?|natri|chat xo|chat beo|dinh duong)\b', q)
-    clinical = re.search(
-        r'\b(?:thuoc|insulin|metformin|ha duong huyet|duong huyet|duong mau|'
-        r'bien chung|benh than|thai ky|chua khoi|tieu duong|dai thao duong|polyol|khong them duong|'
-        r'di ung|giam can|tang can|suc khoe)\b', q)
+    clinical = (
+        re.search(
+            r'\b(?:thuoc|insulin|metformin|ha duong huyet|duong huyet|duong mau|'
+            r'bien chung|benh than|benh|trieu chung|viem|loet|phau thuat|'
+            r'dau (?:da day|bao tu|bung|nguc|dau|khop|lung|nhuc|hong)|'
+            r'huyet ap|mo mau|gout|gut|thai ky|cho con bu|chua khoi|tieu duong|dai thao duong|'
+            r'polyol|khong them duong|di ung|giam can|tang can|suc khoe)\b',
+            q,
+        )
+        or re.search(r'\bđau\b', question.lower())
+    )
     nutrition_explanation = re.search(
         r'\b(?:chat xo|glucid|carbs?|carbohydrates?|protein|chat dam|chat beo|lipid|natri|'
         r'phuong phap (?:chia )?dia(?: an)?)\b', q

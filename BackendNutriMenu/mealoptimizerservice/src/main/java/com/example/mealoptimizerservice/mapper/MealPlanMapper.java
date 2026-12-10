@@ -43,9 +43,26 @@ public class MealPlanMapper {
                 : legacy == null ? 0 : legacy.profileVersion();
         String created = legacy != null ? legacy.createdAt() : raw.getCreatedAt() == null ? ""
                 : raw.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant().toString();
+        List<String> notes = new ArrayList<>(raw.getMedicalWarnings());
+        boolean type2Reference = raw.getMainMealGlucidLimitG() != null;
+        if (raw.isCombinedType2()) {
+            notes.add("Đái tháo đường típ 2. Giới hạn glucid và ngân sách GL lấy theo từng bữa trong mẫu thực đơn. Món thiếu GI dùng glucid nguồn làm mức dự phòng khi ghép bữa.");
+            if (raw.getActualSodiumMg() == null || raw.getActualCholesterolMg() == null)
+                notes.add("Thiếu số liệu natri hoặc cholesterol. Hệ thống chỉ kiểm tra được phần có dữ liệu, chưa xác nhận tổng cả ngày.");
+            if (raw.getActualFiberG() == null) notes.add("Chưa đủ số liệu để xác nhận tổng chất xơ.");
+        } else if (raw.isTeamRecipe()) {
+            notes.add("Công thức nhóm, lọc theo thành phần khai báo. Kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo. GI tham chiếu theo mẫu công bố. Món thiếu GI dùng quy ước giới hạn carb khả dụng, chưa có GL đo được.");
+        } else if (type2Reference) {
+            notes.add("Thực đơn đái tháo đường típ 2 dùng giới hạn glucid đã nhập. GI lấy từ mẫu tương tự, GL từng món được ước tính theo glucid nguồn. Chưa có GL của cả bữa hoặc kiểm định lâm sàng.");
+        } else if (raw.isGeneralReference()) {
+            notes.add("Thực đơn dùng dữ liệu Viện Dinh dưỡng. GI/GL và thành phần nguyên liệu chưa được xác minh.");
+        }
         return new PersonalMealPlanResponseDTO(id, raw.getPlanDate().toString(), profileVersion, raw.getVersion() + 1,
-                items, raw.getSolverStatus().name(), "api", raw.getTargetCaloriesKcal(), raw.getMedicalWarnings(),
-                skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(), Objects.toString(raw.getChangeSignature(), ""));
+                items, raw.getSolverStatus().name(), "api", raw.getTargetCaloriesKcal(), notes,
+                skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(),
+                Objects.toString(raw.getChangeSignature(), ""), raw.isCombinedType2() ? "COMBINED_TYPE2" : raw.isTeamRecipe() ? "TEAM_TYPE2_REFERENCE" : type2Reference ? "TYPE2_REFERENCE"
+                : raw.isGeneralReference() ? "GENERAL_REFERENCE" : "MEDICAL",
+                raw.getMainMealGlucidLimitG(), raw.getSnackGlucidLimitG());
     }
 
     private ObjectNode object(Object... values) {
@@ -55,28 +72,39 @@ public class MealPlanMapper {
     }
 
     public ObjectNode snapshot(Profile profile, PersonalMealPlanResponseDTO plan, Map<String, JsonNode> dishes) {
+        boolean reference = !"MEDICAL".equals(plan.planningMode());
         ArrayNode items = json.createArrayNode();
         ObjectNode totals = object("energyKcal", 0, "carbohydrateG", 0, "proteinG", 0, "fatG", 0, "fiberG", 0, "sodiumMg", 0);
         for (Item item : plan.items()) {
             JsonNode dish = dishes.get(item.dishId());
+            boolean teamDish = "NHOM_RECIPE".equals(dish.path("nutritionBasis").asText());
             ArrayNode ingredients = json.createArrayNode();
             dish.path("recipeBreakdown").forEach(i -> ingredients.add(object("id", i.path("ingredientId").asText(), "name", i.path("ingredientNameVi"))));
             Nutrition n = item.nutrition();
             ObjectNode nutrients = object("energyKcal", n.energyKcal(), "carbohydrateG", n.netCarbG(), "proteinG", n.proteinG(),
                     "fatG", n.fatG(), "fiberG", n.fiberG(), "sodiumMg", n.sodiumMg());
-            nutrients.properties().forEach(entry -> totals.put(entry.getKey(),
-                    totals.path(entry.getKey()).asDouble() + entry.getValue().asDouble()));
-            String meal = item.meal().toUpperCase(java.util.Locale.ROOT);
+            nutrients.properties().forEach(entry -> {
+                JsonNode previous = totals.path(entry.getKey());
+                if (previous.isNumber() && entry.getValue().isNumber())
+                    totals.put(entry.getKey(), previous.asDouble() + entry.getValue().asDouble());
+                else totals.putNull(entry.getKey());
+            });
+            String meal = item.meal().toUpperCase(Locale.ROOT);
+            List<String> sources = new ArrayList<>(List.of("Food Catalog: " + dish.path("code").asText(), "Meal Optimizer: " + plan.id()));
+            if (reference && dish.path("sourceUrl").isTextual()) sources.add(dish.path("sourceUrl").asText());
             items.add(object("id", item.id(), "recipeId", item.dishId(), "recipeVersion", "unversioned", "name", dish.path("nameVi"),
                     "mealType", meal, "portionId", item.id(), "amount", item.servingMultiplier(), "unit", "serving", "state", "unknown",
-                    "nutritionBasis", "raw_ingredients_estimate", "nutrients", nutrients, "ingredients", ingredients, "ingredientsComplete", !ingredients.isEmpty(),
-                    "sourceRefs", List.of("Food Catalog: " + dish.path("code").asText(), "Meal Optimizer: " + plan.id())));
+                    "nutritionBasis", teamDish ? "raw_ingredients_estimate" : reference ? "as_consumed" : "raw_ingredients_estimate",
+                    "carbohydrateDefinition", teamDish ? "AVAILABLE_CARB_ESTIMATE" : reference ? "UNSPECIFIED_SOURCE_GLUCID" : null,
+                    "nutrients", nutrients, "ingredients", ingredients, "ingredientsComplete", !ingredients.isEmpty(),
+                    "sourceRefs", sources));
         }
         return object("dataMode", "http", "profile", object("profileVersion", profile.version() + 1,
                 "age", profile.age(), "gender", profile.gender(), "height", profile.height(), "weight", profile.weight(),
                 "activityLevel", profile.activityLevel(), "goal", profile.goal(), "allergies", profile.allergies(),
                 "restrictedIngredients", profile.excludedFoods(), "scopeStatus", "unknown", "restrictionsResolved", false),
                 "plan", object("id", plan.id(), "version", plan.version(), "profileVersion", plan.profileVersion() + 1,
+                        "planningMode", plan.planningMode(),
                         "catalogVersion", "java-catalog-unversioned", "date", plan.date(), "solverStatus", plan.solverStatus(), "validationPassed", false,
                         "limitations", List.of("Danh mục chưa có phiên bản công thức; chưa xác nhận đầy đủ ràng buộc cá nhân."),
                         "target", object("version", Long.toString(plan.version()), "sourceRefs", List.of("Meal Optimizer targetCaloriesKcal"),

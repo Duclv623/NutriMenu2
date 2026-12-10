@@ -12,6 +12,7 @@ import {
 import { useApp } from "../../store/UserDataProvider";
 import type { UserData } from "../../types";
 import { localDate } from "../../utils";
+import { dishChoices, isListedFood } from "../../features/catalog/utils/catalogSelection";
 
 type RecipeRow = {
   ingredientId: string;
@@ -355,7 +356,7 @@ function CuratedField({
         position === index ? { ...row, ...patch } : row,
       ),
     );
-  const listed = foods.filter((food) => food.listed !== false);
+  const listed = foods.filter((food) => isListedFood(food) && food.catalogUse !== "lookup");
   return (
     <div className="stack">
       {rows.map((row, index) => (
@@ -531,7 +532,7 @@ function inputField(
           }
         >
           {workspace.foods
-            .filter((food) => allowRawId || food.listed !== false)
+            .filter((food) => allowRawId || isListedFood(food))
             .map((food) => (
               <option key={food.id} value={food.id}>
                 {food.name}
@@ -586,9 +587,7 @@ function inputField(
   const options =
     choices ??
     (field.kind === "dish"
-      ? workspace.foods
-          .filter((food) => allowRawId || food.listed !== false)
-          .map((food) => [food.id, food.name])
+      ? dishChoices(workspace.foods.filter(food => allowRawId || isListedFood(food)))
       : field.kind === "plan"
         ? workspace.plans.map((plan) => [plan.id, plan.date])
         : field.kind === "item"

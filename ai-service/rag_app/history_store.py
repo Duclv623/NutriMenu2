@@ -49,14 +49,49 @@ class PostgresHistory:
             db.execute('CREATE INDEX IF NOT EXISTS messages_session ON messages(session, created, id)')
             db.execute('CREATE INDEX IF NOT EXISTS sessions_owner ON sessions(owner, created)')
 
-    def save_message(self, owner, session, message, question, response):
+    def save_message(self, owner, session, message, question, response, *, existing_only=False):
         with self.connect() as db:
-            db.execute('INSERT INTO sessions(id,owner) VALUES (%s,%s) ON CONFLICT (id) DO NOTHING', (session, owner))
+            # An in-flight reply must not recreate a saved session after deletion.
+            if not existing_only:
+                db.execute('INSERT INTO sessions(id,owner) VALUES (%s,%s) ON CONFLICT (id) DO NOTHING', (session, owner))
             existing = db.execute('SELECT owner FROM sessions WHERE id=%s FOR UPDATE', (session,)).fetchone()
             if not existing or existing[0] != owner:
                 raise PermissionError('Session không thuộc người dùng')
             db.execute('INSERT INTO messages(id,session,question,response) VALUES (%s,%s,%s,%s)',
                        (message, session, question, Jsonb(response)))
+
+    def confirm_meal(self, owner, session, message, plan, receipt):
+        with self.connect() as db:
+            row = db.execute("""
+                SELECT m.response FROM messages m JOIN sessions s ON s.id=m.session
+                WHERE s.owner=%s AND s.id=%s AND m.id=%s FOR UPDATE OF m
+            """, (owner, session, message)).fetchone()
+            if not row:
+                raise PermissionError("Không tìm thấy lượt chat đã lưu.")
+            response = row[0]
+            result = response.get("meal_result") or {}
+            signature = receipt.model_dump(mode="json", by_alias=True)
+            if result.get("confirmation") == signature:
+                return
+            if plan.version != receipt.version or result.get("confirmation"):
+                raise ValueError("Phiên bản thực đơn đã thay đổi.")
+            if receipt.item_id is None:
+                if not result.get("generation"):
+                    raise ValueError("Lượt chat không có yêu cầu tạo thực đơn.")
+                note = f"Đã lưu thực đơn ngày {plan.date:%d/%m/%Y}."
+            else:
+                editor = result.get("editor") or {}
+                item = next((i for i in plan.items if i.id == receipt.item_id), None)
+                if (not item or editor.get("planId") != plan.id or receipt.item_id not in editor.get("itemIds", [])
+                        or editor.get("baseVersion") != plan.version - 1):
+                    raise ValueError("Lượt chat không khớp với lần đổi món.")
+                note = f"Đã lưu {item.name}, {item.amount:g} {dict(serving='suất', g='g', ml='ml')[item.unit]}."
+            response["answer"] = note
+            response["meal_edit_cancelled"] = True
+            response["meal_result"] = {"view": "applied", "confirmation": signature,
+                                       "context": {"plan_id": plan.id, "plan_version": plan.version}}
+            db.execute("UPDATE messages SET response=%s WHERE id=%s AND session=%s",
+                       (Jsonb(response), message, session))
 
     def session_exists(self, owner, session):
         with self.connect() as db:

@@ -6,7 +6,9 @@ import { useApp } from "../../../store/UserDataProvider";
 import type { Plan, PlanItem, MealResult } from "../../../types";
 
 import { MEALS } from "../../../data/seed";
-import { allowedFood, assertEligible, number, sumNutrition } from "../../../utils";
+import { assertEligible, number, sumNutrition } from "../../../utils";
+import { canReplacePlanDish } from "../services/planDishSelection";
+import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { Alert, Button, FoodMark, Modal, Nutrition } from "../../../components/common/ui";
 function phrase(value: string, unaccented = false) {
   let text = value.normalize("NFC").toLocaleLowerCase("vi");
@@ -45,8 +47,7 @@ export function MealChangeModal({
   const currentFood = w.foods.find((f) => f.id === item.dishId);
   const options = w.foods.filter(
     (f) =>
-      f.meals.includes(item.meal) &&
-      allowedFood(f, w.profile) &&
+      canReplacePlanDish(f, plan.planningMode, item.meal, w.profile) &&
       (!currentFood?.role || f.role === currentFood.role) &&
       (!editor?.preferredTerms?.length ||
         editor.preferredTerms.every((term) =>
@@ -207,9 +208,9 @@ export function MealChangeModal({
                 Chọn món khác phù hợp yêu cầu
               </option>
             )}
-            {options.map((f) => (
-              <option value={f.id} key={f.id}>
-                {f.name}
+            {dishChoices(options).map(([id, label]) => (
+              <option value={id} key={id}>
+                {label}
               </option>
             ))}
           </select>

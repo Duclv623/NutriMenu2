@@ -19,10 +19,16 @@ public class DishSolverDto {
     private Set<MealSlot> validMealSlots;
     private long caloriesX10;
     private long netCarbX10;
+    private Long sourceGlucidX100;
+    private Long referenceGlX100;
+    private BigDecimal referenceGi;
     private long fiberX10;
     private long proteinX10;
     private long fatX10;
     private long glX10;
+    private boolean fiberUnavailable;
+    private boolean sodiumUnavailable;
+    private boolean cholesterolUnavailable;
     private long sodiumX10;
     private long cholesterolX10;
     private BigDecimal standardServingCookedG;

@@ -1,0 +1,473 @@
+[
+  {
+    "foodCode": "3011",
+    "source": "NIN",
+    "fctPage": 77,
+    "name": "Hạt dẻ to, khô",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "3012",
+    "source": "FCT2007",
+    "fctPage": 78,
+    "name": "Hạt dẻ tươi",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "3015",
+    "source": "NIN",
+    "fctPage": 81,
+    "name": "Hạt điều, khô",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "3017",
+    "source": "NIN",
+    "fctPage": 83,
+    "name": "Lạc hạt, khô",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_PEANUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "3020",
+    "source": "NIN",
+    "fctPage": 86,
+    "name": "Vừng (đen, trắng), hạt, khô",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "4040",
+    "source": "NIN",
+    "fctPage": 142,
+    "name": "Hạt sen, tươi",
+    "group": "NUT_SEED",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "3007",
+    "source": "NIN",
+    "fctPage": 73,
+    "name": "Đậu tương, đậu nành, hạt khô",
+    "group": "SOY_TOFU",
+    "allergenTags": [
+      "ALLERGEN_SOY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "4035",
+    "source": "NIN",
+    "fctPage": 137,
+    "name": "Giá đậu tương, tươi",
+    "group": "SOY_TOFU",
+    "allergenTags": [
+      "ALLERGEN_SOY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8001",
+    "source": "FCT2007",
+    "fctPage": 389,
+    "name": "Cá bống",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8003",
+    "source": "FCT2007",
+    "fctPage": 391,
+    "name": "Cá chép",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8006",
+    "source": "FCT2007",
+    "fctPage": 394,
+    "name": "Cá diếc",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8009",
+    "source": "FCT2007",
+    "fctPage": 397,
+    "name": "Cá đối",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8011",
+    "source": "FCT2007",
+    "fctPage": 399,
+    "name": "Cá hồi",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8014",
+    "source": "FCT2007",
+    "fctPage": 402,
+    "name": "Cá mè",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8019",
+    "source": "FCT2007",
+    "fctPage": 407,
+    "name": "Cá ngừ",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8020",
+    "source": "FCT2007",
+    "fctPage": 408,
+    "name": "Cá nục",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8022",
+    "source": "FCT2007",
+    "fctPage": 410,
+    "name": "Cá quả",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8023",
+    "source": "FCT2007",
+    "fctPage": 411,
+    "name": "Cá rô đồng",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8024",
+    "source": "FCT2007",
+    "fctPage": 412,
+    "name": "Cá rô phi",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8026",
+    "source": "FCT2007",
+    "fctPage": 414,
+    "name": "Cá thu",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8029",
+    "source": "FCT2007",
+    "fctPage": 417,
+    "name": "Cá trắm cỏ",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8031",
+    "source": "FCT2007",
+    "fctPage": 419,
+    "name": "Cá trích",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8034",
+    "source": "FCT2007",
+    "fctPage": 422,
+    "name": "Cua đồng",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8037",
+    "source": "FCT2007",
+    "fctPage": 425,
+    "name": "Hến",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8038",
+    "source": "FCT2007",
+    "fctPage": 426,
+    "name": "Lươn",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8041",
+    "source": "FCT2007",
+    "fctPage": 429,
+    "name": "Ốc bươu",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8048",
+    "source": "FCT2007",
+    "fctPage": 436,
+    "name": "Sò",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8051",
+    "source": "FCT2007",
+    "fctPage": 439,
+    "name": "Tôm biển",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8054",
+    "source": "FCT2007",
+    "fctPage": 442,
+    "name": "Trai",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8062",
+    "source": "NIN",
+    "fctPage": null,
+    "name": "Cá điêu hồng",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8063",
+    "source": "NIN",
+    "fctPage": null,
+    "name": "Cá basa, phi lê",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "8066",
+    "source": "NIN",
+    "fctPage": null,
+    "name": "Ngao biển trắng",
+    "group": "FISH_SEAFOOD",
+    "allergenTags": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "9001",
+    "source": "FCT2007",
+    "fctPage": 450,
+    "name": "Trứng gà",
+    "group": "EGG",
+    "allergenTags": [
+      "ALLERGEN_EGG"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "9004",
+    "source": "FCT2007",
+    "fctPage": 453,
+    "name": "Trứng vịt",
+    "group": "EGG",
+    "allergenTags": [
+      "ALLERGEN_EGG"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "9007",
+    "source": "FCT2007",
+    "fctPage": 456,
+    "name": "Trứng chim cút",
+    "group": "EGG",
+    "allergenTags": [
+      "ALLERGEN_EGG"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "10001",
+    "source": "FCT2007",
+    "fctPage": 463,
+    "name": "Sữa bò tươi",
+    "group": "MILK_DAIRY",
+    "allergenTags": [
+      "ALLERGEN_DAIRY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "10002",
+    "source": "FCT2007",
+    "fctPage": 464,
+    "name": "Sữa dê tươi",
+    "group": "MILK_DAIRY",
+    "allergenTags": [
+      "ALLERGEN_DAIRY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "13017",
+    "source": "FCT2007",
+    "fctPage": 542,
+    "name": "Nước mắm cá",
+    "group": "CONDIMENT",
+    "allergenTags": [
+      "ALLERGEN_FISH",
+      "ALLERGEN_SEAFOOD"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "13022",
+    "source": "NIN",
+    "fctPage": 547,
+    "name": "Xì dầu",
+    "group": "CONDIMENT",
+    "allergenTags": [
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "6001",
+    "source": "FCT2007",
+    "fctPage": 289,
+    "name": "Bơ",
+    "group": "OIL_FAT",
+    "allergenTags": [
+      "ALLERGEN_DAIRY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "6002",
+    "source": "FCT2007",
+    "fctPage": 290,
+    "name": "Dầu thảo mộc (lạc, vừng, cám...)",
+    "group": "OIL_FAT",
+    "allergenTags": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  }
+]

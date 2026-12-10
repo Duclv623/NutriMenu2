@@ -17,11 +17,15 @@ import java.util.Set;
 public class DishDetailResponse {
     private Long id;
     private String code;
+    private String catalogUse;
+    private String source;
+    private String recipePreparation;
     private String sourceRecordId;
     private String sourceUrl;
     private String nutritionBasis;
     private String nutritionQualityJson;
     private String servingWeightBasis;
+    private boolean solverEligible;
 
     private String nameVi;
     private String imageUrl;
@@ -57,6 +61,7 @@ public class DishDetailResponse {
     private Integer stepServingScaledX2;
 
     public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
+        boolean reference = d.hasNinReferenceNutrition();
         List<RecipeIngredientDto> breakdown = includeBreakdown && d.getIngredients() != null
                 ? d.getIngredients().stream().map(di -> RecipeIngredientDto.builder()
                 .ingredientId(di.getIngredient().getId())
@@ -71,12 +76,13 @@ public class DishDetailResponse {
 
         return DishDetailResponse.builder()
                 .id(d.getId())
-                .code(d.getCode())
+                .code(d.getCode()).source(d.getSource()).recipePreparation(d.isTeamRecipe() ? d.getDiabeticCookingTip() : null)
                 .sourceRecordId(d.getSourceRecordId())
                 .sourceUrl(d.getSourceUrl())
                 .nutritionBasis(d.getNutritionBasis())
                 .nutritionQualityJson(d.getNutritionQualityJson())
                 .servingWeightBasis(d.getServingWeightBasis())
+                .solverEligible(Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty())
 
                 .nameVi(d.getNameVi())
                 .imageUrl(d.getImageUrl())
@@ -89,23 +95,24 @@ public class DishDetailResponse {
                 .role(d.getDishRole())
                 .cookingMethod(d.getCookingMethod())
                 .primaryIngredientGroup(d.getPrimaryIngredientGroup())
-                .standardServingCookedG(d.getStandardServingCookedG())
+                .standardServingCookedG(reference ? null : d.getStandardServingCookedG())
                 .householdUnitLabel(d.getHouseholdUnitLabel())
-                .energyKcal(d.getCaloriesKcal())
-                .totalCarbG(d.getTotalCarbG())
-                .fiberG(d.getFiberG())
-                .netCarbG(d.getNetCarbG())
-                .proteinG(d.getProteinG())
-                .fatG(d.getFatG())
-                .saturatedFatG(d.getSaturatedFatG())
-                .cholesterolMg(d.getCholesterolMg())
-                .sodiumMg(d.getSodiumMg())
-                .potassiumMg(d.getPotassiumMg())
-                .purineMg(d.getPurineMg())
-                .estimatedGi(d.getEstimatedGi())
-                .giLevel(d.getGiLevel())
-                .glycemicLoad(d.getGlycemicLoad())
-                .trafficLightBadge(d.getEstimatedGi() == null || d.getGlycemicLoad() == null ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
+                .energyKcal(d.reportedNutrient("energyKcal", d.getCaloriesKcal()))
+                .totalCarbG(d.reportedNutrient("carbohydrateG", d.getTotalCarbG()))
+                .fiberG(d.reportedNutrient("fiberG", d.getFiberG()))
+                .netCarbG(d.reportedNutrient("carbohydrateG", d.getNetCarbG()))
+                .proteinG(d.reportedNutrient("proteinG", d.getProteinG()))
+                .fatG(d.reportedNutrient("fatG", d.getFatG()))
+                .saturatedFatG(reference ? null : d.getSaturatedFatG())
+                .cholesterolMg(d.reportedNutrient("cholesterolMg", d.getCholesterolMg()))
+                .sodiumMg(d.reportedNutrient("sodiumMg", d.getSodiumMg()))
+                .potassiumMg(reference ? null : d.getPotassiumMg())
+                .purineMg(reference ? null : d.getPurineMg())
+                .estimatedGi(reference ? null : d.getEstimatedGi())
+                .giLevel(reference ? null : d.getGiLevel())
+                .glycemicLoad(reference ? null : d.getGlycemicLoad())
+                .trafficLightBadge(reference || d.getEstimatedGi() == null || d.getGlycemicLoad() == null
+                        ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
                 .mealSlots(d.getMealSlots())
                 .medicalTags(d.getMedicalTags())
                 .createdByUserId(d.getCreatedByUserId())

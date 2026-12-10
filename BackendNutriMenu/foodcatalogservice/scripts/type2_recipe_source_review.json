@@ -1,0 +1,456 @@
+{
+  "use": "SOURCE_REVIEW_AND_SYNTHETIC_SOLVER_TEST_ONLY",
+  "reviewedOn": "2026-12-10",
+  "publisher": "American Diabetes Association Diabetes Food Hub",
+  "carbohydrateDefinition": "TOTAL_CARBOHYDRATE_INCLUDES_FIBER",
+  "allergenEvidenceScope": "Danh sách của công thức chỉ ghi nhận chất gây dị ứng xuất hiện trong thành phần công bố. Mảng rỗng là chưa ghi nhận, không phải xác nhận vắng mặt.",
+  "crossContactStatus": "NOT_VERIFIED",
+  "reviewedAllergenTags": [
+    "ALLERGEN_FISH",
+    "ALLERGEN_SEAFOOD",
+    "ALLERGEN_EGG",
+    "ALLERGEN_SOY",
+    "ALLERGEN_PEANUT",
+    "ALLERGEN_WHEAT",
+    "ALLERGEN_DAIRY",
+    "ALLERGEN_NUT"
+  ],
+  "recipes": [
+    {
+      "id": "ADA_BROWN_RICE",
+      "nameVi": "Cơm gạo lứt",
+      "role": "MAIN_STARCH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/brown-rice-12-cup-cooked",
+      "serving": "1/2 cốc cơm chín",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Cơm gạo lứt chín", "amount": "0.5", "unit": "cốc" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 120,
+        "totalCarbohydrateG": 25,
+        "fiberG": 2,
+        "proteinG": 3,
+        "fatG": 1,
+        "sodiumMg": 200,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 87,
+        "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4087878/#T2",
+        "locator": "Yang và cộng sự (2006), Bảng 2, Brown rice (cooked)",
+        "limitation": "Giống gạo và cách nấu trong bảng ADA chưa được xác định."
+      }
+    },
+    {
+      "id": "ADA_QUINOA",
+      "nameVi": "Diêm mạch nấu chín",
+      "role": "MAIN_STARCH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/quinoa-cooked",
+      "serving": "1/2 cốc diêm mạch chín",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Diêm mạch khô", "amount": "0.25", "unit": "cốc" },
+        { "nameVi": "Nước", "amount": "0.5", "unit": "cốc" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 100,
+        "totalCarbohydrateG": 20,
+        "fiberG": 3,
+        "proteinG": 4,
+        "fatG": 2,
+        "sodiumMg": 5,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 50,
+        "sourceUrl": "https://glycemicindex.com/gi-search/#:~:text=Quinoa%2C%20white%2C%20cooked",
+        "locator": "SUGiRS (2017), mẫu diêm mạch trắng nấu 15 phút, kết quả công bố trong cơ sở dữ liệu",
+        "limitation": "Nguồn ADA không nêu màu hoặc giống."
+      }
+    },
+    {
+      "id": "ADA_SWEET_POTATO",
+      "nameVi": "Khoai lang nướng",
+      "role": "MAIN_STARCH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/baked-sweet-potato",
+      "serving": "1 củ vừa, 6 oz",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Khoai lang nướng", "amount": "6", "unit": "oz" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 150,
+        "totalCarbohydrateG": 35,
+        "fiberG": 6,
+        "proteinG": 3,
+        "fatG": 0,
+        "sodiumMg": 0,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 83,
+        "sourceUrl": "https://doi.org/10.1155/2011/584832",
+        "locator": "Bahado-Singh và cộng sự (2011), Bảng 3, giống Clarendon, cột Baked",
+        "limitation": "Nguồn ADA không nêu giống. Nghiên cứu báo GI 82–94 cho các giống khoai lang nướng."
+      }
+    },
+    {
+      "id": "ADA_LEMON_CHICKEN",
+      "nameVi": "Ức gà áp chảo với chanh và cỏ xạ hương",
+      "role": "PROTEIN_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/lemon-herbed-chicken",
+      "serving": "1 phần ức gà theo công thức",
+      "recipeServings": 4,
+      "ingredients": [
+        { "nameVi": "Ức gà bỏ da và xương", "amount": "1", "unit": "lb" },
+        { "nameVi": "Dầu ô liu", "amount": "3", "unit": "muỗng canh" },
+        { "nameVi": "Chanh lấy vỏ bào và nước", "amount": "2", "unit": "quả" },
+        { "nameVi": "Chanh cắt lát", "amount": "1", "unit": "quả" },
+        { "nameVi": "Tỏi", "amount": "2", "unit": "tép" },
+        { "nameVi": "Cỏ xạ hương tươi", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Muối", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.5", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 220,
+        "totalCarbohydrateG": 4,
+        "fiberG": 1,
+        "proteinG": 26,
+        "fatG": 12,
+        "sodiumMg": 270,
+        "cholesterolMg": 80
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Định lượng cỏ xạ hương đã có. Phần rau thơm trang trí thêm trong hướng dẫn không nêu lượng, không đưa vào suất tính. Dùng ức gà nguyên vị, không tẩm ướp sẵn."
+    },
+    {
+      "id": "ADA_HONEY_LIME_CHICKEN",
+      "nameVi": "Ức gà nướng chanh xanh và mật ong",
+      "role": "PROTEIN_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/grilled-honey-lime-chicken",
+      "serving": "1 phần ức gà theo công thức",
+      "recipeServings": 4,
+      "ingredients": [
+        { "nameVi": "Ức gà bỏ da và xương", "amount": "1", "unit": "lb" },
+        { "nameVi": "Nước chanh xanh", "amount": "1/3", "unit": "cốc" },
+        { "nameVi": "Tỏi", "amount": "2", "unit": "tép" },
+        { "nameVi": "Dầu ô liu", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Mật ong", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Hành lá", "amount": "0.25", "unit": "cốc" },
+        { "nameVi": "Rau mùi", "amount": "0.5", "unit": "cốc" },
+        { "nameVi": "Muối", "amount": "0.25", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 150,
+        "totalCarbohydrateG": 1,
+        "fiberG": 0,
+        "proteinG": 26,
+        "fatG": 3.5,
+        "sodiumMg": 80,
+        "cholesterolMg": 85
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Số liệu nguồn áp dụng khi bỏ nước ướp. Món măng tây mè gợi ý ăn kèm không thuộc công thức này."
+    },
+    {
+      "id": "ADA_SPICE_PORK",
+      "nameVi": "Thăn lợn nướng với tỏi và gia vị",
+      "role": "PROTEIN_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/spice-rubbed-pork-tenderloin",
+      "serving": "khoảng 5 oz thịt lợn chín theo nguồn",
+      "recipeServings": 6,
+      "ingredients": [
+        { "nameVi": "Thăn lợn", "amount": "2", "unit": "lb" },
+        { "nameVi": "Hạt cumin", "amount": "2", "unit": "muỗng cà phê" },
+        { "nameVi": "Paprika xông khói", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Tỏi", "amount": "3", "unit": "tép" },
+        { "nameVi": "Bột hành", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Oregano khô", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Đường nâu", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Muối kosher", "amount": "0.5", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.5", "unit": "muỗng cà phê" },
+        { "nameVi": "Dầu ô liu", "amount": "2", "unit": "muỗng canh" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 220,
+        "totalCarbohydrateG": 2,
+        "fiberG": 0,
+        "proteinG": 32,
+        "fatG": 8,
+        "sodiumMg": 210,
+        "cholesterolMg": 100
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Nguồn ghi 2 lb sống cho 6 suất, cùng nhãn khoảng 5 oz chín mỗi suất. Khi nhập chính thức cần kiểm tra cân suất và tỷ lệ hao hụt."
+    },
+    {
+      "id": "ADA_STEAK_KEBABS",
+      "nameVi": "Bò nạc xiên nướng với rau củ",
+      "role": "PROTEIN_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/grilled-steak-and-vegetable-kebabs",
+      "serving": "2 xiên",
+      "recipeServings": 4,
+      "ingredients": [
+        { "nameVi": "Thịt bò thăn trên", "amount": "12", "unit": "oz" },
+        { "nameVi": "Dầu ô liu", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Tỏi", "amount": "2", "unit": "tép" },
+        { "nameVi": "Oregano khô", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Paprika xông khói", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.5", "unit": "muỗng cà phê" },
+        { "nameVi": "Muối kosher", "amount": "0.125", "unit": "muỗng cà phê" },
+        { "nameVi": "Ớt chuông", "amount": "1", "unit": "quả vừa" },
+        { "nameVi": "Bí ngòi", "amount": "1", "unit": "quả vừa" },
+        { "nameVi": "Hành tây tím", "amount": "1", "unit": "củ vừa" },
+        { "nameVi": "Cà chua bi", "amount": "1", "unit": "cốc" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 180,
+        "totalCarbohydrateG": 9,
+        "fiberG": 2,
+        "proteinG": 20,
+        "fatG": 7,
+        "sodiumMg": 105,
+        "cholesterolMg": 50
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Nguồn dùng 8 que tre cho 4 suất. Que tre là dụng cụ chế biến."
+    },
+    {
+      "id": "ADA_CAULIFLOWER",
+      "nameVi": "Súp lơ trắng nướng hương thảo",
+      "role": "VEGGIE_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/simple-roasted-cauliflower",
+      "serving": "2/3 cốc",
+      "recipeServings": 9,
+      "ingredients": [
+        { "nameVi": "Súp lơ trắng", "amount": "6", "unit": "cốc" },
+        { "nameVi": "Dầu ô liu", "amount": "1.5", "unit": "muỗng canh" },
+        { "nameVi": "Hương thảo tươi", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Muối", "amount": "0.25", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.25", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 40,
+        "totalCarbohydrateG": 4,
+        "fiberG": 1,
+        "proteinG": 1,
+        "fatG": 2.5,
+        "sodiumMg": 85,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": []
+    },
+    {
+      "id": "ADA_ASPARAGUS_TOMATO",
+      "nameVi": "Măng tây và cà chua bi nướng",
+      "role": "VEGGIE_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/roasted-asparagus-and-tomatoes",
+      "serving": "1 1/2 cốc",
+      "recipeServings": 3,
+      "ingredients": [
+        { "nameVi": "Măng tây", "amount": "1", "unit": "lb" },
+        { "nameVi": "Cà chua bi", "amount": "1", "unit": "cốc" },
+        { "nameVi": "Dầu ô liu", "amount": "2", "unit": "muỗng canh" },
+        { "nameVi": "Giấm balsamic", "amount": "1", "unit": "muỗng canh" },
+        { "nameVi": "Húng quế tươi", "amount": "0.5", "unit": "muỗng canh" },
+        { "nameVi": "Muối", "amount": "0.25", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.5", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 90,
+        "totalCarbohydrateG": 7,
+        "fiberG": 3,
+        "proteinG": 3,
+        "fatG": 7,
+        "sodiumMg": 150,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Cần xem nhãn chai giấm balsamic thực tế, kể cả phụ gia và mọi chất dị ứng ngoài tám nhóm trong hồ sơ."
+    },
+    {
+      "id": "ADA_ROASTED_SQUASH",
+      "nameVi": "Bí ngòi xanh và bí ngòi vàng nướng",
+      "role": "VEGGIE_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/roasted-yellow-and-green-squash",
+      "serving": "1/2 cốc",
+      "recipeServings": 4,
+      "ingredients": [
+        { "nameVi": "Bí ngòi vàng", "amount": "1", "unit": "quả vừa" },
+        { "nameVi": "Bí ngòi xanh", "amount": "1", "unit": "quả vừa" },
+        { "nameVi": "Dầu ô liu", "amount": "2", "unit": "muỗng canh" },
+        { "nameVi": "Oregano khô", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Muối", "amount": "0.25", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.25", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 80,
+        "totalCarbohydrateG": 3,
+        "fiberG": 1,
+        "proteinG": 1,
+        "fatG": 7,
+        "sodiumMg": 150,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": []
+    },
+    {
+      "id": "ADA_BASIL_TOMATO",
+      "nameVi": "Cà chua trộn húng quế",
+      "role": "VEGGIE_DISH",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/basil-tomatoes",
+      "serving": "1/2 cốc",
+      "recipeServings": 4,
+      "ingredients": [
+        { "nameVi": "Cà chua", "amount": "2", "unit": "quả vừa" },
+        { "nameVi": "Húng quế khô", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Tỏi", "amount": "1", "unit": "muỗng cà phê" },
+        { "nameVi": "Tiêu đen", "amount": "0.125", "unit": "muỗng cà phê" },
+        { "nameVi": "Muối (tùy chọn)", "amount": "0.5", "unit": "muỗng cà phê" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 15,
+        "totalCarbohydrateG": 3,
+        "fiberG": 1,
+        "proteinG": 1,
+        "fatG": 0,
+        "sodiumMg": 0,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "reviewNote": "Ca kiểm thử dùng phiên bản không thêm muối, không kèm lá xà lách tùy chọn."
+    },
+    {
+      "id": "ADA_APPLE",
+      "nameVi": "Táo tươi",
+      "role": "SNACK",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/apple-medium",
+      "serving": "1 quả vừa",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Táo tươi", "amount": "1", "unit": "quả vừa" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 90,
+        "totalCarbohydrateG": 25,
+        "fiberG": 4,
+        "proteinG": 0,
+        "fatG": 0,
+        "sodiumMg": 0,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 45,
+        "sourceUrl": "https://glycemicindex.com/gi-search/#:~:text=Apple%2C%20NS",
+        "locator": "Lunetta và cộng sự (1995), mẫu táo Ý không nêu giống, tra qua GI Search",
+        "limitation": "Giống, kích thước và độ chín có thể khác.",
+        "researchUrl": "https://pubmed.ncbi.nlm.nih.gov/7587005/"
+      }
+    },
+    {
+      "id": "ADA_ORANGE",
+      "nameVi": "Cam tươi",
+      "role": "SNACK",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/orange-medium",
+      "serving": "1 quả vừa",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Cam tươi", "amount": "1", "unit": "quả vừa" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 60,
+        "totalCarbohydrateG": 15,
+        "fiberG": 3,
+        "proteinG": 1,
+        "fatG": 0,
+        "sodiumMg": 0,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 48,
+        "sourceUrl": "https://glycemicindex.com/gi-search/#:~:text=Oranges%2C%20NS",
+        "locator": "Lunetta và cộng sự (1995), mẫu cam Ý không nêu giống, tra qua GI Search",
+        "limitation": "Giống, kích thước và độ chín có thể khác.",
+        "researchUrl": "https://pubmed.ncbi.nlm.nih.gov/7587005/"
+      }
+    },
+    {
+      "id": "ADA_PEAR",
+      "nameVi": "Lê tươi",
+      "role": "SNACK",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/fresh-pear",
+      "serving": "1 quả nhỏ",
+      "recipeServings": 1,
+      "ingredients": [
+        { "nameVi": "Lê tươi", "amount": "1", "unit": "quả nhỏ" }
+      ],
+      "nutritionPerServing": {
+        "energyKcal": 90,
+        "totalCarbohydrateG": 22,
+        "fiberG": 5,
+        "proteinG": 1,
+        "fatG": 0,
+        "sodiumMg": 0,
+        "cholesterolMg": 0
+      },
+      "listedAllergenTags": [],
+      "comparableGi": {
+        "value": 43,
+        "sourceUrl": "https://glycemicindex.com/gi-search/#:~:text=Pear%2C%20raw%2C%20NS",
+        "locator": "Lunetta và cộng sự (1995), mẫu lê Ý không nêu giống, tra qua GI Search",
+        "limitation": "Giống, kích thước và độ chín có thể khác.",
+        "researchUrl": "https://pubmed.ncbi.nlm.nih.gov/7587005/"
+      }
+    }
+  ],
+  "excludedExamples": [
+    {
+      "name": "Baked Eggs with Roasted Spring Vegetables",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/baked-eggs-roasted-spring-vegetables",
+      "listedAllergenTags": [
+        "ALLERGEN_EGG"
+      ],
+      "ingredientVi": "Trứng"
+    },
+    {
+      "name": "Roasted Vegetables with Oregano and Feta",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/roasted-vegetables-oregano-and-feta",
+      "listedAllergenTags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "ingredientVi": "Phô mai feta"
+    },
+    {
+      "name": "Roasted Asparagus Salad",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/roasted-asparagus-salad",
+      "listedAllergenTags": [
+        "ALLERGEN_NUT"
+      ],
+      "ingredientVi": "Óc chó"
+    },
+    {
+      "name": "Chile Lime Shrimp with Poblano Sauce",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/chile-lime-shrimp-poblano-sauce",
+      "listedAllergenTags": [
+        "ALLERGEN_SEAFOOD",
+        "ALLERGEN_DAIRY"
+      ],
+      "ingredientVi": "Tôm và sữa chua Hy Lạp"
+    },
+    {
+      "name": "Classic Italian Marinara with Whole Wheat Pasta",
+      "sourceUrl": "https://diabetesfoodhub.org/recipes/classic-italian-marinara-whole-wheat-pasta",
+      "listedAllergenTags": [
+        "ALLERGEN_WHEAT",
+        "ALLERGEN_DAIRY"
+      ],
+      "ingredientVi": "Mì lúa mì nguyên cám và phô mai Parmesan hoặc Romano"
+    }
+  ]
+}

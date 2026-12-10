@@ -145,6 +145,8 @@ public class IngredientService {
     }
 
     private void applyIngredientFields(Ingredient ing, UpsertIngredientRequest req) {
+        if (ing.getComponentSource()!=null)
+            throw new BusinessRuleException(HttpStatus.CONFLICT,"Cập nhật nguyên liệu có nguồn qua bộ nạp công thức để tính lại dinh dưỡng và dị ứng.");
         ing.setVfcCode(req.getVfcCode());
         ing.setNameVi(req.getNameVi());
         ing.setIngredientGroup(req.getIngredientGroup());

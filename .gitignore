@@ -35,6 +35,10 @@ coverage/
 htmlcov/
 
 # Local review artifacts and private backups
+/outputs/
+/ai-service/docs/thesis_eval/
+/.runtime/*
+!/.runtime/tiktoken/
 /audit-*/
 /cleanup-archive-*/
 /integration-checks-*/

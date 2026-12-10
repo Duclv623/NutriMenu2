@@ -1,0 +1,34 @@
+import type { Food } from "../../../types";
+import { servingLabel } from "../../../utils";
+
+export function isListedFood(food: Food) {
+  return food.listed !== false && !food.isHistoricalOnly;
+}
+
+export function groupCatalogFoods(foods: Food[]): Food[][] {
+  const groups = new Map<string, Food[]>();
+  for (const food of foods) {
+    const key = food.catalogUse === "type2" || food.catalogUse === "lookup"
+      ? "name:" + food.name.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi")
+      : "id:" + food.id;
+    const group = groups.get(key);
+    if (group) group.push(food);
+    else groups.set(key, [food]);
+  }
+  return Array.from(groups.values());
+}
+
+export function variantLabel(food: Food) {
+  const source = food.nutritionBasis === "NHOM_RECIPE" ? "Công thức nhóm" : "Viện Dinh dưỡng";
+  return [source, servingLabel(food), food.recipeSource].join(" · ");
+}
+
+export function dishChoices(foods: Food[]): [string, string][] {
+  const labels = new Map<string, string>();
+  for (const group of groupCatalogFoods(foods)) {
+    for (const food of group) {
+      labels.set(food.id, group.length > 1 ? food.name + " · " + variantLabel(food) : food.name);
+    }
+  }
+  return foods.map(food => [food.id, labels.get(food.id)!]);
+}

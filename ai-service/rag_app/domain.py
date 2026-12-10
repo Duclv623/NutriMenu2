@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 from uuid import UUID
 
@@ -81,10 +82,12 @@ class GeneratedAnswer(BaseModel):
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    _existing_saved_session: bool = PrivateAttr(default=False)
     message: str = Field(min_length=1, max_length=2000)
     session_id: UUID | None = None
     save_history: bool = False
     meal_context: MealContext | None = None
+    local_date: date | None = None
     meal_action: Literal["show", "nutrition", "ingredients", "explain", "swap", "source", "basis", "portion"] | None = None
     # Deprecated compatibility field. Chat always uses the configured real API;
     # the UI discloses this behavior and does not offer a cloud/offline switch.

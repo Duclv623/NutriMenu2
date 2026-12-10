@@ -11,7 +11,7 @@ import java.util.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor(onConstructor_ = @com.fasterxml.jackson.annotation.JsonCreator(mode = com.fasterxml.jackson.annotation.JsonCreator.Mode.DISABLED))
-@Builder
+@Builder(toBuilder = true)
 public class GenerateDailyMealRequest {
     @NotNull
     private LocalDate planDate;
@@ -20,7 +20,7 @@ public class GenerateDailyMealRequest {
     @Builder.Default
     private BigDecimal targetCaloriesKcal = new BigDecimal("1600.0");
 
-    @NotNull @DecimalMin("80.0") @DecimalMax("350.0")
+    @NotNull @DecimalMin("80.0") @DecimalMax("500.0")
     @Builder.Default
     private BigDecimal targetNetCarbG = new BigDecimal("220.0"); // 55% của 1600 kcal
 
@@ -61,6 +61,17 @@ public class GenerateDailyMealRequest {
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     private Long sourceProfileVersion;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private boolean generalReference;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private boolean teamRecipe;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private boolean combinedType2;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer mainMealGlucidLimitG;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Integer snackGlucidLimitG;
 
     private Long weightProfileId;
 

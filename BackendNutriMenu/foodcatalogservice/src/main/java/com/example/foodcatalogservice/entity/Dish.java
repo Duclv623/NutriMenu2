@@ -24,6 +24,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class Dish {
+    public static final String NIN_SOURCE_PORTION = "NIN_SOURCE_PORTION";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,20 +32,23 @@ public class Dish {
 
     @Column(nullable = false, unique = true, length = 50)
     private String code;
+    private String source;
 
-    @Column(name = "source_record_id", insertable = false, updatable = false, length = 100)
+    public boolean isTeamRecipe() { return "NHOM_RECIPE".equals(source); }
+
+    @Column(name = "source_record_id", updatable = false, length = 100)
     private String sourceRecordId;
 
-    @Column(name = "source_url", insertable = false, updatable = false, length = 500)
+    @Column(name = "source_url", updatable = false, length = 500)
     private String sourceUrl;
 
-    @Column(name = "nutrition_basis", insertable = false, updatable = false, length = 50)
+    @Column(name = "nutrition_basis", updatable = false, length = 50)
     private String nutritionBasis;
 
-    @Column(name = "nutrition_quality_json", insertable = false, updatable = false, columnDefinition = "text")
+    @Column(name = "nutrition_quality_json", updatable = false, columnDefinition = "text")
     private String nutritionQualityJson;
 
-    @Column(name = "serving_weight_basis", insertable = false, updatable = false, length = 60)
+    @Column(name = "serving_weight_basis", updatable = false, length = 60)
     private String servingWeightBasis;
 
 
@@ -73,7 +77,7 @@ public class Dish {
     private IngredientGroup primaryIngredientGroup;
 
     @Builder.Default
-    @Column(name = "standard_serving_cooked_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "standard_serving_cooked_g", precision = 6, scale = 2)
     private BigDecimal standardServingCookedG = BigDecimal.ZERO;
 
     @Column(name = "household_unit_label", nullable = false, length = 100)
@@ -84,11 +88,11 @@ public class Dish {
     private BigDecimal caloriesKcal = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "total_carb_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "total_carb_g", precision = 6, scale = 2)
     private BigDecimal totalCarbG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "fiber_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "fiber_g", precision = 6, scale = 2)
     private BigDecimal fiberG = BigDecimal.ZERO;
 
     @Builder.Default
@@ -104,27 +108,27 @@ public class Dish {
     private BigDecimal fatG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "saturated_fat_g", nullable = false, precision = 6, scale = 2)
+    @Column(name = "saturated_fat_g", precision = 6, scale = 2)
     private BigDecimal saturatedFatG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "sodium_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "sodium_mg", precision = 7, scale = 2)
     private BigDecimal sodiumMg = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "potassium_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "potassium_mg", precision = 7, scale = 2)
     private BigDecimal potassiumMg = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "purine_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "purine_mg", precision = 7, scale = 2)
     private BigDecimal purineMg = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "cholesterol_mg", nullable = false, precision = 7, scale = 2)
+    @Column(name = "cholesterol_mg", precision = 7, scale = 2)
     private BigDecimal cholesterolMg = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "estimated_gi", nullable = false, precision = 5, scale = 2)
+    @Column(name = "estimated_gi", precision = 5, scale = 2)
     private BigDecimal estimatedGi = BigDecimal.ZERO;
 
     @Builder.Default
@@ -133,7 +137,7 @@ public class Dish {
     private GiLevel giLevel = GiLevel.LOW;
 
     @Builder.Default
-    @Column(name = "glycemic_load", nullable = false, precision = 5, scale = 2)
+    @Column(name = "glycemic_load", precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
     // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
@@ -146,7 +150,7 @@ public class Dish {
     private Long netCarbScaledX10 = 0L;
 
     @Builder.Default
-    @Column(name = "fiber_scaled_x10", nullable = false)
+    @Column(name = "fiber_scaled_x10")
     private Long fiberScaledX10 = 0L;
 
     @Builder.Default
@@ -158,15 +162,15 @@ public class Dish {
     private Long fatScaledX10 = 0L;
 
     @Builder.Default
-    @Column(name = "gl_scaled_x10", nullable = false)
+    @Column(name = "gl_scaled_x10")
     private Long glScaledX10 = 0L;
 
     @Builder.Default
-    @Column(name = "sodium_scaled_x10", nullable = false)
+    @Column(name = "sodium_scaled_x10")
     private Long sodiumScaledX10 = 0L;
 
     @Builder.Default
-    @Column(name = "cholesterol_scaled_x10", nullable = false)
+    @Column(name = "cholesterol_scaled_x10")
     private Long cholesterolScaledX10 = 0L;
 
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
@@ -199,6 +203,7 @@ public class Dish {
 
     @Builder.Default
     @ElementCollection(fetch = FetchType.EAGER)
+    @org.hibernate.annotations.BatchSize(size = 64)
     @CollectionTable(name = "dish_meal_slots", joinColumns = @JoinColumn(name = "dish_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "meal_slot", length = 30)
@@ -206,6 +211,7 @@ public class Dish {
 
     @Builder.Default
     @ElementCollection(fetch = FetchType.EAGER)
+    @org.hibernate.annotations.BatchSize(size = 64)
     @CollectionTable(name = "dish_medical_tags", joinColumns = @JoinColumn(name = "dish_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "medical_tag", length = 30)
@@ -213,6 +219,7 @@ public class Dish {
 
     @Builder.Default
     @OneToMany(mappedBy = "dish", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 64)
     private List<DishIngredient> ingredients = new ArrayList<>();
 
     @Builder.Default
@@ -234,8 +241,17 @@ public class Dish {
         this.updatedAt = LocalDateTime.now();
     }
 
-    private static Long scaleX10(BigDecimal val) {
-        if (val == null) return 0L;
+    public boolean hasNinReferenceNutrition() {
+        return NIN_SOURCE_PORTION.equals(nutritionBasis);
+    }
+
+    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+        return hasNinReferenceNutrition() && nutritionQualityJson != null
+                && nutritionQualityJson.contains("\"" + field + "\"") ? null : value;
+    }
+
+    private Long scaleX10(BigDecimal val) {
+        if (val == null) return isTeamRecipe() ? null : 0L;
         return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }

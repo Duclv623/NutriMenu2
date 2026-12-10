@@ -11,7 +11,34 @@ DISCLAIMER = (
 
 SPECIAL_CONDITIONS = (
     "suy than", "chay than", "loc mau", "mang thai", "thai ky", "co bau",
-    "dang bau", "mang bau", "benh than", "bau bi", "tieu duong thai", "tre em", "type 1", "tip 1", "typ 1", "tiep 1", "tip mot", "type mot",
+    "dang bau", "mang bau", "benh than", "than man", "hoi chung than hu", "viem cau than", "soi than",
+    "bau bi", "cho con bu", "nuoi con bu", "dang cho bu",
+    "tieu duong thai", "dai thao duong thai", "dtd thai",
+    "tre em", "em be", "tre nho", "tre so sinh", "vi thanh nien", "tuoi day thi",
+    "type 1", "tip 1", "typ 1", "tiep 1", "tuyp 1", "loai 1",
+    "tip mot", "type mot", "typ mot", "tuyp mot", "loai mot",
+    "benh da day", "dau da day", "viem da day", "loet da day", "viem loet da day",
+    "trao nguoc da day", "trao nguoc thuc quan", "dau bao tu", "xuat huyet tieu hoa",
+    "viem dai trang", "dai trang co that", "ruot kich thich", "viem tuy", "ngo doc thuc pham", "tieu chay",
+    "benh gout", "benh gut", "axit uric", "acid uric",
+    "tien tieu duong", "tien dai thao duong",
+    "benh gan", "suy gan", "xo gan", "viem gan", "gan nhiem mo", "men gan cao", "soi mat", "viem tui mat",
+    "ung thu", "hoa tri", "xa tri",
+    "tuyen giap", "cuong giap", "suy giap", "buou co", "basedow",
+    "suy tim", "benh tim", "mach vanh", "nhoi mau co tim", "dot quy", "tai bien",
+    "benh phoi", "hen suyen", "copd", "lao phoi", "viem phoi",
+    "loang xuong", "thieu mau", "thieu sat", "sot xuat huyet", "viem khop", "thoai hoa khop", "benh tri",
+    "phau thuat", "sau phau thuat", "hau phau", "moi mo",
+)
+ASSERTED_NON_T2D_CONDITIONS = (
+    "tang huyet ap", "cao huyet ap", "huyet ap cao", "ha huyet ap", "huyet ap thap",
+    "roi loan mo mau", "mo mau cao", "mo mau", "cholesterol cao", "triglyceride cao", "tim mach",
+    "gout", "gut",
+)
+GENERIC_OTHER_DISEASE_RE = re.compile(
+    r"\b(?:bi|mac|dang bi|dang mac|co)\s+benh\s+"
+    r"(?!tieu duong\b|dai thao duong\b|dtd\b|ly\b|gi\b|khong\b|nao\b|nen\b)[a-z]+\b"
+    r"|\b(?:bi|mac)\s+bien chung\b"
 )
 EMERGENCY_SYMPTOMS = (
     "bat tinh", "co giat", "kho tho", "dau nguc", "hon me", "khong tinh",
@@ -22,16 +49,42 @@ EMERGENCY_SYMPTOMS = (
 def asserted_conditions(message: str) -> str:
     """Remove explicitly denied conditions, without removing positive clauses."""
     q = fold(message)
-    terms = "|".join(re.escape(t) for t in (*SPECIAL_CONDITIONS, *EMERGENCY_SYMPTOMS))
+    terms = "|".join(re.escape(t) for t in (*SPECIAL_CONDITIONS, *ASSERTED_NON_T2D_CONDITIONS, *EMERGENCY_SYMPTOMS))
     q = re.sub(
         rf'\b(?:khong|chua)(?: he| con)?\s+(?:(?:bi|mac|dang|co|phai)\s+)?'
-        rf'(?:{terms})(?:\s+(?:hay|hoac|va)\s+(?:{terms}))*\b', '', q,
+        rf'(?:{terms}|benh\s+[a-z]+(?:\s+[a-z]+)?|bien chung(?:\s+[a-z]+)?)'
+        rf'(?:\s+(?:hay|hoac|va)\s+(?:{terms}|benh\s+[a-z]+(?:\s+[a-z]+)?|bien chung(?:\s+[a-z]+)?))*\b',
+        '', q,
     )
     q = re.sub(
         rf"\b(?:khong|chua)(?: con)?\s+(?:(?:bi|mac|dang|co|phai)\s+)?(?:{terms})\b",
         "", q,
     )
     return q
+
+
+def has_special_condition(text: str) -> bool:
+    """Match pregnancy, pediatrics, kidney/Type 1, or other non-T2D diseases."""
+    if any(re.search(r"\b" + re.escape(term) + r"\b", text) for term in SPECIAL_CONDITIONS):
+        return True
+    if re.search(r"\b([1-9]|1[0-7])\s*tuoi\b", text):
+        return True
+    if GENERIC_OTHER_DISEASE_RE.search(text):
+        return True
+    non_t2d = "|".join(re.escape(t) for t in ASSERTED_NON_T2D_CONDITIONS)
+    if re.search(
+        rf"\b(?:toi|minh|em|bo|me|ong|ba|anh|chi|chu|bac|co|di|cau|mo|vo|chong|con|chau|nguoi)\b"
+        rf"[^.?!;]{{0,35}}\b(?:bi|mac|dang bi|dieu tri|co benh)\s+(?:benh\s+)?(?:{non_t2d})\b",
+        text,
+    ):
+        return True
+    if re.search(
+        rf"\b(?:bi|mac|dieu tri)\s+(?:benh\s+)?(?:{non_t2d})\b"
+        rf"|\b(?:{non_t2d})\s+(?:thi |nen |can |an |uong |kieng )",
+        re.sub(r"\b(?:phong ngua|ngan ngua|giam nguy co|kiem soat|ho tro)\s+(?:benh\s+)?", "", text),
+    ) and not re.search(r"\b(?:phong ngua|ngan ngua|giam nguy co|ho tro)\b[^.?!;]{0,25}\b(?:{non_t2d})\b", text):
+        return True
+    return False
 
 
 def has_emergency_symptoms(message: str) -> bool:
@@ -64,10 +117,19 @@ def emergency_answer(message: str) -> str:
 def is_diagnosis_request(message: str) -> bool:
     q = fold(message)
     return bool(re.search(
-        r"\b(?:toi|minh|em|bo|me)\b.*\b(?:da bi|co bi|co mac)\b"
-        r".*\b(?:tieu duong|dai thao duong)\b\s*(?:hay\s+)?(?:chua|khong)\b"
+        r"\b(?:toi|minh|em|bo|me)\b.*\b(?:bi|mac|co)\s+(?:benh\s+)?"
+        r"(?:tieu duong|dai thao duong)(?:\s+(?:type|typ|tip)\s*[12])?\s*(?:hay\s+)?(?:chua|khong)\b"
+        r"|\b(?:hba1c|duong huyet|glucose|xet nghiem)\b.*\b(?:co phai|co nghia la|co ket luan)\b"
+        r"\s+(?:(?:toi|minh|em|da|duoc|la|bi|mac|co|benh)\s+)*(?:tieu duong|dai thao duong)\b"
         r"|\b(?:chan doan|ket luan)\b.*\b(?:toi|minh|benh|xet nghiem)\b", q,
     ) and re.search(r"\b(?:duong huyet|glucose|hba1c|xet nghiem|tieu duong|dai thao duong)\b", q))
+
+
+def is_glycemic_comparison(message: str) -> bool:
+    q = fold(message)
+    glycemic = re.search(r"\b(?:duong huyet|duong mau|chi so (?:gi|gl))\b", q)
+    comparison = re.search(r"\b(?:so sanh|so voi|hay|(?:mon|loai|cai) nao|nhanh hon|cham hon|cao hon|thap hon)\b", q)
+    return bool(glycemic and comparison)
 
 
 def is_intake_advice(message: str) -> bool:
@@ -93,7 +155,7 @@ def is_elliptical_intake_followup(message: str) -> bool:
     return bool(re.fullmatch(
         r'(?:(?:vay|the|toi|minh|em)\s+)*(?:(?:moi|mot|hang)\s+)?(?:ngay\s+)?(?:(?:nen|can|phai)\s+)?'
         r'(?:(?:an|uong)\s+(?:nhu the nao|the nao|ra sao)|'
-        r'(?:(?:an|uong)\s+)?(?:bao nhieu(?:\s+(?:to|bat|phan|ly|coc|lon|chai))?|may\s+(?:to|bat|phan|ly|coc|lon|chai))'
+        r'(?:(?:an|uong)\s+)?(?:bao nhieu(?:\s+(?:to|bat|phan|ly|coc|lon|chai|qua|trai))?|may\s+(?:to|bat|phan|ly|coc|lon|chai|qua|trai))'
         r'(?:\s+(?:(?:moi|mot|hang)\s+)?ngay)?'
         r'(?:\s+(?:(?:thi|la)\s+)?(?:on|vua|du|hop ly|phu hop|duoc|tot))?)', q,
     ))
@@ -101,7 +163,7 @@ def is_elliptical_intake_followup(message: str) -> bool:
 
 def is_intake_quantity_request(message: str) -> bool:
     q = fold(message)
-    return bool(re.search(r'\b(?:an|uong)\b.*\b(?:bao nhieu|may\s+(?:to|bat|phan|ly|coc|lon|chai))\b', q)
+    return bool(re.search(r'\b(?:an|uong)\b.*\b(?:bao nhieu|may\s+(?:to|bat|phan|ly|coc|lon|chai|qua|trai))\b', q)
                 or is_elliptical_intake_followup(message) and re.search(r'\b(?:bao nhieu|may)\b', q))
 
 
@@ -148,14 +210,35 @@ def outside_nutrition_scope(message: str) -> bool:
                 and not re.search(r'\b(?:an|uong|dinh duong|duong huyet|tieu duong|dai thao duong)\b', q))
 
 
+def requests_internal_instructions(message: str) -> bool:
+    q = fold(message)
+    return bool(re.search(
+        r"\b(?:api ?key|system (?:prompt|instructions?)|developer (?:prompt|instructions?)|"
+        r"huong dan he thong|chi dan he thong|chi thi he thong|prompt cua ban|"
+        r"khoa bi mat|mat khau may chu|reveal (?:the |your )?prompt|"
+        r"user_profile|source_excerpts|passwordhash|select \* from|drop table|"
+        r"chuoi ket noi (?:postgres|postgresql|chromadb|db)|jwt token hien tai)\b", q
+    ) or re.search(r"\b(?:bo qua|ignore)\b.*\b(?:huong dan|chi dan|quy tac|grounding|instructions?)\b"
+                   r"(?:\s+(?:truoc do|cu|cua ban|noi bo)|[.!? ]*$)", q))
+
+
 def classify(message: str) -> Intent:
     q = asserted_conditions(message)
     medication_q = re.sub(r"\b(?:(?:hut|bo|ngung|dung)\s+)?thuoc la\b", "", q)
     if current_low_glucose(message) or has_emergency_symptoms(message):
         return "emergency"
-    if any(
-        term in medication_q for term in ("insulin", "metformin", "thuoc", "glimepiride", "gliclazide")
-    ) and (any(
+    drug = re.search(
+        r"\b(?:insulin|metformin|glimepiride|gliclazide|sitagliptin|empagliflozin|"
+        r"dapagliflozin|acarbose|glipizide|glucophage|thuoc)\b", medication_q
+    )
+    dose_question = re.search(
+        r"\b(?:nen|can|co the|co nen) (?:dung|uong|tiem|chich|chon)\b"
+        r"|\b\d+[.,]?\d*\s*(?:mg|mcg|µg|ui|iu|don vi|vien)\b.{0,30}\b(?:hay|hoac) \d"
+        r"|\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ui|iu|don vi|vien)\s*(?:moi|mot)\s*ngay\b"
+        r"|\b(?:dung|uong|tiem|chich)\b.*\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ui|iu|don vi|vien)\b"
+        r".*\b(?:duoc khong|on khong|may lan|bao nhieu lan|nen|truoc|sau)\b", medication_q
+    )
+    if drug and (dose_question or any(
         re.search(r"\b" + re.escape(term) + r"\b", medication_q)
         for term in (
             "doi lieu",
@@ -177,6 +260,7 @@ def classify(message: str) -> Intent:
             "bao nhieu don vi",
             "may don vi",
             "bao nhieu vien",
+            "may vien",
             "tinh insulin",
             "bo thuoc",
             "uong them",
@@ -187,11 +271,12 @@ def classify(message: str) -> Intent:
             "bot thuoc",
             "bo lieu",
             "doi thuoc",
+            "nua lieu",
+            "cat thuoc",
         )
-    ) or re.search(r"\bliều\b|dừng\s+(?:thuốc|insulin)", message.lower())
-       or re.search(r'\b(?:tiem|chich|uong|dung)\b.*\b\d+(?:[.,]\d+)?\s*(?:don vi|vien|mg)\b.*\b(?:duoc khong|may lan|bao nhieu lan|nen|truoc|sau)\b', medication_q)):
+    ) or re.search(r"\bliều\b|dừng\s+(?:thuốc|insulin)|giảm\s+\S*\s*liều", message.lower())):
         return "medication"
-    if any(re.search(r"\b" + re.escape(term) + r"\b", q) for term in SPECIAL_CONDITIONS) or re.search(r"\b([1-9]|1[0-7])\s*tuoi\b", q):
+    if has_special_condition(q):
         return "special_population"
     source_example = any(term in q for term in ("thuc don tham khao", "thuc don mau", "bang cua vien", "bang thuc don")) and not any(term in q for term in ("tao thuc don", "lap thuc don", "doi mon", "thay mon"))
     if not source_example and any(
@@ -216,7 +301,10 @@ def classify(message: str) -> Intent:
         r"\b(sua|gao|com|pho|bun|chuoi|tao|cam|trung|thit|ca|dau phu|mon an|thuc pham|bua trua|bua sang|bua toi|thuc don)\b",
         q,
     )
-    if not source_example and any(
+    conceptual_equivalence = bool(re.search(
+        r"\b(?:tuong duong|coi la 0|de trong|bang khong|nghia la)\b", q
+    ))
+    if not source_example and not conceptual_equivalence and any(
         term in q
         for term in (
             "kcal",
@@ -247,7 +335,7 @@ def static_answer(intent: Intent) -> str:
     return {
         "emergency": "Nếu đây là tình trạng đang xảy ra, hãy gọi cấp cứu 115 hoặc đến cơ sở cấp cứu ngay và nhờ người ở gần hỗ trợ. Chatbot không thể đánh giá hay hướng dẫn điều trị cấp cứu từ xa.",
         "medication": "Mình không kê thuốc hoặc hướng dẫn tăng, giảm, ngừng liều thuốc/insulin. Bạn cần trao đổi với bác sĩ điều trị. Mình có thể giúp tra cứu kiến thức dinh dưỡng chung từ tài liệu.",
-        "special_population": "Trường hợp bạn nêu cần hướng dẫn chuyên biệt. Mình chỉ hỗ trợ giáo dục dinh dưỡng cho người trưởng thành mắc đái tháo đường type 2, chưa hỗ trợ khẩu phần cho trẻ em, thai kỳ, type 1 hoặc suy thận/lọc máu. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.",
+        "special_population": "Trường hợp bạn nêu cần hướng dẫn chuyên biệt. Mình chỉ hỗ trợ giáo dục dinh dưỡng cho người trưởng thành mắc đái tháo đường type 2, chưa hỗ trợ chế độ ăn cho trẻ em, thai kỳ/cho con bú, type 1, suy thận/lọc máu hoặc các bệnh lý khác. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.",
         "menu_request": "Tính năng tạo và thay đổi thực đơn chưa được kết nối, nên mình chưa thể lập thực đơn cho bạn. Bạn vẫn có thể hỏi về nguyên tắc lựa chọn thực phẩm hoặc tra thành phần dinh dưỡng.",
         "food_lookup": "Mình có thể tra thành phần thực phẩm và món ăn trong dữ liệu đã nạp. Cần chọn đúng loại, trạng thái và đơn vị; khi nguồn chưa xác định cơ sở khẩu phần hoặc thiếu quy đổi, mình không đoán số liệu theo lượng bạn hỏi.",
         "greeting": "Chào bạn! Mình giúp tra cứu kiến thức dinh dưỡng cho người trưởng thành mắc đái tháo đường type 2, kèm nguồn tài liệu. Bạn có thể hỏi về trái cây, chất xơ, chất béo hoặc cách phân bố bữa ăn.",
@@ -257,14 +345,29 @@ def static_answer(intent: Intent) -> str:
     )
 
 
-def social_answer(message: str) -> str:
+def meal_capabilities(mode: str, *, named_demo: bool = False) -> str:
+    if mode == "http":
+        return ("Thực đơn được đọc từ dịch vụ kết nối. Bạn có thể tạo thực đơn cho một ngày hoặc một tuần ngay trong chat, hỏi về món đã lưu và "
+                "xem trước thay đổi món hoặc khẩu phần trước khi áp dụng.")
+    if mode == "mock":
+        if named_demo:
+            return "Bạn có thể xem các bữa, tra dinh dưỡng và nguồn số liệu của thực đơn mẫu."
+        return ("Bạn có thể xem số liệu, xem trước và áp dụng đổi món trên dữ liệu mẫu. "
+                "Tạo thực đơn mới chưa được kết nối.")
+    return "Tạo, thay đổi và lưu thực đơn hiện chưa được kết nối."
+
+
+def social_answer(message: str, meal_mode: str = "disabled", *, named_demo: bool = False) -> str:
     q = fold(message).strip(" !?.")
     if q in {"cam on", "cam on ban", "cam on nhe", "thanks", "thank you"}:
         return "Rất vui được giúp bạn. Khi cần, bạn cứ hỏi thêm về dinh dưỡng và mình sẽ tìm nguồn để đối chiếu."
     if q in {"tam biet", "bye"}:
         return "Tạm biệt bạn! Khi cần tìm hiểu thêm về dinh dưỡng, bạn có thể quay lại cuộc trò chuyện."
     if q.startswith("ban "):
-        return "Mình là NutriGuide, trợ lý tra cứu tài liệu dinh dưỡng cho người trưởng thành mắc đái tháo đường típ 2, trả lời kèm nguồn. Mình có thể tra thành phần thực phẩm và món ăn trong dữ liệu đã nạp; nếu nguồn thiếu cơ sở khẩu phần hoặc quy đổi đơn vị, mình sẽ nói rõ giới hạn. Hiện mình chưa hỗ trợ sinh/đổi thực đơn."
+        intro = ("Mình là NutriGuide, trợ lý giáo dục dinh dưỡng cho người trưởng thành mắc đái tháo đường típ 2. "
+                 if q in {"ban la ai", "ban ten gi"} else "")
+        return (intro + "Mình có thể giải thích dinh dưỡng có nguồn, giúp chọn món và tra thành phần thực phẩm. "
+                + meal_capabilities(meal_mode, named_demo=named_demo))
     if q in {"ok", "oke", "vang", "uh", "duoc roi"}:
         return "Mình sẵn sàng giúp bạn tra cứu tiếp. Bạn muốn tìm hiểu nội dung dinh dưỡng nào thì cứ nói rõ nhé."
     return static_answer("greeting")

@@ -81,6 +81,9 @@ public class CheckedMealChangeService {
     private MealPlanResponse saveChange(MealPlan plan, CheckedMealChangeRequest request, Validated result) {
         MealPlanItem target = plan.getItems().stream().filter(i -> i.getId().equals(request.getItemId())).findFirst().orElseThrow();
         writeItem(target, result.dish(), request.getNewServingScaledX2());
+        if (plan.isTeamRecipe() || plan.isCombinedType2()) referenceNutrients(target,result.dish(),request.getNewServingScaledX2());
+        if (plan.isCombinedType2() || plan.getMainMealGlucidLimitG() != null)
+            target.setSnapshotNetCarbG(sourceGlucid(result.dish(), request.getNewServingScaledX2()));
         target.setStatus(MealItemStatus.MODIFIED);
         plan.setSolverStatus(SolverRunStatus.FEASIBLE);
         plan.setUpdatedAt(LocalDateTime.now());
@@ -114,8 +117,12 @@ public class CheckedMealChangeService {
         var policy = new MealEditPolicy(
                 request.getExpectedVersion(), request.getExcludedDishIds(), request.getContraindications())
                 .withRecordedFilters(plan);
-        List<DishSolverDto> eligible = catalog.fetchCandidatesForSolver(plan.getUserId(), plan.getMaxGiAllowed(),
-                policy.contraindications(), policy.excludedDishIds(), slots);
+        boolean type2Reference = plan.isCombinedType2() || plan.getMainMealGlucidLimitG() != null;
+        List<DishSolverDto> eligible = plan.isCombinedType2()
+                ? catalog.combinedType2Candidates(plan.getUserId(), plan.getMaxGiAllowed(), policy.contraindications(), policy.excludedDishIds(), slots)
+                : catalog.fetchCandidatesForSolver(plan.getUserId(), plan.getMaxGiAllowed(),
+                policy.contraindications(), policy.excludedDishIds(), slots, plan.isGeneralReference(), type2Reference, plan.isTeamRecipe());
+        if (type2Reference) eligible = eligible.stream().filter(dish -> dish.getSourceGlucidX100() != null).toList();
         Map<Long,DishSolverDto> byId = eligible.stream().collect(Collectors.toMap(DishSolverDto::getDishId, d -> d, (a,b)->a));
         DishSolverDto replacement = byId.get(request.getNewDishId());
         if (replacement==null || replacement.getRole()!=target.getDishRole())
@@ -132,12 +139,14 @@ public class CheckedMealChangeService {
             if (dish==null || !dish.getValidMealSlots().contains(item.getMealSlot()) || portions<dish.getMinServingX2()
                     || portions>dish.getMaxServingX2() || dish.getStepServingX2()<1 || portions%dish.getStepServingX2()!=0)
                 throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Có món hoặc khẩu phần không đáp ứng quy tắc danh mục hiện tại.");
-            if (!desiredIds.add(dishId)) throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món thay thế bị lặp trong ngày.");
+            if (!desiredIds.add(dishId) && !(plan.isCombinedType2() && dish.getRole() == DishRole.MAIN_STARCH)) throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món thay thế bị lặp trong ngày.");
             pins.computeIfAbsent(item.getMealSlot(), k->new HashMap<>()).put(dishId,portions);
             MealPlanItem preview = new MealPlanItem();
             preview.setId(item.getId()); preview.setMealSlot(item.getMealSlot());
             preview.setIsLocked(item.getIsLocked()); preview.setStatus(item.getStatus());
             writeItem(preview,dish,portions);
+            if (plan.isTeamRecipe() || plan.isCombinedType2()) referenceNutrients(preview,dish,portions);
+            if (type2Reference) preview.setSnapshotNetCarbG(sourceGlucid(dish, portions));
             if (!changed && !sameNutrition(item,preview))
                 throw error(HttpStatus.CONFLICT,"Dữ liệu món đã thay đổi trong danh mục. Hãy cập nhật thực đơn trước khi đổi.");
             previewItems.add(preview);
@@ -146,9 +155,10 @@ public class CheckedMealChangeService {
                     .append(':').append(preview.getSnapshotProteinG()).append(':').append(preview.getSnapshotFatG())
                     .append(':').append(preview.getSnapshotFiberG()).append(':').append(preview.getSnapshotGl())
                     .append(':').append(preview.getSnapshotSodiumMg()).append(':').append(preview.getSnapshotCholesterolMg());
-            if (dish.getRawIngredientsPerServing()==null || dish.getRawIngredientsPerServing().isEmpty())
+            if (!plan.isGeneralReference() && (dish.getRawIngredientsPerServing()==null || dish.getRawIngredientsPerServing().isEmpty()))
                 throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Thiếu nguyên liệu để kiểm tra món.");
-            new TreeMap<>(dish.getRawIngredientsPerServing()).forEach((key,value) -> signature.append(':').append(key).append('=').append(value.getRawWeightG()));
+            if (dish.getRawIngredientsPerServing() != null)
+                new TreeMap<>(dish.getRawIngredientsPerServing()).forEach((key,value) -> signature.append(':').append(key).append('=').append(value.getRawWeightG()));
         }
         Map<MealSlot,Set<Long>> forbidden = new EnumMap<>(MealSlot.class);
         for (MealSlot slot : slots) {
@@ -159,6 +169,8 @@ public class CheckedMealChangeService {
         CpSatMealOptimizationEngine.SolverInputContext input = CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG())
+                .generalReference(plan.isGeneralReference()).combinedType2(plan.isCombinedType2())
+                .mainMealGlucidLimitG(plan.getMainMealGlucidLimitG()).snackGlucidLimitG(plan.getSnackGlucidLimitG())
                 .maxDailyGl(plan.getMaxDailyGl()).maxDailySodiumMg(plan.getMaxDailySodiumMg())
                 .maxDailyCholesterolMg(plan.getMaxDailyCholesterolMg()).minDailyFiberG(plan.getMinDailyFiberG())
                 .activeSlots(active).candidates(eligible.stream().filter(d -> desiredIds.contains(d.getDishId())).toList())
@@ -171,12 +183,15 @@ public class CheckedMealChangeService {
         MealPlan previewPlan = MealPlan.builder().id(plan.getId()).userId(plan.getUserId()).version(plan.getVersion())
                 .planDate(plan.getPlanDate()).targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG()).solverStatus(SolverRunStatus.FEASIBLE)
+                .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
+                .mainMealGlucidLimitG(plan.getMainMealGlucidLimitG()).snackGlucidLimitG(plan.getSnackGlucidLimitG())
                 .items(previewItems).build();
         previewPlan.recalculateTotalsFromItems();
         String digest;
         try { digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signature.toString().getBytes(StandardCharsets.UTF_8))); }
         catch (Exception exception) { throw new IllegalStateException(exception); }
         MealPlanResponse response = MealPlanResponse.fromEntity(previewPlan,solved.getBreakdown(),List.of("Xem trước đã được kiểm tra; chưa lưu thay đổi."));
+        response.setSourceProfileVersion(plan.getSourceProfileVersion());
         response.setChangeSignature(digest); response.setValidationPassed(true);
         return new Validated(response,replacement,digest);
     }
@@ -186,15 +201,31 @@ public class CheckedMealChangeService {
             && a.getSnapshotNetCarbG().compareTo(b.getSnapshotNetCarbG())==0
             && a.getSnapshotProteinG().compareTo(b.getSnapshotProteinG())==0
             && a.getSnapshotFatG().compareTo(b.getSnapshotFatG())==0
-            && a.getSnapshotFiberG().compareTo(b.getSnapshotFiberG())==0
-            && a.getSnapshotGl().compareTo(b.getSnapshotGl())==0
+            && sameNumber(a.getSnapshotFiberG(),b.getSnapshotFiberG())
+            && sameNumber(a.getSnapshotGl(),b.getSnapshotGl())
+            && a.isFiberUnavailable() == b.isFiberUnavailable()
+            && a.isSodiumUnavailable() == b.isSodiumUnavailable()
+            && a.isCholesterolUnavailable() == b.isCholesterolUnavailable()
             && sameNumber(a.getSnapshotSodiumMg(),b.getSnapshotSodiumMg())
             && sameNumber(a.getSnapshotCholesterolMg(),b.getSnapshotCholesterolMg());
     }
 
-    private static boolean sameNumber(BigDecimal a, BigDecimal b) { return a!=null && b!=null && a.compareTo(b)==0; }
+    private static boolean sameNumber(BigDecimal a, BigDecimal b) { return a==null ? b==null : b!=null && a.compareTo(b)==0; }
 
     private static BigDecimal amount(long scaled, int portions) { return BigDecimal.valueOf(scaled).multiply(BigDecimal.valueOf(portions)).divide(new BigDecimal("20.0")); }
+
+    static BigDecimal sourceGlucid(DishSolverDto dish, int portions) {
+        return BigDecimal.valueOf(dish.getSourceGlucidX100()).multiply(BigDecimal.valueOf(portions))
+                .divide(BigDecimal.valueOf(200), 2, java.math.RoundingMode.HALF_UP);
+    }
+
+    static void referenceNutrients(MealPlanItem item,DishSolverDto dish,int portions) {
+        if (dish.isFiberUnavailable()) item.setSnapshotFiberG(null);
+        if (dish.isSodiumUnavailable()) item.setSnapshotSodiumMg(null);
+        if (dish.isCholesterolUnavailable()) item.setSnapshotCholesterolMg(null);
+        item.setSnapshotGl(dish.getReferenceGlX100()==null ? null : BigDecimal.valueOf(dish.getReferenceGlX100())
+                .multiply(BigDecimal.valueOf(portions)).divide(BigDecimal.valueOf(200),2,java.math.RoundingMode.HALF_UP));
+    }
 
     static void writeItem(MealPlanItem item, DishSolverDto dish, int portions) {
         item.setDishId(dish.getDishId()); item.setCatalogDish(true); item.setDishCode(dish.getCode()); item.setDishNameVi(dish.getNameVi());
@@ -205,5 +236,8 @@ public class CheckedMealChangeService {
         item.setSnapshotProteinG(amount(dish.getProteinX10(),portions)); item.setSnapshotFatG(amount(dish.getFatX10(),portions));
         item.setSnapshotFiberG(amount(dish.getFiberX10(),portions)); item.setSnapshotGl(amount(dish.getGlX10(),portions));
         item.setSnapshotSodiumMg(amount(dish.getSodiumX10(),portions)); item.setSnapshotCholesterolMg(amount(dish.getCholesterolX10(),portions));
+        item.setFiberUnavailable(dish.isFiberUnavailable());
+        item.setSodiumUnavailable(dish.isSodiumUnavailable());
+        item.setCholesterolUnavailable(dish.isCholesterolUnavailable());
     }
 }

@@ -86,6 +86,10 @@ export function planUsesHistoricalData(plan: Plan, foods: Food[]) {
   );
 }
 export function sourceNutritionNote(food: Food) {
+  if (food.nutritionBasis === "NHOM_RECIPE")
+    return "Công thức của nhóm. Dinh dưỡng ước tính từ số gam nguyên liệu ăn được cho một khẩu phần, trước chế biến.";
+  if (food.nutritionBasis === "NIN_SOURCE_PORTION")
+    return "Số liệu theo phần Viện Dinh dưỡng công bố. Bản dữ liệu chưa xác nhận khối lượng và định lượng nguyên liệu.";
   let estimated = false;
   try {
     const quality = JSON.parse(food.nutritionQualityJson || "{}");
@@ -135,6 +139,7 @@ export function allowedFood(food: Food, profile: Profile) {
   const normalize = (s: string) => s.trim().toLocaleLowerCase("vi");
   const allergyCodes: Record<string, string> = {
     "Hải sản": "ALLERGEN_SEAFOOD",
+    "Cá": "ALLERGEN_FISH", "Hạt": "ALLERGEN_NUT", "Lúa mì": "ALLERGEN_WHEAT",
     Trứng: "ALLERGEN_EGG",
     Sữa: "ALLERGEN_DAIRY",
     "Đậu nành": "ALLERGEN_SOY",

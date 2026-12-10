@@ -16,7 +16,7 @@ from rag_app.domain import ChatRequest, ChatResponse, FeedbackRequest
 from rag_app.history_store import HistoryStoreError
 from rag_app.ingestion import load_manifest, original_source_path
 from rag_app.meal_gateway import MealServiceError
-from rag_app.meal_models import ApplySwap, DemoProfileUpdate, Identifier, MealSnapshot
+from rag_app.meal_models import ApplySwap, DemoProfileUpdate, Identifier, MealConfirmation, MealSnapshot
 from rag_app.observability import configure_logging
 from rag_app.provider import ProviderFailure, create_provider
 from rag_app.security import RateLimiter, identity
@@ -48,8 +48,8 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
 
     @asynccontextmanager
     async def lifespan(app):
-        await run_in_threadpool(store.initialize_history)
         try:
+            await run_in_threadpool(store.initialize_history)
             await run_in_threadpool(store.purge_history, settings.history_retention_days)
         except HistoryStoreError as error:
             logger.warning('history_purge_failed error_type=%s', type(error).__name__)
@@ -353,6 +353,17 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
     @app.get("/api/sessions")
     def sessions(owner: str = Depends(current_owner)):
         return store.sessions(owner)
+
+    @app.put("/api/sessions/{session_id}/messages/{message_id}/meal-confirmation", status_code=204)
+    def confirm_meal(session_id: UUID, message_id: UUID, body: MealConfirmation, request: Request,
+                     owner: str = Depends(current_owner)):
+        try:
+            service.confirm_saved_meal(owner, str(session_id), str(message_id), body, meal_authorization(request))
+        except PermissionError as error:
+            raise HTTPException(404, str(error)) from error
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        return Response(status_code=204)
 
     @app.get("/api/sessions/{session_id}")
     def history(session_id: UUID, owner: str = Depends(current_owner)):

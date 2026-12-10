@@ -1,4 +1,5 @@
 import { foodCategoryLabel } from "../utils/foodLabels";
+import { groupCatalogFoods, isListedFood } from "../utils/catalogSelection";
 import { useEffect, useMemo, useState } from "react";
 import { Clock3, Heart, Plus, Search, SlidersHorizontal } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
@@ -36,23 +37,23 @@ export function FoodLibraryPage({
   const [giLevel, setGiLevel] = useState("all");
   const [preference, setPreference] = useState("favorite");
   const [sort, setSort] = useState("name");
-  const [selected, setSelected] = useState<Food | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [tool, setTool] = useState<"custom" | "compare" | null>(null);
   const [customCode, setCustomCode] = useState("");
   const { pending, save } = useFoodPreference();
-  const categories = ["Tất cả", ...new Set(w.foods.map((f) => f.category))];
-  const foods = useMemo(() => {
+  const listed = useMemo(() => w.foods.filter(isListedFood), [w.foods]);
+  const categories = ["Tất cả", ...new Set(listed.map((f) => f.category))];
+  const groups = useMemo(() => {
     const normalize = (s: string) =>
       s
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .toLowerCase();
-    return w.foods
+        .toLocaleLowerCase("vi")
+        .replace(/đ/g, "d");
+    const filtered = listed
       .filter(
         (f) =>
-          (favoritesOnly || (f.listed !== false && !f.isHistoricalOnly)) &&
           (!favoritesOnly ||
             (preference === "favorite"
               ? w.favorites.includes(f.id)
@@ -60,7 +61,7 @@ export function FoodLibraryPage({
           normalize(f.name).includes(normalize(search)) &&
           (category === "Tất cả" || f.category === category) &&
           (meal === "all" || f.meals.includes(meal as keyof typeof MEALS)) &&
-          (giLevel === "all" || giLevel === f.giLevel) &&
+          (giLevel === "all" || (giLevel === "NONE" ? f.estimatedGi == null : giLevel === f.giLevel)) &&
           (!compatible || allowedFood(f, w.profile)),
       )
       .sort((a, b) =>
@@ -68,10 +69,12 @@ export function FoodLibraryPage({
           ? (a.nutrition.energyKcal ?? Infinity) - (b.nutrition.energyKcal ?? Infinity)
           : sort === "time"
             ? (a.minutes ?? Infinity) - (b.minutes ?? Infinity)
-            : a.name.localeCompare(b.name, "vi"),
+            : a.name.localeCompare(b.name, "vi") || (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
       );
+    return groupCatalogFoods(filtered);
   }, [
     w,
+    listed,
     search,
     category,
     meal,
@@ -82,13 +85,14 @@ export function FoodLibraryPage({
     preference,
   ]);
   useEffect(() => {
-    setPage((p) => Math.max(1, Math.min(p, Math.ceil(foods.length / PAGE_SIZE))));
-  }, [foods.length, favoritesOnly]);
+    setPage((p) => Math.max(1, Math.min(p, Math.ceil(groups.length / PAGE_SIZE))));
+  }, [groups.length, favoritesOnly]);
   const filter = (fn: () => void) => {
     fn();
     setPage(1);
   };
-  const hasCookingTimes = w.foods.some((food) => food.minutes !== null);
+  const hasCookingTimes = listed.some((food) => food.minutes !== null);
+  const selectedGroup = selectedId && groups.find(group => group.some(food => food.id === selectedId));
   return (
     <div className="stack-lg">
       <PageTitle
@@ -204,16 +208,16 @@ export function FoodLibraryPage({
       <div className="result-meta">
         <span>
           <SlidersHorizontal size={15} />
-          {foods.length} kết quả
+          {groups.length} kết quả
         </span>
         {API_MODE === "demo" && (
           <span>Danh mục minh họa · Chưa xác minh dinh dưỡng</span>
         )}
       </div>
-      {foods.length ? (
+      {groups.length ? (
         <>
           <div className="food-grid">
-            {foods.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((food) => (
+            {groups.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(([food, ...otherVersions]) => (
               <article className="food-card panel" key={food.id}>
                 <div className="food-card-top">
                   <FoodMark food={food} />
@@ -252,12 +256,14 @@ export function FoodLibraryPage({
                   <h2>
                     <button
                       className="food-name"
-                      onClick={() => setSelected(food)}
+                      onClick={() => setSelectedId(food.id)}
                     >
                       {food.name}
                     </button>
                   </h2>
                   <div className="food-card-meta">
+                    {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
+                    {otherVersions.length > 0 && <span>{1 + otherVersions.length} phiên bản</span>}
                     {food.minutes !== null && (
                       <span>
                         <Clock3 size={14} />
@@ -279,10 +285,10 @@ export function FoodLibraryPage({
               Trang trước
             </button>
             <span>
-              Trang {page} / {Math.ceil(foods.length / PAGE_SIZE)}
+              Trang {page} / {Math.ceil(groups.length / PAGE_SIZE)}
             </span>
             <button
-              disabled={page >= Math.ceil(foods.length / PAGE_SIZE)}
+              disabled={page >= Math.ceil(groups.length / PAGE_SIZE)}
               onClick={() => setPage(page + 1)}
             >
               Trang sau
@@ -300,8 +306,8 @@ export function FoodLibraryPage({
           Thử đổi bộ lọc hoặc tìm bằng từ khóa khác.
         </Empty>
       )}
-      {selected && (
-        <FoodDetail food={selected} onClose={() => setSelected(null)} />
+      {selectedGroup && (
+        <FoodDetail food={selectedGroup[0]} variants={selectedGroup} onClose={() => setSelectedId(null)} />
       )}
       {tool === "custom" && (
         <ServiceActionDialog

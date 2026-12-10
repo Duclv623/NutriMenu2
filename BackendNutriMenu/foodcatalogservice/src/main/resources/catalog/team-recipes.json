@@ -1,0 +1,7508 @@
+{
+  "source": "NHOM_RECIPE",
+  "ingredients": [
+    {
+      "code": "1001",
+      "source": "NIN",
+      "page": 14,
+      "name": "Gạo, trắng, nếp cái, sống",
+      "group": "RICE_GRAIN",
+      "energy": 348.0,
+      "protein": 8.6,
+      "fat": 1.5,
+      "carb": 75.1,
+      "total": 75.1,
+      "fiber": 0.6,
+      "sodium": 3.0,
+      "available": 74.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1002",
+      "source": "NIN",
+      "page": 15,
+      "name": "Gạo, trắng, nếp thường, sống",
+      "group": "RICE_GRAIN",
+      "energy": 350.0,
+      "protein": 8.4,
+      "fat": 1.6,
+      "carb": 75.4,
+      "total": 75.4,
+      "fiber": 0.5,
+      "sodium": 3.0,
+      "available": 74.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1003",
+      "source": "NIN",
+      "page": 16,
+      "name": "Gạo, trắng, tẻ, giã tay, sống",
+      "group": "RICE_GRAIN",
+      "energy": 347.0,
+      "protein": 8.1,
+      "fat": 1.3,
+      "carb": 75.7,
+      "total": 75.7,
+      "fiber": 0.7,
+      "sodium": 5.0,
+      "available": 75.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1004",
+      "source": "NIN",
+      "page": 17,
+      "name": "Gạo, trắng, tẻ, xát máy, sống",
+      "group": "RICE_GRAIN",
+      "energy": 346.0,
+      "protein": 7.9,
+      "fat": 1.0,
+      "carb": 76.3,
+      "total": 76.3,
+      "fiber": 0.4,
+      "sodium": 5.0,
+      "available": 75.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1005",
+      "source": "NIN",
+      "page": 18,
+      "name": "Gạo, tẻ, chưa xát (gạo lứt), sống",
+      "group": "RICE_GRAIN",
+      "energy": 359.0,
+      "protein": 7.5,
+      "fat": 2.68,
+      "carb": 76.18,
+      "total": 76.18,
+      "fiber": 3.4,
+      "sodium": 5.0,
+      "available": 72.78,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1006",
+      "source": "NIN",
+      "page": 19,
+      "name": "Kê, hạt, sống",
+      "group": "RICE_GRAIN",
+      "energy": 345.0,
+      "protein": 7.0,
+      "fat": 3.0,
+      "carb": 72.4,
+      "total": 72.4,
+      "fiber": 3.4,
+      "sodium": 7.0,
+      "available": 69.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1007",
+      "source": "NIN",
+      "page": 20,
+      "name": "Ngô, cả bắp, tươi",
+      "group": "RICE_GRAIN",
+      "energy": 200.0,
+      "protein": 4.1,
+      "fat": 2.3,
+      "carb": 40.8,
+      "total": 40.8,
+      "fiber": 1.2,
+      "sodium": 3.0,
+      "available": 39.6,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "1008",
+      "source": "NIN",
+      "page": 21,
+      "name": "Ngô, vàng, hạt, khô",
+      "group": "RICE_GRAIN",
+      "energy": 362.0,
+      "protein": 8.6,
+      "fat": 4.7,
+      "carb": 71.4,
+      "total": 71.4,
+      "fiber": 2.0,
+      "sodium": 35.0,
+      "available": 69.4,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "13072",
+      "source": "NIN",
+      "page": null,
+      "name": "Hạt ý dĩ",
+      "group": "RICE_GRAIN",
+      "energy": 358.0,
+      "protein": 14.2,
+      "fat": 3.6,
+      "carb": 67.2,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "2001",
+      "source": "NIN",
+      "page": 39,
+      "name": "Củ ấu, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 119.0,
+      "protein": 3.6,
+      "fat": 0.5,
+      "carb": 25.0,
+      "total": 25.0,
+      "fiber": 1.0,
+      "sodium": null,
+      "available": 24.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2002",
+      "source": "NIN",
+      "page": 40,
+      "name": "Củ cái, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 134.0,
+      "protein": 3.1,
+      "fat": 0.12,
+      "carb": 30.18,
+      "total": 30.18,
+      "fiber": 1.8,
+      "sodium": 12.0,
+      "available": 28.38,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2004",
+      "source": "NIN",
+      "page": 42,
+      "name": "Củ sắn, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 158.0,
+      "protein": 1.1,
+      "fat": 0.2,
+      "carb": 37.9,
+      "total": 37.9,
+      "fiber": 1.5,
+      "sodium": 2.0,
+      "available": 36.4,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2005",
+      "source": "NIN",
+      "page": 43,
+      "name": "Củ sắn dây, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 156.0,
+      "protein": 1.6,
+      "fat": 0.1,
+      "carb": 37.2,
+      "total": 37.2,
+      "fiber": 9.2,
+      "sodium": null,
+      "available": 28.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2008",
+      "source": "NIN",
+      "page": 46,
+      "name": "Khoai lang, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 124.0,
+      "protein": 0.8,
+      "fat": 0.2,
+      "carb": 29.8,
+      "total": 29.8,
+      "fiber": 1.3,
+      "sodium": 31.0,
+      "available": 28.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2009",
+      "source": "NIN",
+      "page": 47,
+      "name": "Khoai lang nghệ, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 119.0,
+      "protein": 1.2,
+      "fat": 0.3,
+      "carb": 27.9,
+      "total": 27.9,
+      "fiber": 0.8,
+      "sodium": 350.0,
+      "available": 27.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2010",
+      "source": "NIN",
+      "page": 48,
+      "name": "Khoai môn, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 113.0,
+      "protein": 1.5,
+      "fat": 0.2,
+      "carb": 26.4,
+      "total": 26.4,
+      "fiber": 1.2,
+      "sodium": null,
+      "available": 25.2,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2011",
+      "source": "NIN",
+      "page": 49,
+      "name": "Khoai nước, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 106.0,
+      "protein": 1.0,
+      "fat": 0.1,
+      "carb": 25.3,
+      "total": 25.3,
+      "fiber": 2.0,
+      "sodium": null,
+      "available": 23.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2013",
+      "source": "NIN",
+      "page": 51,
+      "name": "Khoai sọ, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 119.0,
+      "protein": 1.8,
+      "fat": 0.1,
+      "carb": 27.7,
+      "total": 27.7,
+      "fiber": 1.2,
+      "sodium": 10.0,
+      "available": 26.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "2014",
+      "source": "NIN",
+      "page": 52,
+      "name": "Khoai tây, tươi",
+      "group": "NOODLE_TUBER",
+      "energy": 96.0,
+      "protein": 2.0,
+      "fat": 0.07,
+      "carb": 21.93,
+      "total": 21.93,
+      "fiber": 1.0,
+      "sodium": 7.0,
+      "available": 20.93,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3003",
+      "source": "NIN",
+      "page": 69,
+      "name": "Đậu cô ve, hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 335.0,
+      "protein": 21.8,
+      "fat": 1.6,
+      "carb": 58.4,
+      "total": 58.4,
+      "fiber": 3.5,
+      "sodium": null,
+      "available": 54.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3004",
+      "source": "NIN",
+      "page": 70,
+      "name": "Đậu đen, hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 341.0,
+      "protein": 24.2,
+      "fat": 1.7,
+      "carb": 57.3,
+      "total": 57.3,
+      "fiber": 4.0,
+      "sodium": null,
+      "available": 53.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3005",
+      "source": "NIN",
+      "page": 71,
+      "name": "Đậu đũa, hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 338.0,
+      "protein": 23.7,
+      "fat": 2.0,
+      "carb": 56.2,
+      "total": 56.2,
+      "fiber": 4.3,
+      "sodium": null,
+      "available": 51.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3006",
+      "source": "NIN",
+      "page": 72,
+      "name": "Đậu Hà lan, hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 342.0,
+      "protein": 22.2,
+      "fat": 1.4,
+      "carb": 60.1,
+      "total": 60.1,
+      "fiber": 6.0,
+      "sodium": 9.0,
+      "available": 54.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3008",
+      "source": "NIN",
+      "page": 74,
+      "name": "Đậu trắng (đậu tây), hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 341.0,
+      "protein": 23.2,
+      "fat": 2.1,
+      "carb": 57.4,
+      "total": 57.4,
+      "fiber": 3.6,
+      "sodium": null,
+      "available": 53.8,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3009",
+      "source": "NIN",
+      "page": 75,
+      "name": "Đậu trứng cuốc, hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 340.0,
+      "protein": 25.8,
+      "fat": 2.0,
+      "carb": 54.8,
+      "total": 54.8,
+      "fiber": 4.8,
+      "sodium": null,
+      "available": 50.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3010",
+      "source": "NIN",
+      "page": 76,
+      "name": "Đậu xanh (đậu tắt), hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 346.0,
+      "protein": 23.4,
+      "fat": 2.4,
+      "carb": 57.8,
+      "total": 57.8,
+      "fiber": 4.7,
+      "sodium": 6.0,
+      "available": 53.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "3011",
+      "source": "NIN",
+      "page": 77,
+      "name": "Hạt dẻ to, khô",
+      "group": "NUT_SEED",
+      "energy": 652.0,
+      "protein": 18.0,
+      "fat": 59.0,
+      "carb": 12.2,
+      "total": 12.2,
+      "fiber": 3.5,
+      "sodium": null,
+      "available": 8.7,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_NUT"
+      ]
+    },
+    {
+      "code": "3012",
+      "source": "FCT2007",
+      "page": 78,
+      "name": "Hạt dẻ tươi",
+      "group": "NUT_SEED",
+      "energy": 223.0,
+      "protein": 4.2,
+      "fat": 1.1,
+      "carb": 49.1,
+      "total": null,
+      "fiber": null,
+      "sodium": 3.0,
+      "available": 49.1,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_NUT"
+      ]
+    },
+    {
+      "code": "3015",
+      "source": "NIN",
+      "page": 81,
+      "name": "Hạt điều, khô",
+      "group": "NUT_SEED",
+      "energy": 608.0,
+      "protein": 18.4,
+      "fat": 46.3,
+      "carb": 29.3,
+      "total": 29.3,
+      "fiber": 0.6,
+      "sodium": 12.0,
+      "available": 28.7,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_NUT"
+      ]
+    },
+    {
+      "code": "3017",
+      "source": "NIN",
+      "page": 83,
+      "name": "Lạc hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 583.0,
+      "protein": 27.5,
+      "fat": 44.5,
+      "carb": 18.0,
+      "total": 18.0,
+      "fiber": 2.5,
+      "sodium": 4.0,
+      "available": 15.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ]
+    },
+    {
+      "code": "3020",
+      "source": "NIN",
+      "page": 86,
+      "name": "Vừng (đen, trắng), hạt, khô",
+      "group": "NUT_SEED",
+      "energy": 582.0,
+      "protein": 20.1,
+      "fat": 46.4,
+      "carb": 21.1,
+      "total": 21.1,
+      "fiber": 3.5,
+      "sodium": 11.0,
+      "available": 17.6,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_NUT"
+      ]
+    },
+    {
+      "code": "4040",
+      "source": "NIN",
+      "page": 142,
+      "name": "Hạt sen, tươi",
+      "group": "NUT_SEED",
+      "energy": 164.0,
+      "protein": 9.5,
+      "fat": 0.5,
+      "carb": 30.3,
+      "total": 30.3,
+      "fiber": 0.8,
+      "sodium": 1.0,
+      "available": 29.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_NUT"
+      ]
+    },
+    {
+      "code": "3007",
+      "source": "NIN",
+      "page": 73,
+      "name": "Đậu tương, đậu nành, hạt khô",
+      "group": "SOY_TOFU",
+      "energy": 418.0,
+      "protein": 34.0,
+      "fat": 18.4,
+      "carb": 29.1,
+      "total": 29.1,
+      "fiber": 4.5,
+      "sodium": 2.0,
+      "available": 24.6,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_SOY"
+      ]
+    },
+    {
+      "code": "4035",
+      "source": "NIN",
+      "page": 137,
+      "name": "Giá đậu tương, tươi",
+      "group": "SOY_TOFU",
+      "energy": 82.0,
+      "protein": 7.7,
+      "fat": 1.8,
+      "carb": 8.7,
+      "total": 8.7,
+      "fiber": 0.7,
+      "sodium": 14.0,
+      "available": 8.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_SOY"
+      ]
+    },
+    {
+      "code": "4010",
+      "source": "NIN",
+      "page": 112,
+      "name": "Cải bắp trắng, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 36.0,
+      "protein": 1.8,
+      "fat": 0.09,
+      "carb": 6.91,
+      "total": 6.91,
+      "fiber": 1.6,
+      "sodium": 28.3,
+      "available": 5.31,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4011",
+      "source": "NIN",
+      "page": 113,
+      "name": "Cải bắp đỏ, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 61.0,
+      "protein": 1.9,
+      "fat": 0.2,
+      "carb": 13.0,
+      "total": 13.0,
+      "fiber": 4.0,
+      "sodium": 27.0,
+      "available": 9.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4014",
+      "source": "NIN",
+      "page": 116,
+      "name": "Cải soong, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 22.0,
+      "protein": 2.1,
+      "fat": 0.07,
+      "carb": 3.33,
+      "total": 3.33,
+      "fiber": 2.0,
+      "sodium": 85.2,
+      "available": 1.33,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4015",
+      "source": "NIN",
+      "page": 117,
+      "name": "Cải thìa (cải trắng), tươi",
+      "group": "LEAFY_VEG",
+      "energy": 24.0,
+      "protein": 1.4,
+      "fat": 0.14,
+      "carb": 4.26,
+      "total": 4.26,
+      "fiber": 1.8,
+      "sodium": 25.0,
+      "available": 2.46,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4016",
+      "source": "NIN",
+      "page": 118,
+      "name": "Cải xanh, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 23.0,
+      "protein": 1.7,
+      "fat": 0.14,
+      "carb": 3.76,
+      "total": 3.76,
+      "fiber": 1.8,
+      "sodium": 28.6,
+      "available": 1.96,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4018",
+      "source": "NIN",
+      "page": 120,
+      "name": "Cần tây, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 54.0,
+      "protein": 3.7,
+      "fat": 0.16,
+      "carb": 9.44,
+      "total": 9.44,
+      "fiber": 1.5,
+      "sodium": 96.0,
+      "available": 7.94,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4042",
+      "source": "NIN",
+      "page": 144,
+      "name": "Hẹ lá, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 21.0,
+      "protein": 2.2,
+      "fat": 0.21,
+      "carb": 2.49,
+      "total": 2.49,
+      "fiber": 0.9,
+      "sodium": 6.0,
+      "available": 1.59,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4066",
+      "source": "NIN",
+      "page": null,
+      "name": "Rau bí, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 26.0,
+      "protein": 2.7,
+      "fat": 0.28,
+      "carb": 3.12,
+      "total": null,
+      "fiber": 1.7,
+      "sodium": 17.21,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4069",
+      "source": "NIN",
+      "page": 171,
+      "name": "Rau diếp, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 15.0,
+      "protein": 1.2,
+      "fat": 0.11,
+      "carb": 2.39,
+      "total": 2.39,
+      "fiber": 0.5,
+      "sodium": 14.0,
+      "available": 1.89,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4070",
+      "source": "NIN",
+      "page": 172,
+      "name": "Rau đay, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 31.0,
+      "protein": 2.8,
+      "fat": 0.18,
+      "carb": 4.52,
+      "total": 4.52,
+      "fiber": 1.5,
+      "sodium": 16.12,
+      "available": 3.02,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4072",
+      "source": "NIN",
+      "page": 174,
+      "name": "Rau giền cơm, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 27.0,
+      "protein": 3.4,
+      "fat": 0.31,
+      "carb": 2.69,
+      "total": 2.69,
+      "fiber": 1.6,
+      "sodium": 20.0,
+      "available": 1.09,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4073",
+      "source": "NIN",
+      "page": 175,
+      "name": "Rau giền đỏ, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 47.0,
+      "protein": 3.3,
+      "fat": 0.31,
+      "carb": 7.79,
+      "total": 7.79,
+      "fiber": 1.6,
+      "sodium": 55.8,
+      "available": 6.19,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4074",
+      "source": "NIN",
+      "page": 176,
+      "name": "Rau giền trắng, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 48.0,
+      "protein": 3.2,
+      "fat": 0.4,
+      "carb": 7.8,
+      "total": 7.8,
+      "fiber": 1.5,
+      "sodium": null,
+      "available": 6.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4075",
+      "source": "NIN",
+      "page": 177,
+      "name": "Rau húng, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 34.0,
+      "protein": 2.2,
+      "fat": 0.52,
+      "carb": 5.08,
+      "total": 5.08,
+      "fiber": 3.5,
+      "sodium": 91.0,
+      "available": 1.58,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4076",
+      "source": "NIN",
+      "page": 178,
+      "name": "Rau khoai lang, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 28.0,
+      "protein": 2.6,
+      "fat": 0.21,
+      "carb": 3.99,
+      "total": 3.99,
+      "fiber": 1.4,
+      "sodium": 19.01,
+      "available": 2.59,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4081",
+      "source": "NIN",
+      "page": 183,
+      "name": "Rau mùi, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 22.0,
+      "protein": 2.6,
+      "fat": 0.33,
+      "carb": 2.17,
+      "total": 2.17,
+      "fiber": 1.8,
+      "sodium": 46.0,
+      "available": 0.37,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4082",
+      "source": "FCT2007",
+      "page": 184,
+      "name": "Rau mùi tàu",
+      "group": "LEAFY_VEG",
+      "energy": 25.0,
+      "protein": 2.1,
+      "fat": 0.8,
+      "carb": 2.4,
+      "total": null,
+      "fiber": null,
+      "sodium": 39.0,
+      "available": 2.4,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "4083",
+      "source": "NIN",
+      "page": 185,
+      "name": "Rau muống,  tươi",
+      "group": "LEAFY_VEG",
+      "energy": 28.0,
+      "protein": 3.2,
+      "fat": 0.24,
+      "carb": 3.26,
+      "total": 3.26,
+      "fiber": 1.0,
+      "sodium": 37.4,
+      "available": 2.26,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4090",
+      "source": "NIN",
+      "page": 192,
+      "name": "Rau sà lách, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 18.0,
+      "protein": 1.5,
+      "fat": 0.27,
+      "carb": 2.43,
+      "total": 2.43,
+      "fiber": 0.5,
+      "sodium": 58.5,
+      "available": 1.93,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4101",
+      "source": "NIN",
+      "page": 203,
+      "name": "Thìa là, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 47.0,
+      "protein": 2.6,
+      "fat": 0.96,
+      "carb": 6.94,
+      "total": 6.94,
+      "fiber": 5.0,
+      "sodium": 48.0,
+      "available": 1.94,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4108",
+      "source": "NIN",
+      "page": null,
+      "name": "Rau cải ngọt, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 17.0,
+      "protein": 1.4,
+      "fat": 0.1,
+      "carb": 2.62,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4110",
+      "source": "NIN",
+      "page": null,
+      "name": "Ngọn su su, tươi",
+      "group": "LEAFY_VEG",
+      "energy": 24.0,
+      "protein": 3.3,
+      "fat": 0.1,
+      "carb": 2.5,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4001",
+      "source": "NIN",
+      "page": 103,
+      "name": "Quả bầu, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 18.0,
+      "protein": 0.6,
+      "fat": 0.02,
+      "carb": 3.88,
+      "total": 3.88,
+      "fiber": 1.0,
+      "sodium": 2.0,
+      "available": 2.88,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4003",
+      "source": "NIN",
+      "page": 105,
+      "name": "Quả bí ngô, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 29.0,
+      "protein": 0.3,
+      "fat": 0.07,
+      "carb": 6.83,
+      "total": 6.83,
+      "fiber": 0.7,
+      "sodium": 8.4,
+      "available": 6.13,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4005",
+      "source": "NIN",
+      "page": 107,
+      "name": "Quả cà chua, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 24.0,
+      "protein": 0.6,
+      "fat": 0.23,
+      "carb": 4.77,
+      "total": 4.77,
+      "fiber": 0.8,
+      "sodium": 12.2,
+      "available": 3.97,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4007",
+      "source": "NIN",
+      "page": 109,
+      "name": "Củ cà rốt, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 44.0,
+      "protein": 1.5,
+      "fat": 0.17,
+      "carb": 9.03,
+      "total": 9.03,
+      "fiber": 1.2,
+      "sodium": 52.0,
+      "available": 7.83,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4021",
+      "source": "NIN",
+      "page": 123,
+      "name": "Củ cải trắng, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 27.0,
+      "protein": 1.5,
+      "fat": 0.09,
+      "carb": 5.11,
+      "total": 5.11,
+      "fiber": 1.5,
+      "sodium": 10.0,
+      "available": 3.61,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4027",
+      "source": "NIN",
+      "page": 129,
+      "name": "Dưa chuột, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 18.0,
+      "protein": 0.8,
+      "fat": 0.09,
+      "carb": 3.61,
+      "total": 3.61,
+      "fiber": 0.7,
+      "sodium": 13.3,
+      "available": 2.91,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4030",
+      "source": "NIN",
+      "page": 132,
+      "name": "Đậu đũa, quả, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 67.0,
+      "protein": 6.0,
+      "fat": 0.31,
+      "carb": 9.99,
+      "total": 9.99,
+      "fiber": 2.0,
+      "sodium": 4.99,
+      "available": 7.99,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4031",
+      "source": "NIN",
+      "page": 133,
+      "name": "Đậu Hà Lan, quả, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 75.0,
+      "protein": 6.5,
+      "fat": 0.29,
+      "carb": 11.71,
+      "total": 11.71,
+      "fiber": 1.0,
+      "sodium": 5.0,
+      "available": 10.71,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4032",
+      "source": "NIN",
+      "page": 134,
+      "name": "Đậu rồng, quả non, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 40.0,
+      "protein": 1.9,
+      "fat": 0.1,
+      "carb": 7.9,
+      "total": 7.9,
+      "fiber": 1.6,
+      "sodium": null,
+      "available": 6.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4036",
+      "source": "NIN",
+      "page": 138,
+      "name": "Giá đậu xanh, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 52.0,
+      "protein": 5.5,
+      "fat": 0.13,
+      "carb": 7.17,
+      "total": 7.17,
+      "fiber": 2.0,
+      "sodium": 23.02,
+      "available": 5.17,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4039",
+      "source": "NIN",
+      "page": 141,
+      "name": "Hành tây, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 45.0,
+      "protein": 1.8,
+      "fat": 0.11,
+      "carb": 9.29,
+      "total": 9.29,
+      "fiber": 1.1,
+      "sodium": 7.5,
+      "available": 8.19,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4052",
+      "source": "NIN",
+      "page": 154,
+      "name": "Măng tây, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 24.0,
+      "protein": 2.2,
+      "fat": 0.14,
+      "carb": 3.36,
+      "total": 3.36,
+      "fiber": 2.3,
+      "sodium": 2.0,
+      "available": 1.06,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4054",
+      "source": "NIN",
+      "page": 156,
+      "name": "Mướp, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 18.0,
+      "protein": 0.9,
+      "fat": 0.14,
+      "carb": 3.36,
+      "total": 3.36,
+      "fiber": 0.5,
+      "sodium": 3.0,
+      "available": 2.86,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4058",
+      "source": "NIN",
+      "page": 160,
+      "name": "Ngô bao tử, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 42.0,
+      "protein": 2.2,
+      "fat": 0.2,
+      "carb": 7.8,
+      "total": 7.8,
+      "fiber": 0.4,
+      "sodium": null,
+      "available": 7.4,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4059",
+      "source": "NIN",
+      "page": 161,
+      "name": "Ngó sen, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 65.0,
+      "protein": 1.0,
+      "fat": 0.07,
+      "carb": 15.13,
+      "total": 15.13,
+      "fiber": 1.2,
+      "sodium": 40.0,
+      "available": 13.93,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4061",
+      "source": "NIN",
+      "page": 163,
+      "name": "Ớt đỏ to, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 31.0,
+      "protein": 0.99,
+      "fat": 0.3,
+      "carb": 6.04,
+      "total": 6.04,
+      "fiber": 2.0,
+      "sodium": 2.0,
+      "available": 4.04,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4063",
+      "source": "NIN",
+      "page": 165,
+      "name": "Ớt xanh to, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 31.0,
+      "protein": 1.3,
+      "fat": 0.13,
+      "carb": 6.07,
+      "total": 6.07,
+      "fiber": 1.5,
+      "sodium": 3.0,
+      "available": 4.57,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4096",
+      "source": "NIN",
+      "page": 198,
+      "name": "Củ su hào, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 44.0,
+      "protein": 2.8,
+      "fat": 0.07,
+      "carb": 7.93,
+      "total": 7.93,
+      "fiber": 1.7,
+      "sodium": 52.8,
+      "available": 6.23,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4098",
+      "source": "NIN",
+      "page": 200,
+      "name": "Quả su su, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 23.0,
+      "protein": 0.8,
+      "fat": 0.1,
+      "carb": 4.6,
+      "total": 4.6,
+      "fiber": 1.0,
+      "sodium": 2.0,
+      "available": 3.6,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4099",
+      "source": "NIN",
+      "page": 201,
+      "name": "Súp lơ trắng, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 34.0,
+      "protein": 2.5,
+      "fat": 0.15,
+      "carb": 5.65,
+      "total": 5.65,
+      "fiber": 0.9,
+      "sodium": 20.0,
+      "available": 4.75,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4100",
+      "source": "NIN",
+      "page": 202,
+      "name": "Súp lơ xanh, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 39.0,
+      "protein": 2.95,
+      "fat": 0.3,
+      "carb": 6.08,
+      "total": 6.08,
+      "fiber": 3.2,
+      "sodium": 23.0,
+      "available": 2.88,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4127",
+      "source": "NIN",
+      "page": null,
+      "name": "Nấm hương, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 51.0,
+      "protein": 5.5,
+      "fat": 0.5,
+      "carb": 6.1,
+      "total": null,
+      "fiber": 3.0,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4128",
+      "source": "NIN",
+      "page": null,
+      "name": "Nấm mỡ (Nấm tây), tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 37.0,
+      "protein": 4.0,
+      "fat": 0.3,
+      "carb": 4.5,
+      "total": null,
+      "fiber": 1.1,
+      "sodium": 12.0,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4129",
+      "source": "NIN",
+      "page": null,
+      "name": "Nấm rơm, tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 61.0,
+      "protein": 3.6,
+      "fat": 3.2,
+      "carb": 4.5,
+      "total": null,
+      "fiber": 1.1,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "4133",
+      "source": "NIN",
+      "page": null,
+      "name": "Nấm kim châm",
+      "group": "ROOT_FRUIT_VEG",
+      "energy": 44.0,
+      "protein": 2.66,
+      "fat": 0.29,
+      "carb": 7.81,
+      "total": null,
+      "fiber": 2.7,
+      "sodium": 3.0,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "5002",
+      "source": "NIN",
+      "page": 232,
+      "name": "Cam, tươi",
+      "group": "FRUIT",
+      "energy": 43.0,
+      "protein": 0.9,
+      "fat": 0.06,
+      "carb": 9.74,
+      "total": 9.74,
+      "fiber": 1.4,
+      "sodium": 3.5,
+      "available": 8.34,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5003",
+      "source": "NIN",
+      "page": 233,
+      "name": "Chanh, tươi",
+      "group": "FRUIT",
+      "energy": 29.0,
+      "protein": 0.9,
+      "fat": 0.14,
+      "carb": 5.96,
+      "total": 5.96,
+      "fiber": 1.3,
+      "sodium": 3.0,
+      "available": 4.66,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5006",
+      "source": "FCT2007",
+      "page": 236,
+      "name": "Chuối tây",
+      "group": "FRUIT",
+      "energy": 56.0,
+      "protein": 0.9,
+      "fat": 0.3,
+      "carb": 12.4,
+      "total": null,
+      "fiber": null,
+      "sodium": 17.0,
+      "available": 12.4,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "5007",
+      "source": "NIN",
+      "page": 237,
+      "name": "Chuối tiêu, tươi",
+      "group": "FRUIT",
+      "energy": 100.0,
+      "protein": 1.5,
+      "fat": 0.2,
+      "carb": 23.0,
+      "total": 23.0,
+      "fiber": 0.8,
+      "sodium": 19.3,
+      "available": 22.2,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5009",
+      "source": "NIN",
+      "page": 239,
+      "name": "Dâu tây, tươi",
+      "group": "FRUIT",
+      "energy": 59.0,
+      "protein": 1.8,
+      "fat": 0.4,
+      "carb": 12.1,
+      "total": 12.1,
+      "fiber": 4.0,
+      "sodium": 37.0,
+      "available": 8.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5010",
+      "source": "NIN",
+      "page": 240,
+      "name": "Dưa bở, tươi",
+      "group": "FRUIT",
+      "energy": 21.0,
+      "protein": 0.5,
+      "fat": 0.2,
+      "carb": 4.3,
+      "total": 4.3,
+      "fiber": 0.7,
+      "sodium": null,
+      "available": 3.6,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5011",
+      "source": "NIN",
+      "page": 241,
+      "name": "Dưa hấu, tươi",
+      "group": "FRUIT",
+      "energy": 18.0,
+      "protein": 1.2,
+      "fat": 0.2,
+      "carb": 2.8,
+      "total": 2.8,
+      "fiber": 0.5,
+      "sodium": 4.5,
+      "available": 2.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5012",
+      "source": "NIN",
+      "page": 242,
+      "name": "Dưa hồng, tươi",
+      "group": "FRUIT",
+      "energy": 19.0,
+      "protein": 0.3,
+      "fat": 0.1,
+      "carb": 4.1,
+      "total": 4.1,
+      "fiber": 0.4,
+      "sodium": 18.0,
+      "available": 3.7,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5015",
+      "source": "NIN",
+      "page": 245,
+      "name": "Dứa tây, tươi",
+      "group": "FRUIT",
+      "energy": 40.0,
+      "protein": 0.5,
+      "fat": 0.07,
+      "carb": 9.23,
+      "total": 9.23,
+      "fiber": 0.4,
+      "sodium": 1.0,
+      "available": 8.83,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5016",
+      "source": "NIN",
+      "page": 246,
+      "name": "Đào, tươi",
+      "group": "FRUIT",
+      "energy": 37.0,
+      "protein": 0.9,
+      "fat": 0.2,
+      "carb": 7.8,
+      "total": 7.8,
+      "fiber": 1.5,
+      "sodium": null,
+      "available": 6.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5017",
+      "source": "NIN",
+      "page": 247,
+      "name": "Đu đủ chín, tươi",
+      "group": "FRUIT",
+      "energy": 38.0,
+      "protein": 1.0,
+      "fat": 0.11,
+      "carb": 8.19,
+      "total": 8.19,
+      "fiber": 0.6,
+      "sodium": 4.3,
+      "available": 7.59,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5020",
+      "source": "NIN",
+      "page": 250,
+      "name": "Hồng đỏ, tươi",
+      "group": "FRUIT",
+      "energy": 38.0,
+      "protein": 0.7,
+      "fat": 0.1,
+      "carb": 8.6,
+      "total": 8.6,
+      "fiber": 2.5,
+      "sodium": 4.3,
+      "available": 6.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5022",
+      "source": "NIN",
+      "page": 252,
+      "name": "Hồng xiêm, tươi",
+      "group": "FRUIT",
+      "energy": 58.0,
+      "protein": 0.5,
+      "fat": 0.7,
+      "carb": 12.5,
+      "total": 12.5,
+      "fiber": 2.5,
+      "sodium": 12.0,
+      "available": 10.0,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5023",
+      "source": "NIN",
+      "page": 253,
+      "name": "Lê, tươi",
+      "group": "FRUIT",
+      "energy": 48.0,
+      "protein": 0.7,
+      "fat": 0.2,
+      "carb": 10.8,
+      "total": 10.8,
+      "fiber": 0.6,
+      "sodium": 5.0,
+      "available": 10.2,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5024",
+      "source": "NIN",
+      "page": 254,
+      "name": "Lựu, tươi",
+      "group": "FRUIT",
+      "energy": 79.0,
+      "protein": 0.6,
+      "fat": 0.15,
+      "carb": 18.85,
+      "total": 18.85,
+      "fiber": 2.5,
+      "sodium": 3.0,
+      "available": 16.35,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5027",
+      "source": "NIN",
+      "page": 257,
+      "name": "Mận tím, tươi",
+      "group": "FRUIT",
+      "energy": 23.0,
+      "protein": 0.6,
+      "fat": 0.2,
+      "carb": 4.6,
+      "total": 4.6,
+      "fiber": 0.7,
+      "sodium": null,
+      "available": 3.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5028",
+      "source": "NIN",
+      "page": 258,
+      "name": "Mít dai, tươi",
+      "group": "FRUIT",
+      "energy": 54.0,
+      "protein": 0.6,
+      "fat": 0.19,
+      "carb": 12.41,
+      "total": 12.41,
+      "fiber": 1.2,
+      "sodium": 2.5,
+      "available": 11.21,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5031",
+      "source": "NIN",
+      "page": 261,
+      "name": "Mơ, tươi",
+      "group": "FRUIT",
+      "energy": 50.0,
+      "protein": 0.9,
+      "fat": 0.27,
+      "carb": 11.03,
+      "total": 11.03,
+      "fiber": 0.8,
+      "sodium": 1.0,
+      "available": 10.23,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5034",
+      "source": "NIN",
+      "page": 264,
+      "name": "Na, tươi",
+      "group": "FRUIT",
+      "energy": 69.0,
+      "protein": 1.6,
+      "fat": 0.2,
+      "carb": 15.1,
+      "total": 15.1,
+      "fiber": 0.8,
+      "sodium": 22.3,
+      "available": 14.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5037",
+      "source": "NIN",
+      "page": 267,
+      "name": "Nho ngọt, tươi",
+      "group": "FRUIT",
+      "energy": 71.0,
+      "protein": 0.4,
+      "fat": 0.11,
+      "carb": 16.99,
+      "total": 16.99,
+      "fiber": 0.6,
+      "sodium": 2.0,
+      "available": 16.39,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5040",
+      "source": "NIN",
+      "page": 270,
+      "name": "Ổi, quả chín, tươi",
+      "group": "FRUIT",
+      "energy": 61.0,
+      "protein": 0.6,
+      "fat": 0.76,
+      "carb": 12.94,
+      "total": 12.94,
+      "fiber": 6.0,
+      "sodium": 4.0,
+      "available": 6.94,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5041",
+      "source": "NIN",
+      "page": 271,
+      "name": "Quả bơ vỏ tím, tươi",
+      "group": "FRUIT",
+      "energy": 76.0,
+      "protein": 1.8,
+      "fat": 6.2,
+      "carb": 3.2,
+      "total": 3.2,
+      "fiber": 0.4,
+      "sodium": null,
+      "available": 2.8,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5042",
+      "source": "NIN",
+      "page": 272,
+      "name": "Quả bơ vỏ xanh, tươi",
+      "group": "FRUIT",
+      "energy": 103.0,
+      "protein": 1.9,
+      "fat": 9.4,
+      "carb": 2.8,
+      "total": 2.8,
+      "fiber": 0.5,
+      "sodium": 0.93,
+      "available": 2.3,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5048",
+      "source": "NIN",
+      "page": 278,
+      "name": "Sầu riêng, tươi",
+      "group": "FRUIT",
+      "energy": 138.0,
+      "protein": 2.5,
+      "fat": 1.6,
+      "carb": 28.3,
+      "total": 28.3,
+      "fiber": 1.4,
+      "sodium": 1.0,
+      "available": 26.9,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5051",
+      "source": "NIN",
+      "page": 281,
+      "name": "Táo tây, tươi",
+      "group": "FRUIT",
+      "energy": 50.0,
+      "protein": 0.5,
+      "fat": 0.09,
+      "carb": 11.71,
+      "total": 11.71,
+      "fiber": 0.6,
+      "sodium": 15.2,
+      "available": 11.11,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5052",
+      "source": "NIN",
+      "page": 282,
+      "name": "Vải, tươi",
+      "group": "FRUIT",
+      "energy": 49.0,
+      "protein": 0.7,
+      "fat": 0.35,
+      "carb": 10.75,
+      "total": 10.75,
+      "fiber": 1.1,
+      "sodium": 1.0,
+      "available": 9.65,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5055",
+      "source": "FCT2007",
+      "page": 285,
+      "name": "Xoài chín",
+      "group": "FRUIT",
+      "energy": 62.0,
+      "protein": 0.6,
+      "fat": 0.3,
+      "carb": 14.1,
+      "total": null,
+      "fiber": null,
+      "sodium": 2.0,
+      "available": 14.1,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "5056",
+      "source": "NIN",
+      "page": 286,
+      "name": "Quả kiwi, tươi",
+      "group": "FRUIT",
+      "energy": 68.0,
+      "protein": 1.14,
+      "fat": 0.52,
+      "carb": 14.66,
+      "total": 14.66,
+      "fiber": 3.0,
+      "sodium": 3.0,
+      "available": 11.66,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "5060",
+      "source": "NIN",
+      "page": null,
+      "name": "Dưa lưới",
+      "group": "FRUIT",
+      "energy": 38.0,
+      "protein": 0.84,
+      "fat": 0.19,
+      "carb": 8.16,
+      "total": null,
+      "fiber": 0.9,
+      "sodium": 16.0,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "5061",
+      "source": "NIN",
+      "page": null,
+      "name": "Măng cụt",
+      "group": "FRUIT",
+      "energy": 65.0,
+      "protein": 0.6,
+      "fat": 0.6,
+      "carb": 14.4,
+      "total": null,
+      "fiber": 1.5,
+      "sodium": 10.0,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "7002",
+      "source": "FCT2007",
+      "page": 306,
+      "name": "Thịt bê nạc",
+      "group": "BEEF",
+      "energy": 85.0,
+      "protein": 20.0,
+      "fat": 0.5,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 80.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7005",
+      "source": "FCT2007",
+      "page": 309,
+      "name": "Thịt bò, lưng, nạc",
+      "group": "BEEF",
+      "energy": 127.0,
+      "protein": 23.1,
+      "fat": 3.9,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 57.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7011",
+      "source": "FCT2007",
+      "page": 315,
+      "name": "Thịt dê, nạc",
+      "group": "BEEF",
+      "energy": 122.0,
+      "protein": 20.7,
+      "fat": 4.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 82.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7023",
+      "source": "FCT2007",
+      "page": 327,
+      "name": "Thịt trâu",
+      "group": "BEEF",
+      "energy": 97.0,
+      "protein": 20.4,
+      "fat": 1.4,
+      "carb": 0.9,
+      "total": null,
+      "fiber": null,
+      "sodium": 53.0,
+      "available": 0.9,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7017",
+      "source": "FCT2007",
+      "page": 321,
+      "name": "Thịt lợn nạc",
+      "group": "PORK",
+      "energy": 139.0,
+      "protein": 19.0,
+      "fat": 7.0,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 76.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7085",
+      "source": "NIN",
+      "page": null,
+      "name": "Thịt lợn, nạc thăn, tươi",
+      "group": "PORK",
+      "energy": 118.0,
+      "protein": 23.0,
+      "fat": 2.9,
+      "carb": 0.04,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "7013",
+      "source": "FCT2007",
+      "page": 317,
+      "name": "Thịt gà ta",
+      "group": "POULTRY",
+      "energy": 199.0,
+      "protein": 20.3,
+      "fat": 13.1,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 70.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7014",
+      "source": "FCT2007",
+      "page": 318,
+      "name": "Thịt gà tây",
+      "group": "POULTRY",
+      "energy": 218.0,
+      "protein": 20.1,
+      "fat": 15.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 66.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7028",
+      "source": "FCT2007",
+      "page": 332,
+      "name": "Thịt vịt",
+      "group": "POULTRY",
+      "energy": 267.0,
+      "protein": 17.8,
+      "fat": 21.8,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 63.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "7088",
+      "source": "NIN",
+      "page": null,
+      "name": "Thịt gà công nghiệp, đùi, tươi",
+      "group": "POULTRY",
+      "energy": 137.0,
+      "protein": 18.0,
+      "fat": 6.8,
+      "carb": 0.89,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "8001",
+      "source": "FCT2007",
+      "page": 389,
+      "name": "Cá bống",
+      "group": "FISH_SEAFOOD",
+      "energy": 70.0,
+      "protein": 15.8,
+      "fat": 0.8,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8003",
+      "source": "FCT2007",
+      "page": 391,
+      "name": "Cá chép",
+      "group": "FISH_SEAFOOD",
+      "energy": 96.0,
+      "protein": 16.0,
+      "fat": 3.6,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 49.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8006",
+      "source": "FCT2007",
+      "page": 394,
+      "name": "Cá diếc",
+      "group": "FISH_SEAFOOD",
+      "energy": 87.0,
+      "protein": 17.7,
+      "fat": 1.8,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8009",
+      "source": "FCT2007",
+      "page": 397,
+      "name": "Cá đối",
+      "group": "FISH_SEAFOOD",
+      "energy": 108.0,
+      "protein": 19.5,
+      "fat": 3.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 65.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8011",
+      "source": "FCT2007",
+      "page": 399,
+      "name": "Cá hồi",
+      "group": "FISH_SEAFOOD",
+      "energy": 136.0,
+      "protein": 22.0,
+      "fat": 5.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 46.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8014",
+      "source": "FCT2007",
+      "page": 402,
+      "name": "Cá mè",
+      "group": "FISH_SEAFOOD",
+      "energy": 144.0,
+      "protein": 15.4,
+      "fat": 9.1,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8019",
+      "source": "FCT2007",
+      "page": 407,
+      "name": "Cá ngừ",
+      "group": "FISH_SEAFOOD",
+      "energy": 87.0,
+      "protein": 21.0,
+      "fat": 0.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 78.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8020",
+      "source": "FCT2007",
+      "page": 408,
+      "name": "Cá nục",
+      "group": "FISH_SEAFOOD",
+      "energy": 111.0,
+      "protein": 20.2,
+      "fat": 3.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 104.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8022",
+      "source": "FCT2007",
+      "page": 410,
+      "name": "Cá quả",
+      "group": "FISH_SEAFOOD",
+      "energy": 97.0,
+      "protein": 18.2,
+      "fat": 2.7,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8023",
+      "source": "FCT2007",
+      "page": 411,
+      "name": "Cá rô đồng",
+      "group": "FISH_SEAFOOD",
+      "energy": 126.0,
+      "protein": 19.1,
+      "fat": 5.5,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8024",
+      "source": "FCT2007",
+      "page": 412,
+      "name": "Cá rô phi",
+      "group": "FISH_SEAFOOD",
+      "energy": 100.0,
+      "protein": 19.7,
+      "fat": 2.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8026",
+      "source": "FCT2007",
+      "page": 414,
+      "name": "Cá thu",
+      "group": "FISH_SEAFOOD",
+      "energy": 166.0,
+      "protein": 18.2,
+      "fat": 10.3,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 110.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8029",
+      "source": "FCT2007",
+      "page": 417,
+      "name": "Cá trắm cỏ",
+      "group": "FISH_SEAFOOD",
+      "energy": 91.0,
+      "protein": 17.0,
+      "fat": 2.6,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8031",
+      "source": "FCT2007",
+      "page": 419,
+      "name": "Cá trích",
+      "group": "FISH_SEAFOOD",
+      "energy": 166.0,
+      "protein": 17.7,
+      "fat": 10.6,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 160.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8034",
+      "source": "FCT2007",
+      "page": 422,
+      "name": "Cua đồng",
+      "group": "FISH_SEAFOOD",
+      "energy": 87.0,
+      "protein": 12.3,
+      "fat": 3.3,
+      "carb": 2.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 453.0,
+      "available": 2.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8037",
+      "source": "FCT2007",
+      "page": 425,
+      "name": "Hến",
+      "group": "FISH_SEAFOOD",
+      "energy": 45.0,
+      "protein": 4.5,
+      "fat": 0.7,
+      "carb": 5.1,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 5.1,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8038",
+      "source": "FCT2007",
+      "page": 426,
+      "name": "Lươn",
+      "group": "FISH_SEAFOOD",
+      "energy": 180.0,
+      "protein": 18.4,
+      "fat": 11.7,
+      "carb": 0.2,
+      "total": null,
+      "fiber": null,
+      "sodium": 51.0,
+      "available": 0.2,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8041",
+      "source": "FCT2007",
+      "page": 429,
+      "name": "Ốc bươu",
+      "group": "FISH_SEAFOOD",
+      "energy": 84.0,
+      "protein": 11.1,
+      "fat": 0.7,
+      "carb": 8.3,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 8.3,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8048",
+      "source": "FCT2007",
+      "page": 436,
+      "name": "Sò",
+      "group": "FISH_SEAFOOD",
+      "energy": 78.0,
+      "protein": 9.5,
+      "fat": 2.3,
+      "carb": 4.9,
+      "total": null,
+      "fiber": null,
+      "sodium": 380.0,
+      "available": 4.9,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8051",
+      "source": "FCT2007",
+      "page": 439,
+      "name": "Tôm biển",
+      "group": "FISH_SEAFOOD",
+      "energy": 82.0,
+      "protein": 17.6,
+      "fat": 0.9,
+      "carb": 0.9,
+      "total": null,
+      "fiber": null,
+      "sodium": 148.0,
+      "available": 0.9,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8054",
+      "source": "FCT2007",
+      "page": 442,
+      "name": "Trai",
+      "group": "FISH_SEAFOOD",
+      "energy": 38.0,
+      "protein": 4.6,
+      "fat": 1.1,
+      "carb": 2.5,
+      "total": null,
+      "fiber": null,
+      "sodium": 56.0,
+      "available": 2.5,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8062",
+      "source": "NIN",
+      "page": null,
+      "name": "Cá điêu hồng",
+      "group": "FISH_SEAFOOD",
+      "energy": 111.0,
+      "protein": 17.1,
+      "fat": 3.3,
+      "carb": 3.11,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8063",
+      "source": "NIN",
+      "page": null,
+      "name": "Cá basa, phi lê",
+      "group": "FISH_SEAFOOD",
+      "energy": 67.0,
+      "protein": 9.7,
+      "fat": 0.8,
+      "carb": 5.32,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "8066",
+      "source": "NIN",
+      "page": null,
+      "name": "Ngao biển trắng",
+      "group": "FISH_SEAFOOD",
+      "energy": 42.0,
+      "protein": 5.37,
+      "fat": 0.44,
+      "carb": 4.03,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "9001",
+      "source": "FCT2007",
+      "page": 450,
+      "name": "Trứng gà",
+      "group": "EGG",
+      "energy": 166.0,
+      "protein": 14.8,
+      "fat": 11.6,
+      "carb": 0.5,
+      "total": null,
+      "fiber": null,
+      "sodium": 158.0,
+      "available": 0.5,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_EGG"
+      ]
+    },
+    {
+      "code": "9004",
+      "source": "FCT2007",
+      "page": 453,
+      "name": "Trứng vịt",
+      "group": "EGG",
+      "energy": 184.0,
+      "protein": 13.0,
+      "fat": 14.2,
+      "carb": 1.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 191.0,
+      "available": 1.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_EGG"
+      ]
+    },
+    {
+      "code": "9007",
+      "source": "FCT2007",
+      "page": 456,
+      "name": "Trứng chim cút",
+      "group": "EGG",
+      "energy": 154.0,
+      "protein": 13.1,
+      "fat": 11.1,
+      "carb": 0.4,
+      "total": null,
+      "fiber": null,
+      "sodium": 141.0,
+      "available": 0.4,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_EGG"
+      ]
+    },
+    {
+      "code": "10001",
+      "source": "FCT2007",
+      "page": 463,
+      "name": "Sữa bò tươi",
+      "group": "MILK_DAIRY",
+      "energy": 74.0,
+      "protein": 3.9,
+      "fat": 4.4,
+      "carb": 4.8,
+      "total": null,
+      "fiber": null,
+      "sodium": 380.0,
+      "available": 4.8,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ]
+    },
+    {
+      "code": "10002",
+      "source": "FCT2007",
+      "page": 464,
+      "name": "Sữa dê tươi",
+      "group": "MILK_DAIRY",
+      "energy": 69.0,
+      "protein": 3.5,
+      "fat": 4.1,
+      "carb": 4.5,
+      "total": null,
+      "fiber": null,
+      "sodium": 50.0,
+      "available": 4.5,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ]
+    },
+    {
+      "code": "4037",
+      "source": "NIN",
+      "page": 139,
+      "name": "Hành củ, tươi",
+      "group": "CONDIMENT",
+      "energy": 29.0,
+      "protein": 1.3,
+      "fat": 0.28,
+      "carb": 5.22,
+      "total": 5.22,
+      "fiber": 0.7,
+      "sodium": 17.0,
+      "available": 4.52,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "4103",
+      "source": "NIN",
+      "page": 205,
+      "name": "Tỏi ta, tươi",
+      "group": "CONDIMENT",
+      "energy": 126.0,
+      "protein": 6.0,
+      "fat": 0.35,
+      "carb": 24.65,
+      "total": 24.65,
+      "fiber": 1.5,
+      "sodium": 18.0,
+      "available": 23.15,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "13003",
+      "source": "NIN",
+      "page": 528,
+      "name": "Gừng tươi",
+      "group": "CONDIMENT",
+      "energy": 41.0,
+      "protein": 0.4,
+      "fat": 0.51,
+      "carb": 8.59,
+      "total": 8.59,
+      "fiber": 3.3,
+      "sodium": 7.0,
+      "available": 5.29,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "13004",
+      "source": "NIN",
+      "page": 529,
+      "name": "Hạt tiêu",
+      "group": "CONDIMENT",
+      "energy": 365.0,
+      "protein": 7.0,
+      "fat": 7.4,
+      "carb": 67.6,
+      "total": 67.6,
+      "fiber": 33.5,
+      "sodium": 44.0,
+      "available": 34.1,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "13005",
+      "source": "FCT2007",
+      "page": 530,
+      "name": "Muối",
+      "group": "CONDIMENT",
+      "energy": 0.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": 38758.0,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": []
+    },
+    {
+      "code": "13007",
+      "source": "NIN",
+      "page": 532,
+      "name": "Nghệ tươi",
+      "group": "CONDIMENT",
+      "energy": 51.0,
+      "protein": 1.1,
+      "fat": 0.3,
+      "carb": 11.0,
+      "total": 11.0,
+      "fiber": 6.5,
+      "sodium": 5.36,
+      "available": 4.5,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": []
+    },
+    {
+      "code": "13017",
+      "source": "FCT2007",
+      "page": 542,
+      "name": "Nước mắm cá",
+      "group": "CONDIMENT",
+      "energy": 35.0,
+      "protein": 5.1,
+      "fat": 0.01,
+      "carb": 3.6,
+      "total": null,
+      "fiber": null,
+      "sodium": 7720.0,
+      "available": 3.6,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ]
+    },
+    {
+      "code": "13022",
+      "source": "NIN",
+      "page": 547,
+      "name": "Xì dầu",
+      "group": "CONDIMENT",
+      "energy": 55.0,
+      "protein": 6.3,
+      "fat": 0.04,
+      "carb": 7.46,
+      "total": 7.46,
+      "fiber": 0.8,
+      "sodium": 5637.0,
+      "available": 6.66,
+      "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
+      "tags": [
+        "ALLERGEN_SOY",
+        "ALLERGEN_WHEAT"
+      ]
+    },
+    {
+      "code": "13024",
+      "source": "NIN",
+      "page": null,
+      "name": "Sả",
+      "group": "CONDIMENT",
+      "energy": 1.0,
+      "protein": 0.8,
+      "fat": 1.0,
+      "carb": 16.5,
+      "total": null,
+      "fiber": null,
+      "sodium": 7.0,
+      "available": null,
+      "basis": "UNKNOWN",
+      "tags": []
+    },
+    {
+      "code": "6001",
+      "source": "FCT2007",
+      "page": 289,
+      "name": "Bơ",
+      "group": "OIL_FAT",
+      "energy": 756.0,
+      "protein": 0.5,
+      "fat": 83.5,
+      "carb": 0.5,
+      "total": null,
+      "fiber": null,
+      "sodium": 11.0,
+      "available": 0.5,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ]
+    },
+    {
+      "code": "6002",
+      "source": "FCT2007",
+      "page": 290,
+      "name": "Dầu thảo mộc (lạc, vừng, cám...)",
+      "group": "OIL_FAT",
+      "energy": 897.0,
+      "protein": 0.0,
+      "fat": 99.7,
+      "carb": 0.0,
+      "total": null,
+      "fiber": null,
+      "sodium": null,
+      "available": 0.0,
+      "basis": "FCT2007_GLUCID_P10",
+      "tags": [
+        "ALLERGEN_NUT",
+        "ALLERGEN_PEANUT"
+      ]
+    }
+  ],
+  "dishes": [
+    {
+      "code": "NHOM_7002_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Bê nạc hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7002",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 96.01,
+      "protein": 22.06,
+      "fat": 0.58,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 243.82,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7002_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Bê nạc nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7002",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "BEEF",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 99.11,
+      "protein": 22.32,
+      "fat": 0.57,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 320.17,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7002_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Bê nạc om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7002",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 110.26,
+      "protein": 22.44,
+      "fat": 0.71,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 251.64,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7005_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Bò nạc lưng hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7005",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 142.21,
+      "protein": 25.47,
+      "fat": 4.32,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 218.52,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7005_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Bò nạc lưng nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7005",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "BEEF",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 145.31,
+      "protein": 25.73,
+      "fat": 4.31,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 294.87,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7005_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Bò nạc lưng om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7005",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 156.46,
+      "protein": 25.85,
+      "fat": 4.45,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 226.34,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7011_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Dê nạc hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7011",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 136.71,
+      "protein": 22.83,
+      "fat": 4.76,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 246.02,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7011_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Dê nạc nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7011",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "BEEF",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 139.81,
+      "protein": 23.09,
+      "fat": 4.75,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 322.37,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7011_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Dê nạc om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7011",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 150.96,
+      "protein": 23.21,
+      "fat": 4.89,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 253.84,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7013_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà ta hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7013",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 221.41,
+      "protein": 22.39,
+      "fat": 14.44,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 232.82,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7013_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà ta nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7013",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "POULTRY",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 224.51,
+      "protein": 22.65,
+      "fat": 14.43,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 309.17,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7013_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà ta om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7013",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 235.66,
+      "protein": 22.77,
+      "fat": 14.57,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 240.64,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7014_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà tây hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7014",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 242.31,
+      "protein": 22.17,
+      "fat": 16.86,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 228.42,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7014_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà tây nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7014",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "POULTRY",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 245.41,
+      "protein": 22.43,
+      "fat": 16.85,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 304.77,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7014_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Gà tây om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7014",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 256.56,
+      "protein": 22.55,
+      "fat": 16.99,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 236.24,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7017_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt lợn nạc hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7017",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "PORK",
+      "tags": [],
+      "energy": 155.41,
+      "protein": 20.96,
+      "fat": 7.73,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 239.42,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7017_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt lợn nạc nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7017",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "PORK",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 158.51,
+      "protein": 21.22,
+      "fat": 7.72,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 315.77,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7017_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt lợn nạc om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7017",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "PORK",
+      "tags": [],
+      "energy": 169.66,
+      "protein": 21.34,
+      "fat": 7.86,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 247.24,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7023_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt trâu hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7023",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 109.21,
+      "protein": 22.5,
+      "fat": 1.57,
+      "carb": 1.49,
+      "total": null,
+      "available": 1.34,
+      "fiber": null,
+      "sodium": 214.12,
+      "availableExact": "1.3372",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7023_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt trâu nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7023",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "BEEF",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 112.31,
+      "protein": 22.76,
+      "fat": 1.56,
+      "carb": 2.03,
+      "total": null,
+      "available": 1.74,
+      "fiber": null,
+      "sodium": 290.47,
+      "availableExact": "1.741",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7023_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt trâu om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7023",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "BEEF",
+      "tags": [],
+      "energy": 123.46,
+      "protein": 22.88,
+      "fat": 1.7,
+      "carb": 4.3,
+      "total": null,
+      "available": 3.75,
+      "fiber": null,
+      "sodium": 221.94,
+      "availableExact": "3.7513",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7028_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt vịt hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7028",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 296.21,
+      "protein": 19.64,
+      "fat": 24.01,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 225.12,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7028_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt vịt nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7028",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "POULTRY",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 299.31,
+      "protein": 19.9,
+      "fat": 24.0,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 301.47,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_7028_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Thịt vịt om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "7028",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "POULTRY",
+      "tags": [],
+      "energy": 310.46,
+      "protein": 20.02,
+      "fat": 24.14,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 232.94,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8001_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá bống hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8001",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 79.51,
+      "protein": 17.44,
+      "fat": 0.91,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8001_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá bống nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8001",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 82.61,
+      "protein": 17.7,
+      "fat": 0.9,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8001_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá bống om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8001",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 93.76,
+      "protein": 17.82,
+      "fat": 1.04,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8003_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá chép hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8003",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 108.11,
+      "protein": 17.66,
+      "fat": 3.99,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 209.72,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8003_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá chép nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8003",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 111.21,
+      "protein": 17.92,
+      "fat": 3.98,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 286.07,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8003_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá chép om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8003",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 122.36,
+      "protein": 18.04,
+      "fat": 4.12,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 217.54,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8009_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá đối hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8009",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 121.31,
+      "protein": 21.51,
+      "fat": 3.66,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 227.32,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8009_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá đối nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8009",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 124.41,
+      "protein": 21.77,
+      "fat": 3.65,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 303.67,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8009_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá đối om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8009",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 135.56,
+      "protein": 21.89,
+      "fat": 3.79,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 235.14,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8011_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá hồi hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8011",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 152.11,
+      "protein": 24.26,
+      "fat": 5.86,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 206.42,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8011_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá hồi nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8011",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 155.21,
+      "protein": 24.52,
+      "fat": 5.85,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 282.77,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8011_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá hồi om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8011",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 166.36,
+      "protein": 24.64,
+      "fat": 5.99,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 214.24,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8019_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá ngừ hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8019",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 98.21,
+      "protein": 23.16,
+      "fat": 0.36,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 241.62,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8019_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá ngừ nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8019",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 101.31,
+      "protein": 23.42,
+      "fat": 0.35,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 317.97,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8019_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá ngừ om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8019",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 112.46,
+      "protein": 23.54,
+      "fat": 0.49,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 249.44,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8020_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá nục hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8020",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 124.61,
+      "protein": 22.28,
+      "fat": 3.66,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 270.22,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8020_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá nục nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8020",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 127.71,
+      "protein": 22.54,
+      "fat": 3.65,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 346.57,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8020_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá nục om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8020",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 138.86,
+      "protein": 22.66,
+      "fat": 3.79,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 278.04,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8022_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá quả hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8022",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 109.21,
+      "protein": 20.08,
+      "fat": 3.0,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8022_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá quả nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8022",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 112.31,
+      "protein": 20.34,
+      "fat": 2.99,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8022_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá quả om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8022",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 123.46,
+      "protein": 20.46,
+      "fat": 3.13,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8023_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô đồng hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8023",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 141.11,
+      "protein": 21.07,
+      "fat": 6.08,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8023_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô đồng nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8023",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 144.21,
+      "protein": 21.33,
+      "fat": 6.07,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8023_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô đồng om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8023",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 155.36,
+      "protein": 21.45,
+      "fat": 6.21,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8024_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô phi hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8024",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 112.51,
+      "protein": 21.73,
+      "fat": 2.56,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8024_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô phi nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8024",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 115.61,
+      "protein": 21.99,
+      "fat": 2.55,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8024_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá rô phi om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8024",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 126.76,
+      "protein": 22.11,
+      "fat": 2.69,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8026_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá thu hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8026",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 185.11,
+      "protein": 20.08,
+      "fat": 11.36,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": 276.82,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8026_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá thu nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8026",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 188.21,
+      "protein": 20.34,
+      "fat": 11.35,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": 353.17,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8026_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá thu om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8026",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 199.36,
+      "protein": 20.46,
+      "fat": 11.49,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": 284.64,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8029_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá trắm cỏ hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8029",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 102.61,
+      "protein": 18.76,
+      "fat": 2.89,
+      "carb": 0.5,
+      "total": null,
+      "available": 0.35,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.3472",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8029_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá trắm cỏ nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8029",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 105.71,
+      "protein": 19.02,
+      "fat": 2.88,
+      "carb": 1.04,
+      "total": null,
+      "available": 0.75,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "0.751",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8029_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Cá trắm cỏ om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8029",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 116.86,
+      "protein": 19.14,
+      "fat": 3.02,
+      "carb": 3.31,
+      "total": null,
+      "available": 2.76,
+      "fiber": null,
+      "sodium": null,
+      "availableExact": "2.7613",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8051_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Tôm biển hấp gừng",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8051",
+          "grams": 110
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Thái gừng và hành, hấp cùng đạm đến chín.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 92.71,
+      "protein": 19.42,
+      "fat": 1.02,
+      "carb": 1.49,
+      "total": null,
+      "available": 1.34,
+      "fiber": null,
+      "sodium": 318.62,
+      "availableExact": "1.3372",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8051_GRILLED",
+      "source": "NHOM_RECIPE",
+      "name": "Tôm biển nướng nghệ",
+      "role": "PROTEIN_DISH",
+      "method": "GRILLED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8051",
+          "grams": 110
+        },
+        {
+          "code": "13007",
+          "grams": 4
+        },
+        {
+          "code": "4103",
+          "grams": 2
+        },
+        {
+          "code": "13017",
+          "grams": 3
+        }
+      ],
+      "prep": "Giã nghệ, tỏi, ướp nước mắm rồi nướng chín. Dùng nước mắm chỉ gồm cá và muối.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_FISH",
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 95.81,
+      "protein": 19.68,
+      "fat": 1.01,
+      "carb": 2.03,
+      "total": null,
+      "available": 1.74,
+      "fiber": null,
+      "sodium": 394.97,
+      "availableExact": "1.741",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_8051_BRAISED",
+      "source": "NHOM_RECIPE",
+      "name": "Tôm biển om cà chua",
+      "role": "PROTEIN_DISH",
+      "method": "BRAISED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "8051",
+          "grams": 110
+        },
+        {
+          "code": "4005",
+          "grams": 65
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13005",
+          "grams": 0.4
+        }
+      ],
+      "prep": "Om cùng cà chua và hành, dùng cả phần sốt.",
+      "group": "FISH_SEAFOOD",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 106.96,
+      "protein": 19.8,
+      "fat": 1.15,
+      "carb": 4.3,
+      "total": null,
+      "available": 3.75,
+      "fiber": null,
+      "sodium": 326.44,
+      "availableExact": "3.7513",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9001_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng gà luộc",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9001",
+          "grams": 85
+        }
+      ],
+      "prep": "Luộc chín, bóc vỏ. Khối lượng tính theo phần ăn được.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG"
+      ],
+      "energy": 141.1,
+      "protein": 12.58,
+      "fat": 9.86,
+      "carb": 0.43,
+      "total": null,
+      "available": 0.43,
+      "fiber": null,
+      "sodium": 134.3,
+      "availableExact": "0.425",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9001_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng gà hấp hành",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9001",
+          "grams": 85
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13022",
+          "grams": 2
+        }
+      ],
+      "prep": "Đánh trứng với hành và nước tương, hấp chín. Dùng nước tương chỉ gồm đậu nành, lúa mì, muối và nước.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG",
+        "ALLERGEN_SOY",
+        "ALLERGEN_WHEAT"
+      ],
+      "energy": 143.36,
+      "protein": 12.76,
+      "fat": 9.87,
+      "carb": 0.78,
+      "total": null,
+      "available": 0.74,
+      "fiber": null,
+      "sodium": 247.72,
+      "availableExact": "0.7390",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9004_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng vịt luộc",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9004",
+          "grams": 85
+        }
+      ],
+      "prep": "Luộc chín, bóc vỏ. Khối lượng tính theo phần ăn được.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG"
+      ],
+      "energy": 156.4,
+      "protein": 11.05,
+      "fat": 12.07,
+      "carb": 0.85,
+      "total": null,
+      "available": 0.85,
+      "fiber": null,
+      "sodium": 162.35,
+      "availableExact": "0.85",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9004_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng vịt hấp hành",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9004",
+          "grams": 85
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13022",
+          "grams": 2
+        }
+      ],
+      "prep": "Đánh trứng với hành và nước tương, hấp chín. Dùng nước tương chỉ gồm đậu nành, lúa mì, muối và nước.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG",
+        "ALLERGEN_SOY",
+        "ALLERGEN_WHEAT"
+      ],
+      "energy": 158.66,
+      "protein": 11.23,
+      "fat": 12.08,
+      "carb": 1.21,
+      "total": null,
+      "available": 1.16,
+      "fiber": null,
+      "sodium": 275.77,
+      "availableExact": "1.1640",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9007_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng cút luộc",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9007",
+          "grams": 85
+        }
+      ],
+      "prep": "Luộc chín, bóc vỏ. Khối lượng tính theo phần ăn được.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG"
+      ],
+      "energy": 130.9,
+      "protein": 11.14,
+      "fat": 9.44,
+      "carb": 0.34,
+      "total": null,
+      "available": 0.34,
+      "fiber": null,
+      "sodium": 119.85,
+      "availableExact": "0.34",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_9007_STEAMED",
+      "source": "NHOM_RECIPE",
+      "name": "Trứng cút hấp hành",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "9007",
+          "grams": 85
+        },
+        {
+          "code": "4037",
+          "grams": 4
+        },
+        {
+          "code": "13022",
+          "grams": 2
+        }
+      ],
+      "prep": "Đánh trứng với hành và nước tương, hấp chín. Dùng nước tương chỉ gồm đậu nành, lúa mì, muối và nước.",
+      "group": "EGG",
+      "tags": [
+        "ALLERGEN_EGG",
+        "ALLERGEN_SOY",
+        "ALLERGEN_WHEAT"
+      ],
+      "energy": 133.16,
+      "protein": 11.31,
+      "fat": 9.45,
+      "carb": 0.7,
+      "total": null,
+      "available": 0.65,
+      "fiber": null,
+      "sodium": 233.27,
+      "availableExact": "0.6540",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4001_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Bầu luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4001",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 21.6,
+      "protein": 0.72,
+      "fat": 0.02,
+      "carb": 4.66,
+      "total": 4.66,
+      "available": 3.46,
+      "fiber": 1.2,
+      "sodium": 2.4,
+      "availableExact": "3.456",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4001_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Bầu xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4001",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 61.38,
+      "protein": 0.87,
+      "fat": 4.21,
+      "carb": 5.03,
+      "total": null,
+      "available": 3.89,
+      "fiber": null,
+      "sodium": 3.29,
+      "availableExact": "3.8875",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4003_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Bí đỏ luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4003",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 34.8,
+      "protein": 0.36,
+      "fat": 0.08,
+      "carb": 8.2,
+      "total": 8.2,
+      "available": 7.36,
+      "fiber": 0.84,
+      "sodium": 10.08,
+      "availableExact": "7.356",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4003_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Bí đỏ xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4003",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 73.48,
+      "protein": 0.54,
+      "fat": 4.26,
+      "carb": 8.28,
+      "total": null,
+      "available": 7.46,
+      "fiber": null,
+      "sodium": 10.33,
+      "availableExact": "7.4625",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4007_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Cà rốt luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4007",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 52.8,
+      "protein": 1.8,
+      "fat": 0.2,
+      "carb": 10.84,
+      "total": 10.84,
+      "available": 9.4,
+      "fiber": 1.44,
+      "sodium": 62.4,
+      "availableExact": "9.396",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4007_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Cà rốt xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4007",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 89.98,
+      "protein": 1.86,
+      "fat": 4.37,
+      "carb": 10.7,
+      "total": null,
+      "available": 9.33,
+      "fiber": null,
+      "sodium": 58.29,
+      "availableExact": "9.3325",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4010_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Bắp cải luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4010",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 43.2,
+      "protein": 2.16,
+      "fat": 0.11,
+      "carb": 8.29,
+      "total": 8.29,
+      "available": 6.37,
+      "fiber": 1.92,
+      "sodium": 33.96,
+      "availableExact": "6.372",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4010_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Bắp cải xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4010",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 81.18,
+      "protein": 2.19,
+      "fat": 4.28,
+      "carb": 8.37,
+      "total": null,
+      "available": 6.56,
+      "fiber": null,
+      "sodium": 32.22,
+      "availableExact": "6.5605",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4011_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Bắp cải tím luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4011",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 73.2,
+      "protein": 2.28,
+      "fat": 0.24,
+      "carb": 15.6,
+      "total": 15.6,
+      "available": 10.8,
+      "fiber": 4.8,
+      "sodium": 32.4,
+      "availableExact": "10.8",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4011_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Bắp cải tím xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4011",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 108.68,
+      "protein": 2.3,
+      "fat": 4.41,
+      "carb": 15.06,
+      "total": null,
+      "available": 10.62,
+      "fiber": null,
+      "sodium": 30.79,
+      "availableExact": "10.6195",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4014_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Cải xoong luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4014",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 26.4,
+      "protein": 2.52,
+      "fat": 0.08,
+      "carb": 4.0,
+      "total": 4.0,
+      "available": 1.6,
+      "fiber": 2.4,
+      "sodium": 102.24,
+      "availableExact": "1.596",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4014_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Cải xoong xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4014",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 65.78,
+      "protein": 2.52,
+      "fat": 4.26,
+      "carb": 4.43,
+      "total": null,
+      "available": 2.18,
+      "fiber": null,
+      "sodium": 94.81,
+      "availableExact": "2.1825",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4015_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Cải thìa luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4015",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 28.8,
+      "protein": 1.68,
+      "fat": 0.17,
+      "carb": 5.11,
+      "total": 5.11,
+      "available": 2.95,
+      "fiber": 2.16,
+      "sodium": 30.0,
+      "availableExact": "2.952",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4015_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Cải thìa xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4015",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 67.98,
+      "protein": 1.75,
+      "fat": 4.34,
+      "carb": 5.45,
+      "total": null,
+      "available": 3.43,
+      "fiber": null,
+      "sodium": 28.59,
+      "availableExact": "3.4255",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4016_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Cải xanh luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4016",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 27.6,
+      "protein": 2.04,
+      "fat": 0.17,
+      "carb": 4.51,
+      "total": 4.51,
+      "available": 2.35,
+      "fiber": 2.16,
+      "sodium": 34.32,
+      "availableExact": "2.352",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4016_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Cải xanh xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4016",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 66.88,
+      "protein": 2.08,
+      "fat": 4.34,
+      "carb": 4.9,
+      "total": null,
+      "available": 2.88,
+      "fiber": null,
+      "sodium": 32.55,
+      "availableExact": "2.8755",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4021_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Củ cải trắng luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4021",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 32.4,
+      "protein": 1.8,
+      "fat": 0.11,
+      "carb": 6.13,
+      "total": 6.13,
+      "available": 4.33,
+      "fiber": 1.8,
+      "sodium": 12.0,
+      "availableExact": "4.332",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4021_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Củ cải trắng xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4021",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 71.28,
+      "protein": 1.86,
+      "fat": 4.28,
+      "carb": 6.39,
+      "total": null,
+      "available": 4.69,
+      "fiber": null,
+      "sodium": 12.09,
+      "availableExact": "4.6905",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4030_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu đũa luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4030",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 80.4,
+      "protein": 7.2,
+      "fat": 0.37,
+      "carb": 11.99,
+      "total": 11.99,
+      "available": 9.59,
+      "fiber": 2.4,
+      "sodium": 5.99,
+      "availableExact": "9.588",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4030_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu đũa xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4030",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 115.28,
+      "protein": 6.81,
+      "fat": 4.53,
+      "carb": 11.75,
+      "total": null,
+      "available": 9.51,
+      "fiber": null,
+      "sodium": 6.58,
+      "availableExact": "9.5085",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4036_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Giá đậu xanh luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4036",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 62.4,
+      "protein": 6.6,
+      "fat": 0.16,
+      "carb": 8.6,
+      "total": 8.6,
+      "available": 6.2,
+      "fiber": 2.4,
+      "sodium": 27.62,
+      "availableExact": "6.204",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4036_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Giá đậu xanh xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4036",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 98.78,
+      "protein": 6.26,
+      "fat": 4.33,
+      "carb": 8.65,
+      "total": null,
+      "available": 6.41,
+      "fiber": null,
+      "sodium": 26.41,
+      "availableExact": "6.4065",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4052_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Măng tây luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4052",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 28.8,
+      "protein": 2.64,
+      "fat": 0.17,
+      "carb": 4.03,
+      "total": 4.03,
+      "available": 1.27,
+      "fiber": 2.76,
+      "sodium": 2.4,
+      "availableExact": "1.272",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4052_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Măng tây xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4052",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 67.98,
+      "protein": 2.63,
+      "fat": 4.34,
+      "carb": 4.46,
+      "total": null,
+      "available": 1.89,
+      "fiber": null,
+      "sodium": 3.29,
+      "availableExact": "1.8855",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4054_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Mướp luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4054",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 21.6,
+      "protein": 1.08,
+      "fat": 0.17,
+      "carb": 4.03,
+      "total": 4.03,
+      "available": 3.43,
+      "fiber": 0.6,
+      "sodium": 3.6,
+      "availableExact": "3.432",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4054_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Mướp xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4054",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 61.38,
+      "protein": 1.2,
+      "fat": 4.34,
+      "carb": 4.46,
+      "total": null,
+      "available": 3.87,
+      "fiber": null,
+      "sodium": 4.39,
+      "availableExact": "3.8655",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4072_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Rau dền cơm luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4072",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 32.4,
+      "protein": 4.08,
+      "fat": 0.37,
+      "carb": 3.23,
+      "total": 3.23,
+      "available": 1.31,
+      "fiber": 1.92,
+      "sodium": 24.0,
+      "availableExact": "1.308",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4072_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Rau dền cơm xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4072",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 71.28,
+      "protein": 3.95,
+      "fat": 4.53,
+      "carb": 3.72,
+      "total": null,
+      "available": 1.92,
+      "fiber": null,
+      "sodium": 23.09,
+      "availableExact": "1.9185",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4076_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Rau khoai lang luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4076",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 33.6,
+      "protein": 3.12,
+      "fat": 0.25,
+      "carb": 4.79,
+      "total": 4.79,
+      "available": 3.11,
+      "fiber": 1.68,
+      "sodium": 22.81,
+      "availableExact": "3.108",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4076_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Rau khoai lang xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4076",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 72.38,
+      "protein": 3.07,
+      "fat": 4.42,
+      "carb": 5.15,
+      "total": null,
+      "available": 3.57,
+      "fiber": null,
+      "sodium": 22.0,
+      "availableExact": "3.5685",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4083_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Rau muống luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4083",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "energy": 33.6,
+      "protein": 3.84,
+      "fat": 0.29,
+      "carb": 3.91,
+      "total": 3.91,
+      "available": 2.71,
+      "fiber": 1.2,
+      "sodium": 44.88,
+      "availableExact": "2.712",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4083_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Rau muống xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4083",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 72.38,
+      "protein": 3.73,
+      "fat": 4.45,
+      "carb": 4.35,
+      "total": null,
+      "available": 3.21,
+      "fiber": null,
+      "sodium": 42.23,
+      "availableExact": "3.2055",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4096_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Su hào luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4096",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 52.8,
+      "protein": 3.36,
+      "fat": 0.08,
+      "carb": 9.52,
+      "total": 9.52,
+      "available": 7.48,
+      "fiber": 2.04,
+      "sodium": 63.36,
+      "availableExact": "7.476",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4096_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Su hào xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4096",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 89.98,
+      "protein": 3.29,
+      "fat": 4.26,
+      "carb": 9.49,
+      "total": null,
+      "available": 7.57,
+      "fiber": null,
+      "sodium": 59.17,
+      "availableExact": "7.5725",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4098_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Su su luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4098",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 27.6,
+      "protein": 0.96,
+      "fat": 0.12,
+      "carb": 5.52,
+      "total": 5.52,
+      "available": 4.32,
+      "fiber": 1.2,
+      "sodium": 2.4,
+      "availableExact": "4.32",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4098_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Su su xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4098",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 66.88,
+      "protein": 1.09,
+      "fat": 4.3,
+      "carb": 5.82,
+      "total": null,
+      "available": 4.68,
+      "fiber": null,
+      "sodium": 3.29,
+      "availableExact": "4.6795",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4099_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Súp lơ trắng luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4099",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 40.8,
+      "protein": 3.0,
+      "fat": 0.18,
+      "carb": 6.78,
+      "total": 6.78,
+      "available": 5.7,
+      "fiber": 1.08,
+      "sodium": 24.0,
+      "availableExact": "5.70",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4099_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Súp lơ trắng xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4099",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 78.98,
+      "protein": 2.96,
+      "fat": 4.35,
+      "carb": 6.98,
+      "total": null,
+      "available": 5.94,
+      "fiber": null,
+      "sodium": 23.09,
+      "availableExact": "5.9445",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4100_BOILED",
+      "source": "NHOM_RECIPE",
+      "name": "Súp lơ xanh luộc",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4100",
+          "grams": 120
+        }
+      ],
+      "prep": "Luộc vừa chín, để ráo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "energy": 46.8,
+      "protein": 3.54,
+      "fat": 0.36,
+      "carb": 7.3,
+      "total": 7.3,
+      "available": 3.46,
+      "fiber": 3.84,
+      "sodium": 27.6,
+      "availableExact": "3.456",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4100_STIR",
+      "source": "NHOM_RECIPE",
+      "name": "Súp lơ xanh xào bơ tỏi",
+      "role": "VEGGIE_DISH",
+      "method": "STIR_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4100",
+          "grams": 110
+        },
+        {
+          "code": "6001",
+          "grams": 5
+        },
+        {
+          "code": "4103",
+          "grams": 3
+        }
+      ],
+      "prep": "Làm nóng bơ, thêm tỏi và rau. Dùng hết phần bơ trong chảo.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_DAIRY"
+      ],
+      "energy": 84.48,
+      "protein": 3.45,
+      "fat": 4.52,
+      "carb": 7.45,
+      "total": null,
+      "available": 3.89,
+      "fiber": null,
+      "sodium": 26.39,
+      "availableExact": "3.8875",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4001_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh bầu nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4001",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 45.77,
+      "protein": 6.74,
+      "fat": 0.34,
+      "carb": 3.96,
+      "total": null,
+      "available": 3.04,
+      "fiber": null,
+      "sodium": 170.38,
+      "availableExact": "3.0426",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4054_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh mướp nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4054",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 45.77,
+      "protein": 7.01,
+      "fat": 0.45,
+      "carb": 3.5,
+      "total": null,
+      "available": 3.02,
+      "fiber": null,
+      "sodium": 171.28,
+      "availableExact": "3.0246",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4015_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh cải thìa nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4015",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 51.17,
+      "protein": 7.46,
+      "fat": 0.45,
+      "carb": 4.31,
+      "total": null,
+      "available": 2.66,
+      "fiber": null,
+      "sodium": 191.08,
+      "availableExact": "2.6646",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4030_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh đậu đũa nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4030",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 89.87,
+      "protein": 11.6,
+      "fat": 0.6,
+      "carb": 9.46,
+      "total": null,
+      "available": 7.64,
+      "fiber": null,
+      "sodium": 173.08,
+      "availableExact": "7.6416",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4010_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh bắp cải nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4010",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 61.97,
+      "protein": 7.82,
+      "fat": 0.4,
+      "carb": 6.69,
+      "total": null,
+      "available": 5.23,
+      "fiber": null,
+      "sodium": 194.05,
+      "availableExact": "5.2296",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4099_SOUP",
+      "source": "NHOM_RECIPE",
+      "name": "Canh súp lơ nấu tôm",
+      "role": "SOUP",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4099",
+          "grams": 90
+        },
+        {
+          "code": "8051",
+          "grams": 35
+        },
+        {
+          "code": "4037",
+          "grams": 3
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Thêm 180 ml nước uống, nấu chín rau và tôm. Dùng cả nước canh.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_SEAFOOD"
+      ],
+      "energy": 60.17,
+      "protein": 8.45,
+      "fat": 0.46,
+      "carb": 5.56,
+      "total": null,
+      "available": 4.73,
+      "fiber": null,
+      "sodium": 186.58,
+      "availableExact": "4.7256",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4030_PEANUT",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu đũa trộn lạc rang",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4030",
+          "grams": 90
+        },
+        {
+          "code": "3017",
+          "grams": 9
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Rang chín lạc, giã dập. Luộc rau, để ráo rồi trộn với lạc và muối.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "energy": 112.77,
+      "protein": 7.88,
+      "fat": 4.28,
+      "carb": 10.61,
+      "total": null,
+      "available": 8.59,
+      "fiber": null,
+      "sodium": 121.13,
+      "availableExact": "8.586",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4010_PEANUT",
+      "source": "NHOM_RECIPE",
+      "name": "Bắp cải trộn lạc rang",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4010",
+          "grams": 90
+        },
+        {
+          "code": "3017",
+          "grams": 9
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Rang chín lạc, giã dập. Luộc rau, để ráo rồi trộn với lạc và muối.",
+      "group": "LEAFY_VEG",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "energy": 84.87,
+      "protein": 4.1,
+      "fat": 4.09,
+      "carb": 7.84,
+      "total": null,
+      "available": 6.17,
+      "fiber": null,
+      "sodium": 142.1,
+      "availableExact": "6.174",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_4099_PEANUT",
+      "source": "NHOM_RECIPE",
+      "name": "Súp lơ trắng trộn lạc rang",
+      "role": "VEGGIE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "4099",
+          "grams": 90
+        },
+        {
+          "code": "3017",
+          "grams": 9
+        },
+        {
+          "code": "13005",
+          "grams": 0.3
+        }
+      ],
+      "prep": "Rang chín lạc, giã dập. Luộc rau, để ráo rồi trộn với lạc và muối.",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "energy": 83.07,
+      "protein": 4.73,
+      "fat": 4.14,
+      "carb": 6.71,
+      "total": null,
+      "available": 5.67,
+      "fiber": null,
+      "sodium": 134.63,
+      "availableExact": "5.670",
+      "giReference": null,
+      "gl": null
+    },
+    {
+      "code": "NHOM_2014_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Khoai tây luộc",
+      "role": "MAIN_STARCH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "2014",
+          "grams": 160
+        }
+      ],
+      "prep": "Khoai tây luộc. Cân phần ăn được trước chế biến.",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "energy": 153.6,
+      "protein": 3.2,
+      "fat": 0.11,
+      "carb": 35.09,
+      "total": 35.09,
+      "available": 33.49,
+      "fiber": 1.6,
+      "sodium": 11.2,
+      "availableExact": "33.488",
+      "giReference": {
+        "gi": 66,
+        "food": "Potato, NS, boiled",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 1842",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Yang, Y.X., et al., Glycemic index of cereals and tubers produced in China. World Journal of Gastroenterology, 2006. 12(21): p. 3430-3.",
+        "sampleCountry": "China",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
+      },
+      "gl": 22.1
+    },
+    {
+      "code": "NHOM_2008_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Khoai lang gọt vỏ cắt khối luộc 30 phút",
+      "role": "MAIN_STARCH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "2008",
+          "grams": 120
+        }
+      ],
+      "prep": "Khoai lang gọt vỏ cắt khối luộc 30 phút. Cân phần ăn được trước chế biến.",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "energy": 148.8,
+      "protein": 0.96,
+      "fat": 0.24,
+      "carb": 35.76,
+      "total": 35.76,
+      "available": 34.2,
+      "fiber": 1.56,
+      "sodium": 37.2,
+      "availableExact": "34.2",
+      "giReference": {
+        "gi": 46,
+        "food": "Sweet potato, NS, peeled, cubed, boiled 30 min",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 1895",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Bahado-Singh, P.S., et al., Relationship between Processing Method and the Glycemic Indices of Ten Sweet Potato (Ipomoea batatas) Cultivars Commonly Consumed in Jamaica. Journal of Nutrition and Metabolism, 2011. 2011: p. 584832-6.",
+        "sampleCountry": "Jamaica",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
+      },
+      "gl": 15.73
+    },
+    {
+      "code": "NHOM_2010_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Khoai môn gọt vỏ luộc",
+      "role": "MAIN_STARCH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "2010",
+          "grams": 140
+        }
+      ],
+      "prep": "Khoai môn gọt vỏ luộc. Cân phần ăn được trước chế biến.",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "energy": 158.2,
+      "protein": 2.1,
+      "fat": 0.28,
+      "carb": 36.96,
+      "total": 36.96,
+      "available": 35.28,
+      "fiber": 1.68,
+      "sodium": null,
+      "availableExact": "35.28",
+      "giReference": {
+        "gi": 56,
+        "food": "Taro, peeled, boiled",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 3676",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Perry, T., et al., Glycaemic index of New Zealand foods. New Zealand Medical Journal, 2000. 113(1108): p. 140-2.",
+        "sampleCountry": "New Zealand",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
+      },
+      "gl": 19.76
+    },
+    {
+      "code": "NHOM_5040_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Ổi tươi cắt miếng",
+      "role": "SNACK",
+      "method": "RAW",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "5040",
+          "grams": 130
+        }
+      ],
+      "prep": "Ổi tươi cắt miếng. Cân phần ăn được trước chế biến.",
+      "group": "FRUIT",
+      "tags": [],
+      "energy": 79.3,
+      "protein": 0.78,
+      "fat": 0.99,
+      "carb": 16.82,
+      "total": 16.82,
+      "available": 9.02,
+      "fiber": 7.8,
+      "sodium": 5.2,
+      "availableExact": "9.022",
+      "giReference": {
+        "gi": 29,
+        "food": "Guava, raw, cut into bite size pieces",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 1131",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Tey, S.L., D.E.M. Lee, and C.J. Henry, Fruit form Influences Postprandial Glycemic Response in Elderly and Young Adults. The Journal of Nutrition, Health & Aging, 2017. 21(8): p. 887-891.",
+        "sampleCountry": "Singapore",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
+      },
+      "gl": 2.62
+    },
+    {
+      "code": "NHOM_5006_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Chuối tây chín bóc vỏ",
+      "role": "SNACK",
+      "method": "RAW",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "5006",
+          "grams": 100
+        }
+      ],
+      "prep": "Chuối tây chín bóc vỏ. Cân phần ăn được trước chế biến.",
+      "group": "FRUIT",
+      "tags": [],
+      "energy": 56.0,
+      "protein": 0.9,
+      "fat": 0.3,
+      "carb": 12.4,
+      "total": null,
+      "available": 12.4,
+      "fiber": null,
+      "sodium": 17.0,
+      "availableExact": "12.4",
+      "giReference": {
+        "gi": 49,
+        "food": "Banana, seeni kesel-Pisang Awak ABB variety, ripe, raw",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 2914",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Hettiaratchi, U.P.K., S. Ekanayake, and J. Welihinda, Chemical compositions and glycemic responses to banana varieties. International Journal of Food Sciences and Nutrition, 2011. 62(4): p. 307-9.",
+        "sampleCountry": "Sri Lanka",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác.",
+        "studyDoi": "https://doi.org/10.3109/09637486.2010.537254",
+        "scaleNote": "Nghiên cứu gốc báo cáo GI 69 với bánh mì trắng làm chuẩn. Bảng Sydney ghi 49 trên thang glucose = 100."
+      },
+      "gl": 6.08
+    },
+    {
+      "code": "NHOM_5015_GI",
+      "source": "NHOM_RECIPE",
+      "name": "Dứa tươi gọt vỏ",
+      "role": "SNACK",
+      "method": "RAW",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "5015",
+          "grams": 130
+        }
+      ],
+      "prep": "Dứa tươi gọt vỏ. Cân phần ăn được trước chế biến.",
+      "group": "FRUIT",
+      "tags": [],
+      "energy": 52.0,
+      "protein": 0.65,
+      "fat": 0.09,
+      "carb": 12.0,
+      "total": 12.0,
+      "available": 11.48,
+      "fiber": 0.52,
+      "sodium": 1.3,
+      "availableExact": "11.479",
+      "giReference": {
+        "gi": 82,
+        "food": "Pineapple, raw",
+        "source": "https://doi.org/10.1093/ajcn/nqab233",
+        "locator": "GI description 1164",
+        "tableCopy": "https://github.com/dellacortelab/nhanes_gigl/blob/main/data/gi_db_sydney.xlsx",
+        "tableUrl": "https://glycemicindex.com/gi-search/",
+        "studyCitation": "Robert, S.D., et al., Glycemic index of common Malaysian fruits. Asia Pacific Journal of Clinical Nutrition, 2008. 17(1): p. 35-9.",
+        "sampleCountry": "Malaysia",
+        "scale": "GLUCOSE_100",
+        "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
+      },
+      "gl": 9.41
+    }
+  ]
+}

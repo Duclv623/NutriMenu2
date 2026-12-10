@@ -4,7 +4,7 @@ spring:
   application:
     name: food-catalog-service
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/diabetes_food_catalog_db}
+    url: ${FOOD_CATALOG_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_food_catalog}}
     username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
     password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:123}}
     driver-class-name: org.postgresql.Driver

@@ -1,4 +1,5 @@
 import { foodService } from "../services/foodService";
+import { isListedFood } from "../utils/catalogSelection";
 import { useState } from "react";
 import type { Food } from "../../../types";
 import { API_MODE } from "../../../lib/config";
@@ -133,7 +134,9 @@ export function AlternativesResult({
   value: unknown;
   onSelect: (id: string) => void;
 }) {
-  const rows = Array.isArray(value) ? value.filter(asObject) : [];
+  const { userData } = useApp();
+  const listed = new Set(userData.foods.filter(isListedFood).map(food => food.id));
+  const rows = Array.isArray(value) ? value.filter(asObject).filter(row => listed.has(String(row.id))) : [];
   if (!rows.length) return <Empty title="Chưa có món tương đương" />;
   return (
     <div className="workflow-result-list">

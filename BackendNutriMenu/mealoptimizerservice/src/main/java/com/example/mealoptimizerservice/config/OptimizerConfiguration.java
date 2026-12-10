@@ -16,6 +16,30 @@ import java.util.List;
 @Configuration
 @RequiredArgsConstructor
 public class OptimizerConfiguration {
+    @Bean
+    CommandLineRunner allowMissingReferenceNutrients(org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        return args -> {
+            var oldChecks=jdbc.queryForList("""
+                    SELECT pg_get_constraintdef(oid) FROM pg_constraint
+                    WHERE conrelid='meal_plan_contraindications'::regclass AND contype='c'
+                      AND conname='meal_plan_contraindications_medical_tag_check'
+                    """,String.class);
+            if (oldChecks.stream().anyMatch(check -> !check.contains("ALLERGEN_FISH"))) {
+                var allowed=java.util.Arrays.stream(com.example.mealoptimizerservice.entity.enums.MedicalTag.values())
+                        .map(tag -> "'"+tag.name()+"'").collect(java.util.stream.Collectors.joining(","));
+                jdbc.execute("ALTER TABLE meal_plan_contraindications DROP CONSTRAINT meal_plan_contraindications_medical_tag_check,"
+                        +" ADD CONSTRAINT meal_plan_contraindications_medical_tag_check CHECK (medical_tag IN ("+allowed+"))");
+            }
+            var columns=java.util.Map.of("meal_plan_items", java.util.Set.of("snapshot_fiber_g","snapshot_gl","snapshot_sodium_mg","snapshot_cholesterol_mg"),
+                    "meal_plans", java.util.Set.of("actual_fiber_g","actual_total_gl","actual_sodium_mg","actual_cholesterol_mg"));
+            for (var entry : columns.entrySet()) {
+                var required=jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=? AND is_nullable='NO'",String.class,entry.getKey());
+                for (String col : entry.getValue()) if (required.contains(col))
+                    jdbc.execute("ALTER TABLE "+entry.getKey()+" ALTER COLUMN "+col+" DROP NOT NULL");
+            }
+        };
+    }
+
 
     private final SolverWeightProfileRepository profileRepo;
     private final MealSlotTemplateRepository templateRepo;

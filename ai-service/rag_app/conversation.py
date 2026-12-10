@@ -2,7 +2,7 @@
 import re
 
 from rag_app.retrieval import fold
-from rag_app.safety import SPECIAL_CONDITIONS, is_elliptical_intake_followup
+from rag_app.safety import ASSERTED_NON_T2D_CONDITIONS, SPECIAL_CONDITIONS, has_special_condition, is_elliptical_intake_followup
 
 
 def switches_to_self(message):
@@ -13,11 +13,15 @@ def switches_to_self(message):
 
 def describes_relative_condition(message):
     # Require the relative to be the subject of the declared condition.
-    conditions = "|".join(SPECIAL_CONDITIONS)
-    relative = r"(?:em gai|chi gai|anh trai|em trai|bo|ba|me|vo|chong|con|chau|ong|ba ngoai|chi|em) (?:cua )?(?:toi|minh|em)"
+    conditions = "|".join((*SPECIAL_CONDITIONS, *ASSERTED_NON_T2D_CONDITIONS))
+    relative = r"(?:em gai|chi gai|anh trai|em trai|bo|ba|me|vo|chong|con|chau|ong|ba ngoai|chi|em|ban|nguoi nha) (?:cua )?(?:toi|minh|em)"
     text = fold(message)
-    match = re.search(rf"\b{relative} (?:hien |dang |duoc |chan doan |bi |mac |co benh )*(?:{conditions}|(?:[1-9]|1[0-7]) tuoi)\b", text)
-    return bool(match and not re.search(rf"\b(?:{conditions})\b", text[:match.start()] + " " + text[match.end():]))
+    match = re.search(
+        rf"\b{relative} (?:hien |dang |moi |vua |duoc |chan doan |bi |mac |co benh )*"
+        rf"(?:{conditions}|(?:[1-9]|1[0-7]) tuoi|bi benh (?!tieu duong\b|dai thao duong\b|dtd\b)[a-z]+)\b",
+        text,
+    )
+    return bool(match and not has_special_condition(text[:match.start()] + " " + text[match.end():]))
 
 
 def is_rephrase_request(message):
@@ -45,6 +49,13 @@ def is_contextual_followup(message, history=None):
             and re.search(r'\b\d{1,2}\s*(?:h\b|gio\b|:\d{2}\b)', fold(message))):
         return True
     q = fold(message)
+    if history and re.fullmatch(r'(?:vay )?(?:nau|lam|che bien) (?:kieu gi|sao|(?:nhu )?the nao|ra sao)[.!? ]*', q):
+        from rag_app.routing import culinary_request
+        last = history[-1]
+        previous = last.get("response", {})
+        return bool(previous.get("cooking_suggestion") or culinary_request(
+            last.get("topic") or previous.get("context_topic") or last["question"]
+        ))
     return is_elliptical_intake_followup(message) or is_portion_description(message) or bool(re.search(
         r'^(?:(?:a|u|the thi)[, ]+)?(?:(?:the|vay|no|nhung)\b|'
         r'con\b.*\b(?:thi sao|bao nhieu|duoc khong|the nao)\b)'
