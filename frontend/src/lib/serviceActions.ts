@@ -3,6 +3,13 @@ import { json, request } from "./api";
 export type Service = "catalog" | "optimizer";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export const MEAL_PLANS = "users/me/meal-plans";
+export function generationMacroTargets(kcal: number) {
+  return {
+    targetNetCarbG: Math.min(350, (kcal * 0.55) / 4),
+    targetProteinG: Math.max(35, (kcal * 0.175) / 4),
+    targetFatG: Math.min(120, (kcal * 0.275) / 9),
+  };
+}
 export type Field = {
   name: string;
   label: string;
@@ -228,7 +235,8 @@ const targetFields = [
   dishIds("excludedDishIds", "Món cần loại bổ sung"),
   bool("enableRandomPerturbation", "Đa dạng hóa điểm ưu tiên", true),
 ];
-const daily = [date("planDate", "Ngày thực đơn"), ...targetFields];
+const daily = [date("planDate", "Ngày thực đơn"), ...targetFields,
+  { ...dish("includeDishId", "Món muốn có trong ngày"), required: false }];
 const servingNumber = (
   name: string,
   label: string,

@@ -1,19 +1,89 @@
-import { json, request } from "../../../lib/api";
+import { ApiError, json, request } from "../../../lib/api";
 import type { Conversation, MealResult } from "../../../types";
-import { uid } from "../../../utils";
+import { localDate, uid } from "../../../utils";
+type PlanReference = { planId: string; version: number };
+export type MealReceipt = PlanReference & {
+  itemId?: string;
+  additionalPlans?: PlanReference[];
+  failedDates?: string[];
+};
 export type ChatResponse = {
   session_id: string;
   message_id: string;
   answer: string;
   citations: import("../../../types").Citation[];
   warnings: string[];
+  clarification_question?: string;
   history_saved?: boolean;
   meal_edit_cancelled?: boolean;
   meal_result?: MealResult | null;
 };
 const ragBase = import.meta.env.VITE_RAG_BASE_URL || "/api/chatbot";
+
+type ChatEvent =
+  | { type: "start" | "heartbeat" }
+  | { type: "delta"; text: string }
+  | { type: "result"; response: ChatResponse }
+  | { type: "error"; status: number; detail: string };
+
+export async function readChatStream(
+  response: Response,
+  onDelta: (text: string) => void,
+): Promise<ChatResponse> {
+  const invalid = () =>
+    new ApiError("Luồng phản hồi chưa hoàn thành. Vui lòng thử lại.", 502);
+  if (
+    !response.body ||
+    !response.headers.get("content-type")?.includes("application/x-ndjson")
+  )
+    throw invalid();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  let result: ChatResponse | undefined;
+  let ended = false;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) {
+        ended = true;
+        if (result) return result;
+        throw invalid();
+      }
+      pending += decoder.decode(value, { stream: true });
+      const lines = pending.split("\n");
+      pending = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        let event: ChatEvent;
+        try {
+          event = JSON.parse(line);
+        } catch {
+          throw invalid();
+        }
+        if (
+          event?.type === "delta" &&
+          typeof event.text === "string" &&
+          !result
+        )
+          onDelta(event.text);
+        if (event?.type === "result" && event.response?.message_id)
+          result = event.response;
+        if (event?.type === "error") {
+          if (event.status === 401)
+            window.dispatchEvent(new Event("nutriguide:unauthorized"));
+          throw new ApiError(event.detail, event.status, event);
+        }
+      }
+    }
+  } finally {
+    if (!ended) void reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+}
+
 export const rag = {
-  chat: (
+  chat: async (
     message: string,
     sessionId?: string,
     saveHistory = false,
@@ -21,34 +91,61 @@ export const rag = {
     planVersion?: number,
     action?: { itemId: string; action: string },
     signal?: AbortSignal,
-  ) =>
-    request<ChatResponse>(
-      "/chat",
-      {
-        method: "POST",
-        signal,
-        body: json({
-          message,
-          session_id: sessionId || null,
-          save_history: saveHistory,
-          ...(planId
-            ? {
-                meal_context: {
-                  plan_id: planId,
-                  plan_version: planVersion,
-                  ...(action ? { item_id: action.itemId } : {}),
-                },
-              }
-            : {}),
-          ...(action ? { meal_action: action.action } : {}),
-        }),
-      },
-      ragBase,
-    ),
+    onDelta?: (text: string) => void,
+  ) => {
+    const options = {
+      method: "POST",
+      signal,
+      body: json({
+        message,
+        session_id: sessionId || null,
+        save_history: saveHistory,
+        local_date: localDate(),
+        inline_meal_generation: true,
+        ...(planId
+          ? {
+              meal_context: {
+                plan_id: planId,
+                plan_version: planVersion,
+                ...(action ? { item_id: action.itemId } : {}),
+              },
+            }
+          : { meal_context: {} }),
+        ...(action ? { meal_action: action.action } : {}),
+      }),
+    };
+    if (onDelta) {
+      try {
+        return await request<ChatResponse>(
+          "/chat/stream",
+          {
+            ...options,
+            headers: { Accept: "application/x-ndjson" },
+          },
+          ragBase,
+          (response) => readChatStream(response, onDelta),
+        );
+      } catch (error) {
+        if (
+          !(error instanceof ApiError) ||
+          ![404, 405].includes(error.status) ||
+          (error.details as ChatEvent | undefined)?.type === "error"
+        )
+          throw error;
+      }
+    }
+    return request<ChatResponse>("/chat", options, ragBase);
+  },
   feedback: (id: string, rating: "helpful" | "not_helpful") =>
     request<void>(
       "/feedback",
       { method: "POST", body: json({ message_id: id, rating }) },
+      ragBase,
+    ),
+  confirmMeal: (sessionId: string, messageId: string, receipt: MealReceipt) =>
+    request<void>(
+      `/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/meal-confirmation`,
+      { method: "PUT", body: json(receipt) },
       ragBase,
     ),
   deleteSession: (id: string) =>
@@ -69,11 +166,14 @@ export const rag = {
       ragBase,
     ),
   sessions: () =>
-    request<{ id: string; created_at: string; message_count: number }[]>(
-      "/sessions",
-      {},
-      ragBase,
-    ),
+    request<
+      {
+        id: string;
+        created_at: string;
+        message_count: number;
+        title?: string;
+      }[]
+    >("/sessions", {}, ragBase),
   history: (id: string) =>
     request<
       {
@@ -120,6 +220,7 @@ export async function loadConversation(id: string): Promise<Conversation> {
         text: turn.response.answer,
         citations: turn.response.citations,
         warnings: turn.response.warnings,
+        clarificationQuestion: turn.response.clarification_question,
         historySaved: true,
         mealResult: turn.response.meal_result || undefined,
       },

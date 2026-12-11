@@ -1,4 +1,5 @@
 import time
+from datetime import date
 from uuid import uuid4
 
 import httpx
@@ -262,6 +263,49 @@ def http_gateway(handler):
     return HttpMealGateway(settings, transport=httpx.MockTransport(handler))
 
 
+@pytest.mark.parametrize("question", ["Thực đơn hôm nay có gì?", "Bữa hôm nay", "Bữa tối hôm nay có gì và bao nhiêu calo?"])
+def test_ask_for_today_after_selecting_another_day(meals, tmp_path, question):
+    today, future = http_snapshot(meals), http_snapshot(meals)
+    today["plan"].update(id="11", date="2026-12-11")
+    future["plan"].update(id="13", date="2026-12-13")
+    for item in today["plan"]["items"]:
+        item["name"] = f"Món ngày 11 {item['mealType']}"
+    calls = []
+
+    def backend(request):
+        assert request.method == "GET"
+        assert request.headers["authorization"] == "Bearer test"
+        params = dict(request.url.params)
+        calls.append(params)
+        if params.get("planDate") == "2026-12-12":
+            return httpx.Response(404)
+        value = today if params.get("planDate") == "2026-12-11" or params.get("planId") == "11" else future
+        return httpx.Response(200, json=value)
+
+    gateway = http_gateway(backend)
+    try:
+        service = ChatService(Settings(_env_file=None, storage_dir=tmp_path, openai_api_key="", gemini_api_key=""),
+                              Store(tmp_path), meal_gateway=gateway)
+        selected = MealContext(plan_id="13", plan_version=1, item_id="old-item")
+        reply = service.chat(ChatRequest(message=question, meal_context=selected, local_date="2026-12-11"), "a", "Bearer test")
+        assert "Món ngày 11 DINNER" in reply.answer
+        assert reply.meal_result["context"]["plan_id"] == "11"
+        assert {"planId": "13", "planDate": "2026-12-11"} in calls
+        if "bao nhiêu" in question:
+            assert "629 kcal" in reply.answer and "BREAKFAST" not in reply.answer
+        else:
+            assert "Món ngày 11 BREAKFAST" in reply.answer
+        follow = service.chat(ChatRequest(message="Bữa tối có gì?", session_id=reply.session_id), "a", "Bearer test")
+        assert "Món ngày 11 DINNER" in follow.answer
+        assert follow.meal_result["context"]["plan_id"] == "11"
+        missing = handle_meal_chat(gateway, "a", "Thực đơn ngày mai có gì?", selected, authorization="Bearer test",
+                                   local_day=date(2026, 12, 11))
+        assert "chưa có thực đơn đã lưu cho ngày 12/12/2026" in missing.answer
+        assert not missing.payload
+    finally:
+        gateway.close()
+
+
 def test_http_forwards_bearer_only_to_fixed_backend_and_no_fallback(meals):
     calls = []
     value = http_snapshot(meals)
@@ -400,6 +444,25 @@ def test_mixed_plan_scopes_and_unrelated_catalog_lookup(meals, tmp_path):
     assert "1767 kcal" in result.answer and "31 g" in result.answer
     assert "83 g" not in result.answer
     assert handle_meal_chat(meals, "a", "100 g chuối có bao nhiêu kali?", context) is None
+
+
+@pytest.mark.parametrize("message", [
+    "Bữa tối có gì và bao nhiêu calo?",
+    "Bữa tối gồm những món nào và tổng kcal?",
+])
+def test_meal_contents_and_calories_come_from_the_same_saved_items(tmp_path, message):
+    gateway = MockMealGateway("named")
+    plan = gateway.snapshot("a").plan
+    dinner = [item for item in plan.items if item.meal_type == "DINNER"]
+    settings = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="")
+    service = ChatService(settings, Store(tmp_path), meal_gateway=gateway)
+    result = service.chat(ChatRequest(message=message), "a")
+
+    assert result.meal_result["view"] == "nutrition"
+    assert result.meal_result["showDishes"] is True
+    assert result.meal_result["selectedItemIds"] == [item.id for item in dinner]
+    assert all(item.name in result.answer for item in dinner)
+    assert "390 kcal" in result.answer
 
 
 def test_named_demo_can_compare_amounts_from_the_same_catalog_record():

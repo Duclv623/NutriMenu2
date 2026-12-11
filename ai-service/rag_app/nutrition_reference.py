@@ -33,6 +33,7 @@ SUGAR_LABEL_SECTION = ("nin-labels", "Đọc nhãn: 100 g, 100 ml, khẩu phần
 PORTION_RECORDS = {"banana": "usda:173944", "sweetcorn": "usda:169999"}
 PORTION_SIZES = {"nho": ("small", "nhỏ"), "vua": ("medium", "vừa"), "lon": ("large", "lớn")}
 SEASONING_SECTION = ("ada-cooking", "Nêm món ăn: thảo mộc, gia vị, nước xốt, đường và natri")
+WHOLE_FRUIT_SECTION = ("ada-plate", "Chia đĩa và lựa chọn nhóm thực phẩm")
 # Match the reviewed excerpt, including the portion basis and provenance.
 PORTION_ENERGY_SHA256 = "b4e707e66bafd9d020d59f1638c9460cbf13b11bcf5e68b0ab149f9b961dd6ef"
 
@@ -79,6 +80,93 @@ LABEL_FIELDS = {
     "natri": "natri", "sodium": "natri", "carb": "carb", "carbohydrate": "carb", "chat bot duong": "carb",
     "chat beo": "chất béo", "lipid": "chất béo", "chat xo": "chất xơ",
 }
+PORTION_FIELDS = {
+    **LABEL_FIELDS,
+    "carbs": "carb", "carbohydrates": "carb", "total carbohydrate": "carb",
+    "sugar": "đường", "total sugars": "đường", "sugars": "đường",
+    "fat": "chất béo", "total fat": "chất béo", "fiber": "chất xơ", "fibre": "chất xơ",
+    "added sugar": "đường thêm", "added sugars": "đường thêm", "duong them": "đường thêm",
+    "duong bo sung": "đường thêm", "nang luong": "năng lượng", "energy": "năng lượng",
+    "calories": "năng lượng",
+}
+ENGLISH_FIELDS = {
+    "carb": "carbohydrate", "đường": "sugar", "đường thêm": "added sugar",
+    "protein": "protein", "natri": "sodium", "chất béo": "fat", "chất xơ": "fiber",
+    "năng lượng": "energy",
+}
+PORTION_FIELD = "|".join(sorted(PORTION_FIELDS, key=len, reverse=True))
+LABEL_AMOUNT = r"\d+(?:[.,]\d+)?"
+PORTION_UNIT = r"ml|millilit(?:er|re)s?|g|gam|grams?"
+NUTRIENT_UNIT = r"mg|milligrams?|g|gam|grams?|kcal|calories?"
+PORTION_RATE = re.compile(
+    rf"\b(?P<rate>{LABEL_AMOUNT})\s*(?P<measure>{NUTRIENT_UNIT})"
+    rf"(?:\s+(?:of\s+)?(?P<field>{PORTION_FIELD}))?\s*"
+    rf"(?:per|in|tren|moi|/)\s*(?P<basis>{LABEL_AMOUNT})\s*(?P<unit>{PORTION_UNIT})\b"
+)
+EXPLICIT_LABEL = re.compile(r"\b(?:label\s+(?:says?|lists?|shows?|reads?|states?|gives?|has)|"
+                           r"(?:nhan|bao bi)(?:\s+[a-z]+){0,4}\s+(?:ghi|cho biet)|"
+                           r"(?:nhan|bao bi)\s+co)\b")
+
+
+def stated_label_portion(message, language):
+    """Scale a stated label value by the requested mass or volume."""
+    text = fold(message)
+    label = EXPLICIT_LABEL.search(text)
+    if not label:
+        return None
+    question = re.search(r"\b(?:how (?:much|many)|what (?:is|are)|bao nhieu|may gam)\b", text[label.end():])
+    if not question:
+        return None
+    start = label.end() + question.start()
+    ask = text[start:]
+    rates = list(PORTION_RATE.finditer(text, label.end(), start))
+    if not rates:
+        return None
+    portion_text = text[rates[-1].end():]
+    quantities = list(re.finditer(rf"\b({LABEL_AMOUNT})\s*-?\s*({PORTION_UNIT})\b", portion_text))
+    targets = {PORTION_FIELDS[m] for m in re.findall(rf"\b({PORTION_FIELD})\b", ask)}
+    if len(quantities) != 1 or len(targets) > 1:
+        return None
+    row_data = []
+    for row in rates:
+        energy = row["measure"].startswith(("kcal", "calorie"))
+        field = PORTION_FIELDS[row["field"]] if row["field"] else "năng lượng" if energy else None
+        if field and energy == (field == "năng lượng") and (not targets or field in targets):
+            row_data.append((row, field, energy))
+    if len(row_data) != 1:
+        if targets:
+            return (
+                ("I need the label value for the nutrient you asked about.",
+                 "What amount does the label list for that nutrient, and per what serving size?")
+                if language == "en" else
+                ("Mình cần đúng chỉ số ghi trên nhãn để tính.",
+                 "Nhãn ghi bao nhiêu cho chỉ số này, trên bao nhiêu g hoặc ml?")
+            )
+        return None
+    row, field, energy = row_data[0]
+    quantity, requested_unit = quantities[0].groups()
+    volume = row["unit"].startswith(("ml", "millilit"))
+    basis = Decimal(row["basis"].replace(",", "."))
+    if (volume != requested_unit.startswith(("ml", "millilit"))) or basis <= 0:
+        return (
+            ("The label and serving need a matching mass or volume basis.",
+             "What is the serving size in the unit used on the label?")
+            if language == "en" else
+            ("Khẩu phần cần cùng đơn vị khối lượng hoặc thể tích với nhãn.",
+             "Khẩu phần là bao nhiêu theo đúng đơn vị trên nhãn?")
+        )
+    size = Decimal(quantity.replace(",", "."))
+    rate = Decimal(row["rate"].replace(",", "."))
+    result = size * rate / basis
+    unit = "ml" if volume else "g"
+    measure = "kcal" if energy else "mg" if row["measure"].startswith(("mg", "milligram")) else "g"
+    value = f"{result:.8f}".rstrip("0").rstrip(".")
+    if language == "en":
+        nutrient = "" if energy else " of " + ENGLISH_FIELDS[field]
+        return (f"Based on the label, a {size:f} {unit} serving contains {value} {measure}{nutrient}. "
+                f"Calculation: {rate:f} × {size:f} ÷ {basis:f} = {value} {measure}.", None)
+    nutrient = "" if energy else " " + field
+    return f"Theo số trên nhãn, phần {size:f} {unit} có {value.replace('.', ',')} {measure}{nutrient}.", None
 LABEL_FIELD_PATTERN = "|".join(sorted(LABEL_FIELDS, key=len, reverse=True))
 LABEL_ROW = re.compile(
     r"\b(?P<package>hop|hu|goi|chai) (?P<name>[a-z]) (?:nang |co dung tich )?"
@@ -88,8 +176,10 @@ LABEL_ROW = re.compile(
 )
 
 
-def label_calculation(message, history, *, previous_turn=None):
+def label_calculation(message, history, *, previous_turn=None, language="vi"):
     """Calculate only the requested label field on an explicitly matching basis."""
+    if portion := stated_label_portion(message, language):
+        return portion
     text = fold(message)
     if previous_turn and previous_turn.get('response', {}).get('clarification_question'):
         previous = fold(previous_turn['question'])
@@ -169,6 +259,18 @@ def label_calculation(message, history, *, previous_turn=None):
 
 def nutrition_reference_topic(message):
     text = re.sub(r"[^\w]+", " ", fold(message)).strip()
+    if (re.search(r"\b(?:whole fruits?|(?:trai cay|hoa qua) nguyen qua)\b", text)
+            and re.search(r"\b(?:type 2 diabet(?:es|ics?)|t2d|(?:tieu duong|dai thao duong) (?:type|tip|tuyp) 2)\b", text)
+            and re.search(
+                r"\b(?:can|may|should)\b.{0,50}\b(?:eat|have|include)\b"
+                r"|\bis (?:eating )?whole fruits?\b.{0,45}\b(?:ok|okay|allowed)\b"
+                r"|\b(?:co the|nen) an\b|\ban\b.{0,60}\b(?:duoc khong|co duoc khong)\b", text,
+            )
+            and not re.search(
+                r"\b(?:how much|how many|bao nhieu|daily|moi ngay|per day|allerg\w*|di ung|"
+                r"juice|nuoc ep|dried|say kho|spike\w*|tang duong huyet|ha duong huyet|mg|kcal)\b", text,
+            )):
+        return "whole_fruit"
     if (re.search(r"\b(?:kho|rim|ham)\b", text)
             and re.search(r"\b(?:nem|uop)\b", text)
             and re.search(r"\b(?:bot man|it man|giam do man)\b", text)
@@ -221,7 +323,26 @@ def nutrition_reference_topic(message):
     return None
 
 
-def nutrition_reference_reply(topic, source_manifest, store, foods):
+def nutrition_reference_reply(topic, source_manifest, store, foods, *, language="vi"):
+    if topic == "whole_fruit":
+        hits = nutrition_reference_hits(*WHOLE_FRUIT_SECTION, source_manifest, store,
+                                        required_excerpt="Fruits (whole")
+        if not hits:
+            return ("I don't have a verified reference on whole fruit for this question." if language == "en" else
+                    "Mình chưa có đoạn nguồn đã duyệt về trái cây nguyên quả để đối chiếu.", [])
+        if language == "en":
+            return (
+                "Yes, whole fruit can fit into an eating plan for type 2 diabetes. It contains carbohydrates, "
+                "and blood glucose responses can vary from person to person and with portion size. [C1]\n\n"
+                "One snack example is sliced apple.",
+                hits,
+            )
+        return (
+            "Có, trái cây nguyên quả có thể là một phần của chế độ ăn cho người đái tháo đường típ 2. "
+            "Trái cây có carbohydrate, và mức thay đổi đường huyết có thể khác nhau giữa mỗi người và theo khẩu phần. [C1]\n\n"
+            "Một ví dụ cho bữa phụ là táo cắt lát.",
+            hits,
+        )
     if topic == "fiber":
         hits = nutrition_reference_hits(*FIBER_SECTION, source_manifest, store)
         if not hits:
@@ -317,12 +438,13 @@ def nutrition_reference_reply(topic, source_manifest, store, foods):
     return "Mình chưa có đoạn nguồn CDC đã duyệt trong chỉ mục để dẫn chứng cho câu hỏi này.", []
 
 
-def nutrition_reference_hits(source_id, section, source_manifest, store):
+def nutrition_reference_hits(source_id, section, source_manifest, store, *, required_excerpt=None):
     sources = load_manifest(source_manifest)["sources"]
     approved = next((source for source in sources if source["id"] == source_id and source["enabled"]), None)
     if approved:
         chunks, _, _ = store.load_index(include_vectors=False)
         chunk = next((chunk for chunk in chunks if chunk.source_id == source_id and chunk.section == section
+                      and (required_excerpt is None or required_excerpt in chunk.text)
                       and chunk.sha256 == approved["sha256"] and chunk.document_format == approved.get("format", "pdf")), None)
         if chunk:
             return [Hit(chunk=chunk, score=1)]

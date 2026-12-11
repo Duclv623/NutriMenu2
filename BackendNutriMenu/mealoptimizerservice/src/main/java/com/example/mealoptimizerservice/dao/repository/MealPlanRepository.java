@@ -20,6 +20,9 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, Long> {
     @Query("SELECT mp FROM MealPlan mp WHERE mp.id = :id AND mp.userId = :userId")
     Optional<MealPlan> findOwnedForUpdate(@Param("id") Long id, @Param("userId") Long userId);
     Page<MealPlan> findByUserIdOrderByPlanDateDesc(Long userId, Pageable pageable);
+    boolean existsByUserIdAndPlanDate(Long userId, LocalDate planDate);
+    boolean existsByIdAndUserIdAndPlanDate(Long id, Long userId, LocalDate planDate);
+    Optional<MealPlan> findFirstByUserIdAndPlanDateOrderByIdDesc(Long userId, LocalDate planDate);
     Optional<MealPlan> findByUserIdAndPlanDate(Long userId, LocalDate planDate);
     List<MealPlan> findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(Long userId, LocalDate from, LocalDate to);
 

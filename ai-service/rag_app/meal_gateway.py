@@ -362,9 +362,15 @@ class HttpMealGateway(DisabledMealGateway):
         except (httpx.HTTPError, ValueError, ValidationError) as error:
             raise MealServiceError("SERVICE_UNAVAILABLE") from error
 
-    def snapshot(self, owner, authorization=None, plan_id=None):
-        value = self._request("GET", "me/meal-context", authorization, MealSnapshot,
-                              params={"planId": plan_id} if plan_id else {})
+    def snapshot(self, owner, authorization=None, plan_id=None, *, plan_date=None):
+        params = {"planId": plan_id} if plan_id else {}
+        if plan_date is not None:
+            params["planDate"] = plan_date.isoformat()
+        value = self._request("GET", "me/meal-context", authorization, MealSnapshot, params=params)
+        if plan_date is not None and value.plan.date != plan_date:
+            raise MealServiceError("DATA_INCOMPLETE")
+        if plan_date is None and plan_id and value.plan.id != plan_id:
+            raise MealServiceError("NOT_FOUND")
         if value.profile.scope_status == "unknown":
             enriched = self._enrich_profile_from_user_service(owner, authorization, value.profile)
             if enriched is not value.profile:

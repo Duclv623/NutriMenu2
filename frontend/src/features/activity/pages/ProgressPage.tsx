@@ -16,6 +16,7 @@ import { addDays, dateLabel, localDate, number, uid } from "../../../utils";
 
 import type { CheckIn } from "../../../types";
 import { TableCell } from "../../../components/common/TableCell";
+import { InsightPanel, IntakeTrends } from "../../dashboard/components/DashboardTrends";
 
 export function ProgressPage() {
   const { userData: w, update, toast } = useApp();
@@ -121,6 +122,8 @@ export function ProgressPage() {
           </Empty>
         )}
       </section>
+      <IntakeTrends workspace={w} today={localDate()} />
+      <InsightPanel workspace={w} today={localDate()} />
       <section className="stack">
         <h2>Nhật ký ghi nhận</h2>
         {entries.length ? (

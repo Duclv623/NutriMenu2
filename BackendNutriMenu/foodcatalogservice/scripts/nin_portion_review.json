@@ -1,0 +1,1054 @@
+{
+  "NIN_BULK_VPF_000072": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 1.4
+    },
+    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000072.",
+    "sources": [
+      "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    ]
+  },
+  "NIN_BULK_VPF_000169": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 5.4
+    },
+    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000169.",
+    "sources": [
+      "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    ]
+  },
+  "NIN_BULK_VPF_000179": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 4.5
+    },
+    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000179.",
+    "sources": [
+      "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
+    ]
+  },
+  "NIN_BULK_VPF_000044": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0.18
+    },
+    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 56 g cá quả và 5 g nước mắm, mã 8022 và 13017.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_158.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000053": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0.26
+    },
+    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 200 g thịt bò, 5 g dầu thực vật, 2 g muối và 5 g gừng, mã 7004, 6002, 13005 và 13003.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_167.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000059": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0.27
+    },
+    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 100 g thịt thăn và 7,5 g nước mắm, mã tham chiếu 7017 và 13017.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_173.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000093": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0.0
+    },
+    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 90 g chân giò, mã 7032.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_207.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000096": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0.0
+    },
+    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 40 g thịt nạc vai, mã tham chiếu thịt lợn nạc 7017.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_210.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000094": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0
+    },
+    "note": "Glucid ước tính cho thịt luộc nguyên chất theo mã 7013 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000098": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0
+    },
+    "note": "Glucid ước tính cho thịt luộc nguyên chất theo mã 7028 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm. Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000019": {
+    "old": {
+      "energyKcal": null,
+      "proteinG": 168.0,
+      "fatG": 12.2,
+      "carbohydrateG": null
+    },
+    "values": {
+      "energyKcal": 168,
+      "proteinG": 12.31,
+      "fatG": 8.19,
+      "carbohydrateG": 6.22
+    },
+    "note": "Ảnh nguồn ghi 168 kcal, 250 g bí đao, 60 g sườn bỏ xương, 5 g hành lá và 1 g muối. Đạm, béo và glucid ước tính từ khối lượng đó theo mã 4002, 7053, 4038 và 13005 trong bảng Việt Nam 2007. Lipid của bí đao và hành lá dùng USDA SR Legacy 170069 và 170005.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_133.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf",
+      "https://fdc.nal.usda.gov/food-details/170069/nutrients",
+      "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+    ]
+  },
+  "NIN_BULK_VPF_000047": {
+    "old": {
+      "energyKcal": null,
+      "proteinG": 110.0,
+      "fatG": 20.4,
+      "carbohydrateG": 3.1
+    },
+    "values": {
+      "energyKcal": 110,
+      "proteinG": 20.4,
+      "fatG": 3.12,
+      "carbohydrateG": 0
+    },
+    "note": "Ảnh ghi 110 kcal cho 120 g cá trắm cỏ và 2 g muối. Các nhãn đạm, béo và glucid trong bản nhập bị lệch. Ước tính lại từ mã 8029 và 13005 trong bảng Việt Nam 2007, với 17 g đạm, 2,6 g béo và 0 g glucid trên 100 g cá ăn được.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_161.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000248": {
+    "old": {
+      "energyKcal": null,
+      "carbohydrateG": null
+    },
+    "values": {
+      "energyKcal": 272,
+      "carbohydrateG": 28.8
+    },
+    "note": "Glucid ước tính theo cân bằng năng lượng của phần cháo. Từ 272 kcal, 11,8 g đạm và 12,2 g béo, hệ số 4–9–4 cho (272 − 4 × 11,8 − 9 × 12,2) / 4 = 28,75 g, làm tròn 28,8 g. Giá trị trùng với dòng 28,8 g thiếu nhãn trong dữ liệu Viện. Đây là ước tính, có sai số do làm tròn và chất xơ.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_70.webp",
+      "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
+      "https://www.fao.org/4/y5022e/y5022e04.htm"
+    ]
+  },
+  "NIN_BULK_VPF_000397": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.0
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5001 (0.0/7.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000398": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.1
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5002 (0.1/8.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000403": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.0
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5013 (0.0/4.2 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000407": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.08
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5017 (0.1/7.6 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000415": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.08
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5035 (0.1/10.9 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000416": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.16
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5037 (0.2/16.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000420": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.32
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5047 (0.3/8.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000423": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.16
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5051 (0.2/11.0 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "sources": [
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000064": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.25
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/đạm (0.2/0.4 g trên 100 g) của cùng loại rau trong USDA SR Legacy, mã 170475, nhân với đạm khẩu phần NIN. Mẫu tham chiếu là rau luộc để ráo. Lượng nước và cách nấu có thể khác.",
+    "sources": [
+      "https://fdc.nal.usda.gov/food-details/170475/nutrients"
+    ]
+  },
+  "NIN_BULK_VPF_000071": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.59
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/đạm (0.28/1.89 g trên 100 g) của cùng loại rau trong USDA SR Legacy, mã 169141, nhân với đạm khẩu phần NIN. Mẫu tham chiếu là rau luộc để ráo. Lượng nước và cách nấu có thể khác.",
+    "sources": [
+      "https://fdc.nal.usda.gov/food-details/169141/nutrients"
+    ]
+  },
+  "NIN_BULK_VPF_000077": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.37
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/đạm (0.09/2.03 g trên 100 g) của cùng loại rau trong USDA SR Legacy, mã 169137, nhân với đạm khẩu phần NIN. Mẫu tham chiếu là rau luộc để ráo. Lượng nước và cách nấu có thể khác.",
+    "sources": [
+      "https://fdc.nal.usda.gov/food-details/169137/nutrients"
+    ]
+  },
+  "NIN_BULK_VPF_000087": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 0.27
+    },
+    "note": "Chất béo ước tính từ tỷ lệ lipid/đạm (0.3/1.8 g trên 100 g) của cùng loại rau trong USDA SR Legacy, mã 170474, nhân với đạm khẩu phần NIN. Mẫu mồng tơi tham chiếu là rau tươi. Lượng nước và cách nấu có thể khác.",
+    "sources": [
+      "https://fdc.nal.usda.gov/food-details/170474/nutrients"
+    ]
+  },
+  "NIN_BULK_VPF_000056": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 1.97
+    },
+    "note": "Glucid ước tính cho 100 g thịt ba chỉ, 1,8 g đường, 5 g nước mắm và 1 g muối. Bảng Việt Nam 2007 ghi 99,3 g glucid/100 g đường và 3,6 g/100 g nước mắm. Mã 7018, 12014, 13017 và 13005.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_170.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000121": {
+    "old": {
+      "carbohydrateG": null
+    },
+    "values": {
+      "carbohydrateG": 0
+    },
+    "note": "Ảnh ghi 100 g cá rô phi, 15 g dầu thực vật và 0,5 g muối. Cả ba nguyên liệu có 0 g glucid/100 g trong bảng Việt Nam 2007, mã 8024, 6002 và 13005. Ước tính chỉ áp dụng cho công thức này.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_235.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf"
+    ]
+  },
+  "NIN_BULK_VPF_000088": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 1.44
+    },
+    "note": "Ảnh ghi 80 g rau ngót. Lipid ước tính từ 1,8 g/100 g phần ăn được của lá rau ngót trong PROSEA. Mẫu tham chiếu và cách luộc có thể khác. Giữ năng lượng do Viện công bố.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_202.webp",
+      "https://plantuse.plantnet.org/en/Sauropus_androgynus_(PROSEA)"
+    ]
+  },
+  "NIN_BULK_VPF_000426": {
+    "old": {
+      "fatG": null
+    },
+    "values": {
+      "fatG": 1.29
+    },
+    "note": "Ảnh ghi quả vú sữa 150 g. Dùng phần ăn được 78% theo mã 5054 của bảng Việt Nam 2007 (117 g), phù hợp với 11 g glucid của phần Viện. Ước tính lipid từ mẫu vú sữa xanh E085 của PhilFCT, 1,1 g/100 g phần ăn được. Chưa xác minh giống của quả trong ảnh.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_287.webp",
+      "/api/chatbot/documents/vtn-fct-2007/pdf",
+      "https://i.fnri.dost.gov.ph/fct/library/report/3667",
+      "https://github.com/nedpals/fct-fnri-api/blob/eba1789/data/foods/E085.json"
+    ]
+  },
+  "NIN_BULK_HAN_111022": {
+    "old": {
+      "energyKcal": 445.3,
+      "proteinG": 31.6,
+      "fatG": 17.7,
+      "carbohydrateG": 39.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113008": {
+    "old": {
+      "energyKcal": 587.4,
+      "proteinG": 33.7,
+      "fatG": 22.0,
+      "carbohydrateG": 63.6
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/23/chao_ga_hn.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113009": {
+    "old": {
+      "energyKcal": 476.8,
+      "proteinG": 24.0,
+      "fatG": 22.2,
+      "carbohydrateG": 45.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_12.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113016": {
+    "old": {
+      "energyKcal": 1230.6,
+      "proteinG": 44.8,
+      "fatG": 57.5,
+      "carbohydrateG": 133.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/07/17/screenshot_11.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113036": {
+    "old": {
+      "energyKcal": 826.9,
+      "proteinG": 62.9,
+      "fatG": 29.9,
+      "carbohydrateG": 76.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga2.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113045": {
+    "old": {
+      "energyKcal": 474.9,
+      "proteinG": 22.4,
+      "fatG": 11.8,
+      "carbohydrateG": 69.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113065": {
+    "old": {
+      "energyKcal": 371.4,
+      "proteinG": 20.1,
+      "fatG": 12.2,
+      "carbohydrateG": 45.2
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/23/chao_ga_hn2.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113089": {
+    "old": {
+      "energyKcal": 448.5,
+      "proteinG": 33.2,
+      "fatG": 11.4,
+      "carbohydrateG": 53.2
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin2.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_113106": {
+    "old": {
+      "energyKcal": 455.7,
+      "proteinG": 20.2,
+      "fatG": 13.9,
+      "carbohydrateG": 62.4
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga3.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_121047": {
+    "old": {
+      "energyKcal": 370.5,
+      "proteinG": 29.5,
+      "fatG": 9.2,
+      "carbohydrateG": 42.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_52.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_122025": {
+    "old": {
+      "energyKcal": 286.4,
+      "proteinG": 6.5,
+      "fatG": 3.7,
+      "carbohydrateG": 56.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_79.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAN_122029": {
+    "old": {
+      "energyKcal": 746.2,
+      "proteinG": 4.8,
+      "fatG": 1.2,
+      "carbohydrateG": 179.0
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_75.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_211019": {
+    "old": {
+      "energyKcal": 549.7,
+      "proteinG": 29.8,
+      "fatG": 15.8,
+      "carbohydrateG": 72.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin_hp.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_211045": {
+    "old": {
+      "energyKcal": 420.5,
+      "proteinG": 19.7,
+      "fatG": 11.9,
+      "carbohydrateG": 58.7
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/07/17/screenshot_22.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_211069": {
+    "old": {
+      "energyKcal": 375.9,
+      "proteinG": 26.1,
+      "fatG": 4.6,
+      "carbohydrateG": 57.6
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/27/chao_ga_hp.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_211087": {
+    "old": {
+      "energyKcal": 448.5,
+      "proteinG": 31.2,
+      "fatG": 6.7,
+      "carbohydrateG": 65.7
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin2_hp.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_211090": {
+    "old": {
+      "energyKcal": 497.5,
+      "proteinG": 19.5,
+      "fatG": 19.6,
+      "carbohydrateG": 60.9
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/bun_rieu_cua_hp.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_213025": {
+    "old": {
+      "energyKcal": 420.6,
+      "proteinG": 20.8,
+      "fatG": 9.1,
+      "carbohydrateG": 63.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/07/17/screenshot_20.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_213032": {
+    "old": {
+      "energyKcal": 746.5,
+      "proteinG": 22.3,
+      "fatG": 21.5,
+      "carbohydrateG": 116.0
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/bun_cha.png"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_221020": {
+    "old": {
+      "energyKcal": 336.7,
+      "proteinG": 9.7,
+      "fatG": 19.2,
+      "carbohydrateG": 31.3
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_103.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_221027": {
+    "old": {
+      "energyKcal": 301.4,
+      "proteinG": 6.8,
+      "fatG": 3.9,
+      "carbohydrateG": 59.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_105.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_221029": {
+    "old": {
+      "energyKcal": 331.1,
+      "proteinG": 12.8,
+      "fatG": 8.1,
+      "carbohydrateG": 51.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_46.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_221032": {
+    "old": {
+      "energyKcal": 321.0,
+      "proteinG": 10.7,
+      "fatG": 6.6,
+      "carbohydrateG": 54.6
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_50.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_HAP_223033": {
+    "old": {
+      "energyKcal": 733.1,
+      "proteinG": 21.1,
+      "fatG": 14.6,
+      "carbohydrateG": 129.4
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_62.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_SFF_112020": {
+    "old": {
+      "energyKcal": 537.1,
+      "proteinG": 30.1,
+      "fatG": 9.5,
+      "carbohydrateG": 82.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/03/31/49.PNG"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_SFF_121033": {
+    "old": {
+      "energyKcal": 1140.4,
+      "proteinG": 51.8,
+      "fatG": 56.5,
+      "carbohydrateG": 106.2
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/04/02/128.PNG"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000013": {
+    "old": {
+      "energyKcal": 616.0,
+      "proteinG": 24.5,
+      "fatG": 16.2,
+      "carbohydrateG": 93.0
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_127.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000017": {
+    "old": {
+      "energyKcal": 1525.0,
+      "proteinG": 188.0,
+      "fatG": 75.8,
+      "carbohydrateG": 22.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_131.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000028": {
+    "old": {
+      "energyKcal": 410.0,
+      "proteinG": 28.0,
+      "fatG": 8.6,
+      "carbohydrateG": 54.9
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_142.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000030": {
+    "old": {
+      "energyKcal": 384.0,
+      "proteinG": 13.5,
+      "fatG": 12.4,
+      "carbohydrateG": 54.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_144.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000036": {
+    "old": {
+      "energyKcal": 316.0,
+      "proteinG": 19.1,
+      "fatG": 11.0,
+      "carbohydrateG": 35.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_150.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000054": {
+    "old": {
+      "energyKcal": 905.0,
+      "proteinG": 65.9,
+      "fatG": 42.0,
+      "carbohydrateG": 46.7
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_168.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000060": {
+    "old": {
+      "energyKcal": 861.0,
+      "proteinG": 51.2,
+      "fatG": 67.2,
+      "carbohydrateG": 12.4
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_174.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000062": {
+    "old": {
+      "energyKcal": 2814.0,
+      "proteinG": 79.9,
+      "fatG": 265.5,
+      "carbohydrateG": 26.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_176.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000070": {
+    "old": {
+      "energyKcal": 243.0,
+      "proteinG": 24.0,
+      "fatG": 1.6,
+      "carbohydrateG": 33.2
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_184.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000075": {
+    "old": {
+      "energyKcal": 496.0,
+      "proteinG": 35.9,
+      "fatG": 19.7,
+      "carbohydrateG": 44.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_189.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000162": {
+    "old": {
+      "energyKcal": 246.0,
+      "proteinG": 3.9,
+      "fatG": 9.1,
+      "carbohydrateG": 39.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_276.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000203": {
+    "old": {
+      "energyKcal": 615.0,
+      "proteinG": 35.8,
+      "fatG": 33.8,
+      "carbohydrateG": 42.4
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_25.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000219": {
+    "old": {
+      "energyKcal": 524.0,
+      "proteinG": 28.3,
+      "fatG": 16.7,
+      "carbohydrateG": 65.1
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_41.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000221": {
+    "old": {
+      "energyKcal": 439.0,
+      "proteinG": 20.5,
+      "fatG": 12.5,
+      "carbohydrateG": 61.2
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_43.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000223": {
+    "old": {
+      "energyKcal": 518.0,
+      "proteinG": 25.8,
+      "fatG": 11.0,
+      "carbohydrateG": 90.3
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_44.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000233": {
+    "old": {
+      "energyKcal": 275.0,
+      "proteinG": 5.9,
+      "fatG": 3.6,
+      "carbohydrateG": 54.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_55.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000257": {
+    "old": {
+      "energyKcal": 300.0,
+      "proteinG": 9.5,
+      "fatG": 9.0,
+      "carbohydrateG": 45.4
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_80.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000261": {
+    "old": {
+      "energyKcal": 453.0,
+      "proteinG": 18.3,
+      "fatG": 7.7,
+      "carbohydrateG": 77.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_84.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000287": {
+    "old": {
+      "energyKcal": 409.0,
+      "proteinG": 11.4,
+      "fatG": 0.9,
+      "carbohydrateG": 88.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_111.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000309": {
+    "old": {
+      "energyKcal": 428.0,
+      "proteinG": 16.5,
+      "fatG": 21.7,
+      "carbohydrateG": 41.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_134.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000336": {
+    "old": {
+      "energyKcal": 306.0,
+      "proteinG": 20.7,
+      "fatG": 2.9,
+      "carbohydrateG": 49.5
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2025/12/25/screenshot_166.webp"
+    ],
+    "portionDivisor": 5
+  },
+  "NIN_BULK_VPF_000356": {
+    "old": {
+      "energyKcal": 490.0,
+      "proteinG": 9.2,
+      "fatG": 8.6,
+      "carbohydrateG": 93.8
+    },
+    "values": {},
+    "note": "Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "sources": [
+      "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_368.webp"
+    ],
+    "portionDivisor": 5
+  }
+}

@@ -1,5 +1,6 @@
 import { API_MODE } from "../../../lib/config";
 import { ApiError } from "../../../lib/api";
+import { usePageEntrance } from "../../../lib/usePageEntrance";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
@@ -24,6 +25,7 @@ import { Alert, Button, IconButton } from "../../../components/common/ui";
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, login } = useApp();
   const navigate = useNavigate();
+  const formEntrance = usePageEntrance(register);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(
     null,
   );
@@ -74,7 +76,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             NutriGuide
           </span>
         </Link>
-        <div className="auth-form">
+        <div className="auth-form" ref={formEntrance}>
           <h1>
             {recovering
               ? "Đặt lại mật khẩu"

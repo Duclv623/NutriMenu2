@@ -1,16 +1,19 @@
 import asyncio
+import json
 import logging
 import time
 from contextlib import asynccontextmanager
 from html import escape
+from threading import Event
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from rag_app.chroma_index import ChromaIndexError
+from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
 from rag_app.config import ROOT, Settings
 from rag_app.domain import ChatRequest, ChatResponse, FeedbackRequest
 from rag_app.history_store import HistoryStoreError
@@ -170,11 +173,12 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
             "history_retention_days": settings.history_retention_days,
         }
 
-    @app.post("/api/chat", response_model=ChatResponse)
-    def chat(body: ChatRequest, request: Request, owner: str = Depends(current_owner)):
+    def check_chat_rate(owner, request):
         limiter.check(owner)
         # Anonymous cookies can be reset: additionally limit by network address.
         limiter.check("ip:" + (request.client.host if request.client else "unknown"))
+
+    def answer_chat(body, request, owner):
         try:
             return service.chat(body, owner, meal_authorization(request))
         except PermissionError as error:
@@ -184,6 +188,66 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
             raise HTTPException(503, str(error)) from error
         except ValueError as error:
             raise HTTPException(400, str(error)) from error
+
+    @app.post("/api/chat", response_model=ChatResponse)
+    def chat(body: ChatRequest, request: Request, owner: str = Depends(current_owner)):
+        check_chat_rate(owner, request)
+        return answer_chat(body, request, owner)
+
+    @app.post("/api/chat/stream")
+    async def chat_stream(body: ChatRequest, request: Request, response: Response,
+                          owner: str = Depends(current_owner)):
+        check_chat_rate(owner, request)
+        loop = asyncio.get_running_loop()
+        events = asyncio.Queue()
+        stopped = Event()
+
+        def emit(event):
+            if not stopped.is_set():
+                loop.call_soon_threadsafe(events.put_nowait, event)
+
+        def run():
+            token = active_reply.set(ReplyStream(emit, stopped))
+            try:
+                answer = answer_chat(body, request, owner)
+                emit({"type": "result", "response": answer.model_dump(mode="json")})
+            except StreamClosed:
+                pass
+            except HTTPException as error:
+                emit({"type": "error", "status": error.status_code, "detail": error.detail})
+            except (HistoryStoreError, ChromaIndexError) as error:
+                emit({"type": "error", "status": 503, "detail": str(error)})
+            except MealServiceError as error:
+                emit({"type": "error", "status": error.status_code, "detail": error.message})
+            except Exception as error:
+                logger.error('stream_failed request_id=%s error_type=%s', request.state.request_id, type(error).__name__)
+                emit({"type": "error", "status": 500, "detail": "Chưa hoàn thành câu trả lời. Vui lòng thử lại."})
+            finally:
+                active_reply.reset(token)
+                emit(None)
+
+        async def chunks():
+            worker = asyncio.create_task(run_in_threadpool(run))
+            try:
+                yield '{"type":"start"}\n'
+                while True:
+                    try:
+                        event = await asyncio.wait_for(events.get(), timeout=10)
+                    except TimeoutError:
+                        yield '{"type":"heartbeat"}\n'
+                        continue
+                    if event is None:
+                        await worker
+                        break
+                    yield json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+            finally:
+                stopped.set()
+
+        stream = StreamingResponse(chunks(), media_type="application/x-ndjson",
+                                   headers={"X-Accel-Buffering": "no"})
+        for cookie in response.headers.getlist('set-cookie'):
+            stream.headers.append('set-cookie', cookie)
+        return stream
 
     @app.get('/api/meal-context', response_model=MealSnapshot)
     def meal_context(request: Request, plan_id: Identifier | None = None,

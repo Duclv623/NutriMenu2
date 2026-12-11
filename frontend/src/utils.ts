@@ -89,7 +89,7 @@ export function sourceNutritionNote(food: Food) {
   if (food.nutritionBasis === "NHOM_RECIPE")
     return "Công thức của nhóm. Dinh dưỡng ước tính từ số gam nguyên liệu ăn được cho một khẩu phần, trước chế biến.";
   if (food.nutritionBasis === "NIN_SOURCE_PORTION")
-    return "Số liệu theo phần Viện Dinh dưỡng công bố. Bản dữ liệu chưa xác nhận khối lượng và định lượng nguyên liệu.";
+    return "Số liệu tính theo đơn vị khẩu phần hiển thị. Các hiệu chỉnh và ước tính có ghi nguồn trong chi tiết món.";
   let estimated = false;
   try {
     const quality = JSON.parse(food.nutritionQualityJson || "{}");

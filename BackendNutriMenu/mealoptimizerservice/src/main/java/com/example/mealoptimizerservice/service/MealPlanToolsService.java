@@ -40,7 +40,7 @@ public class MealPlanToolsService {
 
     private void requireAvailableDates(long user, LocalDate start, int days) {
         for (int day = 0; day < days; day++) {
-            if (plans.findByUserIdAndPlanDate(user, start.plusDays(day)).isPresent())
+            if (plans.existsByUserIdAndPlanDate(user, start.plusDays(day)))
                 throw new OptimizerBusinessException(CONFLICT, "Ngày đã có thực đơn: " + start.plusDays(day));
         }
     }

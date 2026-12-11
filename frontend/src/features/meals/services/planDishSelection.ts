@@ -6,7 +6,8 @@ export function canReplacePlanDish(food: Food, mode: PlanningMode | undefined, m
   if (food.isHistoricalOnly || !allowedFood(food, profile)) return false;
   const breakfastOption = (mode === "COMBINED_TYPE2" || mode === "TYPE2_REFERENCE")
     && meal === "breakfast" && food.role !== "SNACK";
-  if (!food.meals.includes(meal) && !breakfastOption) return false;
+  const accompaniment = mode === "COMBINED_TYPE2" && food.role === "SNACK" && meal !== "snack";
+  if (!food.meals.includes(meal) && !breakfastOption && !accompaniment) return false;
   if (mode === "GENERAL_REFERENCE") {
     return food.nutritionBasis === "NIN_SOURCE_PORTION" && food.solverEligible === true;
   }

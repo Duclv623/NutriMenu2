@@ -9,10 +9,14 @@ CREATE_MENU = re.compile(
     r"\b(?:tao|sinh|lap|len|xay dung|goi y|soan)(?: (?:lai|giup|cho|minh|toi|em|mot|moi|1|cai))* "
     r"(?:thuc don|menu|ke hoach (?:bua an|an uong))\b"
 )
+DIRECT_CREATION = re.compile(
+    r"^(?:(?:hay|ban hay|nho ban|ban|lam on|please) )?"
+    r"(?:tao|sinh|lap|len|xay dung|soan|create|generate|build)\b"
+)
 WEEKDAY = re.compile(r"\bthu (hai|ba|tu|nam|sau|bay|[2-7])\b|\bchu nhat\b")
 WEEK_DURATION = re.compile(r"\b(?:mot|ca|1) tuan\b")
 TYPE_2 = re.compile(r"\b(tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 2\b")
-MEDICAL_MENU = re.compile(r"\b(?:benh ly|kiem tra gi/gl|tieu duong|dai thao duong|kiem soat duong huyet)\b")
+MEDICAL_MENU = re.compile(r"\b(?:benh ly|kiem tra gi/gl|tieu duong|dai thao duong|kiem soat duong huyet|tham khao tip 2)\b")
 UNSUPPORTED_CONDITION = re.compile(
     r"\b(?:(?:tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 1|"
     r"tieu duong thai ky|dai thao duong thai ky|tang huyet ap|roi loan mo mau|gout|suy than|benh than man)\b"
@@ -29,20 +33,20 @@ def plan_date(text, today):
         return date(int(year or today.year), int(month), int(day))
     weekdays = {"hai": 0, "2": 0, "ba": 1, "3": 1, "tu": 2, "4": 2, "nam": 3, "5": 3, "sau": 4, "6": 4, "bay": 5, "7": 5}
     weekday = WEEKDAY.search(text)
-    next_week = re.search(r"\btuan (?:toi|sau)\b", text)
+    next_week = re.search(r"\b(?:tuan (?:toi|sau)|next week)\b", text)
     if weekday:
         index = weekdays[weekday[1]] if weekday[1] else 6
         offset = 7 - today.weekday() + index if next_week else (index - today.weekday()) % 7
         return today + timedelta(days=offset)
     if next_week:
         return today + timedelta(days=7 - today.weekday())
-    if re.search(r"\bhom qua\b", text):
+    if re.search(r"\b(?:hom qua|yesterday)\b", text):
         return today - timedelta(days=1)
     if re.search(r"\b(?:ngay kia|ngay mot)\b", text):
         return today + timedelta(days=2)
-    if re.search(r"\bmai\b", text):
+    if re.search(r"\b(?:mai|tomorrow)\b", text):
         return today + timedelta(days=1)
-    if re.search(r"\b(?:hom nay|sang nay|trua nay|toi nay)\b", text):
+    if re.search(r"\b(?:hom nay|sang nay|trua nay|toi nay|today)\b", text):
         return today
     return None
 
@@ -55,6 +59,9 @@ NUMBER_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5,
 
 def generation_settings(message, today, previous=None):
     text = fold(message)
+    text = re.sub(r"\bseven[- ]days?\b", "7 ngay", text)
+    text = re.sub(r"\b(\d+)[- ]days?\b", r"\1 ngay", text)
+    text = re.sub(r"\b(?:one|a|this) week\b", "mot tuan", text)
     if UNSUPPORTED_CONDITION.search(text):
         return None, "Chế độ Bệnh lý chỉ hỗ trợ đái tháo đường típ 2. Yêu cầu vừa nêu nằm ngoài phạm vi tạo thực đơn."
     # The 2 in "típ 2 ngày mai" names the condition, not the number of days.
@@ -80,7 +87,7 @@ def generation_settings(message, today, previous=None):
             return None, "Số ngày và khoảng ngày bạn chọn chưa khớp. Bạn muốn tạo cho khoảng nào?"
         draft["days"] = int(count[1])
     elif not interval and (WEEK_DURATION.search(text) or (
-        not WEEKDAY.search(text) and re.search(r"\btuan (?:toi|sau|nay)\b", text)
+        not WEEKDAY.search(text) and re.search(r"\b(?:tuan (?:toi|sau|nay)|next week)\b", text)
     )):
         draft["days"] = 7
     if target := re.search(r"\b(\d{1,2}(?:[., ]\d{3})|\d+)\s*(?:kcal|calo)\b", text):
@@ -92,7 +99,7 @@ def generation_settings(message, today, previous=None):
     if re.search(r"\b(?:pho thong|tham khao chung)\b", text):
         draft["planningMode"] = "GENERAL_REFERENCE"
     elif MEDICAL_MENU.search(text):
-        draft["planningMode"] = "MEDICAL"
+        draft["planningMode"] = "COMBINED_TYPE2"
     if draft.get("days", 1) not in (1, 7):
         draft.pop("days", None)
         return draft, "Hệ thống tạo được 1 ngày hoặc 7 ngày liên tiếp. Bạn muốn chọn khoảng nào?"
@@ -104,4 +111,5 @@ def generation_settings(message, today, previous=None):
                       "Mình chưa thể áp dụng đầy đủ điều kiện riêng bạn vừa nêu qua chat. Bạn có thể cập nhật hồ sơ hoặc điều chỉnh yêu cầu.")
     draft.setdefault("date", today.isoformat())
     draft.setdefault("days", 1)
+    draft.setdefault("planningMode", "COMBINED_TYPE2")
     return draft, None

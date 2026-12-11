@@ -13,6 +13,7 @@ import {
   Route,
   Routes,
   useLocation,
+  useMatch,
   Link,
 } from "react-router-dom";
 import {
@@ -34,13 +35,14 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "../store/UserDataProvider";
+import { usePageEntrance } from "../lib/usePageEntrance";
 
 import { Alert, Button, IconButton, Loading } from "../components/common/ui";
 import { DashboardPage } from "../features/dashboard/pages/DashboardPage";
 import { MealPlannerPage } from "../features/meals/pages/MealPlannerPage";
 import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
 import { ProfilePage } from "../features/profile/pages/ProfilePage";
-import { ChatPage } from "../features/chatbot/pages/ChatPage";
+import { ChatHost } from "../features/chatbot/components/ChatHost";
 import { HistoryPage } from "../features/meals/pages/HistoryPage";
 import { ProgressPage } from "../features/activity/pages/ProgressPage";
 import { ShoppingPage } from "../features/shopping/pages/ShoppingPage";
@@ -48,7 +50,7 @@ import { ServiceAdministration } from "../features/admin/pages/ServiceAdministra
 import { SettingsPage } from "../features/settings/pages/SettingsPage";
 import { AuthPage } from "../features/auth/pages/AuthPage";
 const navigation = [
-  { to: "/", label: "Tổng quan", icon: LayoutDashboard },
+  { to: "/", label: "Hôm nay", icon: LayoutDashboard },
   { to: "/thuc-don", label: "Thực đơn của tôi", icon: CalendarDays },
   { to: "/mon-an", label: "Khám phá món ăn", icon: UtensilsCrossed },
   { to: "/tro-ly", label: "Trợ lý dinh dưỡng", icon: MessageSquare },
@@ -73,7 +75,8 @@ function Shell() {
   } = useApp();
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const isChat = location.pathname.startsWith("/tro-ly");
+  const isChat = !!useMatch("/tro-ly");
+  const routeEntrance = usePageEntrance(location.pathname, !isChat && !loading);
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
@@ -86,14 +89,12 @@ function Shell() {
     document.getElementById("mobile-nav-toggle")?.focus();
   }
   if (!user) return <Navigate to="/dang-nhap" replace />;
-  if (
+  const needsProfile =
     API_MODE === "api" &&
     !loading &&
     !loadError &&
     !userData.profile.dateOfBirth &&
-    location.pathname === "/"
-  )
-    return <Navigate to="/ho-so" replace />;
+    location.pathname === "/";
   const title =
     [
       ...navigation,
@@ -209,7 +210,7 @@ function Shell() {
         </header>
         <main id="main-content" className={`content ${isChat ? "chat-page-container" : ""}`}>
           {storageError && <Alert error>{storageError}</Alert>}
-          {loading ? (
+          {needsProfile ? <Navigate to="/ho-so" replace /> : loading ? (
             <Loading />
           ) : loadError ? (
             <div className="stack">
@@ -217,8 +218,13 @@ function Shell() {
               <Button onClick={() => void reload()}>Thử kết nối lại</Button>
             </div>
           ) : (
-            <Outlet />
+            !isChat && (
+              <div ref={routeEntrance}>
+                <Outlet />
+              </div>
+            )
           )}
+          <ChatHost key={user.id} full={isChat} />
         </main>
         {!isChat && (
           <footer className="footer">
@@ -276,7 +282,7 @@ export function AppRouter() {
           <Route path="mon-an" element={<FoodLibraryPage />} />
           <Route path="yeu-thich" element={<FoodLibraryPage favoritesOnly />} />
           <Route path="ho-so" element={<ProfilePage />} />
-          <Route path="tro-ly" element={<ChatPage />} />
+          <Route path="tro-ly" element={null} />
           <Route path="mua-sam" element={<ShoppingPage />} />
           <Route path="lich-su" element={<HistoryPage />} />
           <Route path="theo-doi" element={<ProgressPage />} />
@@ -288,7 +294,7 @@ export function AppRouter() {
               <div className="empty">
                 <h1>Không tìm thấy trang</h1>
                 <Link className="button primary" to="/">
-                  Về tổng quan
+                  Về trang Hôm nay
                 </Link>
               </div>
             }

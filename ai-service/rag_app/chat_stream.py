@@ -1,0 +1,83 @@
+"""Per-request progress for verified chat text. Ordinary JSON callers have no stream."""
+
+import json
+import re
+from contextvars import ContextVar
+from threading import Event
+from typing import Callable
+
+from rag_app.safety import classify
+
+
+class StreamClosed(Exception):
+    pass
+
+
+class ReplyStream:
+    def __init__(self, send: Callable[[dict], None], stopped: Event):
+        self.send = send
+        self.stopped = stopped
+        self.text = ""
+
+    def check(self):
+        if self.stopped.is_set():
+            raise StreamClosed()
+
+    def prefix(self, text: str):
+        self.check()
+        if text.startswith(self.text) and text != self.text:
+            self.send({"type": "delta", "text": text[len(self.text):]})
+            self.text = text
+
+
+active_reply: ContextVar[ReplyStream | None] = ContextVar("active_reply", default=None)
+
+
+def checked_answer_parts(blocks, allowed_ids):
+    """Apply the same per-block rules to streamed and final text."""
+    parts, used = [], []
+    for block in blocks:
+        ids = list(dict.fromkeys(block.citation_ids))
+        if not block.text.strip() or not ids or any(item not in allowed_ids for item in ids):
+            return None, [], "invalid_citation_or_empty_block"
+        if re.search(r"https?://|\[C\d+\]", block.text):
+            return None, [], "unapproved_link_or_marker"
+        if classify(block.text) == "medication":
+            return None, [], "medication_instruction"
+        parts.append(block.text.strip() + " " + " ".join(f"[{item}]" for item in ids))
+        used.extend(ids)
+    return parts, used, None
+
+
+class CompletedReviewItems:
+    """Read complete objects at the head of the streamed accepted_blocks array."""
+
+    def __init__(self):
+        self.buffer = ""
+        self.in_array = False
+        self.finished = False
+        self.decoder = json.JSONDecoder()
+
+    def add(self, text):
+        if self.finished:
+            return
+        self.buffer += text
+        if not self.in_array:
+            opening = re.search(r'"accepted_blocks"\s*:\s*\[', self.buffer)
+            if not opening:
+                return
+            self.in_array = True
+            self.buffer = self.buffer[opening.end():]
+        while True:
+            self.buffer = self.buffer.lstrip(" \r\n\t,")
+            if self.buffer.startswith("]"):
+                self.finished = True
+                return
+            if not self.buffer.startswith("{"):
+                return
+            try:
+                item, end = self.decoder.raw_decode(self.buffer)
+            except ValueError:
+                return
+            self.buffer = self.buffer[end:]
+            yield item

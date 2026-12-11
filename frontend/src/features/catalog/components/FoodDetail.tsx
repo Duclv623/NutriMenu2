@@ -1,8 +1,9 @@
 import { Clock3, Heart, ThumbsDown } from "lucide-react";
 import { useState } from "react";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
-import { dishChoices, isListedFood, variantLabel } from "../utils/catalogSelection";
-import type { Food } from "../../../types";
+import { dishChoices, isListedFood } from "../utils/catalogSelection";
+import type { Food, PlanItem } from "../../../types";
+import { FoodPhoto } from "./FoodPhoto";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -15,13 +16,12 @@ import {
   servingLabel,
   sourceNutritionNote,
   carbohydrateLabel,
+  sumNutrition,
 } from "../../../utils";
 import {
   Alert,
   Badge,
   Button,
-  FoodMark,
-  FoodSource,
   Modal,
   Nutrition,
 } from "../../../components/common/ui";
@@ -38,12 +38,12 @@ import {
 
 export function FoodDetail({
   food: original,
-  variants,
   onClose,
+  plannedItem,
 }: {
   food: Food;
-  variants?: Food[];
   onClose: () => void;
+  plannedItem?: PlanItem;
 }) {
   const { userData } = useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -51,21 +51,113 @@ export function FoodDetail({
     userData.foods.find((entry) => entry.id === selectedId) ?? original;
   return (
     <Modal title="Chi tiết món ăn" onClose={onClose} wide>
-      {variants && variants.length > 1 && variants.some(entry => entry.id === food.id) && (
-        <label>
-          Phiên bản món ăn
-          <select value={food.id} onChange={event => setSelectedId(event.target.value)}>
-            {variants.map(entry => <option key={entry.id} value={entry.id}>{variantLabel(entry)}</option>)}
-          </select>
-        </label>
-      )}
-      {food.id !== original.id && !variants?.some(entry => entry.id === food.id) && (
+      {food.id !== original.id && (
         <Button variant="ghost" onClick={() => setSelectedId(null)}>
           Quay lại {original.name}
         </Button>
       )}
+      <DishHeader food={food} />
+      {plannedItem && food.id === original.id && (
+        <section className="chat-planned-portion">
+          <h3>Khẩu phần trong thực đơn</h3>
+          <p>{plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}</p>
+          <Nutrition compact value={sumNutrition([plannedItem], [food])}
+            carbLabel={carbohydrateLabel([plannedItem.carbohydrateDefinition ?? food.carbohydrateDefinition])} />
+        </section>
+      )}
       <FoodDetailContent key={food.id} food={food} onSelect={setSelectedId} />
     </Modal>
+  );
+}
+
+function DishHeader({ food }: { food: Food }) {
+  const { userData } = useApp();
+  const favorite = userData.favorites.includes(food.id);
+  const disliked = userData.disliked?.includes(food.id);
+  const { pending, save } = useFoodPreference();
+  const busy = pending.includes(food.id);
+  return (
+    <header className="dish-overview">
+      <FoodPhoto key={food.id} food={food} />
+      <div className="dish-overview-info">
+        <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
+        {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
+        <h2>{food.name}</h2>
+        {(food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
+        {food.minutes != null && <p><Clock3 size={15} /> {food.minutes} phút</p>}
+        <div className="actions">
+          <Button
+            variant="secondary"
+            onClick={() => void save(food, favorite ? null : "favorite")}
+            busy={busy}
+            disabled={busy}
+            aria-pressed={favorite}
+            aria-label={favorite ? `Bỏ yêu thích ${food.name}` : `Yêu thích ${food.name}`}
+          >
+            <Heart size={17} fill={favorite ? "currentColor" : "none"} />
+            {favorite ? "Bỏ yêu thích" : "Yêu thích"}
+          </Button>
+          {API_MODE === "api" && (
+            <Button
+              variant="secondary"
+              disabled={busy || disliked}
+              onClick={() => void save(food, "dislike")}
+              aria-pressed={!!disliked}
+            >
+              <ThumbsDown size={17} />{" "}
+              {disliked ? "Đã đánh dấu không thích" : "Không thích"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function GlycemicReview({ review }: { review: NonNullable<Food["glycemicReview"]> }) {
+  const { gi, gl, availableCarbG } = review;
+  const knownContributions = (review.ingredients ?? []).flatMap(item =>
+    item.availableCarbG != null && item.gi != null ? [item.availableCarbG * item.gi / 100] : []);
+  const unresolved = (review.ingredients ?? []).filter(item =>
+    item.availableCarbG == null || (item.availableCarbG > 0 && item.gi == null));
+  return (
+    <section aria-label="Đối chiếu GI và GL">
+      <strong>
+        {review.status === "NOT_APPLICABLE" ? "GI không áp dụng · GL ước tính 0 mỗi khẩu phần"
+          : gi == null ? "Chưa đủ căn cứ tính GI và GL"
+          : <>GI ước tính {number(gi, 1)} · {gl == null ? "Chưa tính được GL" : `GL ước tính ${number(gl, 2)} mỗi khẩu phần`}</>}
+      </strong>
+      <p className="fineprint">{review.basis}</p>
+      {!!review.ingredients?.length && <details>
+        <summary>Định lượng và phép tính theo nguyên liệu</summary>
+        <p className="fineprint">Cho một khẩu phần, GL của mỗi nguyên liệu = gam carb khả dụng × GI tham chiếu ÷ 100.
+          GL món là tổng các đóng góp. GI món = 100 × tổng GL ÷ tổng gam carb khả dụng (thang glucose = 100).</p>
+        <ul className="fineprint">
+          {review.ingredients.map((item, index) => <li key={index}>
+            <strong>{item.name} · {item.amount}</strong>{" — "}
+            {item.availableCarbG == null ? "Chưa rõ lượng carb khả dụng"
+              : <>{number(item.availableCarbG, 5)} g carb khả dụng</>}
+            {item.gi != null && item.availableCarbG != null
+              ? <> · GI tham chiếu {item.gi} · đóng góp GL ≈ {number(item.availableCarbG * item.gi / 100, 3)}</>
+              : item.availableCarbG === 0 ? " · đóng góp GL 0" : " · chưa tính được đóng góp GL"}
+            <br />{item.note} {item.giSource && safeUrl(item.giSource) &&
+              <a href={safeUrl(item.giSource)} target="_blank" rel="noreferrer">Nguồn GI</a>}
+          </li>)}
+        </ul>
+        {review.status === "INSUFFICIENT" && knownContributions.length > 0 && unresolved.length > 0 &&
+          <p className="fineprint">Các nguyên liệu có GI tham chiếu đóng góp khoảng{" "}
+            {number(knownContributions.reduce((sum, value) => sum + value, 0), 3)} GL mỗi khẩu phần.
+            Cần thêm dữ liệu của {unresolved.map(item => item.name.toLocaleLowerCase("vi")).join(", ")} để tính cả món.</p>}
+      </details>}
+      {gi != null && gl != null && availableCarbG != null && <p className="fineprint">
+        GL mỗi khẩu phần ≈ {number(gi, 1)} × {number(availableCarbG, 4)} g carb khả dụng ÷ 100 ≈ {number(gl, 2)}.
+      </p>}
+      <ul className="fineprint">
+        {review.sources.filter(s => safeUrl(s.url)).map(s => <li key={s.url}>
+          <a href={safeUrl(s.url)} target="_blank" rel="noreferrer">{s.title}</a>
+        </li>)}
+      </ul>
+    </section>
   );
 }
 
@@ -78,13 +170,15 @@ function FoodDetailContent({
 }) {
   const { userData } = useApp();
   const [tab, setTab] = useState("ingredients");
-  const favorite = userData.favorites.includes(food.id);
-  const disliked = userData.disliked?.includes(food.id);
-  const { pending, save } = useFoodPreference();
-  const busy = pending.includes(food.id);
+  const cooking = food.cookingIngredients;
+  const cookingItems = cooking?.items ?? food.ingredients.map(item => ({
+    name: item.name, amount: ingredientAmount(item),
+  }));
   let sourceAnnotations: string[] = [];
   const currentSource = food.nutritionBasis === "NIN_SOURCE_PORTION" ||
     isCurrentCatalogCode(food.recipeSource ?? "");
+  let portionReviewNote = "";
+  let portionSources: string[] = [];
   let sourceGiStatus = "";
   let measuredGiSourceUrl: string | undefined;
   let pendingGiReference: { gi: number; url?: string } | undefined;
@@ -94,6 +188,8 @@ function FoodDetailContent({
   let sourceGiIsBound = false;
   try {
     const quality = JSON.parse(food.nutritionQualityJson || "{}");
+    portionReviewNote = typeof quality.portionReviewNote === "string" ? quality.portionReviewNote : "";
+    portionSources = Array.isArray(quality.portionReviewSources) ? quality.portionReviewSources.filter((url: unknown) => typeof url === "string" && safeUrl(url)) : [];
     sourceGiStatus = String(
       quality.glycemicEvidence?.status ||
         quality.perFieldEvidence?.estimatedGi?.giStatus ||
@@ -178,126 +274,92 @@ function FoodDetailContent({
     API_MODE === "api" ? tools.find((entry) => entry.id === tab) : undefined;
   return (
     <>
-      <div className="food-detail-title">
-        <FoodMark food={food} />
-        <div>
-          <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
-          <FoodSource food={food} />
-          {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
-          <h2>{food.name}</h2>
-          <p>
-            <Clock3 size={15} />
-            {food.minutes === null
-              ? "Chưa có thời gian nấu"
-              : `${food.minutes} phút`}{" "}
-            <span>·</span>
-            {servingLabel(food)}
-          </p>
-        </div>
-        <div className="actions">
-          <Button
-            variant="secondary"
-            onClick={() => void save(food, favorite ? null : "favorite")}
-            busy={busy}
-            disabled={busy}
-            aria-pressed={favorite}
-            aria-label={favorite ? `Bỏ yêu thích ${food.name}` : `Yêu thích ${food.name}`}
-          >
-            <Heart size={17} fill={favorite ? "currentColor" : "none"} />
-            {favorite ? "Bỏ yêu thích" : "Yêu thích"}
-          </Button>
-          {API_MODE === "api" && (
-            <Button
-              variant="secondary"
-              disabled={busy || disliked}
-              onClick={() => void save(food, "dislike")}
-              aria-pressed={!!disliked}
-            >
-              <ThumbsDown size={17} />{" "}
-              {disliked ? "Đã đánh dấu không thích" : "Không thích"}
-            </Button>
-          )}
-        </div>
-      </div>
-      <p>{food.description}</p>
+      {food.description && food.description !== food.householdUnitLabel && <p>{food.description}</p>}
+      {Object.values(food.nutrition).some(value => value != null) && <section className="dish-nutrition">
+        <h3>Dinh dưỡng mỗi khẩu phần</h3>
+        <Nutrition knownOnly value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} />
+      </section>}
       {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
-        <div className="stack">
-          {!food.browseStudyReference && <p className="fineprint">
-            {sourceNutritionNote(food)}{" "}
-            {(food.grams === null ||
-              food.servingWeightBasis ===
-                "SOURCE_RAW_IMAGE_AMOUNT_NOT_COOKED") &&
-              "Chưa có khối lượng món sau chế biến."}
-          </p>}
-          {(currentSource || food.nutritionBasis === "NHOM_RECIPE") && (
-            <p className="fineprint">
-              {food.type2GiReference ? <>
-                GI tham chiếu {number(food.type2GiReference.gi, 1)} của mẫu {food.type2GiReference.food}.
-                {food.type2GiReference.screeningGl != null && (
-                  <> GL ước tính {number(food.type2GiReference.screeningGl, 2)} {food.nutritionBasis === "NHOM_RECIPE" ? "cho một khẩu phần công thức (GI tham chiếu × carb khả dụng ÷ 100)." : "cho phần NIN (GI tham chiếu × glucid nguồn ÷ 100)."}</>
-                )}{" "}
-                {food.type2GiReference.limitation}{" "}
-                <a href={safeUrl(food.type2GiReference.source)} target="_blank" rel="noreferrer">
-                  {food.type2GiReference.locator}
-                </a>
-              </> : sourceGiStatus === "LOW_CARB_PROXY" ? "GL thấp ước tính theo quy ước hệ thống. Giá trị GI và GL còn thiếu." : sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
-                ? "GI không áp dụng. GL bằng 0 vì khẩu phần đã đối chiếu không có carbohydrate khả dụng."
-                : sourceGiStatus === "LOW_CARB_GL_SCREENING" || sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
-                  ? `GL sàng lọc${screeningGl === undefined ? "" : ` ${number(screeningGl, 2)}`} theo giả định GI 100 và lượng Glucid theo nguồn NIN. GI và GL của món đang chờ xác minh.`
-                  : sourceGiStatus === "REFERENCE_PENDING_MATCH" && pendingGiReference
-                    ? <>GI {number(pendingGiReference.gi, 2)} của mẫu tham chiếu. Cần xác minh mẫu và lượng carbohydrate khả dụng của khẩu phần NIN trước khi tính GL. {pendingGiReference.url && <a href={pendingGiReference.url} target="_blank" rel="noreferrer">Nguồn GI tham chiếu</a>}</>
-                  : sourceGiStatus === "MATCHED_MEASURED_GI"
-                  ? <>{typeof food.estimatedGi === "number" && typeof food.glycemicLoad === "number"
-                        ? <>GI {number(food.estimatedGi, 2)} · GL {number(food.glycemicLoad, 2)} {food.browseStudyReference ? "theo phần thử" : "mỗi khẩu phần"}.</>
-                        : "GI theo phép đo của mẫu đã đối chiếu. GL tính theo khẩu phần."}{" "}
-                      {measuredGiSourceUrl && <a href={measuredGiSourceUrl} target="_blank" rel="noreferrer">Nguồn phép đo GI</a>}</>
-                  : "Chưa có dữ liệu GI và GL đã đối chiếu cho món này."}
-            </p>
-          )}
-          {referenceNutritionUrl && (
-            <p className="fineprint">
-              Một số chỉ số dinh dưỡng, gồm natri, được quy đổi từ bảng thành phần thực phẩm.{" "}
-              <a href={referenceNutritionUrl} target="_blank" rel="noreferrer">Xem bảng thành phần</a>
-            </p>
-          )}
-          {sourceGiStatus && !currentSource && food.nutritionBasis !== "NHOM_RECIPE" && (
-            <p className="fineprint">
-              {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
-                ? "GI không áp dụng vì món không có carbohydrate khả dụng theo dữ liệu đã đối chiếu."
-                : sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
-                  ? "GL dùng giả định GI 100 để sàng lọc. GI và GL của món đang chờ xác minh."
-                  : sourceGiStatus === "MATCHED_MEASURED_GI"
-                  ? "GI lấy từ phép đo của mẫu đã đối chiếu. GL tính theo carbohydrate khả dụng của khẩu phần này."
-                  : sourceGiStatus === "REFERENCE_PENDING_MATCH" ||
-                    sourceGiStatus === "SOURCE_GI_REQUIRES_PORTION_CARB_REVIEW"
-                    ? "Có dữ liệu GI tham chiếu đang được đối chiếu với món và khẩu phần."
-                    : sourceGiStatus === "NOT_APPLICABLE"
-                      ? "GI không áp dụng cho món không có hoặc chỉ có lượng carbohydrate nhỏ; giá trị 0 trong dữ liệu là ký hiệu kỹ thuật, không phải GI được đo."
-                      : sourceGiIsBound
-                        ? "GI dùng giá trị giả định 100 để kiểm tra khi còn thành phần chưa xác định. Đây không phải GI được đo hoặc cận trên sinh lý được bảo đảm; GL cũng dựa trên giả định này."
-                        : "GI của món được ước tính từ nguyên liệu và dữ liệu tham chiếu; chưa có phép đo GI của chính món này."}{" "}
-              {sourceGlIsBound &&
-                "GL dùng giả định kiểm tra GI 100 cho lượng carbohydrate đã công bố, không coi GL bằng 0; đây không phải cận trên đáp ứng sinh lý được bảo đảm."}
-            </p>
-          )}
-          {sourceAnnotations.length > 0 && (
-            <p className="fineprint">
-              Nguồn không ghi định lượng riêng: {sourceAnnotations.join(", ")}.
-              Danh sách mua sắm chỉ gồm các nguyên liệu có định lượng; cần kiểm
-              tra thêm gia vị và nước theo công thức nguồn.
-            </p>
-          )}
-          {safeUrl(food.sourceUrl || undefined) && (
-            <a
-              className="text-link"
-              href={safeUrl(food.sourceUrl || undefined)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
-            </a>
-          )}
-        </div>
+        <details className="dish-evidence">
+          <summary>GI, GL và nguồn dữ liệu</summary>
+          <div className="stack">
+            {!food.browseStudyReference && <p className="fineprint">
+              {sourceNutritionNote(food)}
+            </p>}
+            {food.glycemicReview && <GlycemicReview review={food.glycemicReview} />}
+            {!food.glycemicReview && (currentSource || food.nutritionBasis === "NHOM_RECIPE") && (
+              <p className="fineprint">
+                {food.type2GiReference ? <>
+                  GI tham chiếu {number(food.type2GiReference.gi, 1)} của mẫu {food.type2GiReference.food}.
+                  {food.type2GiReference.screeningGl != null && (
+                    <> GL ước tính {number(food.type2GiReference.screeningGl, 2)} {food.nutritionBasis === "NHOM_RECIPE" ? "cho một khẩu phần công thức (GI tham chiếu × carb khả dụng ÷ 100)." : "cho phần NIN (GI tham chiếu × glucid nguồn ÷ 100)."}</>
+                  )}{" "}
+                  {food.type2GiReference.limitation}{" "}
+                  <a href={safeUrl(food.type2GiReference.source)} target="_blank" rel="noreferrer">
+                    {food.type2GiReference.locator}
+                  </a>
+                </> : sourceGiStatus === "PORTION_CARB_LIMIT" ? "Hệ thống giới hạn khẩu phần theo lượng carb của công thức khi chưa có GI tham chiếu." : sourceGiStatus === "LOW_CARB_PROXY" ? "GL thấp ước tính theo quy ước hệ thống. Giá trị GI và GL còn thiếu." : sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
+                  ? "GI không áp dụng. GL bằng 0 vì khẩu phần đã đối chiếu không có carbohydrate khả dụng."
+                  : sourceGiStatus === "LOW_CARB_GL_SCREENING" || sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
+                    ? `GL sàng lọc${screeningGl === undefined ? "" : ` ${number(screeningGl, 2)}`} theo giả định GI 100 và lượng Glucid theo nguồn NIN. GI và GL của món đang chờ xác minh.`
+                    : sourceGiStatus === "REFERENCE_PENDING_MATCH" && pendingGiReference
+                      ? <>GI {number(pendingGiReference.gi, 2)} của mẫu tham chiếu. Cần xác minh mẫu và lượng carbohydrate khả dụng của khẩu phần NIN trước khi tính GL. {pendingGiReference.url && <a href={pendingGiReference.url} target="_blank" rel="noreferrer">Nguồn GI tham chiếu</a>}</>
+                    : sourceGiStatus === "MATCHED_MEASURED_GI"
+                    ? <>{typeof food.estimatedGi === "number" && typeof food.glycemicLoad === "number"
+                          ? <>GI {number(food.estimatedGi, 2)} · GL {number(food.glycemicLoad, 2)} {food.browseStudyReference ? "theo phần thử" : "mỗi khẩu phần"}.</>
+                          : "GI theo phép đo của mẫu đã đối chiếu. GL tính theo khẩu phần."}{" "}
+                        {measuredGiSourceUrl && <a href={measuredGiSourceUrl} target="_blank" rel="noreferrer">Nguồn phép đo GI</a>}</>
+                    : "Chưa có dữ liệu GI và GL đã đối chiếu cho món này."}
+              </p>
+            )}
+            {portionReviewNote && <p className="fineprint">{portionReviewNote}{" "}
+              {portionSources.map((url, index) => <a key={url} href={safeUrl(url)} target="_blank" rel="noreferrer">[Nguồn {index + 1}] </a>)}
+            </p>}
+            {referenceNutritionUrl && (
+              <p className="fineprint">
+                Một số chỉ số dinh dưỡng, gồm natri, được quy đổi từ bảng thành phần thực phẩm.{" "}
+                <a href={referenceNutritionUrl} target="_blank" rel="noreferrer">Xem bảng thành phần</a>
+              </p>
+            )}
+            {!food.glycemicReview && sourceGiStatus && !currentSource && food.nutritionBasis !== "NHOM_RECIPE" && (
+              <p className="fineprint">
+                {sourceGiStatus === "NOT_APPLICABLE_ZERO_CARBOHYDRATE"
+                  ? "GI không áp dụng vì món không có carbohydrate khả dụng theo dữ liệu đã đối chiếu."
+                  : sourceGiStatus === "LOW_CARB_CONSERVATIVE_GL_UPPER_BOUND"
+                    ? "GL dùng giả định GI 100 để sàng lọc. GI và GL của món đang chờ xác minh."
+                    : sourceGiStatus === "MATCHED_MEASURED_GI"
+                    ? "GI lấy từ phép đo của mẫu đã đối chiếu. GL tính theo carbohydrate khả dụng của khẩu phần này."
+                    : sourceGiStatus === "REFERENCE_PENDING_MATCH" ||
+                      sourceGiStatus === "SOURCE_GI_REQUIRES_PORTION_CARB_REVIEW"
+                      ? "Có dữ liệu GI tham chiếu đang được đối chiếu với món và khẩu phần."
+                      : sourceGiStatus === "NOT_APPLICABLE"
+                        ? "GI không áp dụng cho món không có hoặc chỉ có lượng carbohydrate nhỏ; giá trị 0 trong dữ liệu là ký hiệu kỹ thuật, không phải GI được đo."
+                        : sourceGiIsBound
+                          ? "GI dùng giá trị giả định 100 để kiểm tra khi còn thành phần chưa xác định. Đây không phải GI được đo hoặc cận trên sinh lý được bảo đảm; GL cũng dựa trên giả định này."
+                          : "GI của món được ước tính từ nguyên liệu và dữ liệu tham chiếu; chưa có phép đo GI của chính món này."}{" "}
+                {sourceGlIsBound &&
+                  "GL dùng giả định kiểm tra GI 100 cho lượng carbohydrate đã công bố, không coi GL bằng 0; đây không phải cận trên đáp ứng sinh lý được bảo đảm."}
+              </p>
+            )}
+            {sourceAnnotations.length > 0 && (
+              <p className="fineprint">
+                Nguồn không ghi định lượng riêng: {sourceAnnotations.join(", ")}.
+                Danh sách mua sắm chỉ gồm các nguyên liệu có định lượng; cần kiểm
+                tra thêm gia vị và nước theo công thức nguồn.
+              </p>
+            )}
+            {safeUrl(food.sourceUrl || undefined) && (
+              <a
+                className="text-link"
+                href={safeUrl(food.sourceUrl || undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
+              </a>
+            )}
+          </div>
+        </details>
       )}
       {Object.entries(food.allergenEvidence ?? {}).map(([tag, finding]) => {
         const source = safeUrl(finding.sourceUrl);
@@ -313,7 +375,6 @@ function FoodDetailContent({
           </p>
         );
       })}
-      <Nutrition value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} />
       {food.allergens.length > 0 && (
         <Alert>
           Thành phần có thể gây dị ứng:{" "}
@@ -362,24 +423,42 @@ function FoodDetailContent({
         />
       ) : tab === "ingredients" ? (
         <div className="ingredient-list">
-          {food.ingredientBasis === "source" && (
+          {cooking?.basis === "suggested" && (
+            <p className="fineprint">Nguyên liệu và lượng gợi ý cho một phần nấu tại nhà. Ảnh của Viện chỉ minh họa món. Các chỉ số dinh dưỡng trên trang thuộc phần ăn của Viện.</p>
+          )}
+          {cooking?.basis === "team" && (
+            <p className="fineprint">Định lượng cho một khẩu phần theo công thức nhóm.</p>
+          )}
+          {cooking?.basis === "image" && (
+            <p className="fineprint">
+              Lượng ghi cho toàn bộ món trong ảnh của Viện. Các thành phần đã nấu chín được ghi theo tên trên ảnh.{" "}
+              {safeUrl(food.image) && <a href={safeUrl(food.image)} target="_blank" rel="noreferrer">Đối chiếu ảnh gốc</a>}
+            </p>
+          )}
+          {!cooking && food.ingredientBasis === "source" && (
             <p className="fineprint">
               Định lượng được giữ theo ảnh nguồn; nguồn chưa xác định đầy đủ
               trạng thái sống/chín của nguyên liệu.
             </p>
           )}
-          {!food.ingredients.length && (
+          {!cookingItems.length && (
             <Alert>Chưa có danh sách nguyên liệu cho món này.</Alert>
           )}
-          {food.ingredients.map((i) => (
-            <div key={i.id}>
+          {cookingItems.map((i, index) => (
+            <div key={`${i.name}-${index}`}>
               <span>{i.name}</span>
-              <strong>{ingredientAmount(i)}</strong>
+              <strong>{i.amount}</strong>
             </div>
           ))}
+          {!!cooking?.additional?.length && <>
+            <h3>{cooking.basis === "team" ? "Nước dùng để nấu" : "Nguyên liệu gợi ý thêm để tự làm"}</h3>
+            {cooking.additional.map(i => <div key={i.name}><span>{i.name}</span><strong>{i.amount}</strong></div>)}
+          </>}
         </div>
       ) : (
         <div>
+          {cooking?.basis === "image" && <p className="fineprint">Các bước dưới đây là hướng dẫn nấu tại nhà do nhóm biên soạn cho phiên bản này.</p>}
+          {cooking?.basis === "suggested" && <p className="fineprint">Các bước áp dụng cho phần nguyên liệu gợi ý nấu tại nhà.</p>}
           {food.preparationGuideKind === "method_based" &&
             food.steps.length > 0 && (
               <Alert>
@@ -388,7 +467,7 @@ function FoodDetailContent({
                 này.
               </Alert>
             )}
-          <ol className="recipe-steps">
+          <ol className="recipe-steps" aria-label="Các bước chuẩn bị">
             {!food.steps.length && <li>Chưa có hướng dẫn nấu cho món này.</li>}
             {food.steps.map((s) => (
               <li key={s}>{s}</li>

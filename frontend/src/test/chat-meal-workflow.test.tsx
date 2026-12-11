@@ -1,0 +1,222 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { expect, it, vi } from "vitest";
+import { createDemoData } from "../data/seed";
+import { ChatPage } from "../features/chatbot/pages/ChatPage";
+import { rag } from "../features/chatbot/services/chatService";
+import { MealChangeModal } from "../features/meals/components/MealChangeModal";
+import { mealPlanService } from "../features/meals/services/mealPlanService";
+import { useApp } from "../store/UserDataProvider";
+import { ApiError } from "../lib/api";
+
+vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
+vi.mock("../store/UserDataProvider", () => ({ useApp: vi.fn() }));
+vi.mock("../features/chatbot/services/chatService", () => ({
+  rag: { chat: vi.fn(), sessions: vi.fn(), context: vi.fn(), confirmMeal: vi.fn() },
+  ragDocumentUrl: vi.fn(),
+}));
+vi.mock("../features/meals/services/mealPlanService", () => ({
+  mealPlanService: { generateFromChat: vi.fn(), list: vi.fn() },
+}));
+
+function workspace() {
+  const userData = createDemoData();
+  vi.mocked(useApp).mockReturnValue({
+    userData, user: { id: "test" }, chatMealsReady: true,
+    update: vi.fn((mutate: (current: typeof userData) => typeof userData) => Object.assign(userData, mutate(userData))),
+    toast: vi.fn(), reload: vi.fn(),
+  } as unknown as ReturnType<typeof useApp>);
+  vi.mocked(rag.sessions).mockResolvedValue([]);
+  vi.mocked(rag.context).mockResolvedValue({ dataMode: "http", plan: userData.plans[0], profile: {} });
+  return userData;
+}
+
+it("keeps the transcript when a plan is selected without showing an old setup action", async () => {
+  const data = workspace();
+  vi.mocked(rag.chat).mockResolvedValue({
+    session_id: "session", message_id: "reply", answer: "Đã chuẩn bị yêu cầu",
+    citations: [], warnings: [],
+    meal_result: { view: "generate", generation: {
+      date: "2026-12-21", days: 7, target: 1700, planningMode: "GENERAL_REFERENCE",
+    } },
+  });
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Lên thực đơn 7 ngày" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  await screen.findByText("Đã chuẩn bị yêu cầu");
+  expect(screen.queryByRole("button", { name: /thiết lập.*thực đơn/i })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Thực đơn muốn hỏi"), { target: { value: data.plans[0].id } });
+  expect(await screen.findByText("Đã đọc thực đơn")).toBeInTheDocument();
+  expect(within(screen.getByRole("log")).getByText("Lên thực đơn 7 ngày")).toBeInTheDocument();
+});
+
+it("selects the day returned by a dated question and sends that plan on the next turn", async () => {
+  const data = workspace();
+  const today = { ...data.plans[0], id: "11", date: "2026-12-11" };
+  const future = { ...data.plans[0], id: "13", date: "2026-12-13" };
+  data.plans = [future, today];
+  vi.mocked(rag.context).mockImplementation(async id => ({ dataMode: "http", plan: id === "11" ? today : future, profile: {} }));
+  vi.mocked(rag.chat).mockResolvedValue({
+    session_id: "session", message_id: "reply", answer: "Thực đơn ngày 11/12/2026", citations: [], warnings: [],
+    meal_result: { view: "show", dataMode: "http", context: { plan_id: "11" }, plan: { items: [] } },
+  });
+  render(<MemoryRouter initialEntries={["/tro-ly?plan=13"]}><ChatPage /></MemoryRouter>);
+  await screen.findByText("Đã đọc thực đơn");
+  const ask = (value: string) => {
+    fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value } });
+    fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  };
+  ask("Thực đơn hôm nay có gì?");
+  await screen.findByText("Thực đơn ngày 11/12/2026");
+  expect(screen.getByLabelText("Thực đơn muốn hỏi")).toHaveValue("11");
+  await screen.findByText("Đã đọc thực đơn");
+  ask("Bữa tối có gì?");
+  await waitFor(() => expect(rag.chat).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(rag.chat).mock.calls.map(call => call[3])).toEqual(["13", "11"]);
+  expect(vi.mocked(rag.chat).mock.calls[1][1]).toBe("session");
+  expect(mealPlanService.generateFromChat).not.toHaveBeenCalled();
+});
+
+function createTomorrow(existing = true) {
+  const data = workspace();
+  const plan = { ...data.plans[0], id: "created", date: "2026-12-12", version: 1 };
+  const dish = data.foods.find(food => food.id === plan.items[0].dishId)!;
+  const extraDish = data.foods.find(food => food.id === "sua-chua")!;
+  plan.items = [...plan.items, { id: "breakfast-extra", meal: "breakfast", dishId: extraDish.id, locked: false, servingMultiplier: 0.5 }];
+  data.foods = data.foods.map(food => food.id === dish.id ? { ...food, image: "/food-images/example.jpg" } : food);
+  vi.mocked(rag.chat).mockResolvedValue({
+    session_id: "session", message_id: "reply", answer: "Đã nhận yêu cầu tạo thực đơn.",
+    citations: [], warnings: [],
+    meal_result: { view: "generate", autoCreate: true, generation: {
+      date: plan.date, days: 1, planningMode: "COMBINED_TYPE2",
+    } },
+  });
+  vi.mocked(rag.context).mockResolvedValue({ dataMode: "http", plan, profile: {} });
+  vi.mocked(rag.confirmMeal).mockResolvedValue(undefined);
+  vi.mocked(mealPlanService.list).mockResolvedValue(existing ? [plan] : []);
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Tạo thực đơn ngày mai cho tôi" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  return { plan, dish, extraDish };
+}
+
+it("creates tomorrow's menu and displays the dishes inline without a settings dialog", async () => {
+  vi.mocked(mealPlanService.generateFromChat).mockResolvedValue([{ date: "2026-12-12", planId: "created", version: 1 }]);
+  const { plan, dish, extraDish } = createTomorrow();
+  const details = await screen.findByRole("button", { name: `Xem chi tiết ${dish.name}` });
+  expect(mealPlanService.generateFromChat).toHaveBeenCalledWith({
+    date: plan.date, days: 1, planningMode: "COMBINED_TYPE2",
+  }, 1);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("img", { name: dish.name })).toBeInTheDocument();
+  const breakfast = details.closest("section")!;
+  const more = within(breakfast).getByRole("button", { name: "Xem thêm 1 món bữa sáng" });
+  expect(within(breakfast).queryByRole("button", { name: `Xem chi tiết ${extraDish.name}` })).not.toBeInTheDocument();
+  fireEvent.click(more);
+  expect(more).toHaveAttribute("aria-expanded", "true");
+  expect(within(breakfast).getByRole("button", { name: `Xem chi tiết ${extraDish.name}` })).toBeVisible();
+  fireEvent.click(more);
+  expect(more).toHaveAttribute("aria-expanded", "false");
+  await waitFor(() => expect(rag.confirmMeal).toHaveBeenCalledWith("session", "reply",
+    expect.objectContaining({ planId: plan.id, version: plan.version })));
+  fireEvent.click(details);
+  expect(screen.getByRole("dialog", { name: "Chi tiết món ăn" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Khẩu phần trong thực đơn" })).toBeInTheDocument();
+});
+
+it.each([409, 500])("reconciles status %s with existing dishes without confirming a new plan", async (status) => {
+  vi.mocked(mealPlanService.generateFromChat).mockRejectedValue(new ApiError("Lỗi tạo thực đơn", status));
+  const { dish } = createTomorrow();
+  expect(await screen.findByText(/^Bạn đã có thực đơn cho ngày 12 tháng 12\..*kcal\.$/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: `Xem chi tiết ${dish.name}` })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /thử lại cho/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /thiết lập.*thực đơn/i })).not.toBeInTheDocument();
+  expect(rag.confirmMeal).not.toHaveBeenCalled();
+});
+
+it("retries a failed creation with the original date and displays the saved plan in the same chat", async () => {
+  vi.mocked(mealPlanService.generateFromChat).mockRejectedValueOnce(new ApiError("Lỗi máy chủ", 500));
+  const { plan, dish } = createTomorrow(false);
+  const retry = await screen.findByRole("button", { name: "Thử lại cho 12/12" });
+  expect(screen.getByText(/Chưa tạo được thực đơn cho Thứ Bảy, 12\/12\/2026\./i)).toBeVisible();
+  vi.mocked(mealPlanService.generateFromChat).mockResolvedValueOnce([{ date: plan.date, planId: plan.id, version: plan.version }]);
+  vi.mocked(mealPlanService.list).mockResolvedValue([plan]);
+
+  fireEvent.click(retry);
+  expect(await screen.findByRole("button", { name: `Xem chi tiết ${dish.name}` })).toBeVisible();
+  const [first, second] = vi.mocked(mealPlanService.generateFromChat).mock.calls;
+  expect(first?.[0].date).toBe("2026-12-12");
+  expect(second).toEqual(first);
+  expect(mealPlanService.generateFromChat).toHaveBeenCalledTimes(2);
+  expect(rag.chat).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("button", { name: "Thử lại cho 12/12" })).not.toBeInTheDocument();
+});
+
+it("shows streamed nutrition text before the request resolves and adds sources on completion", async () => {
+  workspace();
+  const first = "Hãy xem khẩu phần ghi trên nhãn.";
+  const answer = `${first} Sau đó đối chiếu năng lượng, carbohydrate và chất xơ cho khẩu phần bạn thực sự dùng.`;
+  const result = {
+    session_id: "session", message_id: "nutrition", answer,
+    citations: [{ id: "S1", title: "Nhãn dinh dưỡng", quote: "Khẩu phần", source_url: "https://example.test" }], warnings: [],
+  };
+  const finish = vi.fn<() => void>();
+  vi.mocked(rag.chat).mockImplementationOnce((...args) => new Promise(resolve => {
+    args[7]?.(first);
+    finish.mockImplementation(() => resolve(result));
+  }));
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Cách đọc nhãn dinh dưỡng?" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  await waitFor(() => expect(screen.getByRole("log").querySelector(".message-revealing")).toHaveTextContent(/^Hãy/));
+  expect(screen.queryByText(answer)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Nhãn dinh dưỡng/ })).not.toBeInTheDocument();
+  await act(async () => finish());
+  expect(await screen.findByText(answer)).toBeVisible();
+  expect(screen.getByRole("button", { name: /Nhãn dinh dưỡng/ })).toBeVisible();
+});
+
+it("shows the saved dinner dishes below the answer that gives their total calories", async () => {
+  const data = workspace();
+  const answer = "Bữa tối gồm cơm cá. Bữa tối có 330 kcal theo phần ăn đang lưu.";
+  const dinner = data.plans[0].items.find(item => item.meal === "dinner")!;
+  const breakfast = data.plans[0].items.find(item => item.meal === "breakfast")!;
+  const food = data.foods.find(food => food.id === dinner.dishId)!;
+  const snapshot = (item: typeof dinner) => ({
+    id: item.id, recipeId: item.dishId, name: data.foods.find(food => food.id === item.dishId)!.name,
+    mealType: item.meal.toUpperCase() as Uppercase<typeof item.meal>, unit: "serving" as const, amount: item.servingMultiplier,
+    nutrients: { energyKcal: 330, proteinG: 20, fatG: 9, carbohydrateG: 30, fiberG: 3, sodiumMg: 80 },
+  });
+  const finish = vi.fn<() => void>();
+  vi.mocked(rag.chat).mockImplementationOnce((...args) => new Promise(resolve => {
+    args[7]?.("Bữa tối gồm");
+    finish.mockImplementation(() => resolve({
+      session_id: "session", message_id: "dinner", answer, citations: [], warnings: [],
+      meal_result: { view: "nutrition", showDishes: true, selectedItemIds: [dinner.id], plan: { items: [snapshot(breakfast), snapshot(dinner)] } },
+    }));
+  }));
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Bữa tối có gì và bao nhiêu calo?" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  expect(await screen.findByText("Bữa tối gồm")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Bữa tối" })).not.toBeInTheDocument();
+  await act(async () => finish());
+  const card = await screen.findByRole("region", { name: "Bữa tối" });
+  expect(within(card).getAllByRole("button")).toHaveLength(1);
+  expect(screen.getByText(answer).compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(within(card).getByRole("button", { name: `Xem chi tiết ${food.name}` }));
+  expect(screen.getByRole("dialog", { name: "Chi tiết món ăn" })).toHaveTextContent("330 kcal");
+});
+
+it("offers only the same dish and half the original portion for a half-portion request", () => {
+  const plan = workspace().plans[0];
+  const item = plan.items[1];
+  render(<MemoryRouter><MealChangeModal onClose={vi.fn()} plan={plan} item={item} editor={{
+    planId: plan.id, baseVersion: plan.version, itemIds: [item.id],
+    instruction: "Giảm khẩu phần đi một nửa", keepDish: true, servingFactor: 0.5, servingDirection: -1,
+  }} /></MemoryRouter>);
+  expect(screen.getByLabelText("Món thay thế")).toHaveValue(item.dishId);
+  expect(within(screen.getByLabelText("Món thay thế")).getAllByRole("option")).toHaveLength(1);
+  expect(screen.getByLabelText("Khẩu phần")).toHaveValue("0.5");
+  expect(within(screen.getByLabelText("Khẩu phần")).getAllByRole("option")).toHaveLength(1);
+});

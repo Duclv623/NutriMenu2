@@ -82,6 +82,32 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
         gateway.close()
 
 
+@pytest.mark.parametrize(("message", "auto_create"), [
+    ("Tạo thực đơn ngày mai cho tôi", True),
+    ("Lên thực đơn ngày mai cho tôi", True),
+    ("Gợi ý thực đơn ngày mai cho tôi", False),
+    ("Tạo thực đơn ngày mai không ăn cá", False),
+])
+def test_inline_client_only_starts_clear_supported_creation_requests(tmp_path, message, auto_create):
+    service, gateway, _ = service_for_missing_plan(tmp_path)
+    try:
+        reply = service.chat(ChatRequest(message=message, inline_meal_generation=True, local_date="2026-12-11"),
+                             "owner", "Bearer fixture-token")
+        payload = reply.meal_result or {}
+        assert bool(payload.get("autoCreate")) is auto_create
+        if auto_create:
+            assert payload["generation"]["date"] == "2026-12-12"
+        elif payload.get("generation"):
+            assert "thiết lập" not in reply.answer
+            command = reply.answer.split("“", 1)[1].split("”", 1)[0]
+            next_reply = service.chat(ChatRequest(message=command, inline_meal_generation=True, local_date="2026-12-11"),
+                                      "owner", "Bearer fixture-token")
+            assert next_reply.meal_result["autoCreate"] is True
+            assert next_reply.meal_result["generation"] == payload["generation"]
+    finally:
+        gateway.close()
+
+
 def test_chat_hands_off_type_2_generation_and_blocks_other_conditions(tmp_path):
     service, gateway, _ = service_for_missing_plan(tmp_path)
     try:
@@ -89,7 +115,7 @@ def test_chat_hands_off_type_2_generation_and_blocks_other_conditions(tmp_path):
             ChatRequest(message="Tạo thực đơn cho người đái tháo đường típ 2 ngày mai", save_history=False),
             "generation-owner", "Bearer fixture-token",
         )
-        assert supported.meal_result["generation"]["planningMode"] == "MEDICAL"
+        assert supported.meal_result["generation"]["planningMode"] == "COMBINED_TYPE2"
         outside = service.chat(
             ChatRequest(message="Tạo thực đơn cho người tiểu đường típ 2 kèm gout", save_history=False),
             "generation-owner", "Bearer fixture-token",
@@ -192,7 +218,7 @@ def test_saved_edit_replaces_action_and_duplicate_confirmation_is_idempotent(mon
     history.confirm_meal("owner", "session", "message", plan, receipt)
     assert response["answer"] == "Đã lưu Món đã lưu, 1.5 suất."
     assert response["meal_edit_cancelled"] is True
-    assert response["meal_result"]["context"] == {"plan_id": "42", "plan_version": 3}
+    assert response["meal_result"]["context"] == {"plan_id": "42", "plan_version": 3, "item_id": "i1"}
     assert "editor" not in response["meal_result"]
     history.confirm_meal("owner", "session", "message", plan, receipt)
     updates = [call for call in db.execute.call_args_list if call.args[0].startswith("UPDATE")]
@@ -212,3 +238,21 @@ def test_saved_confirmation_rejects_missing_turn_and_stale_plan(monkeypatch):
     with pytest.raises(ValueError, match="Phiên bản"):
         history.confirm_meal("owner", "session", "message", plan, receipt)
     assert all("UPDATE messages" not in call.args[0] for call in db.execute.call_args_list)
+
+
+def test_confirmation_updates_unsaved_turn_and_preserves_its_session(tmp_path, monkeypatch):
+    service, gateway, _ = service_for_missing_plan(tmp_path)
+    owner, auth = "generation-owner", "Bearer test"
+    try:
+        reply = service.chat(ChatRequest(message="Tạo thực đơn cho ngày mai", local_date="2026-11-27"), owner, auth)
+        plan = SimpleNamespace(id="42", version=1, date=date(2026, 11, 28))
+        monkeypatch.setattr(gateway, "snapshot", lambda *args: SimpleNamespace(plan=plan))
+        receipt = MealConfirmation(plan_id="42", version=1)
+        for _ in range(2):
+            service.confirm_saved_meal(owner, str(reply.session_id), str(reply.message_id), receipt, auth)
+        stored = service.transient_history(owner, reply.session_id)[-1]["response"]
+        assert stored["meal_view"] == "applied"
+        assert stored["generation"] is None
+        assert stored["meal_context"] == {"plan_id": "42", "plan_version": 1}
+    finally:
+        gateway.close()

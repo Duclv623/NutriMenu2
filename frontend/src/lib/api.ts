@@ -12,6 +12,7 @@ export async function request<T>(
   path: string,
   options: RequestInit = {},
   base = import.meta.env.VITE_API_BASE_URL || "/api",
+  read?: (response: Response) => Promise<T>,
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(
@@ -50,6 +51,7 @@ export async function request<T>(
       );
     }
     if (response.status === 204) return undefined as T;
+    if (read) return await read(response);
     const contentType = response.headers.get("content-type") || "";
     if (!contentType.includes("application/json"))
       throw new ApiError(

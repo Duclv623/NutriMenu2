@@ -11,6 +11,41 @@ from psycopg.types.json import Jsonb
 logger = logging.getLogger(__name__)
 
 
+def record_meal_confirmation(response, plan, receipt, additional_plans=()):
+    result = response.get("meal_result") or {}
+    signature = receipt.model_dump(mode="json", by_alias=True, exclude_defaults=True)
+    existing = result.get("confirmation")
+    if existing and {key: value for key, value in existing.items() if value not in (None, [])} == signature:
+        return False
+    if plan.version != receipt.version or existing:
+        raise ValueError("Phiên bản thực đơn đã thay đổi.")
+    context = {"plan_id": plan.id, "plan_version": plan.version}
+    resolved = {"view": "applied", "confirmation": signature, "context": context}
+    if receipt.item_id is None:
+        if not result.get("generation"):
+            raise ValueError("Lượt chat không có yêu cầu tạo thực đơn.")
+        plans = sorted((plan, *additional_plans), key=lambda p: p.date)
+        dates = sorted([p.date for p in plans] + receipt.failed_dates)
+        if (len(dates) not in {1, 7} or len(set(dates)) != len(dates)
+                or (dates[-1] - dates[0]).days + 1 != len(dates)):
+            raise ValueError("Các thực đơn xác nhận phải thuộc cùng khoảng tạo.")
+        by_day = {p.date: p.id for p in plans}
+        resolved["generatedPlans"] = [{"date": day.isoformat(), **({"planId": by_day[day]} if day in by_day else {})}
+                                      for day in dates]
+        note = (f"Đã tạo thực đơn ngày {plan.date:%d/%m/%Y}." if len(dates) == 1
+                else f"Đã lưu thực đơn cho {len(plans)}/{len(dates)} ngày.")
+    else:
+        editor = result.get("editor") or {}
+        item = next((i for i in plan.items if i.id == receipt.item_id), None)
+        if (not item or additional_plans or receipt.failed_dates or editor.get("planId") != plan.id or receipt.item_id not in editor.get("itemIds", [])
+                or editor.get("baseVersion") != plan.version - 1):
+            raise ValueError("Lượt chat không khớp với lần đổi món.")
+        context.update(item_id=item.id)
+        note = f"Đã lưu {item.name}, {item.amount:g} {dict(serving='suất', g='g', ml='ml')[item.unit]}."
+    response.update(answer=note, meal_edit_cancelled=True, meal_result=resolved)
+    return True
+
+
 class HistoryStoreError(RuntimeError):
     pass
 
@@ -60,7 +95,7 @@ class PostgresHistory:
             db.execute('INSERT INTO messages(id,session,question,response) VALUES (%s,%s,%s,%s)',
                        (message, session, question, Jsonb(response)))
 
-    def confirm_meal(self, owner, session, message, plan, receipt):
+    def confirm_meal(self, owner, session, message, plan, receipt, additional_plans=()):
         with self.connect() as db:
             row = db.execute("""
                 SELECT m.response FROM messages m JOIN sessions s ON s.id=m.session
@@ -69,29 +104,9 @@ class PostgresHistory:
             if not row:
                 raise PermissionError("Không tìm thấy lượt chat đã lưu.")
             response = row[0]
-            result = response.get("meal_result") or {}
-            signature = receipt.model_dump(mode="json", by_alias=True)
-            if result.get("confirmation") == signature:
-                return
-            if plan.version != receipt.version or result.get("confirmation"):
-                raise ValueError("Phiên bản thực đơn đã thay đổi.")
-            if receipt.item_id is None:
-                if not result.get("generation"):
-                    raise ValueError("Lượt chat không có yêu cầu tạo thực đơn.")
-                note = f"Đã lưu thực đơn ngày {plan.date:%d/%m/%Y}."
-            else:
-                editor = result.get("editor") or {}
-                item = next((i for i in plan.items if i.id == receipt.item_id), None)
-                if (not item or editor.get("planId") != plan.id or receipt.item_id not in editor.get("itemIds", [])
-                        or editor.get("baseVersion") != plan.version - 1):
-                    raise ValueError("Lượt chat không khớp với lần đổi món.")
-                note = f"Đã lưu {item.name}, {item.amount:g} {dict(serving='suất', g='g', ml='ml')[item.unit]}."
-            response["answer"] = note
-            response["meal_edit_cancelled"] = True
-            response["meal_result"] = {"view": "applied", "confirmation": signature,
-                                       "context": {"plan_id": plan.id, "plan_version": plan.version}}
-            db.execute("UPDATE messages SET response=%s WHERE id=%s AND session=%s",
-                       (Jsonb(response), message, session))
+            if record_meal_confirmation(response, plan, receipt, additional_plans):
+                db.execute("UPDATE messages SET response=%s WHERE id=%s AND session=%s",
+                           (Jsonb(response), message, session))
 
     def session_exists(self, owner, session):
         with self.connect() as db:
@@ -110,11 +125,14 @@ class PostgresHistory:
 
     def sessions(self, owner):
         with self.connect() as db:
-            rows = db.execute('''SELECT s.id,s.created,COUNT(m.id) FROM sessions s JOIN messages m
+            rows = db.execute('''SELECT s.id,s.created,COUNT(m.id),
+                (SELECT initial_message.question FROM messages initial_message WHERE initial_message.session=s.id
+                 ORDER BY initial_message.created,initial_message.id LIMIT 1)
+                FROM sessions s JOIN messages m
                 ON m.session=s.id WHERE s.owner=%s GROUP BY s.id ORDER BY s.created DESC,s.id DESC LIMIT 50''',
                               (owner,)).fetchall()
-        return [{'id': str(sid), 'created_at': created.astimezone(UTC).isoformat(), 'message_count': count}
-                for sid, created, count in rows]
+        return [{'id': str(sid), 'created_at': created.astimezone(UTC).isoformat(), 'message_count': count,
+                 'title': question[:50]} for sid, created, count, question in rows]
 
     def delete_session(self, owner, session):
         with self.connect() as db:

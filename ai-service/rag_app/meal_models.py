@@ -174,10 +174,15 @@ class SwapProposal(MealModel):
     plan: MealPlan
 
 
-class MealConfirmation(MealModel):
+class ConfirmedPlan(MealModel):
     plan_id: Identifier
     version: Annotated[int, Field(ge=1)]
+
+
+class MealConfirmation(ConfirmedPlan):
     item_id: Identifier | None = None
+    additional_plans: list[ConfirmedPlan] = Field(default_factory=list, max_length=6)
+    failed_dates: list[date] = Field(default_factory=list, max_length=6)
 
 
 class ApplySwap(MealModel):

@@ -23,6 +23,7 @@ import {
   localDate,
   number,
   sumNutrition,
+  servingLabel,
 } from "../../../utils";
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
@@ -35,13 +36,13 @@ import {
   Button,
   Checkbox,
   Empty,
-  FoodMark,
   IconButton,
   Modal,
   Nutrition,
   PageTitle,
 } from "../../../components/common/ui";
 import { FoodDetail } from "../../catalog/components/FoodDetail";
+import { FoodPhoto } from "../../catalog/components/FoodPhoto";
 import { MealChangeModal } from "../components/MealChangeModal";
 import {
   OptimizerGenerateDialog,
@@ -67,7 +68,13 @@ export function MealPlannerPage() {
     (params.get("plan")
       ? w.plans.find((p) => p.id === params.get("plan") && p.date === date)
       : undefined) || w.plans.find((p) => p.date === date);
-  const [generateOpen, setGenerateOpen] = useState(false);
+  const generateOpen = params.get("create") === "1";
+  function setGenerateOpen(open: boolean) {
+    const next = new URLSearchParams(params);
+    if (open) next.set("create", "1");
+    else next.delete("create");
+    setParams(next, { replace: true });
+  }
   const [tool, setTool] = useState<PlanTool | null>(null);
   const [swap, setSwap] = useState<PlanItem | null>(null);
   const [detail, setDetail] = useState<Food | null>(null);
@@ -165,7 +172,7 @@ export function MealPlannerPage() {
       `Trạng thái: ${solverLabels[plan.solverStatus]}`,
       ...plan.items.map((i) => {
         const food = w.foods.find((f) => f.id === i.dishId);
-        const heading = `\n${MEALS[i.meal].name}: ${food?.name || i.name || "Món trong thực đơn"}\nKhẩu phần: ${number(i.servingMultiplier, 2)} phần${usesSourcePortions ? " theo nguồn" : ""}`;
+        const heading = `\n${MEALS[i.meal].name}: ${food?.name || i.name || "Món trong thực đơn"}\nKhẩu phần: ${i.householdUnitDisplay || (food ? servingLabel(food, i.servingMultiplier) : number(i.servingMultiplier, 2) + " phần")}`;
         return food
           ? heading +
               (food.grams == null ? "\n" : ` · ${number(food.grams * i.servingMultiplier)} g\n`) +
@@ -337,7 +344,7 @@ export function MealPlannerPage() {
                         return (
                           <div key={item.id}>
                             <div className="planned-food">
-                              {food && <FoodMark food={food} />}
+                              {food && <FoodPhoto food={food} />}
                               <div className="planned-food-copy">
                                 {food ? (
                                   <button
@@ -352,8 +359,7 @@ export function MealPlannerPage() {
                                   </strong>
                                 )}
                                 <p>
-                                  {number(item.servingMultiplier, 2)}{" "}
-                                  {usesSourcePortions ? "phần theo nguồn" : "khẩu phần"}
+                                  {item.householdUnitDisplay || (food?.householdUnitLabel ? servingLabel(food, item.servingMultiplier) : number(item.servingMultiplier, 2) + " khẩu phần")}
                                   {food && food.grams != null && (
                                     <>
                                       {" "}
@@ -665,7 +671,6 @@ function GenerateModal({
       }));
       onGenerated(next);
       toast("Đã tạo và lưu thực đơn minh họa.");
-      onClose();
     } catch (e) {
       setError((e as Error).message);
     } finally {

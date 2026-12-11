@@ -68,7 +68,7 @@ public class PersonalMealPlanService {
         requireGeneralReferenceProfile(profile, teamRecipe);
         if (!request.snacks() || request.maxMinutes() != 0 || request.excludeRepeat())
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Hiện chỉ hỗ trợ bốn bữa và bộ lọc mặc định");
-        if (plans.findByUserIdAndPlanDate(account.serviceUserId(), request.date()).isPresent())
+        if (plans.existsByUserIdAndPlanDate(account.serviceUserId(), request.date()))
             throw new OptimizerBusinessException(CONFLICT, "Đã có thực đơn ngày này");
         double target = request.target();
         var input = GenerateDailyMealRequest.builder().planDate(request.date()).sourceProfileVersion(profile.version())
@@ -131,11 +131,12 @@ public class PersonalMealPlanService {
     }
 
     @Transactional(readOnly = true)
-    public JsonNode snapshot(String token, Long id) {
+    public JsonNode snapshot(String token, Long id, LocalDate planDate) {
         var account = accounts.account(token);
-        if (id == null) {
-            id = plans.findByUserIdAndPlanDate(account.serviceUserId(), LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")))
-                    .orElseThrow(() -> new OptimizerBusinessException(NOT_FOUND, "Chưa có thực đơn hôm nay")).getId();
+        if (id == null || (planDate != null && !plans.existsByIdAndUserIdAndPlanDate(id, account.serviceUserId(), planDate))) {
+            var day = planDate != null ? planDate : LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+            id = plans.findFirstByUserIdAndPlanDateOrderByIdDesc(account.serviceUserId(), day)
+                    .orElseThrow(() -> new OptimizerBusinessException(NOT_FOUND, "Chưa có thực đơn ngày " + day)).getId();
         }
         var plan = mapper.toResponse(account, optimizer.getMealPlanDetail(account.serviceUserId(), id));
         if (plan.items().isEmpty() || !Set.of("OPTIMAL", "FEASIBLE").contains(plan.solverStatus()))

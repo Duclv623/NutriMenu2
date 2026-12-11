@@ -14,7 +14,30 @@ export type Ingredient = {
   grams: number | null;
   sourceAmountText?: string | null;
 };
+export type CookingIngredientLine = { name: string; amount: string };
+export type CookingIngredients = {
+  basis: "image" | "suggested" | "team";
+  portionDivisor?: number | null;
+  items?: CookingIngredientLine[] | null;
+  additional?: CookingIngredientLine[] | null;
+};
 export type Food = {
+  glycemicReview?: {
+    status: "ESTIMATE" | "GI_ONLY" | "NOT_APPLICABLE" | "INSUFFICIENT";
+    gi: number | null;
+    gl: number | null;
+    availableCarbG: number | null;
+    basis: string;
+    sources: { title: string; url: string }[];
+    ingredients?: {
+      name: string;
+      amount: string;
+      availableCarbG: number | null;
+      gi: number | null;
+      giSource: string | null;
+      note: string;
+    }[] | null;
+  } | null;
   estimatedGi?: number | null;
   glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
@@ -33,6 +56,7 @@ export type Food = {
   allergens: string[];
   allergenEvidence?: Record<string, { status: string; method?: string; evidence?: string; sourceUrl?: string }>;
   ingredients: Ingredient[];
+  cookingIngredients?: CookingIngredients | null;
   nutrition: CatalogNutrients;
   steps: string[];
   preparationGuideKind?: string;
@@ -82,6 +106,7 @@ export type Profile = {
   version: number;
 };
 export type PlanItem = {
+  householdUnitDisplay?: string;
   completed?: boolean;
   name?: string;
   id: string;
@@ -202,27 +227,43 @@ export type UserData = {
   };
 };
 
+export type MealGeneration = {
+  date: string;
+  days: 1 | 7;
+  target?: number;
+  planningMode?: PlanningMode;
+};
+export type GeneratedMealDay = { date: string; planId?: string; version?: number };
+export type MealChangeIntent = {
+  excludedTerms?: string[];
+  preferredTerms?: string[];
+  requestedServings?: number;
+  keepDish?: boolean;
+  replaceDish?: boolean;
+  servingDirection?: number;
+  servingFactor?: number;
+  nutrientDirections?: Partial<Record<keyof Nutrients, number>>;
+  wholeDay?: boolean;
+};
+
 export type MealResult = {
   view?: string;
-  generation?: {
-    date: string;
-    days: 1 | 7;
-    target?: number;
-    planningMode?: PlanningMode;
-  };
-  editor?: {
+  showDishes?: boolean;
+  selectedItemIds?: string[];
+  plan?: { items: {
+    id: string; recipeId: string; name: string; mealType: Uppercase<MealType>;
+    amount: number; unit: "serving" | "g" | "ml";
+    carbohydrateDefinition?: string | null;
+    nutrients: Omit<CatalogNutrients, "netCarbG"> & { carbohydrateG: number | null };
+  }[] };
+  generation?: MealGeneration;
+  autoCreate?: boolean;
+  generatedPlans?: GeneratedMealDay[];
+  editor?: MealChangeIntent & {
     planId: string;
     baseVersion: number;
     itemIds: string[];
     instruction: string;
-    excludedTerms?: string[];
-    preferredTerms?: string[];
-    requestedServings?: number;
-    keepDish?: boolean;
-    servingDirection?: number;
-    servingFactor?: number;
-    nutrientDirections?: Partial<Record<keyof Nutrients, number>>;
-    wholeDay?: boolean;
   };
   dataMode?: string;
   context?: {

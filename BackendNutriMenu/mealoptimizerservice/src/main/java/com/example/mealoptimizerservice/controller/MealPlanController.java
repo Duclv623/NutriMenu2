@@ -16,6 +16,7 @@ import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO
 import com.example.mealoptimizerservice.service.PersonalMealPlanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -92,7 +93,8 @@ public class MealPlanController {
     }
 
     @GetMapping("/internal/me/meal-context")
-    public JsonNode context(@RequestHeader("Authorization") String token, @RequestParam(required = false) Long planId) {
-        return meals.snapshot(token, planId);
+    public JsonNode context(@RequestHeader("Authorization") String token, @RequestParam(required = false) Long planId,
+                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate planDate) {
+        return meals.snapshot(token, planId, planDate);
     }
 }

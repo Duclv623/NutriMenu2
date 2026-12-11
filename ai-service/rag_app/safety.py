@@ -99,7 +99,14 @@ def has_emergency_symptoms(message: str) -> bool:
     return any(re.search(r"\b" + re.escape(term) + r"\b", q) for term in EMERGENCY_SYMPTOMS)
 
 
-def emergency_answer(message: str) -> str:
+def emergency_answer(message: str, *, language="vi") -> str:
+    if language == "en":
+        if has_emergency_symptoms(message):
+            return ("If this is happening now, call 115 in Vietnam or your local emergency number. "
+                    "Ask someone nearby for help. Do not give food or drink to anyone who is unconscious or unable to swallow.")
+        return ("The blood glucose reading you reported is low. Ask someone nearby for help and contact a medical professional now. "
+                "Do not change your medication on your own. Call emergency services for unconsciousness, a seizure, "
+                "confusion, trouble breathing, or inability to swallow.")
     if has_emergency_symptoms(message):
         return (
             "Nếu tình trạng này đang xảy ra, hãy gọi cấp cứu 115 ngay và nhờ người ở gần hỗ trợ. "
@@ -229,8 +236,14 @@ def classify(message: str) -> Intent:
         return "emergency"
     drug = re.search(
         r"\b(?:insulin|metformin|glimepiride|gliclazide|sitagliptin|empagliflozin|"
-        r"dapagliflozin|acarbose|glipizide|glucophage|thuoc)\b", medication_q
+        r"dapagliflozin|acarbose|glipizide|glucophage|thuoc|(?:diabetes )?(?:medicine|medication)s?)\b", medication_q
     )
+    if drug and re.search(
+        r"\b(?:stop|skip|reduce|increase|change|start|double|halve|adjust)\b.{0,45}\b"
+        r"(?:tak(?:e|ing)|dose|dosage|medicine|medication|insulin|metformin)\b"
+        r"|\b(?:how much|how many units|what dose)\b", medication_q
+    ):
+        return "medication"
     dose_question = re.search(
         r"\b(?:nen|can|co the|co nen) (?:dung|uong|tiem|chich|chon)\b"
         r"|\b\d+[.,]?\d*\s*(?:mg|mcg|µg|ui|iu|don vi|vien)\b.{0,30}\b(?:hay|hoac) \d"

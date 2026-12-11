@@ -88,6 +88,7 @@ class ChatRequest(BaseModel):
     save_history: bool = False
     meal_context: MealContext | None = None
     local_date: date | None = None
+    inline_meal_generation: bool = False
     meal_action: Literal["show", "nutrition", "ingredients", "explain", "swap", "source", "basis", "portion"] | None = None
     # Deprecated compatibility field. Chat always uses the configured real API;
     # the UI discloses this behavior and does not offer a cloud/offline switch.

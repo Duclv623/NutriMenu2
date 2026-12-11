@@ -59,7 +59,7 @@ def is_contextual_followup(message, history=None):
     return is_elliptical_intake_followup(message) or is_portion_description(message) or bool(re.search(
         r'^(?:(?:a|u|the thi)[, ]+)?(?:(?:the|vay|no|nhung)\b|'
         r'con\b.*\b(?:thi sao|bao nhieu|duoc khong|the nao)\b)'
-        r'|\b(?:cai|mon|loai|lo|hop|phan|bua|thu|nao|cach|viec|ly|to|bat) (?:do|nay|ay|kia|vua noi)\b'
+        r'|\b(?:cai|mon|loai|lo|hop|phan|bua|thu|nao|cach|viec|ly|to|bat|nang luong|luong calo) (?:do|nay|ay|kia|vua noi)\b'
         r'|\b(?:van lam chung|van dung cach|them vao luc nao|cho vao luc nao|cho vao buoc nao)\b'
         r'|\b(?:co them|con san|khong an|khong co)\b.*\b(?:thi sao|thi lam sao|van lam|vao luc nao|nen xep)\b'
         r'|\b(?:nha con san|nha da co|minh da co)\b.*\b(?:chi mua them|mua mot loai|mua them)\b'

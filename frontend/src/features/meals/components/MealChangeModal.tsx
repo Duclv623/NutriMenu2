@@ -3,7 +3,7 @@ import { mealPlanService } from "../services/mealPlanService";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Plan, PlanItem, MealResult } from "../../../types";
+import type { MealChangeIntent, Plan, PlanItem, MealResult } from "../../../types";
 
 import { MEALS } from "../../../data/seed";
 import { assertEligible, number, sumNutrition } from "../../../utils";
@@ -36,9 +36,22 @@ export function MealChangeModal({
   editor?: NonNullable<MealResult["editor"]>;
 }) {
   const { userData: w, update, toast } = useApp();
+  const requested = editor?.requestedServings ??
+    (editor?.servingFactor === undefined ? undefined : item.servingMultiplier * editor.servingFactor);
+  const intent: MealChangeIntent | undefined = editor && {
+    keepDish: editor.keepDish,
+    replaceDish: editor.replaceDish,
+    requestedServings: editor.requestedServings,
+    servingFactor: editor.servingFactor,
+    servingDirection: editor.servingDirection,
+    nutrientDirections: editor.nutrientDirections,
+    wholeDay: editor.wholeDay,
+    preferredTerms: editor.preferredTerms,
+    excludedTerms: editor.excludedTerms,
+  };
   const [dishId, setFoodId] = useState(item.dishId);
   const [servingMultiplier, setServings] = useState(
-    editor?.requestedServings ?? item.servingMultiplier,
+    requested ?? item.servingMultiplier,
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,6 +61,8 @@ export function MealChangeModal({
   const options = w.foods.filter(
     (f) =>
       canReplacePlanDish(f, plan.planningMode, item.meal, w.profile) &&
+      (!editor?.keepDish || f.id === item.dishId) &&
+      (!editor?.replaceDish || f.id !== item.dishId) &&
       (!currentFood?.role || f.role === currentFood.role) &&
       (!editor?.preferredTerms?.length ||
         editor.preferredTerms.every((term) =>
@@ -78,7 +93,12 @@ export function MealChangeModal({
       ),
     },
     (_, i) => firstPortion + i * rules.step,
-  ).filter((s) => API_MODE !== "api" || Number.isInteger(s * 2));
+  ).filter((s) =>
+    (API_MODE !== "api" || Number.isInteger(s * 2) && s <= 3) &&
+    (requested === undefined || Math.abs(requested - s) < 1e-8) &&
+    (!editor?.servingDirection || Math.sign(s - item.servingMultiplier) === editor.servingDirection),
+  );
+  const validPortion = portions.some((s) => Math.abs(s - servingMultiplier) < 1e-8);
   const changed = dishId !== item.dishId || servingMultiplier !== item.servingMultiplier;
   const items = plan.items.map((i) =>
     i.id === item.id ? { ...i, dishId, servingMultiplier, nutrition: undefined } : i,
@@ -89,7 +109,7 @@ export function MealChangeModal({
     setCheckedPreview(null);
     try {
       assertEligible(w.profile);
-      if (!changed || !food || !portions.includes(servingMultiplier))
+      if (!changed || !food || !validPortion)
         throw new Error("Hãy chọn món hoặc khẩu phần hợp lệ khác.");
       if (API_MODE === "api") {
         const result = await mealPlanService.previewSwap(
@@ -97,6 +117,7 @@ export function MealChangeModal({
           item.id,
           dishId,
           servingMultiplier,
+          intent,
         );
         if (
           !result.validationPassed ||
@@ -118,7 +139,7 @@ export function MealChangeModal({
     setError("");
     try {
       assertEligible(w.profile);
-      if (!food || !changed || !portions.includes(servingMultiplier))
+      if (!food || !changed || !validPortion)
         throw new Error("Món thay thế hoặc khẩu phần chưa hợp lệ.");
       let next: Plan;
       if (API_MODE === "api") {
@@ -130,6 +151,7 @@ export function MealChangeModal({
           dishId,
           servingMultiplier,
           checkedPreview.changeSignature,
+          intent,
         );
         if (
           !next.validationPassed ||
@@ -168,7 +190,7 @@ export function MealChangeModal({
     }
   }
   return (
-    <Modal title={`Đổi món · ${MEALS[item.meal].name}`} onClose={onClose} wide>
+    <Modal title={`Đổi món · ${MEALS[item.meal].name}`} onClose={() => { if (!busy) onClose(); }} wide>
       <div className="stack">
         {!options.length && (
           <Alert>
@@ -196,9 +218,9 @@ export function MealChangeModal({
                 max: 3,
                 step: 0.5,
               };
-              setServings(
-                Math.ceil(nextRules.min / nextRules.step) * nextRules.step,
-              );
+              if (requested !== undefined) setServings(requested);
+              else if (!editor?.servingDirection)
+                setServings(Math.ceil(nextRules.min / nextRules.step) * nextRules.step);
               setPreview(false);
               setCheckedPreview(null);
             }}
@@ -226,14 +248,14 @@ export function MealChangeModal({
               setCheckedPreview(null);
             }}
           >
-            {!portions.includes(servingMultiplier) && (
+            {!validPortion && (
               <option value={servingMultiplier} disabled>
                 {number(servingMultiplier, 2)} phần — ngoài mức hỗ trợ của món
               </option>
             )}
             {portions.map((s) => (
               <option key={s} value={s}>
-                {number(s, 2)} phần
+                {number(s, 2)} × {food?.householdUnitLabel || "khẩu phần"}
               </option>
             ))}
           </select>
@@ -252,6 +274,9 @@ export function MealChangeModal({
         )}
         {preview && food && (
           <>
+            <h3>Thay đổi dự kiến</h3>
+            <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
+            <p>Tổng năng lượng cả ngày {number(sumNutrition(plan.items, w.foods).energyKcal)} → {number(sumNutrition(checkedPreview?.items || items, w.foods).energyKcal)} kcal</p>
             <h3>Tổng dinh dưỡng sau thay đổi</h3>
             <Nutrition
               value={sumNutrition(checkedPreview?.items || items, w.foods)}
@@ -265,7 +290,7 @@ export function MealChangeModal({
         )}
         {error && <Alert error>{error}</Alert>}
         <div className="modal-actions">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
             <ArrowLeft size={15} />
             Hủy
           </Button>
@@ -276,7 +301,7 @@ export function MealChangeModal({
           ) : (
             <Button
               busy={busy}
-              disabled={!food || !changed}
+              disabled={!food || !changed || !validPortion}
               onClick={() => void checkPreview()}
             >
               Xem trước thay đổi

@@ -8,6 +8,7 @@ import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
 import { canReplacePlanDish } from "../features/meals/services/planDishSelection";
+import type { CookingIngredients, Food } from "../types";
 
 const state = createDemoData();
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
@@ -15,25 +16,121 @@ vi.mock("../store/UserDataProvider", () => ({ useApp: () => ({ userData: state, 
 
 const read = (file: string) => JSON.parse(readFileSync(resolve("../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog", file), "utf8"));
 const approved: { type2: string[]; lookup: string[] } = read("approved-dishes.json");
-type RecordName = { code: string; nameVi?: string; name?: string; role: string };
-const records: RecordName[] = [...read("nin-dishes.json"), ...read("team-recipes.json").dishes];
-const foods = records.map((row, index) => toFood({
+const guides: Record<string, { ingredients: CookingIngredients; steps: string[] }> = read("cooking-guides.json");
+type RecordName = { code: string; nameVi?: string; name?: string; role: string; prep?: string; lines?: { code: string; grams: number }[] };
+const team = read("team-recipes.json");
+const glycemicReviews: Record<string, NonNullable<Food["glycemicReview"]>> = read("glycemic-reviews.json");
+const teamNames = new Map<string, string>(team.ingredients.map((i: { code: string; name: string }) => [i.code, i.name]));
+const records: RecordName[] = [...read("nin-dishes.json"), ...team.dishes];
+const dishes = records.map((row, index): Parameters<typeof toFood>[0] => ({
   id: index + 1, code: row.code, nameVi: (row.nameVi ?? row.name)!, role: row.role,
   catalogUse: approved.type2.includes(row.code) ? "type2" : approved.lookup.includes(row.code) ? "lookup" : "reserve",
   nutritionBasis: row.code.startsWith("NHOM_") ? "NHOM_RECIPE" : "NIN_SOURCE_PORTION",
   nutritionQualityJson: JSON.stringify({ type2ReferenceEligible: approved.type2.includes(row.code) }),
   householdUnitLabel: "phần theo nguồn", standardServingCookedG: null, mealSlots: ["LUNCH"],
-  medicalTags: [], recipeBreakdown: [], preparationSteps: [], minServingScaledX2: 1, stepServingScaledX2: 1, maxServingScaledX2: 2,
+  medicalTags: [], recipePreparation: row.prep,
+  recipeBreakdown: (row.lines ?? []).map(line => ({ ingredientId: Number(line.code), ingredientNameVi: teamNames.get(line.code)!, rawWeightG: line.grams })),
+  preparationSteps: [],
+  preparationGuideKind: "method_based",
+  glycemicReview: glycemicReviews[row.code],
+  minServingScaledX2: 1, stepServingScaledX2: 1, maxServingScaledX2: 2,
   energyKcal: index + 1, netCarbG: null, proteinG: null, fatG: null, fiberG: null, sodiumMg: null,
 }));
+const foods = dishes.map(toFood);
 const library = () => render(<MemoryRouter><FoodLibraryPage /></MemoryRouter>);
+
+it("covers every public version lacking a GI reference with portion-specific, sourced evidence", () => {
+  const rows: { code: string; giReference?: unknown }[] = [...read("nin-dishes.json"), ...team.dishes];
+  const target = rows.filter(r => approved.type2.includes(r.code) && !r.giReference);
+  expect(new Set(Object.keys(glycemicReviews))).toEqual(new Set(target.map(r => r.code)));
+  for (const r of Object.values(glycemicReviews)) {
+    expect(r.basis.trim().length).toBeGreaterThan(30);
+    expect(r.sources.length).toBeGreaterThan(0);
+    if (r.status === "ESTIMATE") expect(r.gl).toBeCloseTo(r.gi! * r.availableCarbG! / 100, 2);
+    if (r.status === "INSUFFICIENT" || r.status === "GI_ONLY") expect(r.gl).toBeNull();
+    if (r.status === "NOT_APPLICABLE") expect([r.gi, r.gl, r.availableCarbG]).toEqual([null, 0, 0]);
+  }
+  expect(glycemicReviews.NHOM_4003_BOILED.gl).toBe(4.85);
+  expect(glycemicReviews.NIN_BULK_VPF_000287.basis).toContain("17,76 g");
+  expect(glycemicReviews.NIN_BULK_VPF_000193.gl).toBeNull();
+});
+
+it("calculates a source-photo serving once and keeps partial ingredient contributions separate", () => {
+  const bean = glycemicReviews.NIN_BULK_VPF_000070;
+  expect(bean.ingredients?.[0]).toMatchObject({ amount: "80 g", availableCarbG: 6.32, gi: 23 });
+  expect([bean.gi, bean.gl]).toEqual([23, 1.45]);
+  expect(glycemicReviews.NHOM_4030_BOILED.gl).toBe(2.21);
+  const pho = glycemicReviews.NIN_BULK_HAN_113045;
+  expect(pho.ingredients?.find(i => i.name === "Bánh phở")).toMatchObject({ availableCarbG: 9.8904, gi: 40 });
+  expect(pho.ingredients?.find(i => i.name === "Nước dùng")?.availableCarbG).toBeNull();
+  expect([pho.gi, pho.gl, pho.availableCarbG]).toEqual([null, null, null]);
+  const recipe = "NHOM_4030_PEANUT";
+  state.foods = foods.filter(f => f.recipeSource === recipe);
+  library();
+  fireEvent.click(screen.getByRole("button", { name: "Đậu đũa trộn lạc rang" }));
+  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
+  fireEvent.click(screen.getByText("Định lượng và phép tính theo nguyên liệu"));
+  expect(screen.getByText(/có GI tham chiếu đóng góp khoảng 1,654 GL/)).toBeVisible();
+  expect(screen.getByText("Chưa đủ căn cứ tính GI và GL")).toBeVisible();
+  expect(glycemicReviews[recipe].ingredients?.map(i => [i.gi, i.availableCarbG])).toEqual([
+    [23, 7.191], [null, 1.395], [null, 0],
+  ]);
+});
+
+it("shows estimates, sources and zero-carb cases in the corresponding GI filters", () => {
+  state.foods = foods.filter(f => ["NHOM_4003_BOILED", "NIN_BULK_VPF_000098", "NIN_BULK_VPF_000287"].includes(f.recipeSource!));
+  library();
+  const filter = screen.getByLabelText("Lọc theo mức GI");
+  fireEvent.change(filter, { target: { value: "MEDIUM" } });
+  fireEvent.click(screen.getByRole("button", { name: "Bí đỏ luộc" }));
+  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
+  expect(screen.getByText(/GL ước tính 4,85 mỗi khẩu phần/)).toBeVisible();
+  expect(screen.getByRole("link", { name: /Bahado-Singh/ })).toHaveAttribute("href", "https://doi.org/10.1079/BJN20061792");
+  fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+  fireEvent.change(filter, { target: { value: "NA" } });
+  expect(screen.getByRole("button", { name: "Thịt vịt luộc" })).toBeVisible();
+  fireEvent.change(filter, { target: { value: "NONE" } });
+  fireEvent.click(screen.getByRole("button", { name: "Bánh bao nhân thịt" }));
+  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
+  expect(screen.getByText(/Mẫu Char Siew Pau/)).toBeVisible();
+});
+
+it("provides usable ingredient quantities and distinct ordered steps for every public version", () => {
+  expect(new Set(Object.keys(guides))).toEqual(new Set(approved.type2));
+  for (const food of foods.filter(isListedFood)) {
+    const cooking = food.cookingIngredients!;
+    expect(cooking).toEqual(guides[food.recipeSource!].ingredients);
+    if (cooking.basis === "team") {
+      expect(food.ingredients.length).toBeGreaterThan(0);
+      expect(food.ingredients.every(i => i.name && i.grams! > 0)).toBe(true);
+    } else {
+      expect(cooking.items?.length).toBeGreaterThan(0);
+      expect(cooking.items!.every(i => i.name.trim() && i.amount.trim())).toBe(true);
+      expect(food.ingredientsComplete).toBe(false);
+    }
+    expect(new Set(food.steps).size).toBeGreaterThanOrEqual(3);
+    expect(food.steps).toEqual(guides[food.recipeSource!].steps);
+  }
+});
+
+it("preserves a recipe supplied by the API and keeps personal recipes separate", () => {
+  const dish = dishes.find(row => row.code === "NIN_BULK_HAN_111022")!;
+  const steps = ["Rửa nguyên liệu.", "Nấu theo công thức đã cập nhật."];
+  const ingredients: CookingIngredients = { basis: "suggested", items: [{ name: "Gừng", amount: "2 g" }] };
+  const updated = toFood({ ...dish, preparationGuideKind: "catalog_recipe", preparationSteps: steps, cookingIngredients: ingredients });
+  expect(updated.steps).toEqual(steps);
+  expect(updated.cookingIngredients).toEqual(ingredients);
+  const personal = toFood({ ...dish, createdByUserId: 10, catalogUse: "personal", recipePreparation: "Hấp chín." });
+  expect(personal.cookingIngredients).toBeUndefined();
+  expect(personal.steps).toEqual(["Hấp chín."]);
+});
 
 it("lists 326 public names while retaining IDs for all 1144 records and distinguishing personal recipes", () => {
   const publicFoods = foods.filter(isListedFood);
   expect(publicFoods).toHaveLength(352);
   expect(foods.filter(food => !isListedFood(food))).toHaveLength(792);
-  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "type2"))).toHaveLength(251);
-  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "lookup"))).toHaveLength(75);
+  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "type2"))).toHaveLength(326);
+  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "lookup"))).toHaveLength(0);
   state.foods = [...foods];
   library();
   expect(screen.getByText("326 kết quả")).toBeVisible();
@@ -45,28 +142,58 @@ it("lists 326 public names while retaining IDs for all 1144 records and distingu
   expect(groupCatalogFoods([publicFood, personal])).toHaveLength(2);
 });
 
-it("opens every approved version by ID and groups only the versions surviving the filters", () => {
+it("shows one detail view for a shared name and opens the recipe matching the meal filter", () => {
   const variants = foods.filter(food => food.name === "Bún riêu cua" && isListedFood(food));
   expect(variants).toHaveLength(3);
-  state.foods = foods.map(food => food.id === variants[1].id ? { ...food, meals: ["dinner"] } : food);
+  const meals = ["breakfast", "lunch", "dinner"] as const;
+  state.foods = variants.map((food, index) => ({ ...food, meals: [meals[index]] }));
   library();
   fireEvent.change(screen.getByLabelText("Tìm tên món ăn"), { target: { value: "bun rieu cua" } });
   expect(screen.getByText("1 kết quả")).toBeVisible();
-  expect(screen.getByText("Chỉ tra cứu")).toBeVisible();
+  expect(screen.queryByText("Chỉ tra cứu")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Bún riêu cua" }));
-  const dialog = within(screen.getByRole("dialog"));
-  const selector = dialog.getByLabelText("Phiên bản món ăn");
-  for (const food of variants) {
-    expect(dialog.getByRole("option", { name: new RegExp(food.recipeSource!) })).toHaveValue(food.id);
-    fireEvent.change(selector, { target: { value: food.id } });
-    expect(selector).toHaveValue(food.id);
-    expect(dialog.getByText(String(food.nutrition.energyKcal), { exact: false })).toBeTruthy();
+  const grouped = within(screen.getByRole("dialog"));
+  expect(grouped.queryByRole("combobox")).toBeNull();
+  fireEvent.click(grouped.getByRole("button", { name: "Đóng" }));
+  for (const [index, food] of variants.entries()) {
+    fireEvent.change(screen.getByLabelText("Lọc theo bữa"), { target: { value: meals[index] } });
+    fireEvent.click(screen.getByRole("button", { name: food.name }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.queryByRole("combobox")).toBeNull();
+    expect(dialog.getByText(String(food.nutrition.energyKcal), { selector: "dd", exact: false })).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Nguyên liệu" }));
+    expect(dialog.getAllByText(food.cookingIngredients!.items![0].name).length).toBeGreaterThan(0);
+    fireEvent.click(dialog.getByRole("button", { name: "Cách chuẩn bị" }));
+    expect(within(dialog.getByRole("list", { name: "Các bước chuẩn bị" })).getAllByRole("listitem").map(li => li.textContent)).toEqual(food.steps);
+    fireEvent.click(dialog.getByRole("button", { name: "Đóng" }));
   }
-  fireEvent.click(dialog.getByRole("button", { name: "Đóng" }));
-  fireEvent.change(screen.getByLabelText("Lọc theo bữa"), { target: { value: "dinner" } });
-  expect(screen.queryByText("3 phiên bản")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Bún riêu cua" }));
-  expect(screen.queryByLabelText("Phiên bản món ăn")).toBeNull();
+});
+
+it("shows only the photo, name and category on cards and zooms photos from both views", () => {
+  const food = foods.find(f => f.recipeSource === "NHOM_4030_PEANUT")!;
+  state.foods = [{ ...food, nutrition: { ...food.nutrition, fatG: 0, sodiumMg: null } }];
+  library();
+  const card = within(screen.getByRole("article"));
+  expect(card.getByText(food.category)).toBeVisible();
+  expect(card.queryByText(/kcal|khẩu phần|Chất đạm|Năng lượng|Chưa có/i)).toBeNull();
+  const zoom = `Phóng to ảnh ${food.name}`;
+  fireEvent.click(card.getByRole("button", { name: zoom }));
+  expect(within(screen.getByRole("dialog")).getByRole("img")).toHaveAttribute("src", card.getByRole("img").getAttribute("src"));
+  fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+  fireEvent.click(card.getByRole("button", { name: food.name }));
+  const detail = screen.getByRole("dialog", { name: "Chi tiết món ăn" });
+  expect(within(detail).getByText("Năng lượng")).toBeVisible();
+  expect(within(detail).getByText("Chất béo")).toBeVisible();
+  expect(within(detail).queryByText("Natri")).toBeNull();
+  expect(detail).not.toHaveTextContent(/Ảnh minh họa|Chưa có thời gian nấu|Phiên bản món ăn|Chờ bổ sung dữ liệu/);
+  const detailPhoto = within(detail).getByRole("button", { name: zoom });
+  detailPhoto.focus();
+  fireEvent.click(detailPhoto);
+  expect(screen.getByRole("dialog", { name: food.name })).toBeVisible();
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog", { name: food.name })).toBeNull();
+  expect(detail).toBeVisible();
+  expect(detailPhoto).toHaveFocus();
 });
 
 it("keeps reserve variants out of favorites and restricts type 2 changes by catalog use and allergy", () => {

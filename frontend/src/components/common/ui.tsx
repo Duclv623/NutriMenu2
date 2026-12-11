@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertCircle,
   Check,
@@ -10,8 +11,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CatalogNutrients, Food } from "../../types";
-import { isPublishedGiCode, isSourceFood, number } from "../../utils";
-import { foodImageSources } from "../../foodImages";
+import { number } from "../../utils";
+import { foodImageSources, recipePhoto } from "../../foodImages";
 export function Button({
   children,
   variant = "primary",
@@ -170,8 +171,6 @@ export function Modal({
   }, [onClose]);
   useEffect(() => {
     const active = document.activeElement as HTMLElement;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const focusable = () =>
       Array.from(
         ref.current?.querySelectorAll<HTMLElement>(
@@ -180,6 +179,8 @@ export function Modal({
       );
     focusable()[0]?.focus();
     const key = (e: KeyboardEvent) => {
+      const dialogs = document.querySelectorAll('.modal[aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] !== ref.current) return;
       if (e.key === "Escape") close.current();
       if (e.key === "Tab") {
         const items = focusable(),
@@ -197,12 +198,11 @@ export function Modal({
     };
     document.addEventListener("keydown", key);
     return () => {
-      document.body.style.overflow = previous;
       document.removeEventListener("keydown", key);
       active?.focus();
     };
   }, []);
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(e) => {
@@ -224,7 +224,8 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 export function Confirm({
@@ -269,29 +270,49 @@ export function Confirm({
     </Modal>
   );
 }
+export function DishImage({ food, src, ...props }: {
+  food: Food;
+  src: string;
+} & Pick<ComponentProps<"img">, "onError" | "loading">) {
+  const photo = recipePhoto(food);
+  const mask = photo?.path === src ? photo.mask : undefined;
+  return <img {...props} className="dish-image" src={src} alt={food.name}
+    style={mask ? { maskImage: `url("${mask}")` } : undefined} />;
+}
+
 export function FoodMark({
   food,
   small = false,
+  onZoom,
 }: {
   food: Food;
   small?: boolean;
+  onZoom?: (src: string) => void;
 }) {
   const sources = foodImageSources(food);
   const [failedCount, setFailedCount] = useState(0);
   useEffect(() => {
     setFailedCount(0);
   }, [food.image, food.recipeSource]);
-  if (sources[failedCount])
-    return (
-      <div className={`food-mark ${small ? "small" : ""}`}>
-        <img
-          src={sources[failedCount]}
-          alt={food.name}
-          loading="lazy"
-          onError={() => setFailedCount((count) => count + 1)}
-        />
-      </div>
-    );
+  const src = sources[failedCount];
+  if (src) {
+    const photo = <DishImage food={food} src={src} loading="lazy"
+      onError={() => setFailedCount((count) => count + 1)} />;
+    if (onZoom) {
+      return (
+        <button
+          type="button"
+          className="food-mark zoom-photo"
+          aria-label={`Phóng to ảnh ${food.name}`}
+          aria-haspopup="dialog"
+          onClick={() => onZoom(src)}
+        >
+          {photo}
+        </button>
+      );
+    }
+    return <div className={`food-mark ${small ? "small" : ""}`}>{photo}</div>;
+  }
   return (
     <div className={`food-mark ${small ? "small" : ""}`} aria-hidden="true">
       {food.category === "Món chay" || food.category === "Bữa phụ" ? (
@@ -306,11 +327,13 @@ export function Nutrition({
   value,
   compact = false,
   summary = false,
+  knownOnly = false,
   carbLabel = "Carbohydrate",
 }: {
   value: CatalogNutrients;
   compact?: boolean;
   summary?: boolean;
+  knownOnly?: boolean;
   carbLabel?: string;
 }) {
   const entries = [
@@ -321,11 +344,14 @@ export function Nutrition({
     ["Chất xơ", value.fiberG, "g"],
     ["Natri", value.sodiumMg, "mg"],
   ] as const;
+  const visible = (summary ? entries.slice(0, 3) : entries).filter(([, amount]) =>
+    !knownOnly || (amount != null && Number.isFinite(amount)));
+  if (!visible.length) return null;
   return (
     <dl
       className={`nutrition-grid${compact ? " compact" : ""}${summary ? " summary" : ""}`}
     >
-      {(summary ? entries.slice(0, 3) : entries).map(
+      {visible.map(
         ([label, amount, unit]) => (
           <div
             key={label}
@@ -345,19 +371,6 @@ export function Nutrition({
         ),
       )}
     </dl>
-  );
-}
-export function FoodSource({ food }: { food: Food }) {
-  if (!isSourceFood(food)) return null;
-  return (
-    <div className="food-source">
-      <Badge tone="neutral">{isPublishedGiCode(food.recipeSource) ? "Báo cáo thử nghiệm GI" : "Viện Dinh dưỡng"}</Badge>
-      {food.browseStudyReference ? (
-        <Badge tone="neutral">Tra cứu GI và GL</Badge>
-      ) : Object.values(food.nutrition).some(value => value == null) && (
-        <Badge tone="amber">Chờ bổ sung dữ liệu</Badge>
-      )}
-    </div>
   );
 }
 export function Checkbox({

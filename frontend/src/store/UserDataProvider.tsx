@@ -26,6 +26,7 @@ type Context = {
   login: (user: User) => void;
   logout: () => Promise<void>;
   reload: (background?: boolean) => Promise<void>;
+  loadChatMeals: (force?: boolean) => Promise<void>;
   update: (fn: (state: UserData) => UserData) => void;
   toast: (message: string) => void;
   notice: string;
@@ -152,6 +153,12 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     }
   }, [user, page]);
   const reload = useCallback((background = false) => load(true, background), [load]);
+  const loadChatMeals = useCallback(async (force = false) => {
+    const cache = cacheRef.current;
+    if (API_MODE !== "api" || !user || cache.owner !== user.id) return;
+    await loadPageData("/tro-ly", cache, force);
+    if (cache === cacheRef.current) setUserData(cache.data);
+  }, [user]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -243,10 +250,11 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         reload,
+        loadChatMeals,
         update: (fn) => {
           const expectedOwner = user?.id;
           const cache = cacheRef.current;
-          if (expectedOwner && ownerRef.current === expectedOwner && cache.owner === expectedOwner) {
+          if (expectedOwner && cache.owner === expectedOwner && (API_MODE === "api" || ownerRef.current === expectedOwner)) {
             const next = fn(cache.data);
             updateCachedUserData(cache, next);
             setUserData(next);

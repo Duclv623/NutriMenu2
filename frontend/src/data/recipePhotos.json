@@ -1,0 +1,1953 @@
+{
+  "NHOM_7002_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7002_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/9223421",
+    "credit": "Thanh Le Thi Bich · Cookpad",
+    "mask": "/food-images/masks/NHOM_7002_STEAMED-89ae5be462.svg"
+  },
+  "NHOM_7002_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7002_GRILLED.webp",
+    "source": "https://www.snapcalorie.com/recipes/indian_style_veal_kebabs.html",
+    "credit": "snapcalorie.com",
+    "mask": "/food-images/masks/NHOM_7002_GRILLED-6d3d1d9f43.svg"
+  },
+  "NHOM_7002_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7002_BRAISED.webp",
+    "source": "https://www.gzrecipes.com/en/lacucinadimarge/veal-stew-in-tomato-sauce/",
+    "credit": "gzrecipes.com",
+    "mask": "/food-images/masks/NHOM_7002_BRAISED-7051779768.svg"
+  },
+  "NHOM_7005_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7005_STEAMED.webp",
+    "source": "https://unie.com.vn/cach-che-bien-thit-bo-hap-gung-don-gian-ma-dinh-duong/",
+    "credit": "unie.com.vn"
+  },
+  "NHOM_7005_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7005_GRILLED.webp",
+    "source": "https://www.halalmealplan.com/recipes/malaysian/beef-satay",
+    "credit": "halalmealplan.com",
+    "mask": "/food-images/masks/NHOM_7005_GRILLED-fc4e17bc2d.svg"
+  },
+  "NHOM_7005_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7005_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13148056",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_7005_BRAISED-d56073370d.svg"
+  },
+  "NHOM_7011_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7011_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16147169",
+    "credit": "Phan Thị Hiền Lương · Cookpad",
+    "mask": "/food-images/masks/NHOM_7011_STEAMED-7c14c17142.svg"
+  },
+  "NHOM_7011_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7011_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/24798818",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_7011_GRILLED-66ca2abfc5.svg"
+  },
+  "NHOM_7011_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7011_BRAISED.webp",
+    "source": "https://alexherbert.com.au/recipes/meat/braised-goat-in-an-onion-tumeric-and-tomato-sauce/",
+    "credit": "alexherbert.com.au",
+    "mask": "/food-images/masks/NHOM_7011_BRAISED-f331d663e2.svg"
+  },
+  "NHOM_7013_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7013_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/7984074",
+    "credit": "Trang Z. · Cookpad",
+    "mask": "/food-images/masks/NHOM_7013_STEAMED-009ecc90f9.svg"
+  },
+  "NHOM_7013_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7013_GRILLED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/11769139",
+    "credit": "bếp nhỏ xinh xinh · Cookpad",
+    "mask": "/food-images/masks/NHOM_7013_GRILLED-cc1df31fcb.svg"
+  },
+  "NHOM_7013_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7013_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/12933078",
+    "credit": "Lee Hải · Cookpad",
+    "mask": "/food-images/masks/NHOM_7013_BRAISED-232fabe8cc.svg"
+  },
+  "NHOM_7014_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7014_STEAMED.webp",
+    "source": "https://tasteit.com/recipe/steamed-turkey-in-a-multicooker-3409.html",
+    "credit": "tasteit.com",
+    "mask": "/food-images/masks/NHOM_7014_STEAMED-75fec068a4.svg"
+  },
+  "NHOM_7014_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7014_GRILLED.webp",
+    "source": "https://www.hwcmagazine.com/recipe/roasted-turmeric-spiced-turkey-breast/",
+    "credit": "hwcmagazine.com",
+    "mask": "/food-images/masks/NHOM_7014_GRILLED-316935609d.svg"
+  },
+  "NHOM_7014_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7014_BRAISED.webp",
+    "source": "https://cookpad.com/it/ricette/25858518",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_7014_BRAISED-7bdac2be13.svg"
+  },
+  "NHOM_7017_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7017_STEAMED.webp",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-heo-hap-gung-thom-nong-am-nong-thom-ngon-kho-14043",
+    "credit": "Điện máy XANH",
+    "mask": "/food-images/masks/NHOM_7017_STEAMED-9c0fcb16be.svg"
+  },
+  "NHOM_7017_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7017_GRILLED.webp",
+    "source": "https://glutenfreeandmore.com/turmeric-mustard-pork-tenderloin-medallions/",
+    "credit": "glutenfreeandmore.com",
+    "mask": "/food-images/masks/NHOM_7017_GRILLED-8e9ba4e33b.svg"
+  },
+  "NHOM_7017_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7017_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/25057948",
+    "credit": "Annie Vo · Cookpad",
+    "mask": "/food-images/masks/NHOM_7017_BRAISED-1eb5db4f25.svg"
+  },
+  "NHOM_7023_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7023_STEAMED.webp",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-thit-trau-hap-sa-hap-dan-thom-lung-don-gian-de-lam-12421",
+    "credit": "Điện máy XANH",
+    "mask": "/food-images/masks/NHOM_7023_STEAMED-20b6012563.svg"
+  },
+  "NHOM_7023_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7023_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/10408162",
+    "credit": "Fira · Cookpad",
+    "mask": "/food-images/masks/NHOM_7023_GRILLED-bed4b46efc.svg"
+  },
+  "NHOM_7023_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7023_BRAISED.webp",
+    "source": "https://www.youtube.com/watch?v=Cd40wE74V-U",
+    "credit": "Tatays Cook · YouTube",
+    "mask": "/food-images/masks/NHOM_7023_BRAISED-0dc76857f4.svg"
+  },
+  "NHOM_7028_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_7028_STEAMED.webp",
+    "source": "https://www.dienmayxanh.com/vao-bep/2-cach-lam-vit-hap-gung-va-vit-hap-chanh-don-gian-hap-dan-tai-08802",
+    "credit": "Điện máy XANH",
+    "mask": "/food-images/masks/NHOM_7028_STEAMED-fc5bac4f30.svg"
+  },
+  "NHOM_7028_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_7028_GRILLED.webp",
+    "source": "https://www.mykeuken.com/2014/03/bebek-betutu-balinese-roast-duck.html",
+    "credit": "mykeuken.com",
+    "mask": "/food-images/masks/NHOM_7028_GRILLED-8866b3571f.svg"
+  },
+  "NHOM_7028_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_7028_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/12299604",
+    "credit": "Luong Le Van · Cookpad",
+    "mask": "/food-images/masks/NHOM_7028_BRAISED-ddb55c5609.svg"
+  },
+  "NHOM_8001_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8001_STEAMED.webp",
+    "source": "https://cookpad.com/id/resep/16639344",
+    "credit": "Pawon Bunda Gibran · Cookpad",
+    "mask": "/food-images/masks/NHOM_8001_STEAMED-64d131513c.svg"
+  },
+  "NHOM_8001_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8001_GRILLED.webp",
+    "source": "https://yeutre.vn/bai-viet/ca-bong-nuong-thom-lung-mang-dam-chat-que-lam-that-de.22610/",
+    "credit": "yeutre.vn",
+    "mask": "/food-images/masks/NHOM_8001_GRILLED-0ca61a3908.svg"
+  },
+  "NHOM_8001_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8001_BRAISED.webp",
+    "source": "https://cookpad.com/ua/recipes/13346297",
+    "credit": "Юлия Губич 👩‍🍳🍲🍳🍗🍰☕ · Cookpad",
+    "mask": "/food-images/masks/NHOM_8001_BRAISED-954929d349.svg"
+  },
+  "NHOM_8003_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8003_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/275350",
+    "credit": "Phũ Phàng · Cookpad",
+    "mask": "/food-images/masks/NHOM_8003_STEAMED-836ec3da83.svg"
+  },
+  "NHOM_8003_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8003_GRILLED.webp",
+    "source": "https://www.amthucmoimien.com/Cach-lam-Ca-chep-nuong-nghe-mon-an-10897.html",
+    "credit": "amthucmoimien.com",
+    "mask": "/food-images/masks/NHOM_8003_GRILLED-3b084025c2.svg"
+  },
+  "NHOM_8003_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8003_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/6434449",
+    "credit": "Trần Thi Mai · Cookpad",
+    "mask": "/food-images/masks/NHOM_8003_BRAISED-7cc1f2f939.svg"
+  },
+  "NHOM_8009_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8009_STEAMED.webp",
+    "source": "https://www.vegetarians.co.nz/steamed-mullet-with-ginger/",
+    "credit": "vegetarians.co.nz",
+    "mask": "/food-images/masks/NHOM_8009_STEAMED-2b1836f99e.svg"
+  },
+  "NHOM_8009_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8009_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/24438134",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_8009_GRILLED-3497c6ed44.svg"
+  },
+  "NHOM_8009_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8009_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/11389886",
+    "credit": "Bếp mẹ Hoàng Anh · Cookpad",
+    "mask": "/food-images/masks/NHOM_8009_BRAISED-93c5fca113.svg"
+  },
+  "NHOM_8011_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8011_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13276493",
+    "credit": "Phạm Thu Thảo",
+    "mask": "/food-images/masks/NHOM_8011_STEAMED-a87e31fe38.svg"
+  },
+  "NHOM_8011_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8011_GRILLED.webp",
+    "source": "https://cookpad.com/eng/recipes/8837683",
+    "credit": "beenishtariq · Cookpad",
+    "mask": "/food-images/masks/NHOM_8011_GRILLED-8752cf1a1d.svg"
+  },
+  "NHOM_8011_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8011_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/17072496",
+    "credit": "Pham Huyen · Cookpad",
+    "mask": "/food-images/masks/NHOM_8011_BRAISED-56cb3e2405.svg"
+  },
+  "NHOM_8019_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8019_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/23845662",
+    "credit": " Kim Dung . · Cookpad",
+    "mask": "/food-images/masks/NHOM_8019_STEAMED-dd370e9ef6.svg"
+  },
+  "NHOM_8019_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8019_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/17093505",
+    "credit": "Cinthia Septa · Cookpad",
+    "mask": "/food-images/masks/NHOM_8019_GRILLED-3368fa0d75.svg"
+  },
+  "NHOM_8019_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8019_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/6363527",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_8019_BRAISED-fa7d46547e.svg"
+  },
+  "NHOM_8020_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8020_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/11416140",
+    "credit": "Hoàng Thị Tố Hà · Cookpad",
+    "mask": "/food-images/masks/NHOM_8020_STEAMED-1991a2f822.svg"
+  },
+  "NHOM_8020_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8020_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/15805714",
+    "credit": "Dinda Amy🇮🇩 · Cookpad",
+    "mask": "/food-images/masks/NHOM_8020_GRILLED-816ab1b0f7.svg"
+  },
+  "NHOM_8020_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8020_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/24866531",
+    "credit": "Nguyen Hai Anh · Cookpad",
+    "mask": "/food-images/masks/NHOM_8020_BRAISED-8ee95b86b2.svg"
+  },
+  "NHOM_8022_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8022_STEAMED.webp",
+    "source": "https://cookpad.com/id/resep/24410978",
+    "credit": "Erowati · Cookpad",
+    "mask": "/food-images/masks/NHOM_8022_STEAMED-37902a5aac.svg"
+  },
+  "NHOM_8022_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8022_GRILLED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/12250738",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_8022_GRILLED-083fa852dd.svg"
+  },
+  "NHOM_8022_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8022_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16735929",
+    "credit": "Hậu Ma · Cookpad",
+    "mask": "/food-images/masks/NHOM_8022_BRAISED-290dfa74cb.svg"
+  },
+  "NHOM_8023_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8023_STEAMED.webp",
+    "source": "https://cookpad.com/eng/recipes/16294280",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_8023_STEAMED-3b08055070.svg"
+  },
+  "NHOM_8023_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8023_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/14729494",
+    "credit": "Leny Handayani · Cookpad",
+    "mask": "/food-images/masks/NHOM_8023_GRILLED-a0d4e214dc.svg"
+  },
+  "NHOM_8023_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8023_BRAISED.webp",
+    "source": "https://chefsmastery.com/climbing-perch-with-tomato-koi-tomato/",
+    "credit": "chefsmastery.com",
+    "mask": "/food-images/masks/NHOM_8023_BRAISED-62aabc528b.svg"
+  },
+  "NHOM_8024_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8024_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/3816325",
+    "credit": "NgThang · Cookpad",
+    "mask": "/food-images/masks/NHOM_8024_STEAMED-fae3f4386d.svg"
+  },
+  "NHOM_8024_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8024_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/26931222",
+    "credit": "Cici · Cookpad",
+    "mask": "/food-images/masks/NHOM_8024_GRILLED-069da3ab65.svg"
+  },
+  "NHOM_8024_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8024_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/17279470",
+    "credit": "Nhà Vân · Cookpad",
+    "mask": "/food-images/masks/NHOM_8024_BRAISED-3eb47ed0c0.svg"
+  },
+  "NHOM_8026_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8026_STEAMED.webp",
+    "source": "https://cookpad.com/jp/recipes/21701601",
+    "credit": "よりみち♪ · Cookpad",
+    "mask": "/food-images/masks/NHOM_8026_STEAMED-e935896adc.svg"
+  },
+  "NHOM_8026_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8026_GRILLED.webp",
+    "source": "https://glasgowkitchen.com/ikan-kembung-bakar-roasted-indian-mackerel/",
+    "credit": "glasgowkitchen.com",
+    "mask": "/food-images/masks/NHOM_8026_GRILLED-4ec6e52099.svg"
+  },
+  "NHOM_8026_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8026_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16366696",
+    "credit": "Dory · Cookpad",
+    "mask": "/food-images/masks/NHOM_8026_BRAISED-d3b0f94784.svg"
+  },
+  "NHOM_8029_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8029_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/558655",
+    "credit": "Võ Thị Thu Hạnh · Cookpad",
+    "mask": "/food-images/masks/NHOM_8029_STEAMED-54683aaee8.svg"
+  },
+  "NHOM_8029_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8029_GRILLED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15822031",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_8029_GRILLED-1bb0e5db08.svg"
+  },
+  "NHOM_8029_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8029_BRAISED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/9595075",
+    "credit": "Nguyễn Hạnh Nhân · Cookpad",
+    "mask": "/food-images/masks/NHOM_8029_BRAISED-20df04eaa0.svg"
+  },
+  "NHOM_8051_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_8051_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13674297",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_8051_STEAMED-707140cc5c.svg"
+  },
+  "NHOM_8051_GRILLED": {
+    "path": "/food-images/team-recipes/NHOM_8051_GRILLED.webp",
+    "source": "https://cookpad.com/id/resep/25738104",
+    "credit": "sumar yanti · Cookpad",
+    "mask": "/food-images/masks/NHOM_8051_GRILLED-935a72923e.svg"
+  },
+  "NHOM_8051_BRAISED": {
+    "path": "/food-images/team-recipes/NHOM_8051_BRAISED.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_258.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NHOM_9001_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_9001_BOILED.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_337.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NHOM_9001_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_9001_STEAMED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/12011573",
+    "credit": "Cẩm Tú Ngô · Cookpad",
+    "mask": "/food-images/masks/NHOM_9001_STEAMED-cfda5822b9.svg"
+  },
+  "NHOM_9004_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_9004_BOILED.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_334.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NHOM_9004_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_9004_STEAMED.webp",
+    "source": "https://baike.baidu.com/en/item/Steamed Duck Egg Custard/107897",
+    "credit": "baike.baidu.com",
+    "mask": "/food-images/masks/NHOM_9004_STEAMED-43f61cc3f8.svg"
+  },
+  "NHOM_9007_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_9007_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/17124665",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_9007_BOILED-6f5b8a2524.svg"
+  },
+  "NHOM_9007_STEAMED": {
+    "path": "/food-images/team-recipes/NHOM_9007_STEAMED.webp",
+    "source": "https://m.xiachufang.com/recipe/104280269/",
+    "credit": "m.xiachufang.com",
+    "mask": "/food-images/masks/NHOM_9007_STEAMED-f86f8e765b.svg"
+  },
+  "NHOM_4001_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4001_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/14850930",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4001_BOILED-128899f569.svg"
+  },
+  "NHOM_4001_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4001_STIR.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15152011",
+    "credit": "Góc bếp nhỏ của Jun Jun · Cookpad",
+    "mask": "/food-images/masks/NHOM_4001_STIR-b0a910a1ad.svg"
+  },
+  "NHOM_4003_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4003_BOILED.webp",
+    "source": "https://haruco.com.vn/100g-bi-do-luoc-bao-nhieu-calo/",
+    "credit": "haruco.com.vn",
+    "mask": "/food-images/masks/NHOM_4003_BOILED-28ac7f421c.svg"
+  },
+  "NHOM_4003_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4003_STIR.webp",
+    "source": "https://cookpad.com/jp/recipes/24200502",
+    "credit": "Km！ · Cookpad",
+    "mask": "/food-images/masks/NHOM_4003_STIR-72b65d496c.svg"
+  },
+  "NHOM_4007_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4007_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/12066682",
+    "credit": "Anhchan Kitchen · Cookpad",
+    "mask": "/food-images/masks/NHOM_4007_BOILED-3d9050df03.svg"
+  },
+  "NHOM_4007_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4007_STIR.webp",
+    "source": "https://thecookstreat.com/garlic-butter-sauteed-carrots/",
+    "credit": "thecookstreat.com"
+  },
+  "NHOM_4010_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4010_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/26837914",
+    "credit": "Bảo Bình  · Cookpad",
+    "mask": "/food-images/masks/NHOM_4010_BOILED-f06cad5f6c.svg"
+  },
+  "NHOM_4010_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4010_STIR.webp",
+    "source": "https://bitetide.com/easy-sauteed-cabbage-buttery-garlic-infused-ready-in-15-minutes/",
+    "credit": "islamerrick",
+    "mask": "/food-images/masks/NHOM_4010_STIR-32df8d1255.svg"
+  },
+  "NHOM_4011_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4011_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16078655",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4011_BOILED-59658f8962.svg"
+  },
+  "NHOM_4011_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4011_STIR.webp",
+    "source": "https://eatsimplefood.com/simple-sauteed-red-cabbage/",
+    "credit": "eatsimplefood.com",
+    "mask": "/food-images/masks/NHOM_4011_STIR-b1afc488ae.svg"
+  },
+  "NHOM_4014_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4014_BOILED.webp",
+    "source": "https://cookbeo.com/recipes/rau-cai-xoong-luoc",
+    "credit": "cookbeo.com",
+    "mask": "/food-images/masks/NHOM_4014_BOILED-7f6032f3f7.svg"
+  },
+  "NHOM_4014_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4014_STIR.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/4843736",
+    "credit": "Trần Thị Tuyết Trinh · Cookpad",
+    "mask": "/food-images/masks/NHOM_4014_STIR-d2c0f40274.svg"
+  },
+  "NHOM_4015_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4015_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/14643196",
+    "credit": "Ngoc Mai · Cookpad",
+    "mask": "/food-images/masks/NHOM_4015_BOILED-edffd750c7.svg"
+  },
+  "NHOM_4015_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4015_STIR.webp",
+    "source": "https://cookpad.com/jp/recipes/26819248",
+    "credit": "sachupps · Cookpad",
+    "mask": "/food-images/masks/NHOM_4015_STIR-25b5272d86.svg"
+  },
+  "NHOM_4016_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4016_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15457122",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4016_BOILED-f321259af5.svg"
+  },
+  "NHOM_4016_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4016_STIR.webp",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-cai-be-xanh-xao-toi-thom-ngon-don-gian-tai-nha-07270",
+    "credit": "Điện máy XANH",
+    "mask": "/food-images/masks/NHOM_4016_STIR-1e6f19b1e2.svg"
+  },
+  "NHOM_4021_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4021_BOILED.webp",
+    "source": "https://chefstudio.vn/cach-thai-cu-cai-trang-luoc-xao-kho-nau-canh-don-gian.html",
+    "credit": "chefstudio.vn",
+    "mask": "/food-images/masks/NHOM_4021_BOILED-38cb983f23.svg"
+  },
+  "NHOM_4021_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4021_STIR.webp",
+    "source": "https://delishkitchen.tv/recipes/120656853288878504",
+    "credit": "デリッシュキッチン",
+    "mask": "/food-images/masks/NHOM_4021_STIR-cace5a5503.svg"
+  },
+  "NHOM_4030_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4030_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13270322",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4030_BOILED-84803e6ddc.svg"
+  },
+  "NHOM_4030_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4030_STIR.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15431475",
+    "credit": "Annie Vo · Cookpad",
+    "mask": "/food-images/masks/NHOM_4030_STIR-6a6c3790e4.svg"
+  },
+  "NHOM_4036_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4036_BOILED.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_191.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NHOM_4036_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4036_STIR.webp",
+    "source": "https://delishkitchen.tv/recipes/305038101636449504",
+    "credit": "デリッシュキッチン",
+    "mask": "/food-images/masks/NHOM_4036_STIR-4a252ef602.svg"
+  },
+  "NHOM_4052_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4052_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13194168",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4052_BOILED-4f365a844b.svg"
+  },
+  "NHOM_4052_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4052_STIR.webp",
+    "source": "https://familystylefood.com/sauteed-asparagus/",
+    "credit": "familystylefood.com",
+    "mask": "/food-images/masks/NHOM_4052_STIR-a1d562622a.svg"
+  },
+  "NHOM_4054_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4054_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15216863",
+    "credit": "Thái Huyền · Cookpad",
+    "mask": "/food-images/masks/NHOM_4054_BOILED-4b6ddbbcd6.svg"
+  },
+  "NHOM_4054_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4054_STIR.webp",
+    "source": "https://cookpad.com/tw/%E9%A3%9F%E8%AD%9C/25172761",
+    "credit": "潘俊霖的(簡單料理) · Cookpad",
+    "mask": "/food-images/masks/NHOM_4054_STIR-830d74e835.svg"
+  },
+  "NHOM_4072_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4072_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13491568",
+    "credit": "Phan Bao Van · Cookpad",
+    "mask": "/food-images/masks/NHOM_4072_BOILED-61f818e3f4.svg"
+  },
+  "NHOM_4072_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4072_STIR.webp",
+    "source": "https://haisancuabien.com/monan/rau-den-xao-toi/",
+    "credit": "haisancuabien.com",
+    "mask": "/food-images/masks/NHOM_4072_STIR-8899af2efc.svg"
+  },
+  "NHOM_4076_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4076_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15239877",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4076_BOILED-eeb3699b1e.svg"
+  },
+  "NHOM_4076_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4076_STIR.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/24025861",
+    "credit": "Pham Huyen · Cookpad"
+  },
+  "NHOM_4083_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4083_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/23952916",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4083_BOILED-20117bef99.svg"
+  },
+  "NHOM_4083_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4083_STIR.webp",
+    "source": "https://cookpad.com/id/resep/16613429",
+    "credit": "Ary Azies · Cookpad",
+    "mask": "/food-images/masks/NHOM_4083_STIR-091fdcaf0e.svg"
+  },
+  "NHOM_4096_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4096_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/25293826",
+    "credit": "Bòn Bon · Cookpad",
+    "mask": "/food-images/masks/NHOM_4096_BOILED-3b9b860bb7.svg"
+  },
+  "NHOM_4096_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4096_STIR.webp",
+    "source": "https://cookpad.com/jp/recipes/19544107",
+    "credit": "hana＊kappa · Cookpad",
+    "mask": "/food-images/masks/NHOM_4096_STIR-a0234b7b0d.svg"
+  },
+  "NHOM_4098_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4098_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/6133642",
+    "credit": "Huyền Dương · Cookpad",
+    "mask": "/food-images/masks/NHOM_4098_BOILED-f844c2efd0.svg"
+  },
+  "NHOM_4098_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4098_STIR.webp",
+    "source": "https://cookpad.com/id/resep/26235877",
+    "credit": "Rizky 'Yan' Yanti · Cookpad",
+    "mask": "/food-images/masks/NHOM_4098_STIR-bb0a13060e.svg"
+  },
+  "NHOM_4099_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4099_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/17283200",
+    "credit": "Lan Vy · Cookpad",
+    "mask": "/food-images/masks/NHOM_4099_BOILED-b8350e1536.svg"
+  },
+  "NHOM_4099_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4099_STIR.webp",
+    "source": "https://vikalinka.com/garlic-butter-sauteed-cauliflower-breadcrumbs/",
+    "credit": "vikalinka.com",
+    "mask": "/food-images/masks/NHOM_4099_STIR-8a0d0f2a3e.svg"
+  },
+  "NHOM_4100_BOILED": {
+    "path": "/food-images/team-recipes/NHOM_4100_BOILED.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/17105591",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4100_BOILED-37bbbbcef1.svg"
+  },
+  "NHOM_4100_STIR": {
+    "path": "/food-images/team-recipes/NHOM_4100_STIR.webp",
+    "source": "https://eatsdelightful.com/garlic-butter-broccoli/",
+    "credit": "eatsdelightful.com",
+    "mask": "/food-images/masks/NHOM_4100_STIR-29c072fd28.svg"
+  },
+  "NHOM_4001_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4001_SOUP.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/25370099",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_4001_SOUP-88b6b5706a.svg"
+  },
+  "NHOM_4054_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4054_SOUP.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/24526128",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4054_SOUP-f3ca52ec07.svg"
+  },
+  "NHOM_4015_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4015_SOUP.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/23964441",
+    "credit": "Rose Truong · Cookpad",
+    "mask": "/food-images/masks/NHOM_4015_SOUP-e73e0e818f.svg"
+  },
+  "NHOM_4030_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4030_SOUP.webp",
+    "source": "https://cookpad.com/id/resep/12316578",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NHOM_4030_SOUP-60bd01c7d8.svg"
+  },
+  "NHOM_4010_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4010_SOUP.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/6286409",
+    "credit": "Phuong Nguyen  92 · Cookpad",
+    "mask": "/food-images/masks/NHOM_4010_SOUP-f4c0f28b3d.svg"
+  },
+  "NHOM_4099_SOUP": {
+    "path": "/food-images/team-recipes/NHOM_4099_SOUP.webp",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/canh-sup-lo-nau-tom-tuoi",
+    "credit": "kingfoodmart.com",
+    "mask": "/food-images/masks/NHOM_4099_SOUP-d7272500ce.svg"
+  },
+  "NHOM_4030_PEANUT": {
+    "path": "/food-images/team-recipes/NHOM_4030_PEANUT.webp",
+    "source": "https://cookpad.com/jp/recipes/21055196",
+    "credit": "ウェンママ · Cookpad",
+    "mask": "/food-images/masks/NHOM_4030_PEANUT-38981e0b24.svg"
+  },
+  "NHOM_4010_PEANUT": {
+    "path": "/food-images/team-recipes/NHOM_4010_PEANUT.webp",
+    "source": "https://cookpad.com/jp/recipes/19937138",
+    "credit": "Louisa · Cookpad",
+    "mask": "/food-images/masks/NHOM_4010_PEANUT-5aa9a9c363.svg"
+  },
+  "NHOM_4099_PEANUT": {
+    "path": "/food-images/team-recipes/NHOM_4099_PEANUT.webp",
+    "source": "https://cookpad.com/jp/recipes/19532550",
+    "credit": "宮崎市農政企画課 · Cookpad",
+    "mask": "/food-images/masks/NHOM_4099_PEANUT-68f2adb651.svg"
+  },
+  "NHOM_2014_GI": {
+    "path": "/food-images/team-recipes/NHOM_2014_GI.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/8843222",
+    "credit": "Bòn Bon · Cookpad",
+    "mask": "/food-images/masks/NHOM_2014_GI-7ad75827fa.svg"
+  },
+  "NHOM_2008_GI": {
+    "path": "/food-images/team-recipes/NHOM_2008_GI.webp",
+    "source": "https://www.jessicagavin.com/how-to-boil-sweet-potatoes/",
+    "credit": "jessicagavin.com",
+    "mask": "/food-images/masks/NHOM_2008_GI-d842792d61.svg"
+  },
+  "NHOM_2010_GI": {
+    "path": "/food-images/team-recipes/NHOM_2010_GI.webp",
+    "source": "https://ivebeen.cooking/recipes/boiled-taro",
+    "credit": "ivebeen.cooking",
+    "mask": "/food-images/masks/NHOM_2010_GI-080369b98d.svg"
+  },
+  "NHOM_5040_GI": {
+    "path": "/food-images/team-recipes/NHOM_5040_GI.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_296.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NHOM_5006_GI": {
+    "path": "/food-images/team-recipes/NHOM_5006_GI.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16992170",
+    "credit": "memochine · Cookpad",
+    "mask": "/food-images/masks/NHOM_5006_GI-e49d603950.svg"
+  },
+  "NHOM_5015_GI": {
+    "path": "/food-images/team-recipes/NHOM_5015_GI.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_308.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_HAN_111022": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_111022.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_111022-774e31d96b.svg"
+  },
+  "NIN_BULK_HAN_112023": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_112023.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_49.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_112023-4a34e4c495.svg"
+  },
+  "NIN_BULK_HAN_113008": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113008.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/23/chao_ga_hn.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113008-1333c25765.svg"
+  },
+  "NIN_BULK_HAN_113009": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113009.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/5063593",
+    "credit": "Shan Wu · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113009-89f8aa5c13.svg"
+  },
+  "NIN_BULK_HAN_113016": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113016.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/07/17/screenshot_11.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113016-cf3775b25c.svg"
+  },
+  "NIN_BULK_HAN_113036": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113036.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga2.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113036-983f451cd7.svg"
+  },
+  "NIN_BULK_HAN_113045": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113045.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113045-060f94bcdf.svg"
+  },
+  "NIN_BULK_HAN_113065": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113065.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/23/chao_ga_hn2.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113065-3717a33f6a.svg"
+  },
+  "NIN_BULK_HAN_113070": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113070.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_47.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113070-d9c58c1ca9.svg"
+  },
+  "NIN_BULK_HAN_113089": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113089.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin2.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113089-594245b645.svg"
+  },
+  "NIN_BULK_HAN_113106": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113106.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_ga3.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113106-61cd846211.svg"
+  },
+  "NIN_BULK_HAN_113108": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113108.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_40.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113108-35e784c978.svg"
+  },
+  "NIN_BULK_HAN_113109": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_113109.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_42.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_113109-44d0ef853c.svg"
+  },
+  "NIN_BULK_HAN_121025": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_121025.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_74.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_121025-002abbd47d.svg"
+  },
+  "NIN_BULK_HAN_121026": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_121026.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_82.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_121026-f82095374a.svg"
+  },
+  "NIN_BULK_HAN_121047": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_121047.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/31/screenshot_52.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_121047-6d255e1153.svg"
+  },
+  "NIN_BULK_HAN_121082": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_121082.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_85.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_121082-21965a7ecd.svg"
+  },
+  "NIN_BULK_HAN_122025": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_122025.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_79.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_122025-e522fe77cc.svg"
+  },
+  "NIN_BULK_HAN_122029": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_122029.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_75.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_122029-022c43706a.svg"
+  },
+  "NIN_BULK_HAN_122055": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_122055.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_83.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_122055-8b987d8d2f.svg"
+  },
+  "NIN_BULK_HAN_123002": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_123002.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_84.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_123002-736808b5d9.svg"
+  },
+  "NIN_BULK_HAN_123038": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAN_123038.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/11/06/screenshot_77.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAN_123038-62bcf0e989.svg"
+  },
+  "NIN_BULK_HAP_211016": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211016.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/08/screenshot_19.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211016-6ec4840272.svg"
+  },
+  "NIN_BULK_HAP_211019": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211019.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin_hp.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211019-42fba74eb3.svg"
+  },
+  "NIN_BULK_HAP_211045": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211045.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16235173",
+    "credit": "Rose Ng · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211045-5da70adbaf.svg"
+  },
+  "NIN_BULK_HAP_211069": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211069.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/27/chao_ga_hp.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211069-a54e139d99.svg"
+  },
+  "NIN_BULK_HAP_211087": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211087.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/pho_bo_chin2_hp.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211087-406e1d0da5.svg"
+  },
+  "NIN_BULK_HAP_211090": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211090.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/24681263",
+    "credit": "Chi Thai · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211090-b4c1d7e0b7.svg"
+  },
+  "NIN_BULK_HAP_211095": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211095.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/08/screenshot_29.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211095-b28b12872d.svg"
+  },
+  "NIN_BULK_HAP_211108": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_211108.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_44.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_211108-c41dc6fb55.svg"
+  },
+  "NIN_BULK_HAP_213025": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_213025.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16235173",
+    "credit": "Rose Ng · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_HAP_213025-5da70adbaf.svg"
+  },
+  "NIN_BULK_HAP_213032": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_213032.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/bun_cha.png",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_213032-ae8e836f95.svg"
+  },
+  "NIN_BULK_HAP_221015": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221015.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_100.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221015-22353af118.svg"
+  },
+  "NIN_BULK_HAP_221016": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221016.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_108.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221016-13855a1f45.svg"
+  },
+  "NIN_BULK_HAP_221020": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221020.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/24109052",
+    "credit": "Yuri · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221020-a5145d7991.svg"
+  },
+  "NIN_BULK_HAP_221027": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221027.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_105.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221027-b04592511b.svg"
+  },
+  "NIN_BULK_HAP_221029": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221029.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_46.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221029-683dda801e.svg"
+  },
+  "NIN_BULK_HAP_221032": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_221032.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_50.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_221032-0b21bdbd1b.svg"
+  },
+  "NIN_BULK_HAP_223003": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223003.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_95.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223003-4eea93973b.svg"
+  },
+  "NIN_BULK_HAP_223016": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223016.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_111.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223016-7241b630d6.svg"
+  },
+  "NIN_BULK_HAP_223018": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223018.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_110.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223018-3466cd4c14.svg"
+  },
+  "NIN_BULK_HAP_223024": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223024.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_109.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223024-7edc413218.svg"
+  },
+  "NIN_BULK_HAP_223026": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223026.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_102.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223026-62a1f779b0.svg"
+  },
+  "NIN_BULK_HAP_223033": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_HAP_223033.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/09/screenshot_62.webp",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_HAP_223033-a5025c20a5.svg"
+  },
+  "NIN_BULK_SFF_112020": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_112020.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/16315394",
+    "credit": "Annie Vo · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_SFF_112020-0e6dd60cc8.svg"
+  },
+  "NIN_BULK_SFF_113069": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_113069.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/13202884",
+    "credit": "Trang Tran · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_SFF_113069-9ded593c9f.svg"
+  },
+  "NIN_BULK_SFF_113107": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_113107.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/03/31/122.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_113107-f464e3dbe9.svg"
+  },
+  "NIN_BULK_SFF_121033": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_121033.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/04/02/128.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_121033-086437cd84.svg"
+  },
+  "NIN_BULK_SFF_121084": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_121084.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/04/08/165.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_121084-3cd8a12c00.svg"
+  },
+  "NIN_BULK_SFF_122012": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_122012.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/04/08/170.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_122012-fb6bd6ae72.svg"
+  },
+  "NIN_BULK_SFF_211068": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_211068.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/04/15/250.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_211068-c6b12eb212.svg"
+  },
+  "NIN_BULK_SFF_211098": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_211098.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/6199946",
+    "credit": "Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_SFF_211098-e27a0d00b6.svg"
+  },
+  "NIN_BULK_SFF_211109": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_211109.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/04/15/258.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_211109-721237bf93.svg"
+  },
+  "NIN_BULK_SFF_223010": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_223010.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/03/26/267-1742975888.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_223010-1ee3bee6a4.svg"
+  },
+  "NIN_BULK_SFF_223019": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_223019.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/03/26/264-1742975593.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_223019-e450e3a55e.svg"
+  },
+  "NIN_BULK_SFF_223025": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_SFF_223025.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/03/26/265-1742975667.PNG",
+    "credit": "Viện Dinh dưỡng",
+    "mask": "/food-images/masks/NIN_BULK_SFF_223025-2ddd4fd14e.svg"
+  },
+  "NIN_BULK_VPF_000001": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000001.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/07/17/screenshot_12.png",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000006": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000006.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/10/22/com_te_mieng_bat.png",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000013": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000013.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_127.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000017": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000017.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_131.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000018": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000018.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_132.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000019": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000019.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_133.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000021": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000021.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_135.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000023": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000023.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/10449269",
+    "credit": "Mai Ro · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_VPF_000023-5688db92d7.svg"
+  },
+  "NIN_BULK_VPF_000024": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000024.webp",
+    "source": "https://cookpad.com/vn/cong-thuc/15440323",
+    "credit": "Tu Anh · Cookpad",
+    "mask": "/food-images/masks/NIN_BULK_VPF_000024-b548d9a913.svg"
+  },
+  "NIN_BULK_VPF_000025": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000025.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_139.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000026": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000026.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_140.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000027": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000027.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_141.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000028": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000028.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_142.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000029": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000029.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_143.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000030": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000030.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_144.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000031": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000031.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_145.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000032": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000032.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_146.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000033": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000033.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_147.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000034": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000034.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_148.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000035": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000035.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_149.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000036": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000036.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_150.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000037": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000037.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_151.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000038": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000038.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_152.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000039": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000039.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_153.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000040": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000040.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_154.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000041": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000041.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_155.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000042": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000042.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_156.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000043": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000043.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_157.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000044": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000044.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_158.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000045": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000045.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_159.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000047": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000047.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_161.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000048": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000048.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_162.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000049": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000049.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_163.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000050": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000050.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_164.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000053": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000053.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_167.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000054": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000054.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_168.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000055": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000055.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_169.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000056": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000056.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_170.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000058": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000058.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_172.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000059": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000059.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_173.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000060": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000060.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_174.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000061": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000061.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_175.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000062": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000062.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_176.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000064": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000064.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_178.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000070": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000070.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_184.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000071": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000071.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_185.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000072": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000072.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_186.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000074": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000074.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_188.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000075": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000075.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_189.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000077": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000077.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_191.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000078": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000078.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_192.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000080": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000080.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_194.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000087": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000087.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_201.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000088": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000088.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_202.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000090": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000090.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_204.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000091": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000091.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_205.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000093": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000093.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_207.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000094": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000094.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_208.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000096": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000096.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_210.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000098": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000098.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_212.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000099": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000099.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_213.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000100": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000100.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_214.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000101": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000101.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_215.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000103": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000103.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_217.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000104": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000104.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_218.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000105": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000105.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_219.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000106": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000106.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_220.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000107": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000107.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_221.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000108": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000108.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_222.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000109": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000109.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_223.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000110": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000110.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_224.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000111": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000111.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_225.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000113": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000113.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_227.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000114": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000114.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_228.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000115": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000115.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_229.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000117": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000117.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_231.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000119": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000119.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_233.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000120": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000120.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_234.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000121": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000121.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_235.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000122": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000122.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_236.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000123": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000123.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_237.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000124": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000124.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_238.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000125": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000125.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_239.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000126": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000126.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_240.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000132": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000132.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_246.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000135": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000135.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_249.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000139": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000139.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_253.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000144": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000144.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_258.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000146": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000146.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_260.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000150": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000150.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_264.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000151": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000151.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_265.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000152": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000152.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_266.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000153": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000153.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_267.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000154": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000154.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_268.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000155": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000155.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_269.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000156": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000156.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_270.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000157": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000157.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_271.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000158": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000158.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_272.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000160": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000160.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_274.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000162": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000162.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_276.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000163": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000163.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_277.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000164": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000164.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_278.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000167": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000167.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_281.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000169": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000169.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_283.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000170": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000170.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_284.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000171": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000171.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_286.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000172": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000172.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_287.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000173": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000173.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_288.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000174": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000174.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_289.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000175": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000175.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_290.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000177": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000177.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_292.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000178": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000178.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_293.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000179": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000179.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_1.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000180": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000180.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_2.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000181": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000181.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_3.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000182": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000182.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_4.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000184": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000184.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_6.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000186": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000186.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_8.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000188": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000188.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_10.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000189": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000189.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_11.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000190": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000190.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_12.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000191": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000191.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_13.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000192": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000192.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_14.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000193": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000193.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_15.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000197": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000197.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_19.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000198": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000198.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_20.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000201": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000201.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_23.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000202": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000202.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_24.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000203": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000203.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_25.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000211": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000211.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/19/screenshot_33.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000213": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000213.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/19/screenshot_35.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000219": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000219.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_41.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000221": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000221.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_43.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000223": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000223.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_44.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000233": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000233.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_55.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000243": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000243.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_65.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000245": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000245.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_67.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000248": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000248.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_70.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000252": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000252.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_74.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000253": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000253.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_75.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000254": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000254.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_76.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000257": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000257.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_80.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000261": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000261.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_84.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000287": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000287.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_111.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000309": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000309.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_134.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000336": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000336.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/25/screenshot_166.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000356": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000356.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_368.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000375": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000375.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_339.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000376": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000376.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_338.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000377": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000377.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_337.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000378": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000378.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_336.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000379": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000379.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_335.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000380": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000380.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_334.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000381": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000381.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_333.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000387": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000387.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_327.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000390": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000390.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_324.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000394": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000394.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_320.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000397": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000397.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_317.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000398": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000398.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_315.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000401": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000401.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_312.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000402": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000402.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_311.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000403": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000403.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_310.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000406": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000406.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_307.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000407": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000407.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_306.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000410": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000410.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_303.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000411": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000411.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_302.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000415": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000415.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_298.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000416": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000416.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_297.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000418": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000418.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_295.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000419": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000419.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_294.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000420": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000420.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_293.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000421": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000421.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_292.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000423": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000423.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_290.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000424": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000424.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_289.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000426": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000426.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_287.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000427": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000427.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_286.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000430": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000430.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/01/09/screenshot_263.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000431": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000431.webp",
+    "source": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_282.webp",
+    "credit": "Viện Dinh dưỡng"
+  },
+  "NIN_BULK_VPF_000432": {
+    "path": "/food-images/catalog-recipes/NIN_BULK_VPF_000432.webp",
+    "source": "https://nansikanews.com/2018/01/25/life-food-tomato_herring/",
+    "credit": "なんしか つうしん · Nanshika Tsushin",
+    "mask": "/food-images/masks/NIN_BULK_VPF_000432-b6a921fad8.svg"
+  }
+}

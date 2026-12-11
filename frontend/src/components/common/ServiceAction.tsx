@@ -4,6 +4,7 @@ import { Alert, Button, Modal } from "./ui";
 import {
   actionKey,
   findRecipeIngredients,
+  generationMacroTargets,
   isAdminAction,
   runServiceAction,
   type Action,
@@ -638,7 +639,7 @@ function inputField(
           value={text}
           onChange={(event) => update(event.target.value)}
         >
-          <option value="">{field.required ? "Chọn…" : "Tất cả"}</option>
+          <option value="">{field.name === "includeDishId" ? "Để hệ thống chọn" : field.required ? "Chọn…" : "Tất cả"}</option>
           {options.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -784,6 +785,7 @@ type ActionFormProps = {
   choices?: Record<string, [string, string][]>;
   renderResult?: (value: unknown) => ReactNode;
   onResult?: (value: unknown) => void;
+  onBusyChange?: (busy: boolean) => void;
   description?: ReactNode;
   submitLabel?: string;
 };
@@ -796,15 +798,21 @@ export function ActionForm({
   choices = {},
   renderResult,
   onResult,
+  onBusyChange,
   description,
   submitLabel,
 }: ActionFormProps) {
   const { userData: workspace, reload } = useApp();
-  const [values, setValues] = useState(() => ({
-    ...initialValues(action),
-    ...initial,
-    ...fixed,
-  }));
+  const [values, setValues] = useState(() => {
+    const values = { ...initialValues(action), ...initial, ...fixed };
+    if (isGeneration(action.path)) {
+      for (const [field, value] of Object.entries(initial)) {
+        if (field.endsWith("targetCaloriesKcal") && typeof value === "string" && value)
+          setGenerationMacros(values, field, Number(value));
+      }
+    }
+    return values;
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
@@ -835,19 +843,7 @@ export function ActionForm({
         typeof value === "string" &&
         value
       ) {
-        const prefix = field.slice(0, -"targetCaloriesKcal".length);
-        const kcal = Number(value);
-        next[prefix + "targetNetCarbG"] = Math.min(
-          350,
-          (kcal * 0.55) / 4,
-        ).toFixed(1);
-        next[prefix + "targetProteinG"] = Math.max(
-          35,
-          (kcal * 0.175) / 4,
-        ).toFixed(1);
-        next[prefix + "targetFatG"] = Math.min(120, (kcal * 0.275) / 9).toFixed(
-          1,
-        );
+        setGenerationMacros(next, field, Number(value));
       }
       return next;
     });
@@ -857,6 +853,7 @@ export function ActionForm({
   async function submit(pageOffset?: number) {
     if (busy || (destructive && !confirmed)) return;
     setBusy(true);
+    onBusyChange?.(true);
     setError("");
     setSyncError("");
     setResult(null);
@@ -896,7 +893,6 @@ export function ActionForm({
           setSyncError(
             "Đã lưu thay đổi. Chưa tải lại được dữ liệu trên trang.",
           );
-          return;
         }
       }
       onResult?.(response);
@@ -904,6 +900,7 @@ export function ActionForm({
       setError((failure as Error).message);
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
     }
   }
 
@@ -1004,6 +1001,12 @@ export function ActionForm({
       )}
     </div>
   );
+}
+
+function setGenerationMacros(values: Values, field: string, kcal: number) {
+  const prefix = field.slice(0, -"targetCaloriesKcal".length);
+  for (const [key, value] of Object.entries(generationMacroTargets(kcal)))
+    values[prefix + key] = value.toFixed(1);
 }
 
 export function ServiceActionDialog({

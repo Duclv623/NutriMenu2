@@ -9,7 +9,7 @@ import {
   serviceAction,
 } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Plan, PlanItem } from "../../../types";
+import type { GeneratedMealDay, MealGeneration, Plan, PlanItem } from "../../../types";
 import { addDays, dateLabel, mealProfileIssue, number, sumNutrition } from "../../../utils";
 import { ActionForm, ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
 import { Alert, Badge, Button, Modal } from "../../../components/common/ui";
@@ -20,19 +20,34 @@ const generationModes = [
   ["generate-weekly", "Bảy ngày"],
 ] as const;
 const saved = (row: Record<string, unknown>) =>
-  row.solverStatus === "OPTIMAL" || row.solverStatus === "FEASIBLE";
+  row.planId != null && (row.solverStatus === "OPTIMAL" || row.solverStatus === "FEASIBLE");
+
+function generationRows(value: unknown) {
+  if (Array.isArray(value)) return value.filter(asObject);
+  if (!asObject(value)) return [];
+  return [asObject(value.optimalMealPlan) ? value.optimalMealPlan : value];
+}
 
 export function OptimizerGenerateDialog({
   date,
+  draft,
+  onGenerated,
   onClose,
 }: {
   date: string;
+  draft?: MealGeneration;
+  onGenerated?: (days: GeneratedMealDay[]) => void;
   onClose: () => void;
 }) {
   const { userData } = useApp();
+  const [submitting, setSubmitting] = useState(false);
   const [mode, setMode] =
-    useState<(typeof generationModes)[number][0]>("generate-daily");
-  const action = serviceAction("optimizer", "POST", MEAL_PLANS + "/" + mode);
+    useState<(typeof generationModes)[number][0]>(draft?.days === 7 ? "generate-weekly" : "generate-daily");
+  const baseAction = serviceAction("optimizer", "POST", MEAL_PLANS + "/" + mode);
+  const planningMode = draft?.planningMode === "GENERAL_REFERENCE" ? "GENERAL_REFERENCE" : "COMBINED_TYPE2";
+  const action = draft && mode !== "generate-from-profile"
+    ? { ...baseAction, fields: [...baseAction.fields, { name: "?planningMode", label: "Chế độ" }] }
+    : baseAction;
   const profileIssue = mealProfileIssue(userData.profile);
   const weekly = mode === "generate-weekly";
   const profile = mode === "generate-from-profile";
@@ -41,7 +56,7 @@ export function OptimizerGenerateDialog({
   const existing = (
     weekly ? Array.from({ length: 7 }, (_, i) => addDays(date, i)) : [date]
   ).filter(occupied);
-  const initialDate = existing.length
+  const initialDate = draft?.date ?? (existing.length
     ? (Array.from({ length: 30 }, (_, i) => addDays(date, i + 1)).find((day) =>
         weekly
           ? Array.from({ length: 7 }, (_, i) => addDays(day, i)).every(
@@ -49,13 +64,14 @@ export function OptimizerGenerateDialog({
             )
           : !occupied(day),
       ) ?? date)
-    : date;
+    : date);
   const prefix = weekly ? "dailyTargetTemplate." : "";
   const fixed = profile
     ? {}
     : {
         [prefix + "templateCode"]: "STANDARD_4_MEALS",
         [prefix + "weightProfileId"]: "",
+        ...(draft ? { "?planningMode": planningMode } : {}),
       };
   const advanced = profile
     ? []
@@ -63,17 +79,13 @@ export function OptimizerGenerateDialog({
         .map((field) => field.name)
         .filter(
           (name) =>
-            !["planDate", "startDate", prefix + "targetCaloriesKcal"].includes(
+            !["planDate", "startDate", "includeDishId", prefix + "targetCaloriesKcal"].includes(
               name,
             ),
         );
 
   function results(value: unknown) {
-    const rows = Array.isArray(value)
-      ? value.filter(asObject)
-      : asObject(value)
-        ? [asObject(value.optimalMealPlan) ? value.optimalMealPlan : value]
-        : [];
+    const rows = generationRows(value);
     const completed = rows.filter(saved);
     return (
       <>
@@ -123,7 +135,7 @@ export function OptimizerGenerateDialog({
   }
 
   return (
-    <Modal title="Tạo thực đơn" onClose={onClose} wide>
+    <Modal title="Tạo thực đơn" onClose={() => { if (!submitting) onClose(); }} wide>
       {profileIssue ? (
         <Alert error>
           {profileIssue}{" "}
@@ -133,11 +145,12 @@ export function OptimizerGenerateDialog({
         </Alert>
       ) : (
         <>
-          <div className="workflow-tabs" aria-label="Cách tạo thực đơn">
+          {!draft && <div className="workflow-tabs" aria-label="Cách tạo thực đơn">
             {generationModes.map(([value, label]) => (
               <Button
                 key={value}
                 type="button"
+                disabled={submitting}
                 variant={mode === value ? "primary" : "secondary"}
                 aria-pressed={mode === value}
                 onClick={() => setMode(value)}
@@ -145,13 +158,30 @@ export function OptimizerGenerateDialog({
                 {label}
               </Button>
             ))}
-          </div>
+          </div>}
+          {draft && <p>{weekly ? "Bảy ngày" : "Một ngày"} · {planningMode === "GENERAL_REFERENCE" ? "Phổ thông" : "Tham khảo típ 2"}</p>}
           <ActionForm
             key={actionKey(action)}
             action={action}
             fixed={fixed}
+            choices={{ includeDishId: dishChoices(userData.foods.filter(food =>
+              (["breakfast", "lunch", "snack"] as const).some(meal =>
+                canReplacePlanDish(food, planningMode, meal, userData.profile)))) }}
             advanced={advanced}
-            initial={{ [weekly ? "startDate" : "planDate"]: initialDate }}
+            initial={{
+              [weekly ? "startDate" : "planDate"]: initialDate,
+              ...(draft?.target ? { [prefix + "targetCaloriesKcal"]: String(draft.target) } : {}),
+            }}
+            submitLabel={draft ? "Xác nhận tạo thực đơn" : undefined}
+            onBusyChange={setSubmitting}
+            onResult={onGenerated && ((value) => onGenerated(generationRows(value).flatMap(row =>
+              typeof row.planDate !== "string" ? [] : [{
+                date: row.planDate,
+                ...(saved(row) && typeof row.version === "number"
+                  ? { planId: String(row.planId), version: row.version + 1 }
+                  : {}),
+              }],
+            )))}
             renderResult={results}
             description={
               profile ? (

@@ -1,9 +1,13 @@
 import { request } from "../../../lib/api";
-import type { Food, MealType } from "../../../types";
+import type { CookingIngredients, Food, MealType } from "../../../types";
 import { isCurrentCatalogCode } from "../../../utils";
 import { foodCategoryLabel } from "../utils/foodLabels";
+import catalogGuides from "../../../../../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/cooking-guides.json";
+
+const cookingGuides = catalogGuides as Record<string, { ingredients: CookingIngredients; steps: string[] }>;
 
 type Dish = {
+  createdByUserId?: number | null;
   catalogUse?: Food["catalogUse"] | "personal";
   giLevel?: Food["giLevel"];
   estimatedGi?: number | null; glycemicLoad?: number | null;
@@ -14,6 +18,8 @@ type Dish = {
   recipeBreakdown: { ingredientId: number; ingredientNameVi: string; rawWeightG: number | null; sourceAmountText?: string }[];
   energyKcal: number | null; netCarbG: number | null; proteinG: number | null; fatG: number | null; fiberG: number | null; sodiumMg: number | null;
   preparationSteps: string[]; preparationGuideKind?: string;
+  cookingIngredients?: Food["cookingIngredients"];
+  glycemicReview?: Food["glycemicReview"];
   minServingScaledX2: number; maxServingScaledX2: number; stepServingScaledX2: number;
 };
 
@@ -61,13 +67,20 @@ export function toFood(dish: Dish): Food {
     ? { ...evidence.reference, screeningGl: evidence.screeningGl }
     : undefined;
   const catalogUse = dish.catalogUse === "personal" ? undefined : dish.catalogUse ?? "reserve";
+  const guide = dish.createdByUserId == null && dish.catalogUse !== "personal" && Object.hasOwn(cookingGuides, dish.code)
+    ? cookingGuides[dish.code] : undefined;
+  const catalogSteps = dish.preparationGuideKind === "catalog_recipe" && dish.preparationSteps?.length
+    ? dish.preparationSteps : guide?.steps;
   return {
     id: String(dish.id), name: dish.nameVi, category: foodCategoryLabel(dish.role), role: dish.role,
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
     giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: dish.mealSlots.map(s => slots[s]).filter(Boolean),
     allergenEvidence: quality.perAllergenEvidence,
     allergens: dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")), ingredients, nutrition,
-    steps: dish.recipePreparation ? [dish.recipePreparation] : dish.preparationSteps, preparationGuideKind: dish.preparationGuideKind,
+    cookingIngredients: dish.cookingIngredients ?? guide?.ingredients,
+    glycemicReview: dish.glycemicReview,
+    steps: catalogSteps ?? (dish.recipePreparation ? [dish.recipePreparation] : dish.preparationSteps ?? []),
+    preparationGuideKind: catalogSteps ? "catalog_recipe" : dish.preparationGuideKind,
     ingredientsComplete,
     exclusionIngredientsComplete: ingredientsComplete ||
       (dish.recipeBreakdown.length > 0 && !annotations.length && reviewedIngredientList),
