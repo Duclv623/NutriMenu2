@@ -990,7 +990,14 @@ class ChatService:
                         dict.fromkeys(w for h in hits if h.chunk.id in cited_chunks for w in h.chunk.warnings)
                     )
         if response.status != "answered":
-            response.clarification_question = None
+            if response.clarification_question:
+                response.status = 'needs_clarification'
+                if response.answer in {static_answer('knowledge'), ENGLISH_LIMITED_ANSWER}:
+                    response.answer = ('I need a little more information to answer your question.' if english else
+                                       'Mình chưa thể xác định lượng phù hợp riêng cho bạn từ thông tin hiện có.'
+                                       if is_intake_quantity_request(raw_query) else
+                                       'Mình cần thêm thông tin để trả lời sát với tình huống của bạn.')
+                return self.finish_response(response, request, owner, history, raw_query, started)
             stage = time.perf_counter()
             try:
                 generated, usage = self.provider.generate_policy(provider_query, response.answer, history)

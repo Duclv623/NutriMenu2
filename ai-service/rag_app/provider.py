@@ -671,7 +671,7 @@ class OpenAIProvider:
                 calls.append(response)
                 if not answer.blocks or not answer.supported and not review_unsupported_blocks:
                     principle_sources = [excerpt['id'] for excerpt in excerpts if re.search(
-                        r'\b(?:khau phan thuc te|phuong phap dia|portion size|meal planning|eating out)\b',
+                        r'\b(?:khau phan thuc te|phuong phap dia|portion size|meal planning|eating out|nhu cau|on dinh luong carbohydrate)\b',
                         fold(excerpt['text'] + ' ' + excerpt['section'] + ' ' + excerpt['title']),
                     )]
                     if (attempt == 0 and system_prompt == SYSTEM_PROMPT and principle_sources

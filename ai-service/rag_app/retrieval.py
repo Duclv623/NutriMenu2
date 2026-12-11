@@ -17,6 +17,13 @@ STOPWORDS = set(
 MAX_RELATED_CHUNKS = 2
 MAX_RELATED_TOKENS = 840
 
+# Equivalent names only: sugar and starch are not synonyms for all carbohydrate.
+NUTRIENT_SYNONYMS = (
+    ("carb", "carbs", "carbohydrate", "carbohydrates", "glucid", "chất bột đường"),
+    ("đạm", "chất đạm", "protein", "protid"),
+    ("mỡ", "chất béo", "lipid"),
+)
+
 
 def fold(text: str) -> str:
     text = text.lower().replace("đ", "d")
@@ -45,12 +52,9 @@ def is_noodle_meal_advice(query: str) -> bool:
 
 def expand_query(query: str) -> str:
     terms = {
-        "carb": "glucid carbohydrate chất bột đường",
         "calo": "năng lượng kcal",
-        "đạm": "protein protid",
         "tiểu đường": "đái tháo đường",
         "ăn vặt": "bữa phụ",
-        "mỡ": "lipid chất béo",
         "chất xơ": "rau ngũ cốc",
         "không thêm đường": "no added sugar",
         "không đường": "sugar free sugar substitutes moderation",
@@ -74,6 +78,10 @@ def expand_query(query: str) -> str:
     if re.search(r'\b(?:natri|sodium)\b', q) and "muoi" in q:
         terms["muối"] = "mg Na natri muối ăn nhạt chứa nhiều muối"
     expanded = query + " " + " ".join(v for k, v in terms.items() if re.search(r'\b' + fold(k) + r'\b', q))
+    for aliases in NUTRIENT_SYNONYMS:
+        present = [alias for alias in aliases if re.search(r'\b' + fold(alias) + r'\b', q)]
+        if present:
+            expanded += " " + " ".join(alias for alias in aliases if alias not in present)
     if re.search(r'\b(?:an|bua sang|sang)\b.*\b(?:pho|bun|mi|mien|hu tieu)\b', fold(query)):
         # Everyday dish questions still need meal/portion principles when the
         # approved sources cannot prescribe a particular bowl of that dish.

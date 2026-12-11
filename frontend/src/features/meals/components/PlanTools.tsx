@@ -31,11 +31,13 @@ function generationRows(value: unknown) {
 export function OptimizerGenerateDialog({
   date,
   draft,
+  initialDishId,
   onGenerated,
   onClose,
 }: {
   date: string;
   draft?: MealGeneration;
+  initialDishId?: string;
   onGenerated?: (days: GeneratedMealDay[]) => void;
   onClose: () => void;
 }) {
@@ -160,6 +162,7 @@ export function OptimizerGenerateDialog({
             ))}
           </div>}
           {draft && <p>{weekly ? "Bảy ngày" : "Một ngày"} · {planningMode === "GENERAL_REFERENCE" ? "Phổ thông" : "Tham khảo típ 2"}</p>}
+          {initialDishId && <p>Tạo thực đơn mới với món <strong>{userData.foods.find(food => food.id === initialDishId)?.name}</strong>. Hệ thống chỉ lưu khi tìm được thực đơn phù hợp với hồ sơ và ngày đã chọn.</p>}
           <ActionForm
             key={actionKey(action)}
             action={action}
@@ -170,6 +173,7 @@ export function OptimizerGenerateDialog({
             advanced={advanced}
             initial={{
               [weekly ? "startDate" : "planDate"]: initialDate,
+              ...(initialDishId && mode === "generate-daily" ? { includeDishId: initialDishId } : {}),
               ...(draft?.target ? { [prefix + "targetCaloriesKcal"]: String(draft.target) } : {}),
             }}
             submitLabel={draft ? "Xác nhận tạo thực đơn" : undefined}

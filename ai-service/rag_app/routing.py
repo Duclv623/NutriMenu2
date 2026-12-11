@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rag_app.answer_style import ANSWER_STYLE_GUIDANCE
 from rag_app.retrieval import fold
+from rag_app.safety import is_carb_per_meal_question
 
 
 class ResponsePlan(BaseModel):
@@ -111,6 +112,24 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     clarification = plan.clarification_question.strip()
     if clarification and (not clarification.endswith('?') or re.search(r'https?://|\[[CP]\d+\]', clarification)):
         plan = plan.model_copy(update={'clarification_question': ''})
+    if not plan.clarification_question and is_carb_per_meal_question(question):
+        # Ask for missing context, without turning a daily reference into a prescription.
+        target = re.search(r'\d+(?:[.,]\d+)?\s*(?:kcal|calo|g(?:am|ram)?\s+(?:glucid|carbs?|carbohydrates?|chat bot duong))\b', q)
+        target = target or re.search(r'\b(?:chua|khong) co muc tieu\b', q)
+        meals = re.search(
+            r'\b(?:an|chia(?: thanh)?|co)\s+\d+\s*bua\b'
+            r'|\b\d+\s*bua\s*(?:chinh|phu|(?:moi|mot)\s+ngay|/\s*ngay)\b', q)
+        current = fold(question.rsplit('\nCâu hỏi tiếp: ', 1)[-1]).strip(' .!?')
+        meals = meals or re.fullmatch(r'\d+\s*bua', current)
+        if not target and not meals:
+            clarification = 'Bạn đã có mục tiêu glucid hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa, và thường ăn mấy bữa chính, mấy bữa phụ?'
+        elif not target:
+            clarification = 'Bạn đã có mục tiêu glucid hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa?'
+        elif not meals:
+            clarification = 'Bạn thường chia thành mấy bữa chính và mấy bữa phụ mỗi ngày?'
+        else:
+            clarification = ''
+        plan = plan.model_copy(update={'clarification_question': clarification})
     return plan
 
 
@@ -139,6 +158,7 @@ Khi người dùng hỏi xem chỗ nào trên nhãn, mục tiêu là chỉ rõ d
 goal là dạng kết quả người dùng cần: explanation, practical_steps, schedule, decision, comparison hoặc source_lookup.
 focus mô tả ngắn đầu ra cần giải quyết bằng tiếng Việt, không chứa câu trả lời hay kiến thức mới.
 clarification_question: chỉ hỏi một câu khi thiếu thông tin quyết định cách thực hiện. Với lịch ăn theo ca, nếu chưa biết giờ ca làm và giờ ngủ, hỏi hai mốc đó trong cùng một câu. Có dữ kiện trong QUESTION/USER_CONTEXT thì không hỏi lại. Câu hỏi làm rõ không được tự kê lượng, giờ ăn hay thuốc. Nếu không cần thì chuỗi rỗng.
+Với câu hỏi glucid/carb mỗi bữa, hỏi mục tiêu glucid hoặc năng lượng theo ngày đã được hướng dẫn và cách chia bữa nếu còn thiếu. Vẫn chọn evidence_rag để trả nguyên tắc có nguồn trước; thiếu dữ kiện cá nhân không có nghĩa là không có tài liệu. Nếu người dùng đã nói chưa có mục tiêu, không hỏi lại cùng thông tin và không hứa chỉ cần số bữa là tính được lượng riêng.
 Không hỏi thêm tuổi/cân nặng/thuốc cho một câu hỏi khái niệm hoặc mẹo chuẩn bị đồ ăn đơn giản. Không coi mọi câu hỏi thực hành đều thiếu dữ kiện.
 Lượt tiếp dùng RESOLVED_QUESTION và USER_CONTEXT để hiểu chủ thể. Không suy dữ kiện từ câu trả lời của chatbot.'''
 

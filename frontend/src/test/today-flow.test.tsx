@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDemoData } from "../data/seed";
 import { foodService } from "../features/catalog/services/foodService";
+import { activityService } from "../features/activity/services/activityService";
 import { AppRouter } from "../routes/AppRouter";
 import { UserDataProvider } from "../store/UserDataProvider";
 import { emptyUserData } from "../store/userDataCache";
@@ -79,16 +80,18 @@ it("collects the first profile in three steps, retains answers and opens today's
   await screen.findByRole("heading", { name: "Bước 1 / 3" });
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   click("Tiếp tục");
-  expect(screen.getByLabelText("Mục tiêu")).toBeRequired();
-  enter("Mục tiêu", "maintain");
-  enter("Mức độ vận động", "light");
+  expect(
+    screen.getByRole("radio", { name: /Duy trì cân nặng/ }),
+  ).toBeRequired();
+  fireEvent.click(screen.getByRole("radio", { name: /Duy trì cân nặng/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /Vận động nhẹ/ }));
   click("Tiếp tục");
   enter("Ngày sinh", "1990-05-10");
   enter("Giới tính", "female");
   enter("Chiều cao (cm)", "165");
   enter("Cân nặng hiện tại (kg)", "60");
   click("Quay lại");
-  expect(screen.getByLabelText("Mục tiêu")).toHaveValue("maintain");
+  expect(screen.getByRole("radio", { name: /Duy trì cân nặng/ })).toBeChecked();
   click("Tiếp tục");
   expect(screen.getByLabelText("Cân nặng hiện tại (kg)")).toHaveValue(60);
   click("Tiếp tục");
@@ -143,7 +146,9 @@ it("records and undoes today's meal in place and advances to the next unrecorded
   await screen.findByText("1/2 món");
   expect(log).toHaveBeenLastCalledWith(plan.id + ":" + first.id, true);
   await vi.waitFor(() =>
-    expect(within(next).getByRole("button")).toBeEnabled(),
+    expect(
+      within(next).getByRole("button", { name: /Ghi nhận đã ăn/ }),
+    ).toBeEnabled(),
   );
   record();
   await screen.findByRole("heading", {
@@ -166,4 +171,65 @@ it("opens existing profiles directly for editing", async () => {
   await screen.findByRole("button", { name: "Lưu hồ sơ" });
   expect(screen.queryByText("Bước 1 / 3")).not.toBeInTheDocument();
   expect(screen.getByLabelText("Ngày sinh")).toHaveValue("1990-05-10");
+});
+
+it("keeps a failed health entry editable and persists a successful entry to the health journal", async () => {
+  const checkIn = vi
+    .spyOn(activityService, "checkIn")
+    .mockRejectedValueOnce(new Error("Chưa lưu số đo"))
+    .mockImplementationOnce(async (entry) => ({
+      ...entry,
+      id: "saved-check-in",
+    }));
+  openApp({ ...createDemoData().profile, dateOfBirth: "1990-05-10" });
+  await screen.findByRole("heading", { name: /Đường huyết hôm nay/ });
+  enter("Đường huyết (mmol/L)", "6.4");
+  enter("Cân nặng (kg)", "61");
+  enter("Thời điểm đo", "Sau ăn 2 giờ");
+  click("Lưu ghi nhận");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Chưa lưu số đo");
+  expect(screen.getByLabelText("Đường huyết (mmol/L)")).toHaveValue(6.4);
+  click("Lưu ghi nhận");
+  await screen.findByText("Đã lưu ghi nhận sức khỏe hôm nay.");
+  expect(checkIn).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      date: localDate(),
+      glucose: 6.4,
+      weight: 61,
+      note: "Sau ăn 2 giờ",
+    }),
+  );
+  expect(screen.getByLabelText("Đường huyết (mmol/L)")).toHaveValue(null);
+  fireEvent.click(screen.getByRole("link", { name: /Xem nhật ký/ }));
+  expect(
+    await screen.findByRole("heading", { name: "Theo dõi sức khỏe" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Sau ăn 2 giờ")).toBeInTheDocument();
+});
+
+it("shows the saved health profile in settings and opens the existing editor", async () => {
+  openApp(
+    {
+      ...createDemoData().profile,
+      dateOfBirth: "1990-05-10",
+      allergies: ["Sữa"],
+      excludedFoods: ["thịt bò"],
+    },
+    [],
+    "/cai-dat",
+  );
+  await screen.findByRole("heading", { name: /Hồ sơ sức khỏe · Phiên bản/ });
+  expect(screen.getByRole("tab", { name: "Hồ sơ sức khỏe" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByText("Sữa")).toBeInTheDocument();
+  expect(screen.getByText("thịt bò")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Tài khoản & bảo mật" }));
+  expect(
+    await screen.findByRole("heading", { name: "Đổi mật khẩu" }),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Hồ sơ sức khỏe" }));
+  fireEvent.click(screen.getByRole("link", { name: "Chỉnh sửa" }));
+  expect(await screen.findByLabelText("Ngày sinh")).toHaveValue("1990-05-10");
 });

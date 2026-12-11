@@ -2,7 +2,13 @@
 import re
 
 from rag_app.retrieval import fold
-from rag_app.safety import ASSERTED_NON_T2D_CONDITIONS, SPECIAL_CONDITIONS, has_special_condition, is_elliptical_intake_followup
+from rag_app.safety import (
+    ASSERTED_NON_T2D_CONDITIONS,
+    SPECIAL_CONDITIONS,
+    has_special_condition,
+    is_carb_per_meal_question,
+    is_elliptical_intake_followup,
+)
 
 
 def switches_to_self(message):
@@ -49,6 +55,13 @@ def is_contextual_followup(message, history=None):
             and re.search(r'\b\d{1,2}\s*(?:h\b|gio\b|:\d{2}\b)', fold(message))):
         return True
     q = fold(message)
+    if history and history[-1].get('response', {}).get('clarification_question'):
+        last = history[-1]
+        topic = last.get('topic') or last.get('response', {}).get('context_topic') or last['question']
+        if is_carb_per_meal_question(topic) and re.search(
+            r'\b(?:muc tieu|chuyen gia|\d+\s*(?:bua|kcal|calo|g\b|gam\b|gram\b))\b', q
+        ) and not re.search(r'\b(?:bao nhieu|la gi|the nao|duoc khong)\b', q):
+            return True
     if history and re.fullmatch(r'(?:vay )?(?:nau|lam|che bien) (?:kieu gi|sao|(?:nhu )?the nao|ra sao)[.!? ]*', q):
         from rag_app.routing import culinary_request
         last = history[-1]

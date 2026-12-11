@@ -156,6 +156,13 @@ def is_intake_advice(message: str) -> bool:
     )
 
 
+def is_carb_per_meal_question(message: str) -> bool:
+    q = fold(message)
+    return bool(is_intake_quantity_request(message)
+                and re.search(r'\b(?:glucid|carbs?|carbohydrates?|chat bot duong)\b', q)
+                and re.search(r'\b(?:moi|mot|tung|1) bua\b', q))
+
+
 def is_elliptical_intake_followup(message: str) -> bool:
     """A subject-free intake question refers to the previous user topic."""
     q = fold(message).strip(' ?!.,')

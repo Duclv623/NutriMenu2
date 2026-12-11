@@ -3,10 +3,14 @@ import { profileService } from "../services/profileService";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSceneTransition } from "../../../lib/useSceneTransition";
 import {
   ArrowRight,
   Check,
+  Footprints,
   HeartPulse,
+  Info,
+  Scale,
   Save,
   ShieldCheck,
   Target,
@@ -34,6 +38,18 @@ const ACTIVITY_LEVELS: Record<string, string> = {
   active: "Vận động nhiều",
   very_active: "Vận động rất nhiều",
 };
+const GOAL_HINTS: Record<string, string> = {
+  maintain: "Giữ cân nặng hiện tại",
+  lose: "Hướng tới cân nặng thấp hơn",
+  gain: "Hướng tới cân nặng cao hơn",
+};
+const ACTIVITY_HINTS = [
+  "Làm việc bàn giấy",
+  "1–3 ngày / tuần",
+  "3–5 ngày / tuần",
+  "Vận động mỗi ngày",
+  "Cường độ cao mỗi ngày",
+];
 const ALLERGIES = [
   "Cá",
   "Hải sản",
@@ -49,14 +65,29 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const setup = API_MODE === "api" && !w.profile.dateOfBirth;
   const [step, setStep] = useState(1);
+  const { ref: sceneRef, transition, moving } = useSceneTransition(step, setup);
   const progress = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (setup) progress.current?.focus();
+    if (setup && !moving) progress.current?.focus({ preventScroll: true });
+  }, [setup, step, moving]);
+  useEffect(() => {
+    if (setup && step > 1)
+      progress.current?.scrollIntoView({
+        block: "nearest",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
+          .matches
+          ? "instant"
+          : "smooth",
+      });
   }, [setup, step]);
   const [draft, setDraft] = useState<Profile>(() => ({ ...w.profile }));
   const [excluded, setExcluded] = useState(w.profile.excludedFoods.join(", "));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const bmi =
+    draft.height >= 80 && draft.weight >= 20
+      ? draft.weight / (draft.height / 100) ** 2
+      : null;
   const field = <K extends keyof Profile>(key: K, value: Profile[K]) =>
     setDraft((p) => ({ ...p, [key]: value }));
   const dirty =
@@ -69,7 +100,7 @@ export function ProfilePage() {
     }) !== JSON.stringify(w.profile);
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || moving) return;
     setError("");
     if (setup && step === 2 && (draft.age < 18 || draft.age > 120)) {
       setError(
@@ -78,7 +109,7 @@ export function ProfilePage() {
       return;
     }
     if (setup && step < 3) {
-      setStep(step + 1);
+      await transition(() => setStep(step + 1));
       return;
     }
     if (setup && !draft.confirmed) {
@@ -112,12 +143,15 @@ export function ProfilePage() {
         version: API_MODE === "api" ? draft.version : w.profile.version + 1,
       };
       if (API_MODE === "api") next = await profileService.save(next);
-      update((s) => ({ ...s, profile: next }));
-      setDraft(next);
       if (setup) {
-        toast("Đã lưu hồ sơ dinh dưỡng.");
-        navigate("/", { replace: true });
+        await transition(() => {
+          update((s) => ({ ...s, profile: next }));
+          toast("Đã lưu hồ sơ dinh dưỡng.");
+          navigate("/", { replace: true });
+        });
       } else {
+        update((s) => ({ ...s, profile: next }));
+        setDraft(next);
         toast("Đã lưu hồ sơ. Thực đơn mới sẽ dùng thông tin vừa cập nhật.");
       }
     } catch (e) {
@@ -127,7 +161,12 @@ export function ProfilePage() {
     }
   }
   return (
-    <div className="stack-lg">
+    <div
+      ref={sceneRef}
+      inert={moving}
+      aria-busy={busy || moving}
+      className={`stack-lg profile-page ${setup ? "is-setup" : ""}`}
+    >
       <PageTitle
         title={setup ? "Thiết lập hồ sơ dinh dưỡng" : "Hồ sơ dinh dưỡng"}
         actions={
@@ -140,15 +179,33 @@ export function ProfilePage() {
       >
         <div className="stack">
           {setup && (
-            <div className="setup-progress">
-              <h2 ref={progress} tabIndex={-1}>
-                Bước {step} / 3
-              </h2>
-              <progress
-                aria-label="Tiến độ thiết lập hồ sơ"
-                max={3}
-                value={step}
-              />
+            <div className="setup-progress-wrap">
+              <div className="setup-progress">
+                <h2 ref={progress} tabIndex={-1}>
+                  Bước {step} / 3
+                </h2>
+                <progress
+                  aria-label="Tiến độ thiết lập hồ sơ"
+                  max={3}
+                  value={step}
+                />
+              </div>
+              <ol className="setup-steps" aria-label="Các bước thiết lập">
+                {["Mục tiêu", "Số đo", "Dị ứng & sức khỏe"].map(
+                  (label, index) => (
+                    <li
+                      key={label}
+                      className={index + 1 <= step ? "reached" : ""}
+                      aria-current={index + 1 === step ? "step" : undefined}
+                    >
+                      <span>
+                        {index + 1 < step ? <Check size={13} /> : index + 1}
+                      </span>
+                      {label}
+                    </li>
+                  ),
+                )}
+              </ol>
             </div>
           )}
           {(!setup || step === 1) && (
@@ -157,41 +214,60 @@ export function ProfilePage() {
                 <Target size={20} />
                 <h2>Mục tiêu và vận động</h2>
               </div>
-              <div className="form-grid">
-                <label>
-                  Mục tiêu
-                  <select
-                    required
-                    value={draft.goal}
-                    onChange={(e) => field("goal", e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Chọn mục tiêu
-                    </option>
+              <div className="stack">
+                <fieldset>
+                  <legend>Mục tiêu của bạn</legend>
+                  <div className="profile-choices goal-choices">
                     {Object.entries(GOALS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
+                      <label key={value} className="profile-choice">
+                        <input
+                          type="radio"
+                          name="goal"
+                          required
+                          value={value}
+                          checked={draft.goal === value}
+                          onChange={() => field("goal", value)}
+                        />
+                        <span className="choice-content">
+                          <Scale size={21} />
+                          <strong>{label}</strong>
+                          <small>{GOAL_HINTS[value]}</small>
+                        </span>
+                        <Check size={15} className="choice-check" />
+                      </label>
                     ))}
-                  </select>
-                </label>
-                <label className="span-2">
-                  Mức độ vận động
-                  <select
-                    required
-                    value={draft.activityLevel}
-                    onChange={(e) => field("activityLevel", e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Chọn mức vận động
-                    </option>
-                    {Object.entries(ACTIVITY_LEVELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Mức độ vận động</legend>
+                  <div className="profile-choices activity-choices">
+                    {Object.entries(ACTIVITY_LEVELS).map(
+                      ([value, label], index) => (
+                        <label key={value} className="profile-choice">
+                          <input
+                            type="radio"
+                            name="activity"
+                            required
+                            value={value}
+                            checked={draft.activityLevel === value}
+                            onChange={() => field("activityLevel", value)}
+                          />
+                          <span className="choice-content">
+                            <Footprints size={20} />
+                            <strong>{label.replace(/ \(.+\)/, "")}</strong>
+                            <small>{ACTIVITY_HINTS[index]}</small>
+                          </span>
+                          <Check size={15} className="choice-check" />
+                        </label>
+                      ),
+                    )}
+                  </div>
+                </fieldset>
+                <div className="profile-tip">
+                  <Info size={16} />
+                  Thông tin này giúp hệ thống cá nhân hóa thực đơn theo hồ sơ
+                  của bạn.
+                </div>
               </div>
             </section>
           )}
@@ -203,116 +279,152 @@ export function ProfilePage() {
                   <h2>Thông tin cá nhân và số đo</h2>
                 </div>
               </div>
-              <div className="form-grid">
-                {!setup && (
-                  <label className="span-2">
-                    Họ và tên
-                    <input
-                      value={draft.name}
-                      readOnly={API_MODE === "api"}
-                      onChange={(e) => field("name", e.target.value)}
-                      required
-                      maxLength={80}
-                      autoComplete="name"
-                    />
-                  </label>
-                )}
-                {API_MODE === "api" && (
+              <div className={setup ? "measurements-layout" : ""}>
+                <div className="form-grid">
+                  {!setup && (
+                    <label className="span-2">
+                      Họ và tên
+                      <input
+                        value={draft.name}
+                        readOnly={API_MODE === "api"}
+                        onChange={(e) => field("name", e.target.value)}
+                        required
+                        maxLength={80}
+                        autoComplete="name"
+                      />
+                    </label>
+                  )}
+                  {API_MODE === "api" && (
+                    <label>
+                      Ngày sinh
+                      <input
+                        type="date"
+                        required
+                        value={draft.dateOfBirth || ""}
+                        onChange={(e) => {
+                          const born = new Date(e.target.value + "T12:00:00");
+                          const today = new Date();
+                          const age = !e.target.value
+                            ? 0
+                            : today.getFullYear() -
+                              born.getFullYear() -
+                              (today.getMonth() < born.getMonth() ||
+                              (today.getMonth() === born.getMonth() &&
+                                today.getDate() < born.getDate())
+                                ? 1
+                                : 0);
+                          setDraft((p) => ({
+                            ...p,
+                            dateOfBirth: e.target.value,
+                            age,
+                          }));
+                        }}
+                      />
+                    </label>
+                  )}
+                  {!setup && (
+                    <label>
+                      Tuổi
+                      <input
+                        type="number"
+                        min={1}
+                        max={120}
+                        required
+                        readOnly={API_MODE === "api"}
+                        value={draft.age || ""}
+                        onChange={(e) => field("age", Number(e.target.value))}
+                      />
+                    </label>
+                  )}
                   <label>
-                    Ngày sinh
-                    <input
-                      type="date"
+                    Giới tính
+                    <select
                       required
-                      value={draft.dateOfBirth || ""}
-                      onChange={(e) => {
-                        const born = new Date(e.target.value + "T12:00:00");
-                        const today = new Date();
-                        const age = !e.target.value
-                          ? 0
-                          : today.getFullYear() -
-                            born.getFullYear() -
-                            (today.getMonth() < born.getMonth() ||
-                            (today.getMonth() === born.getMonth() &&
-                              today.getDate() < born.getDate())
-                              ? 1
-                              : 0);
-                        setDraft((p) => ({
-                          ...p,
-                          dateOfBirth: e.target.value,
-                          age,
-                        }));
-                      }}
-                    />
+                      value={draft.gender}
+                      onChange={(e) => field("gender", e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Chọn giới tính
+                      </option>
+                      <option value="female">Nữ</option>
+                      <option value="male">Nam</option>
+                      <option value="other">Khác / Không cung cấp</option>
+                    </select>
                   </label>
-                )}
-                {!setup && (
                   <label>
-                    Tuổi
+                    Chiều cao (cm)
                     <input
                       type="number"
-                      min={1}
-                      max={120}
+                      min={80}
+                      max={250}
+                      step={0.1}
                       required
-                      readOnly={API_MODE === "api"}
-                      value={draft.age || ""}
-                      onChange={(e) => field("age", Number(e.target.value))}
+                      value={draft.height || ""}
+                      onChange={(e) => field("height", Number(e.target.value))}
                     />
                   </label>
-                )}
-                <label>
-                  Giới tính
-                  <select
-                    required
-                    value={draft.gender}
-                    onChange={(e) => field("gender", e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Chọn giới tính
-                    </option>
-                    <option value="female">Nữ</option>
-                    <option value="male">Nam</option>
-                    <option value="other">Khác / Không cung cấp</option>
-                  </select>
-                </label>
-                <label>
-                  Chiều cao (cm)
-                  <input
-                    type="number"
-                    min={80}
-                    max={250}
-                    step={0.1}
-                    required
-                    value={draft.height || ""}
-                    onChange={(e) => field("height", Number(e.target.value))}
-                  />
-                </label>
-                <label>
-                  Cân nặng hiện tại (kg)
-                  <input
-                    type="number"
-                    min={20}
-                    max={400}
-                    step={0.1}
-                    required
-                    value={draft.weight || ""}
-                    onChange={(e) => field("weight", Number(e.target.value))}
-                  />
-                </label>
-                {(!setup || draft.goal !== "maintain") && (
                   <label>
-                    Cân nặng mục tiêu (kg)
+                    Cân nặng hiện tại (kg)
                     <input
                       type="number"
                       min={20}
                       max={400}
                       step={0.1}
                       required
-                      value={draft.targetWeight || ""}
-                      onChange={(e) =>
-                        field("targetWeight", Number(e.target.value))
-                      }
+                      value={draft.weight || ""}
+                      onChange={(e) => field("weight", Number(e.target.value))}
                     />
                   </label>
+                  {(!setup || draft.goal !== "maintain") && (
+                    <label>
+                      Cân nặng mục tiêu (kg)
+                      <input
+                        type="number"
+                        min={20}
+                        max={400}
+                        step={0.1}
+                        required
+                        value={draft.targetWeight || ""}
+                        onChange={(e) =>
+                          field("targetWeight", Number(e.target.value))
+                        }
+                      />
+                    </label>
+                  )}
+                </div>
+                {setup && (
+                  <aside className="measurement-preview" aria-live="polite">
+                    <span className="preview-icon">
+                      <HeartPulse size={22} />
+                    </span>
+                    <h3>Hồ sơ của bạn</h3>
+                    <dl>
+                      <div>
+                        <dt>BMI hiện tại</dt>
+                        <dd>
+                          {bmi
+                            ? bmi.toLocaleString("vi-VN", {
+                                maximumFractionDigits: 1,
+                              })
+                            : "Chờ số đo"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Mục tiêu</dt>
+                        <dd>{GOALS[draft.goal] || "Chưa chọn"}</dd>
+                      </div>
+                      <div>
+                        <dt>Vận động</dt>
+                        <dd>
+                          {ACTIVITY_LEVELS[draft.activityLevel] || "Chưa chọn"}
+                        </dd>
+                      </div>
+                    </dl>
+                    <p>
+                      Tự cập nhật khi bạn thay đổi số đo. Mục tiêu năng lượng
+                      được xác định khi tạo thực đơn.
+                    </p>
+                  </aside>
                 )}
               </div>
             </section>
@@ -397,26 +509,10 @@ export function ProfilePage() {
                 <div className="form-section-title">
                   <ShieldCheck size={20} />
                   <div>
-                    <h2>Phạm vi hỗ trợ</h2>
-                    <p>
-                      Hệ thống tạo thực đơn cho người trưởng thành. Hồ sơ có dị
-                      ứng cần danh mục món đã xác minh thành phần.
-                    </p>
+                    <h2>Xác nhận thông tin</h2>
                   </div>
                 </div>
                 <div className="stack">
-                  <Checkbox
-                    checked={draft.pregnant}
-                    onChange={(v) => field("pregnant", v)}
-                  >
-                    Tôi đang mang thai
-                  </Checkbox>
-                  <Checkbox
-                    checked={draft.specialDiet}
-                    onChange={(v) => field("specialDiet", v)}
-                  >
-                    Tôi đang theo chế độ ăn đặc biệt theo chỉ định
-                  </Checkbox>
                   {((draft.age > 0 && draft.age < 18) ||
                     draft.pregnant ||
                     draft.specialDiet) && (
@@ -456,16 +552,16 @@ export function ProfilePage() {
                   <Button
                     type="button"
                     variant="secondary"
-                    disabled={busy}
+                    disabled={busy || moving}
                     onClick={() => {
                       setError("");
-                      setStep(step - 1);
+                      void transition(() => setStep(step - 1), -1);
                     }}
                   >
                     Quay lại
                   </Button>
                 )}
-                <Button type="submit" busy={busy}>
+                <Button type="submit" busy={busy} disabled={moving}>
                   {step < 3 ? "Tiếp tục" : "Lưu và xem Hôm nay"}
                   <ArrowRight size={16} />
                 </Button>

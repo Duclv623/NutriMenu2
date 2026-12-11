@@ -1,9 +1,11 @@
-import { Clock3, Heart, ThumbsDown } from "lucide-react";
+import { Clock3, Heart, Plus, ThumbsDown } from "lucide-react";
 import { useState } from "react";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
 import { dishChoices, isListedFood } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
+import { OptimizerGenerateDialog } from "../../meals/components/PlanTools";
+import { canReplacePlanDish } from "../../meals/services/planDishSelection";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -17,6 +19,7 @@ import {
   sourceNutritionNote,
   carbohydrateLabel,
   sumNutrition,
+  localDate,
 } from "../../../utils";
 import {
   Alert,
@@ -58,12 +61,11 @@ export function FoodDetail({
       )}
       <DishHeader food={food} />
       {plannedItem && food.id === original.id && (
-        <section className="chat-planned-portion">
-          <h3>Khẩu phần trong thực đơn</h3>
-          <p>{plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}</p>
+        <details className="chat-planned-portion dish-planned-portion">
+          <summary><h3>Khẩu phần trong thực đơn</h3> · {plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}</summary>
           <Nutrition compact value={sumNutrition([plannedItem], [food])}
             carbLabel={carbohydrateLabel([plannedItem.carbohydrateDefinition ?? food.carbohydrateDefinition])} />
-        </section>
+        </details>
       )}
       <FoodDetailContent key={food.id} food={food} onSelect={setSelectedId} />
     </Modal>
@@ -76,6 +78,8 @@ function DishHeader({ food }: { food: Food }) {
   const disliked = userData.disliked?.includes(food.id);
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
+  const [generate, setGenerate] = useState(false);
+  const canInclude = API_MODE === "api" && (["breakfast", "lunch", "snack"] as const).some(meal => canReplacePlanDish(food, "COMBINED_TYPE2", meal, userData.profile));
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -108,8 +112,10 @@ function DishHeader({ food }: { food: Food }) {
               {disliked ? "Đã đánh dấu không thích" : "Không thích"}
             </Button>
           )}
+          {canInclude && <Button onClick={() => setGenerate(true)}><Plus size={17} />Thêm vào thực đơn</Button>}
         </div>
       </div>
+      {generate && <OptimizerGenerateDialog date={localDate()} initialDishId={food.id} onClose={() => setGenerate(false)} />}
     </header>
   );
 }

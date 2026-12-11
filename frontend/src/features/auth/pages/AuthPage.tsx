@@ -1,6 +1,6 @@
 import { API_MODE } from "../../../lib/config";
 import { ApiError } from "../../../lib/api";
-import { usePageEntrance } from "../../../lib/usePageEntrance";
+import { useSceneTransition } from "../../../lib/useSceneTransition";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
@@ -25,7 +25,6 @@ import { Alert, Button, IconButton } from "../../../components/common/ui";
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, login } = useApp();
   const navigate = useNavigate();
-  const formEntrance = usePageEntrance(register);
   const [verificationEmail, setVerificationEmail] = useState<string | null>(
     null,
   );
@@ -35,9 +34,19 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
   const [accepted, setAccepted] = useState(false);
+  const {
+    ref: sceneRef,
+    transition,
+    moving,
+  } = useSceneTransition<HTMLElement>(
+    `${register}:${verificationEmail !== null}:${recovering}`,
+    true,
+    "y",
+  );
   if (user) return <Navigate to="/" replace />;
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || moving) return;
     setError("");
     setBusy(true);
     const form = new FormData(e.currentTarget);
@@ -51,13 +60,19 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       if (password.length < 8) throw new Error("Mật khẩu cần ít nhất 8 ký tự.");
       if (register && API_MODE === "api") {
         await registerAccount(name, email, password);
-        setVerificationEmail(email);
+        await transition(() => setVerificationEmail(email));
       } else {
-        login(await authenticate(name, email, password, register));
+        const account = await authenticate(name, email, password, register);
+        await transition(() => login(account));
       }
     } catch (e) {
-      if (!register && e instanceof ApiError && e.status === 403 && e.message.includes("xác thực email")) {
-        setVerificationEmail(email);
+      if (
+        !register &&
+        e instanceof ApiError &&
+        e.status === 403 &&
+        e.message.includes("xác thực email")
+      ) {
+        await transition(() => setVerificationEmail(email));
       } else {
         setError((e as Error).message);
       }
@@ -66,17 +81,21 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     }
   }
   return (
-    <main className="auth-page" id="main-content">
+    <main
+      ref={sceneRef}
+      inert={moving}
+      aria-busy={busy || moving}
+      className="auth-page"
+      id="main-content"
+    >
       <div className="auth-form-side">
         <Link to="/" className="brand">
           <span className="brand-icon">
             <Leaf size={24} />
           </span>
-          <span>
-            NutriGuide
-          </span>
+          <span>NutriGuide</span>
         </Link>
-        <div className="auth-form" ref={formEntrance}>
+        <div className="auth-form">
           <h1>
             {recovering
               ? "Đặt lại mật khẩu"
@@ -86,34 +105,42 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   ? "Tạo tài khoản"
                   : "Đăng nhập"}
           </h1>
-          {!recovering && verificationEmail === null && <p>
-            {register
-              ? "Tạo tài khoản để lưu hồ sơ và khám phá thực đơn mỗi ngày."
-              : "Truy cập hồ sơ và thực đơn cá nhân của bạn."}
-          </p>}
+          {!recovering && verificationEmail === null && (
+            <p>
+              {register
+                ? "Tạo tài khoản để lưu hồ sơ và khám phá thực đơn mỗi ngày."
+                : "Truy cập hồ sơ và thực đơn cá nhân của bạn."}
+            </p>
+          )}
           {notice && <p role="status">{notice}</p>}
           {recovering ? (
             <PasswordRecoveryForm
-              onBack={() => setRecovering(false)}
+              onBack={() => void transition(() => setRecovering(false))}
               onComplete={() => {
-                setRecovering(false);
-                setNotice(
-                  "Đã đặt lại mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.",
-                );
+                void transition(() => {
+                  setRecovering(false);
+                  setNotice(
+                    "Đã đặt lại mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.",
+                  );
+                });
               }}
             />
           ) : verificationEmail !== null ? (
             <VerifyEmailForm
               initialEmail={verificationEmail}
               onBack={() => {
-                setVerificationEmail(null);
-                navigate("/dang-nhap");
+                void transition(() => {
+                  setVerificationEmail(null);
+                  navigate("/dang-nhap");
+                });
               }}
               onComplete={() => {
-                setVerificationEmail(null);
-                setError("");
-                setNotice("Xác thực email thành công. Bạn có thể đăng nhập.");
-                navigate("/dang-nhap");
+                void transition(() => {
+                  setVerificationEmail(null);
+                  setError("");
+                  setNotice("Xác thực email thành công. Bạn có thể đăng nhập.");
+                  navigate("/dang-nhap");
+                });
               }}
             />
           ) : (
@@ -149,12 +176,18 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                   <div className="auth-password-heading">
                     <label htmlFor="account-password">Mật khẩu</label>
                     {!register && API_MODE === "api" && (
-                      <button type="button" className="password-recovery-link" disabled={busy}
-                        onClick={() => {
-                          setError("");
-                          setNotice("");
-                          setRecovering(true);
-                        }}>
+                      <button
+                        type="button"
+                        className="password-recovery-link"
+                        disabled={busy}
+                        onClick={() =>
+                          void transition(() => {
+                            setError("");
+                            setNotice("");
+                            setRecovering(true);
+                          })
+                        }
+                      >
                         Quên mật khẩu?
                       </button>
                     )}
@@ -171,7 +204,9 @@ export function AuthPage({ register = false }: { register?: boolean }) {
                       autoComplete={
                         register ? "new-password" : "current-password"
                       }
-                      placeholder={register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"}
+                      placeholder={
+                        register ? "Ít nhất 8 ký tự" : "Nhập mật khẩu"
+                      }
                     />
                     <IconButton
                       label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
@@ -219,13 +254,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               <Button
                 variant="secondary"
                 className="full"
-                onClick={() => login(demoUser)}
+                onClick={() => void transition(() => login(demoUser))}
               >
                 Dùng thử với dữ liệu mẫu <ArrowRight size={16} />
               </Button>
               <p className="fineprint">
-                Tài khoản dùng thử chỉ lưu trên trình duyệt này. Không dùng mật khẩu
-                hoặc hồ sơ sức khỏe thật.
+                Tài khoản dùng thử chỉ lưu trên trình duyệt này. Không dùng mật
+                khẩu hoặc hồ sơ sức khỏe thật.
               </p>
             </>
           )}
