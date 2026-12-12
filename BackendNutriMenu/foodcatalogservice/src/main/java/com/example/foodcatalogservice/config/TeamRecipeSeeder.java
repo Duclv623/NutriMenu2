@@ -3,6 +3,7 @@ package com.example.foodcatalogservice.config;
 import com.example.foodcatalogservice.dao.repository.*;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.*;
+import com.example.foodcatalogservice.service.CatalogMealPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -26,6 +27,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
     private final ObjectMapper json;
     private final IngredientRepository ingredients;
     private final DishRepository dishes;
+    private final CatalogMealPolicy meals;
     private static final String SOURCE = "NHOM_RECIPE";
 
     @Override
@@ -103,9 +105,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dish.setStandardServingCookedG(null);
             dish.setMinServingScaledX2(1); dish.setMaxServingScaledX2(4); dish.setStepServingScaledX2(1);
             dish.getMealSlots().clear();
-            dish.getMealSlots().addAll(dish.getDishRole()==DishRole.SNACK
-                    ? Set.of(MealSlot.MORNING_SNACK,MealSlot.AFTERNOON_SNACK)
-                    : Set.of(MealSlot.BREAKFAST,MealSlot.LUNCH,MealSlot.DINNER));
+            dish.getMealSlots().addAll(meals.forCatalog(dish.getNameVi(), dish.getDishRole()));
             dish.getMedicalTags().clear();
             Map<String,DishIngredient> previous = new HashMap<>();
             dish.getIngredients().forEach(link -> previous.put(link.getIngredient().getVfcCode(),link));

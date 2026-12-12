@@ -131,6 +131,7 @@ class ChatResponse(BaseModel):
     food_result: dict | None = None
     reference_result: dict | None = None
     meal_result: dict | None = None
+    dish_query: dict | None = None
     meal_edit_cancelled: bool = False
     clarification_question: str | None = None
     scope_restriction: Literal["special_population"] | None = None

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Heart, Search, SlidersHorizontal } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
-import { allowedFood } from "../../../utils";
+import { allowedFood, number } from "../../../utils";
 import type { Food } from "../../../types";
 import { foodService, type CatalogPage } from "../services/foodService";
 import {
@@ -327,6 +327,12 @@ export function FoodLibraryView({
           >
             {visible.map((food) => {
               const favorite = w.favorites.includes(food.id);
+              const { energyKcal, netCarbG, proteinG } = food.nutrition;
+              const nutrient = (value: number | null, unit: string, digits = 1) => (
+                value != null && Number.isFinite(value)
+                  ? <><strong>{number(value, digits)}</strong> {unit}</>
+                  : <span className="food-nutrient-missing">Chưa có</span>
+              );
               return (
                 <article className="food-card panel" key={food.id}>
                   <div className="food-card-media">
@@ -356,6 +362,11 @@ export function FoodLibraryView({
                     <span className="dish-category">
                       {foodCategoryLabel(food.category)}
                     </span>
+                    <div className="food-card-tags">
+                      {[...new Set(food.meals)].map(slot => (
+                        <span className="food-card-tag" key={slot}>{MEALS[slot].name}</span>
+                      ))}
+                    </div>
                     <h2>
                       <button
                         type="button"
@@ -365,6 +376,11 @@ export function FoodLibraryView({
                         {food.name}
                       </button>
                     </h2>
+                    <p className="food-card-nutrition" aria-label="Dinh dưỡng mỗi khẩu phần">
+                      <span>{nutrient(energyKcal, "kcal", 0)}</span>
+                      <span>Carb {nutrient(netCarbG, "g")}</span>
+                      <span>Đạm {nutrient(proteinG, "g")}</span>
+                    </p>
                   </div>
                 </article>
               );

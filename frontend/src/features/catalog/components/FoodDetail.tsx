@@ -6,6 +6,7 @@ import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog } from "../../meals/components/PlanTools";
 import { canReplacePlanDish } from "../../meals/services/planDishSelection";
+import { chatDishAllowed, chatDishRestrictionReasons } from "../../meals/services/mealChangeOptions";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -79,7 +80,8 @@ function DishHeader({ food }: { food: Food }) {
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
   const [generate, setGenerate] = useState(false);
-  const canInclude = API_MODE === "api" && (["breakfast", "lunch", "snack"] as const).some(meal => canReplacePlanDish(food, "COMBINED_TYPE2", meal, userData.profile));
+  const restrictions = chatDishRestrictionReasons(food, userData.profile);
+  const canInclude = API_MODE === "api" && chatDishAllowed(food, userData.profile) && (["breakfast", "lunch", "snack"] as const).some(meal => canReplacePlanDish(food, "COMBINED_TYPE2", meal, userData.profile));
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -87,6 +89,7 @@ function DishHeader({ food }: { food: Food }) {
         <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
         <h2>{food.name}</h2>
+        {!!restrictions.length && <Alert>Chỉ tra cứu; chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
         {(food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
         {food.minutes != null && <p><Clock3 size={15} /> {food.minutes} phút</p>}
         <div className="actions">

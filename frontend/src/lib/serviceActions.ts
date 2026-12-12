@@ -53,7 +53,6 @@ const roles = [
 ];
 const slots = [
   "BREAKFAST",
-  "MORNING_SNACK",
   "LUNCH",
   "AFTERNOON_SNACK",
   "DINNER",

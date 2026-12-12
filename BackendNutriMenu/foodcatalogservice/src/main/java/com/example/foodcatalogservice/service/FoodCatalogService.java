@@ -34,6 +34,7 @@ public class FoodCatalogService {
 
     private final DishRepository dishRepository;
     private final CatalogSelection selection;
+    private final CatalogMealPolicy mealPolicy;
     private final IngredientRepository ingredientRepository;
     private final UserFoodPreferenceRepository preferenceRepository;
     private final NutritionCalculationEngine calculationEngine;
@@ -512,9 +513,7 @@ public class FoodCatalogService {
         if (Boolean.TRUE.equals(req.getGeneralReference())) {
             if (req.getExcludedMedicalTags() != null && !req.getExcludedMedicalTags().isEmpty()) return List.of();
             boolean type2Reference = Boolean.TRUE.equals(req.getType2Reference());
-            Set<MealSlot> sourceSlots = type2Reference && slots.contains(MealSlot.BREAKFAST)
-                    ? EnumSet.allOf(MealSlot.class) : slots;
-            return dishRepository.findNinCandidates(sourceSlots, hasExcludedIds, safeExcludedIds).stream()
+            return dishRepository.findNinCandidates(slots, hasExcludedIds, safeExcludedIds).stream()
                     .filter(d -> !type2Reference || selection.isType2(d))
                     .map(d -> type2Reference
                             ? toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId()))
@@ -568,8 +567,6 @@ public class FoodCatalogService {
             var gl = evidence.path("glycemicEvidence").path("screeningGl");
             if ((role == DishRole.MAIN_STARCH || role == DishRole.SNACK) && !gl.isNumber()) return null;
             DishSolverDto candidate = toSolverDto(dish, favorite);
-            if (role != DishRole.SNACK)
-                candidate.setValidMealSlots(EnumSet.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER));
             if (gl.isNumber()) {
                 var gi = evidence.path("glycemicEvidence").path("reference").path("gi");
                 if (!gi.isNumber()) return null;
@@ -615,7 +612,7 @@ public class FoodCatalogService {
         dish.setCookingMethod(req.getCookingMethod());
         dish.setDishRole(req.getDishRole());
         dish.setHouseholdUnitLabel(req.getHouseholdUnitLabel());
-        dish.setMealSlots(new HashSet<>(req.getMealSlots()));
+        dish.setMealSlots(mealPolicy.validate(req.getMealSlots()));
 
         if (req.getDishRole() == DishRole.COMPOSITE_DISH) {
             dish.setMinServingScaledX2(2);

@@ -1590,7 +1590,7 @@ body:has(> .modal-backdrop) {
 .food-card-media {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-card);
 }
 .food-card-media .food-card-favorite {
   position: absolute;
@@ -5387,7 +5387,50 @@ button.chat-dish-preview:hover,
   flex-direction: column;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4) var(--space-4);
-  background: var(--surface-soft);
+  background: var(--surface-highlight);
+}
+.food-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.food-card-tags:empty {
+  display: none;
+}
+.food-card-tag {
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--brand-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.food-card-nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.food-card-nutrition > span {
+  white-space: nowrap;
+}
+.food-card-nutrition > span + span::before {
+  content: "·";
+  margin-inline-end: 4px;
+}
+.food-card-nutrition strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.food-nutrient-missing {
+  font-size: 0.75rem;
 }
 .food-card-content h2 {
   margin: 0;
@@ -5395,9 +5438,13 @@ button.chat-dish-preview:hover,
 .food-card-content .food-name {
   display: flex;
   align-items: flex-start;
+  color: var(--brand-dark);
   text-decoration: none;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  min-block-size: 0;
+  padding-block: 2px;
 }
 .food-card-content .food-name:hover,
 .food-card-content .food-name:focus-visible {
@@ -5412,6 +5459,9 @@ button.chat-dish-preview:hover,
   }
   .food-card-content {
     padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+  .food-card-content .food-name {
+    font-size: var(--text-emphasis);
   }
 }
 .dish-overview {
@@ -5551,6 +5601,13 @@ button.chat-dish-preview:hover,
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .response-progressive .chat-meal-group,
+  .response-progressive .chat-meal-dish-group,
+  .response-progressive .chat-dish-results > li,
+  .response-progressive .chat-suggestion-dish,
+  .response-progressive .citations {
+    animation: chat-response-appear 180ms ease-out;
+  }
   .modal-backdrop {
     animation: fade-in 180ms ease-out;
   }
@@ -5591,9 +5648,44 @@ button.chat-dish-preview:hover,
   }
 }
 
+@keyframes chat-response-appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes surface-appear {
   from {
     opacity: 0;
     transform: translateY(var(--entrance-offset, 10px)) scale(var(--entrance-scale, 0.975));
   }
 }
+.chat-suggestions { margin-top: 12px; }
+.chat-suggestions .chat-suggestions-heading { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chat-suggestions-heading .badge { margin-left: auto; }
+.chat-suggestion-list { display: grid; gap: 10px; margin: 12px 0; }
+.chat-suggestions .chat-suggestion-dish { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; padding: 12px; background: #fff; border: 1px solid #d4e2d8; border-radius: 12px; }
+.chat-suggestion-dish strong, .chat-suggestion-dish small { display: block; }
+.chat-suggestion-dish small { color: #536b60; margin-top: 4px; }
+.chat-suggestions .chat-suggestion-actions { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
+.chat-dish-target, .chat-swap-preview { margin-top: 14px; padding: 14px; background: #f3f8f2; border: 1px solid #d4e2d8; border-radius: 12px; }
+.chat-dish-target > .button { margin: 4px; }
+.chat-suggestions select { width: 100%; margin-top: 6px; }
+.chat-suggestions .chat-swap-dishes { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; margin-top: 12px; background: #fff; border: 1px solid #d4e2d8; border-radius: 10px; }
+.chat-swap-dishes strong, .chat-swap-dishes small, .chat-swap-dishes span { display: block; }
+.chat-swap-dishes small, .chat-swap-dishes span { color: #536b60; }
+.chat-swap-preview dl { margin: 12px 0; }
+.chat-swap-preview dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #d4e2d8; }
+.chat-swap-preview dd { margin: 0; text-align: right; font-weight: 600; }
+@media (max-width: 600px) {
+  .chat-suggestions .chat-suggestion-actions > .button { flex: 1 1 140px; }
+  .chat-swap-preview dl > div { display: block; }
+  .chat-swap-preview dd { text-align: left; margin-top: 4px; }
+}
+.chat-dish-restrictions { grid-column: 1 / -1; }
+.chat-dish-restrictions ul { margin: 6px 0 0; padding-left: 20px; font-size: .875rem; color: var(--text-secondary); }

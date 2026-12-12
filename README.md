@@ -82,7 +82,9 @@ Catalog startup imports the bundled NIN seed with `CATALOG_SEED_ENABLED=true` (t
 
 The combined type 2 planner draws from 235 NIN records and 117 team recipes (326 public dish names). The one-day form accepts an optional dish. Generation succeeds only if the dish appears in a complete feasible day. Daily, weekly, profile-based generation and checked swaps apply the saved profile filters. An unresolved ingredient exclusion blocks generation. A declared allergy limits the pool to reviewed team recipes.
 
-The meal constraints use the selected portions. For a comparable published GI, the planner checks the GI limit and estimates screening GL from the sample GI and the dish’s carbohydrate. When GI is unavailable, the combined planner reserves the full carbohydrate amount in the meal and daily screening budgets and leaves the dish’s GL unknown. A composite can be served with a side, and fruit or dairy can accompany a main meal. The separate NIN type 2 reference mode uses the main-meal and snack glucid ceilings entered by the user.
+The meal constraints use the selected portions. For a comparable published GI, the planner checks the GI limit and estimates screening GL from the sample GI and the dish’s carbohydrate. When GI is unavailable, the combined planner reserves the full carbohydrate amount in the meal and daily screening budgets and leaves the dish’s GL unknown. Breakfast uses one breakfast dish; lunch and dinner use their assigned components; snacks belong to the single afternoon snack slot. The separate NIN type 2 reference mode uses the main-meal and snack glucid ceilings entered by the user.
+
+Meal groups are application catalog rules defined in `BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/meal-assignments.json`. Breakfast dish names are listed explicitly; SNACK recipes belong only to the afternoon snack; other classified source dishes belong to lunch and dinner. These assignments are not claims from the nutrition source. With catalog seeding enabled, startup updates existing NIN, team and QA assignments after imports finish. Recipe writes reject breakfast or snacks combined with other meals. Restart Catalog and Optimizer after changing these rules; previously saved plans are not rewritten. A pool without breakfast candidates cannot generate a complete day; team-only pools currently need breakfast recipes before they can satisfy the new rules.
 
 The [portion reviews](BackendNutriMenu/foodcatalogservice/scripts/nin_portion_review.json) identify original fields, corrections, reported or estimated values, sources and serving-unit conversions. The [GI references](BackendNutriMenu/foodcatalogservice/scripts/nin_gi_references.json) identify the tested sample and matching limitations. The [allergen evidence](BackendNutriMenu/foodcatalogservice/scripts/nin_allergen_evidence.json) records positive findings from source titles and images.
 
@@ -93,8 +95,10 @@ Recipe ingredients can establish a documented match with a declared allergy. The
 The synthetic check produced four meals in all seven cases using 1,500 to 1,800 kcal targets and the supplied total-carbohydrate limits. It used 13 distinct entries and made no database writes. The existing NIN integration check passed separately with the saved-allergy guard enabled.
 
 Catalog includes custom recipes and dish comparison. Shopping and history read per-account optimizer reports. The gateway restricts administration routes to JWTs with the ADMIN role.
-Swap preview/apply uses Optimizer validation and signatures. Chat edits open the frontend
-meal editor; direct autonomous chat swaps are not enabled without full policy evidence.
+Swap preview/apply uses Optimizer validation and signatures. Chat edits offer catalog
+dishes and a checked before/after preview inline; the existing meal editor remains
+available for custom selection. Ingredient questions can show live catalog matches
+with details and an explicit replacement flow. Changes still require user confirmation.
 Knowledge answers require configured provider keys and an indexed corpus.
 
 See [gateway](BackendNutriMenu/gateway/README.md), [User Service](BackendNutriMenu/Userservice/README.md),

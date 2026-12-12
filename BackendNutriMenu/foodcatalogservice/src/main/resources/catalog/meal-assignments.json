@@ -1,0 +1,20 @@
+{
+  "description": "Phân bữa theo quy tắc danh mục của ứng dụng, không phải phân loại từ nguồn số liệu dinh dưỡng. Món SNACK chỉ thuộc bữa phụ; các món khác mặc định thuộc trưa và tối, trừ danh sách bữa sáng bên dưới.",
+  "breakfastDishNames": [
+    "Phở gà",
+    "Phở bò chín",
+    "Cháo gà",
+    "Cháo lươn",
+    "Cháo thịt băm",
+    "Bánh cuốn nhân thịt",
+    "Bún cá",
+    "Bánh đa cua",
+    "Bún riêu cua",
+    "Hủ tiếu Nam Vang",
+    "Bún bò giò heo (Huế)",
+    "Miến gà",
+    "Mỳ Quảng",
+    "Bánh bao nhân thịt",
+    "Bánh mỳ ốp la"
+  ]
+}

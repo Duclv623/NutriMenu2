@@ -663,6 +663,10 @@ public class MealOptimizerService {
                 req.isGeneralReference(), type2Reference, req.isTeamRecipe());
         if (type2Reference) candidates = candidates.stream().filter(dish -> dish.getSourceGlucidX100() != null).toList();
         if (req.isGeneralReference()) candidates = shortlistReferenceCandidates(candidates, userId, req.getPlanDate(), type2Reference);
+        if (mealSlotsOf(slots).contains(MealSlot.BREAKFAST)
+                && candidates.stream().noneMatch(dish -> dish.getValidMealSlots().contains(MealSlot.BREAKFAST)))
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Danh mục hiện tại chưa có món bữa sáng phù hợp với bộ lọc. Cần bổ sung món bữa sáng để tạo đủ thực đơn.");
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
         CpSatMealOptimizationEngine.SolverInputContext ctx = CpSatMealOptimizationEngine.SolverInputContext.builder()
@@ -740,16 +744,16 @@ public class MealOptimizerService {
         List<DishSolverDto> rotated = new ArrayList<>(candidates);
         Collections.shuffle(rotated, new Random(Objects.hash(userId, day)));
         rotated.sort(Comparator.comparingInt((DishSolverDto dish) -> dish.getBasePreferenceScore() >= 250 ? 0 : 1));
-        record Band(DishRole role, long energyRange) {}
+        record Band(DishRole role, Set<MealSlot> meals, long energyRange) {}
         Map<Band, List<DishSolverDto>> byBand = rotated.stream().collect(Collectors.groupingBy(
-                dish -> new Band(dish.getRole(), Math.min(5, dish.getCaloriesX10() / 1500)),
+                dish -> new Band(dish.getRole(), Set.copyOf(dish.getValidMealSlots()), Math.min(5, dish.getCaloriesX10() / 1500)),
                 LinkedHashMap::new, Collectors.toList()));
         return byBand.entrySet().stream().flatMap(entry -> {
             DishRole role = entry.getKey().role();
             if (type2Reference && (role == DishRole.MAIN_STARCH || role == DishRole.SNACK)) {
                 return entry.getValue().stream();
             }
-            // The type 2 planner needs three distinct proteins and vegetables each day.
+            // Keep distinct protein and vegetable choices for lunch and dinner.
             int perBand = type2Reference && (role == DishRole.PROTEIN_DISH || role == DishRole.VEGGIE_DISH) ? 3 : 2;
             return entry.getValue().stream().limit(perBand);
         }).toList();

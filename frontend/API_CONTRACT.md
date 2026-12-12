@@ -29,6 +29,7 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 
 - API mặc định `/api`, proxy dev tới gateway 8080. Frontend không gọi thẳng RAG 8000 hoặc Java.
 - JSON UTF-8, camelCase; enum theo `src/types.ts`.
+- `mealSlots` của món chỉ thuộc một nhóm: `[BREAKFAST]`, `[AFTERNOON_SNACK]`, hoặc một hoặc hai bữa trong `[LUNCH, DINNER]`. Backend nhận `MORNING_SNACK` cũ như bí danh của `AFTERNOON_SNACK`; giao diện chỉ hiện một nhãn “Bữa phụ”. Không kết hợp bữa sáng/bữa phụ với nhóm khác. Bộ lọc, tạo thực đơn và đổi món cùng dùng phân bữa đã lưu ở Catalog.
 - Xác thực qua cookie HttpOnly hoặc bearer JWT do backend cấp. Không dùng danh tính demo để xác thực server.
 - Đơn vị dinh dưỡng: `energyKcal` kcal, `netCarbG/proteinG/fatG/fiberG` g, `sodiumMg` mg. `Food.nutrition` cho **một khẩu phần công thức**. Không trộn số liệu trên 100g với số liệu mỗi phần.
 - `Food.ingredients[].grams` là gram cho một khẩu phần. `PlanItem.servingMultiplier` là hệ số phần; gram và dinh dưỡng nhân cùng hệ số này. Phải chuẩn hóa trạng thái sống/chín trên backend. Schema UI hiện chỉ dùng dữ liệu đã đủ, không thay giá trị thiếu bằng 0.
@@ -92,12 +93,14 @@ Prefix RAG của frontend là `/api/chatbot`, qua gateway tới FastAPI `http://
 |---|---|---|
 | GET | `/status` | Kiểm tra chỉ mục, provider và kết nối thực đơn |
 | GET | `/meal-context` | Hồ sơ/thực đơn theo danh tính backend |
-| POST | `/chat` | `{message,session_id?,save_history,meal_context?:{plan_id}}` |
+| POST | `/chat` | `{message,session_id?,save_history:true,meal_context?:{plan_id}}` |
 | POST | `/feedback` | `{message_id,rating:"helpful"\|"not_helpful"}` |
 | DELETE | `/sessions/:id` | Xóa hội thoại theo owner |
 | GET | `/sessions` | Danh sách hội thoại đã lưu thuộc owner |
 | GET | `/sessions/:id` | Các lượt `{id,question,response,created_at}` của hội thoại |
 | GET | `/documents/:id/...` | Xem tài liệu qua URL trả trong citation |
+
+Chat lớn và chat nhỏ tự động yêu cầu lưu mọi lượt hỏi đáp, bao gồm khi streaming chuyển sang `/chat`. Giao diện chỉ đưa lượt trả lời vào lịch sử đã lưu sau khi server xác nhận `history_saved: true`; nếu server báo chưa lưu được, cảnh báo vẫn hiển thị.
 
 Response chat giữ snake_case như chatbot hiện tại: `session_id,message_id,answer,citations,warnings`. Adapter ánh xạ về kiểu UI, giữ session để hỏi tiếp. Chỉ gửi plan_id từ backend thật; không gửi id fixture. Citation được render bằng text React, không chèn HTML tùy ý; chỉ mở URL http/https. Khi lưu chat bật, server còn áp dụng retention và owner của riêng chatbot.
 

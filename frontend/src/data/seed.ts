@@ -84,7 +84,7 @@ const definitions: [
     "bun-ca",
     "Bún cá rau cải",
     "Bún & phở",
-    ["breakfast", "lunch"],
+    ["breakfast"],
     25,
     440,
     53,

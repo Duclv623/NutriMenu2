@@ -74,7 +74,7 @@ export function toFood(dish: Dish): Food {
   return {
     id: String(dish.id), name: dish.nameVi, category: foodCategoryLabel(dish.role), role: dish.role,
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
-    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: dish.mealSlots.map(s => slots[s]).filter(Boolean),
+    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: [...new Set(dish.mealSlots.map(s => slots[s]).filter(Boolean))],
     allergenEvidence: quality.perAllergenEvidence,
     allergens: dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")), ingredients, nutrition,
     cookingIngredients: dish.cookingIngredients ?? guide?.ingredients,
