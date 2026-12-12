@@ -6,6 +6,7 @@ import type { UserData } from "../types";
 import { applyResource, createUserDataCache, resourceIsFresh, resourcesForPage, type DataResource, type UserDataCache } from "./userDataCache";
 
 const loaders = {
+  pantry: () => activityService.pantry(),
   profile: () => profileService.get(), foods: () => foodService.list(), plans: () => mealPlanService.list(),
   favorites: () => foodService.favorites(), disliked: async () => (await foodService.preferences()).disliked, checkIns: () => activityService.getCheckIns(),
   checkedShopping: () => activityService.getShopping(), capabilities: () => mealPlanService.capabilities(),
@@ -29,7 +30,7 @@ export async function loadPageData(path: string, cache = createUserDataCache(nul
   const keys = resourcesForPage(path, cache.data.profile).filter(key => key !== "profile");
   await Promise.all(keys.map(key => readResource(cache, key, force)));
   // Historical plans can reference dishes that have since left the active catalog.
-  if (keys.includes("plans") && cache.loaded.has("foods")) {
+  if (keys.includes("plans") && keys.includes("foods")) {
     const available = new Set(cache.data.foods.map(food => food.id));
     const missing = new Set(cache.data.plans.flatMap(plan => plan.items.map(item => item.dishId)).filter(id => !available.has(id)));
     const historical = await Promise.all(Array.from(missing, id => {

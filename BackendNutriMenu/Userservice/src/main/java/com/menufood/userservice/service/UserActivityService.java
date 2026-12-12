@@ -8,6 +8,10 @@ import java.util.List;
 public interface UserActivityService {
     JsonNode shoppingList(UUID id);
 
+    JsonNode pantry(UUID id);
+
+    void updatePantry(UUID id, String key, String name);
+
     JsonNode checkIns(UUID id);
 
     void shopping(UUID id, List<String> ids);

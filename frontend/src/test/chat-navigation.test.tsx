@@ -28,6 +28,7 @@ beforeEach(() => {
   });
   vi.spyOn(activityService, "getCheckIns").mockResolvedValue([]);
   vi.spyOn(activityService, "getShopping").mockResolvedValue([]);
+  vi.spyOn(activityService, "pantry").mockResolvedValue([]);
   vi.spyOn(rag, "context").mockResolvedValue({ dataMode: "http", profile: {}, plan });
   vi.spyOn(rag, "sessions").mockResolvedValue([]);
   vi.spyOn(rag, "chat").mockResolvedValue(reply);

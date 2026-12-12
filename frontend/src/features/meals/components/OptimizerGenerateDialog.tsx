@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "../../../components/common/ui";
 import { API_MODE } from "../../../lib/config";
@@ -9,7 +9,7 @@ import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { ACTIVITY_LEVELS, estimateWeightEnergy, GOALS } from "../../profile/services/weightManagement";
 import { generateDemo } from "../services/demoMealPlan";
 import { mealPlanService } from "../services/mealPlanService";
-import { canIncludePlanDish } from "../services/planDishSelection";
+import { useApiResource } from "../../../lib/useApiResource";
 
 function availableStart(plans: Plan[], date: string, days: number) {
   const occupied = new Set(plans.map(plan => plan.date));
@@ -64,17 +64,22 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
   const demo = API_MODE === "demo";
   const energy = demo ? estimateWeightEnergy(profile) : profile.weightEnergy;
   const issue = mealProfileIssue(profile) ||
-    (!energy || energy.targetKcal <= 1200 || energy.targetKcal > 3500
+    (!energy
       ? "Chưa có mức năng lượng phù hợp để tạo thực đơn. Hãy kiểm tra số đo, mức vận động và mục tiêu cân nặng."
       : "");
   const nextStart = start && availableStart(plans, start, days);
   const conflict = nextStart !== start;
-  const choices = demo ? [] : dishChoices(foods.filter(food => canIncludePlanDish(food, profile, userData.disliked)));
+  const load = useCallback((signal: AbortSignal) =>
+    mealPlanService.generationOptions(profile.version, signal), [profile.version]);
+  const options = useApiResource(!demo && !issue ? load : null);
+  const ids = new Set(options.data);
+  const choices = dishChoices(foods.filter(food => ids.has(food.id)));
   const selectedDish = choices.some(([id]) => id === dishId) ? dishId : "";
 
+  const unavailable = !!dishId && !selectedDish;
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || issue || conflict || !start) return;
+    if (busy || issue || conflict || !start || unavailable) return;
     setBusy(true);
     setError("");
     try {
@@ -139,6 +144,13 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
           ) : days === 7 && start && (
             <span className="fineprint">7 ngày liên tiếp đến hết {dateLabel(addDays(start, 6))}.</span>
           )}
+          {options.error && <Alert error>{options.error} <Button type="button" onClick={options.retry}>Thử lại</Button></Alert>}
+          {!demo && !options.error && !options.data && <p role="status">Đang tải món có thể chọn…</p>}
+          {unavailable && options.data && (
+            <Alert error>Món đã chọn không còn phù hợp với hồ sơ hiện tại.{" "}
+              <Button type="button" onClick={() => setDishId("")}>Bỏ lựa chọn</Button>
+            </Alert>
+          )}
           {choices.length > 0 && (
             <label>
               {days === 7 ? "Món muốn có trong ngày đầu tiên" : "Món muốn có trong ngày"}
@@ -161,7 +173,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
           {error && <Alert error>{error}</Alert>}
           <div className="modal-actions">
             <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>Hủy</Button>
-            <Button type="submit" busy={busy} disabled={conflict || !start}>
+            <Button type="submit" busy={busy} disabled={conflict || !start || unavailable}>
               {busy ? "Đang tạo thực đơn…" : "Tạo thực đơn " + days + " ngày"}
             </Button>
           </div>

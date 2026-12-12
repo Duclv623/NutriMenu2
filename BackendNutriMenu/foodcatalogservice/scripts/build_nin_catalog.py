@@ -7,6 +7,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
+from type2_evidence import nin_supplement, reference as reviewed_reference
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,6 +62,8 @@ def number(text, maximum):
 
 
 def main():
+    reviews = json.loads(Path(__file__).with_name("nin_portion_review.json").read_text("utf8"))
+    portion_codes = set(Path(__file__).with_name("type2_portion_codes.txt").read_text("utf8").splitlines())
     with Path(__file__).with_name("nin_gi_references.json").open(encoding="utf-8") as file:
         references = {code: {key: value for key, value in evidence.items() if key != "codes"}
                       for evidence in json.load(file) for code in evidence["codes"]}
@@ -105,17 +108,29 @@ def main():
         protein = number(row["protein_g"], 999)
         fat = number(row["fat_g"], 999) if row["fat_g"] else nutrient("lipid", maximum=999)
         carb = number(row["carbohydrate_g"], 999) if row["carbohydrate_g"] else nutrient("carbglucid", maximum=999)
+        app_code, image_url = catalog_images[code]
+        review = reviews.get(app_code)
+        if review:
+            macros = dict(energyKcal=energy, proteinG=protein, fatG=fat, carbohydrateG=carb)
+            if any(macros[k] != v for k, v in review['old'].items()):
+                raise ValueError(f"Recheck {app_code} against the updated NIN source")
+            macros.update(review['values'])
+            energy, protein, fat, carb = macros.values()
+        if app_code == "NIN_BULK_HAN_122029":
+            role = "MAIN_STARCH"
+        if app_code == "NIN_BULK_VPF_000047":
+            role = "PROTEIN_DISH"
         complete = None not in (energy, protein, fat, carb) and energy > 0
         consistent = complete and abs(4 * protein + 9 * fat + 4 * carb - energy) <= max(60, 0.25 * energy)
         raw_animal_dish = re.match(r"^(ca .* song|thit .* song|tiet canh|de tai chanh|goi ca)\b", normalized)
         if not consistent or raw_animal_dish:
             role = None
         # Preserve source values. Treat different units and ambiguous aliases as missing.
-        app_code, image_url = catalog_images[code]
-        reference = references.get(app_code)
+        reference = references.get(app_code) or reviewed_reference(app_code)
         # Low-glucid side dishes contribute their recorded glucid to each meal.
         # They have no assigned GI or GL and cannot replace the documented starch/fruit.
         type2_candidate = (
+            app_code in portion_codes or
             (role in {"MAIN_STARCH", "SNACK"} and reference is not None)
             or (role in {"PROTEIN_DISH", "VEGGIE_DISH", "SOUP"} and carb <= 10)
         )
@@ -135,9 +150,14 @@ def main():
             "priority": 110 if normalize(row["category_vi"]) == "cac loai trai cay" else 100,
             "type2ReferenceEligible": type2_candidate,
             "giReference": reference,
+            **({"portionReview": review} if review else {}),
             "allergenTitleTags": source_title_tags.get(app_code, []),
             "allergenImageNotes": allergen_review["sourceIngredientImage"].get(app_code, {}),
         })
+        if type2_candidate:
+            extra = nin_supplement(dishes[-1])
+            if extra:
+                dishes[-1]["supplement"] = extra
     if len({dish["code"] for dish in dishes}) != len(dishes) or len(dishes) != len(catalog_images):
         raise ValueError("The source export and catalog IDs do not match")
     if references.keys() - {dish["code"] for dish in dishes}:
@@ -149,7 +169,8 @@ def main():
     lines = [json.dumps(dish, ensure_ascii=False, separators=(",", ":")) for dish in dishes]
     OUTPUT.write_text("[\n" + ",\n".join(lines) + "\n]\n", encoding="utf-8", newline="\n")
     print(f"{len(dishes)} source dishes. Planning roles: {dict(Counter(d['role'] for d in dishes))}")
-    print(f"{sum(d['type2ReferenceEligible'] for d in dishes)} type 2 reference candidates; {len(references)} GI references")
+    print(f"{sum(d['type2ReferenceEligible'] for d in dishes)} type 2 reference candidates; "
+          f"{sum(bool(d['giReference']) for d in dishes)} GI references")
     print(f"{len(reviewed)} candidates with evidence of at least one listed allergen")
 
 

@@ -23,7 +23,7 @@ const activityFactors: Record<string, number> = {
   sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9,
 };
 
-// Preview unsaved edits and offline demo profiles. Saved API plans use the User Service estimate.
+// Offline demo only. User Service supplies both draft and saved estimates in API mode.
 export function estimateWeightEnergy(profile: Profile): WeightEnergy | null {
   const { age, height, weight, gender, activityLevel, goal, targetWeight } = profile;
   const factor = activityFactors[activityLevel];

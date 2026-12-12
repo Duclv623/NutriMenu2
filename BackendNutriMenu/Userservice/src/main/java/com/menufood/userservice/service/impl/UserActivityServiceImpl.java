@@ -27,6 +27,27 @@ public class UserActivityServiceImpl implements UserActivityService {
     }
 
     @Override
+    public JsonNode pantry(UUID id) {
+        return store.load(id).state().withArray("pantry");
+    }
+
+    @Override
+    public void updatePantry(UUID id, String key, String name) {
+        if (!key.matches("[a-zA-Z0-9_-]{1,160}"))
+            throw new ResponseStatusException(BAD_REQUEST, "Mã nguyên liệu không hợp lệ");
+        var account = store.load(id);
+        ArrayNode entries = json.createArrayNode();
+        for (JsonNode item : account.state().path("pantry")) {
+            if (!key.equals(item.path("key").asText())) entries.add(item);
+        }
+        if (name != null) entries.addObject().put("key", key).put("name", name.strip());
+        if (entries.size() > 2000)
+            throw new ResponseStatusException(BAD_REQUEST, "Đã đạt giới hạn nguyên liệu trong bếp");
+        account.state().set("pantry", entries);
+        store.save(account);
+    }
+
+    @Override
     public JsonNode checkIns(UUID id) {
         return store.load(id).state().withArray("checkIns");
     }

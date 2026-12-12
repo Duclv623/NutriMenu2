@@ -1,8 +1,11 @@
 import { allergenLabels, foodAllergenTag } from "./features/catalog/utils/foodLabels";
+import { shoppingRecipe } from "./features/shopping/rules";
+import { API_MODE } from "./lib/config";
 import type {
   CatalogNutrients,
   Food,
   Ingredient,
+  MealType,
   Nutrients,
   Plan,
   PlanItem,
@@ -136,6 +139,18 @@ export function sumNutrition(
     return total;
   }, emptyNutrition() as CatalogNutrients);
 }
+// Never rebuild an API snapshot from today's catalog or replace unknown values with zeros.
+export function planNutrition(plan: Plan, foods: Food[], meal?: MealType) {
+  if (API_MODE === "api" || plan.dataMode === "api")
+    return meal ? plan.summary?.byMeal[meal] : plan.summary?.planned;
+  return sumNutrition(meal ? plan.items.filter(item => item.meal === meal) : plan.items, foods);
+}
+
+export function itemNutrition(item: PlanItem, food?: Food) {
+  if (API_MODE === "api" || item.nutrition || !food) return item.nutrition;
+  return sumNutrition([item], [food]);
+}
+
 export function allowedFood(food: Food, profile: Profile) {
   // Unknown labels and missing recipes cannot be shown as a confirmed match.
   if (
@@ -171,6 +186,7 @@ export function allowedFood(food: Food, profile: Profile) {
   );
 }
 export function mealProfileIssue(profile: Profile) {
+  if (API_MODE === "api") return profile.mealProfileIssue ?? "";
   if (!profile.age)
     return "Hãy hoàn tất hồ sơ dinh dưỡng trước khi tạo thực đơn.";
   if (profile.age < 18)
@@ -204,6 +220,9 @@ export function shoppingList(plan: Plan, foods: Food[]) {
 }
 
 export function shoppingDetails(plan: Plan, foods: Food[]) {
+  const lines: {
+    item: PlanItem; food: Food; ingredient: Ingredient; multiplier: number; estimated: boolean;
+  }[] = [];
   const map = new Map<
     string,
     { id: string; name: string; grams: number | null; details: string[] }
@@ -212,10 +231,11 @@ export function shoppingDetails(plan: Plan, foods: Food[]) {
   for (const item of plan.items) {
     const food = foods.find((f) => f.id === item.dishId);
     if (!food) {
-      incompleteFoods.add(`Món ${item.dishId}`);
+      incompleteFoods.add(item.name || `Món ${item.dishId}`);
       continue;
     }
-    if (food.ingredientsComplete === false || !food.ingredients.length)
+    const recipe = shoppingRecipe(food);
+    if ((food.ingredientsComplete === false && food.ingredients.length > 0) || !recipe.ingredients.length)
       incompleteFoods.add(food.name);
     try {
       const quality = JSON.parse(food.nutritionQualityJson || "{}");
@@ -232,7 +252,10 @@ export function shoppingDetails(plan: Plan, foods: Food[]) {
       incompleteFoods.add(food.name);
       continue;
     }
-    for (const ingredient of food.ingredients) {
+    for (const ingredient of recipe.ingredients) {
+      const estimated = recipe.estimated.has(ingredient);
+      const multiplier = item.servingMultiplier / (estimated ? recipe.divisor : 1);
+      lines.push({ item, food, ingredient, multiplier, estimated });
       const current = map.get(ingredient.id) || {
         id: ingredient.id,
         name: ingredient.name,
@@ -244,11 +267,11 @@ export function shoppingDetails(plan: Plan, foods: Food[]) {
         Number.isFinite(ingredient.grams) &&
         ingredient.grams >= 0
       ) {
-        current.grams = (current.grams || 0) + ingredient.grams * item.servingMultiplier;
+        current.grams = (current.grams || 0) + ingredient.grams * multiplier;
       } else {
         // Preserve source units (ml, quả, thìa...) rather than inventing grams.
         current.details.push(
-          `${food.name}: ${ingredientAmount(ingredient, item.servingMultiplier)}`,
+          `${food.name}: ${ingredientAmount(ingredient, multiplier)}`,
         );
         if (!ingredient.sourceAmountText) incompleteFoods.add(food.name);
       }
@@ -260,6 +283,7 @@ export function shoppingDetails(plan: Plan, foods: Food[]) {
       a.name.localeCompare(b.name, "vi"),
     ),
     incompleteFoods: [...incompleteFoods],
+    lines,
   };
 }
 export function downloadFile(

@@ -1,3 +1,5 @@
+import type { IngredientGroup } from "./data/ingredientGroups";
+
 export type Nutrients = {
   energyKcal: number;
   netCarbG: number;
@@ -9,6 +11,7 @@ export type Nutrients = {
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
 export type CatalogNutrients = { [K in keyof Nutrients]: number | null };
 export type Ingredient = {
+  ingredientGroup?: IngredientGroup;
   id: string;
   name: string;
   grams: number | null;
@@ -82,6 +85,7 @@ export type Food = {
   type2PlanEligible?: boolean;
   type2GiReference?: {
     gi: number;
+    availableCarbG?: number;
     food: string;
     source: string;
     locator: string;
@@ -107,6 +111,7 @@ export type Profile = {
   goal: string;
   weightPace?: WeightPace;
   weightEnergy?: WeightEnergy | null;
+  mealProfileIssue?: string;
   allergies: string[];
   excludedFoods: string[];
   preferences: string;
@@ -117,6 +122,7 @@ export type Profile = {
   version: number;
 };
 export type PlanItem = {
+  glycemicLoad?: number | null;
   householdUnitDisplay?: string;
   completed?: boolean;
   name?: string;
@@ -139,6 +145,13 @@ export type SolverStatus =
   | "NOT_RUN";
 export type PlanningMode = "MEDICAL" | "GENERAL_REFERENCE" | "TYPE2_REFERENCE" | "TEAM_TYPE2_REFERENCE" | "COMBINED_TYPE2";
 export type Plan = {
+  summary?: {
+    planned: CatalogNutrients | null;
+    recorded: CatalogNutrients | null;
+    recordedCount: number;
+    itemCount: number;
+    byMeal: Record<string, CatalogNutrients>;
+  };
   planningMode?: PlanningMode;
   mainMealGlucidLimitG?: number | null;
   snackGlucidLimitG?: number | null;
@@ -201,7 +214,9 @@ export type CheckIn = {
   glucose?: number;
   note: string;
 };
+export type PantryItem = { key: string; name: string };
 export type UserData = {
+  pantry: PantryItem[];
   profile: Profile;
   foods: Food[];
   plans: Plan[];

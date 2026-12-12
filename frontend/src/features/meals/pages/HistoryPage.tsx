@@ -12,7 +12,7 @@ import { useApp } from "../../../store/UserDataProvider";
 
 
 
-import { dateLabel, number, sumNutrition } from "../../../utils";
+import { dateLabel, number, planNutrition } from "../../../utils";
 
 import type { Plan } from "../../../types";
 import { TableCell } from "../../../components/common/TableCell";
@@ -131,7 +131,7 @@ export function HistoryPage() {
                   <TableCell label="Bữa ăn">{p.items.length} món</TableCell>
                   <TableCell label="Tổng năng lượng">
                     <strong>
-                      {number(sumNutrition(p.items, w.foods).energyKcal)}
+                      {number(planNutrition(p, w.foods)?.energyKcal)}
                     </strong>{" "}
                     kcal
                   </TableCell>

@@ -31,7 +31,7 @@ type Context = {
   reload: (background?: boolean) => Promise<void>;
   loadChatMeals: (force?: boolean) => Promise<void>;
   loadMealData: (force?: boolean) => Promise<void>;
-  update: (fn: (state: UserData) => UserData) => void;
+  update: (fn: (state: UserData) => UserData, options?: { requireDemoSave: boolean }) => void;
   toast: (message: string) => void;
   notice: string;
 };
@@ -69,6 +69,7 @@ export function readSavedWorkspace(saved: string): UserData {
       if (item.nutrition) renameFields(item.nutrition, nutrients);
     }
   }
+  workspace.pantry ??= [];
   return workspace;
 }
 
@@ -138,12 +139,12 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       setUserData(next);
       ownerRef.current = user.id;
       // Warm the remaining small/shared datasets after the first screen has rendered.
-      if (API_MODE === "api" && !["/tro-ly", "/mon-an", "/yeu-thich"].includes(page) && warmedCache.current !== cache) {
+      if (API_MODE === "api" && !["/tro-ly", "/mon-an", "/yeu-thich", "/mua-sam"].includes(page) && warmedCache.current !== cache) {
         warmedCache.current = cache;
         clearTimeout(warmTimer.current);
         warmTimer.current = setTimeout(() => {
           if (cache !== cacheRef.current) return;
-          const paths = ["/thuc-don", "/theo-doi", "/mua-sam"].filter(path => !isPageDataReady(path, cache));
+          const paths = ["/thuc-don", "/theo-doi"].filter(path => !isPageDataReady(path, cache));
           void Promise.allSettled(paths.map(path => loadPageData(path, cache))).then(() => {
             if (cache === cacheRef.current && ownerRef.current === user.id) setUserData(cache.data);
           });
@@ -276,11 +277,18 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         reload,
         loadChatMeals: loadMealData,
         loadMealData,
-        update: (fn) => {
+        update: (fn, options) => {
           const expectedOwner = user?.id;
           const cache = cacheRef.current;
           if (expectedOwner && cache.owner === expectedOwner && (API_MODE === "api" || ownerRef.current === expectedOwner)) {
             const next = fn(cache.data);
+            if (API_MODE === "demo" && options?.requireDemoSave) {
+              try {
+                localStorage.setItem(`nutriguide.workspace.v1.${expectedOwner}`, JSON.stringify(next));
+              } catch {
+                throw new Error("Trình duyệt không lưu được danh sách. Hãy kiểm tra dung lượng lưu trữ.");
+              }
+            }
             updateCachedUserData(cache, next);
             setUserData(next);
           }

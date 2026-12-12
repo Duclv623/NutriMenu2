@@ -29,7 +29,7 @@ public class MealPlanController {
     private final MealAccountClient accounts;
     private final MealOptimizerService optimizer;
 
-    @GetMapping("/meal-plans/shopping-list")
+    @GetMapping(value = "/meal-plans/shopping-list", params = "!includeCompleted")
     public ShoppingListResponse shopping(@RequestHeader("Authorization") String token,
             @RequestParam LocalDate fromDate, @RequestParam LocalDate toDate) {
         if (toDate.isBefore(fromDate)) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -45,6 +45,12 @@ public class MealPlanController {
     @GetMapping("/meal-plans/recent-dishes")
     public Set<Long> recentDishes(@RequestHeader("Authorization") String token, @RequestParam @Min(1) @Max(90) int days) {
         return optimizer.getRecentEatenDishIds(accounts.account(token).serviceUserId(), days);
+    }
+
+    @GetMapping("/meal-plans/generation-options")
+    public List<String> generationOptions(@RequestHeader("Authorization") String token,
+                                          @RequestParam long profileVersion) {
+        return meals.generationOptions(token, profileVersion);
     }
 
     @PostMapping("/meal-plans/generate")

@@ -9,7 +9,7 @@ import { UserDataProvider } from "../store/UserDataProvider";
 import { emptyUserData } from "../store/userDataCache";
 import type { Food, Plan, Profile } from "../types";
 import { addDays, localDate } from "../utils";
-import { estimateWeightEnergy } from "../features/profile/services/weightManagement";
+import { estimateWeightEnergy, estimatedGoalDays } from "../features/profile/services/weightManagement";
 
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
 afterEach(() => {
@@ -37,11 +37,49 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
       solverStatus: "FEASIBLE", dataMode: "api", planningMode: "COMBINED_TYPE2",
       profileVersion: profile.version, target: profile.weightEnergy?.targetKcal,
     }))));
+  const shopping = vi.fn((url: string) => {
+    const params = new URL(url, "http://test").searchParams;
+    const date = params.get("fromDate");
+    const one = params.get("toDate") === date;
+    return Response.json({
+      included: [{ id: "1", date }], missing: [], warnings: [], checked: [], originalChecked: [], pantry: [],
+      total: 1, done: 0, remaining: 1, mealCount: 1, estimated: false, hasSource: false,
+      groups: [{ section: "meat", label: "Thịt", rows: [{
+        id: "server-row", name: "Thịt gà", section: "meat", unit: "g", basis: "raw", pantryKey: "i-42",
+        purchaseAmount: one ? 317 : 642, rounded: false, bought: false, totalAmount: 301,
+        parts: [{ date, key: "server-check", dish: "Gà luộc", amount: 301, bought: false, estimated: false }],
+      }] }],
+    });
+  });
+  const trends = vi.fn((url: string) => {
+    const params = new URL(url, "http://test").searchParams;
+    const days = Number(params.get("days"));
+    return Response.json({
+      days: Array.from({ length: days }, (_, i) => ({
+        date: addDays(localDate(), i + 1 - days), planId: null, target: null, planned: null,
+        recorded: null, recordedCount: 0, itemCount: 0,
+      })),
+      recordedDays: 2, completeDays: 1, average: days === 7 ? 1637 : 1521,
+      signals: ["repeat"], repeatedDish: "Canh bí xanh", repeatedDays: 3,
+    });
+  });
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
+    if (url.startsWith("/api/meal-plans/trends?")) return trends(url);
+    if (url.startsWith("/api/meal-plans/shopping-list?")) return shopping(url);
+    if (url === "/api/meal-plans/generation-options?profileVersion=" + profile.version)
+      return Response.json(["42"]);
     if (url === "/api/meal-plans/generate") {
       return generate(url, JSON.parse(String(options.body)));
     }
     switch (url) {
+      case "/api/me/profile/preview": {
+        const input = JSON.parse(String(options.body));
+        const draft = { ...input, age: 40 };
+        return Response.json({ bmi: 24, options: ["GRADUAL", "MODERATE", "STRONG"].map(pace => {
+          const energy = estimateWeightEnergy({ ...draft, weightPace: pace });
+          return { pace, energy, days: estimatedGoalDays(draft, energy) };
+        }) });
+      }
       case "/api/me/profile":
         return options.method === "PUT"
           ? save(JSON.parse(String(options.body)))
@@ -51,13 +89,17 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
         return log(key, completed);
       }
       case "/api/meal-plans":
-        return Response.json(plans);
+        return Response.json(plans.map(plan => ({
+          ...plan, summary: { planned: data.foods[0].nutrition, recorded: null, byMeal: {},
+            itemCount: plan.items.length, recordedCount: plan.items.filter(item => item.completed).length },
+        })));
       case "/api/meal-plans/capabilities":
         return Response.json({ generate: true, swap: true });
       case "/api/foods/preferences":
         return Response.json({ favorites: [], disliked: [] });
       case "/api/me/favorites":
       case "/api/me/shopping-list":
+      case "/api/me/pantry":
       case "/api/me/check-ins":
         return Response.json([]);
       default:
@@ -75,7 +117,7 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
       </UserDataProvider>
     </MemoryRouter>,
   );
-  return { save, log, generate };
+  return { save, log, generate, shopping, trends };
 }
 
 const enter = (label: string, value: string) =>
@@ -84,6 +126,46 @@ const enter = (label: string, value: string) =>
   });
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
+
+it("displays the server's nutrition trends and refetches the selected interval", async () => {
+  const { trends } = openApp({ ...createDemoData().profile, dateOfBirth: "1990-05-10" }, [], "/theo-doi");
+  expect(await screen.findByText("1.637")).toBeVisible();
+  expect(screen.getByText(/Canh bí xanh trong 3 ngày/)).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Khoảng thời gian biểu đồ dinh dưỡng"), { target: { value: "14" } });
+  expect(await screen.findByText("1.521")).toBeVisible();
+  expect(trends).toHaveBeenLastCalledWith("/api/meal-plans/trends?toDate=" + localDate() + "&days=14");
+});
+
+it("renders server quantities and reloads when the shopping range, completion filter or checks change", async () => {
+  const data = createDemoData();
+  const save = vi.spyOn(activityService, "shopping").mockResolvedValue();
+  const { shopping } = openApp(data.profile, [], "/mua-sam?date=2026-12-31");
+  expect(await screen.findByText("317 g")).toBeVisible();
+  expect(foodService.list).not.toHaveBeenCalled();
+  click("3 ngày");
+  expect(await screen.findByText("642 g")).toBeVisible();
+  expect(shopping).toHaveBeenLastCalledWith("/api/meal-plans/shopping-list?fromDate=2026-12-31&toDate=2027-01-02&includeCompleted=false");
+  fireEvent.click(screen.getByRole("checkbox", { name: "Tính cả bữa đã ăn" }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Thịt gà" }));
+  await vi.waitFor(() => expect(shopping).toHaveBeenCalledTimes(4));
+  expect(shopping).toHaveBeenLastCalledWith(expect.stringContaining("includeCompleted=true"));
+  expect(save).toHaveBeenCalledWith(["server-check"]);
+});
+
+it("keeps outstanding ingredients when the shopping or pantry request fails", async () => {
+  const data = createDemoData();
+  const stock = vi.spyOn(activityService, "setPantry").mockRejectedValue(new Error("Lỗi lưu trong bếp"));
+  vi.spyOn(activityService, "shopping").mockRejectedValue(new Error("Lỗi lưu đã mua"));
+  openApp(data.profile, data.plans, "/mua-sam", data.foods);
+  const chicken = await screen.findByRole("checkbox", {name:"Thịt gà"});
+  fireEvent.click(chicken);
+  expect(await screen.findByText(/Lỗi lưu đã mua/)).toBeInTheDocument();
+  expect(chicken).not.toBeChecked();
+  click("Tôi đã có sẵn Thịt gà");
+  expect(await screen.findByText(/Lỗi lưu trong bếp/)).toBeInTheDocument();
+  expect(stock).toHaveBeenCalledWith(expect.objectContaining({name:"Thịt gà"}),true);
+  expect(chicken).toBeInTheDocument();
+});
 
 it("collects the first profile in three steps, retains answers and opens today's generator after a successful save", async () => {
   const { save } = openApp({ ...emptyUserData().profile, name: "Minh" });
@@ -195,9 +277,10 @@ it("previews and saves the selected weight pace and hides pace for maintenance",
   expect(screen.getByText("1.706 kcal/ngày theo mục tiêu")).toBeInTheDocument();
   click("Lưu hồ sơ");
   await vi.waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ weightPace: "STRONG" })));
+  await screen.findByText("Hồ sơ đã được lưu");
   fireEvent.click(screen.getByRole("radio", { name: /Duy trì cân nặng/ }));
   expect(screen.queryByRole("radio", { name: /Mạnh mẽ/ })).not.toBeInTheDocument();
-  expect(screen.getByText("2.206 kcal/ngày theo mục tiêu")).toBeInTheDocument();
+  expect(await screen.findByText("2.206 kcal/ngày theo mục tiêu")).toBeInTheDocument();
 });
 
 it("offers personalised pace options after measurements during setup and updates the time as the goal changes", async () => {
@@ -212,11 +295,11 @@ it("offers personalised pace options after measurements during setup and updates
   enter("Chiều cao (cm)", "169");
   enter("Cân nặng hiện tại (kg)", "70");
   enter("Cân nặng mục tiêu (kg)", "75");
-  const moderate = screen.getByRole("radio", { name: /Vừa phải.*kcal\/ngày.*75 kg sau khoảng 14 tuần/ });
+  const moderate = await screen.findByRole("radio", { name: /Vừa phải.*kcal\/ngày.*75 kg sau khoảng 14 tuần/ });
   expect(moderate).toBeChecked();
   expect(moderate.closest("label")).not.toHaveTextContent("+400");
   enter("Cân nặng mục tiêu (kg)", "72");
-  expect(moderate).toHaveAccessibleName(/72 kg sau khoảng 6 tuần/);
+  expect(await screen.findByRole("radio", { name: /72 kg sau khoảng 6 tuần/ })).toBeChecked();
   click("Tiếp tục");
   await screen.findByText("Dự kiến đạt 72 kg sau khoảng 6 tuần.");
 });
@@ -262,13 +345,16 @@ it("loads occupied dates from the catalog and includes the selected dish on the 
     catalogUse: "type2", type2ReferenceEligible: true, type2PlanEligible: true,
   };
   vi.spyOn(foodService, "search").mockResolvedValue({ content: [dish], total: 1, roles: ["VEGGIE_DISH"] });
-  const { generate } = openApp(savedProfile, [data.plans[0]], "/mon-an", [dish, ...data.foods]);
+  const notOffered = { ...dish, id: "43", name: "Bí đỏ hấp" };
+  const { generate } = openApp(savedProfile, [data.plans[0]], "/mon-an", [dish, notOffered, ...data.foods]);
   fireEvent.click(await screen.findByRole("button", { name: dish.name }));
   click("Thêm vào thực đơn");
   const date = addDays(localDate(), 1);
   expect(await screen.findByLabelText("Ngày thực đơn")).toHaveValue(date);
   click("7 ngày");
-  expect(screen.getByRole("combobox", { name: /Món muốn có trong ngày đầu tiên/ })).toHaveValue(dish.id);
+  const choices = await screen.findByRole("combobox", { name: /Món muốn có trong ngày đầu tiên/ });
+  expect(choices).toHaveValue(dish.id);
+  expect(within(choices).queryByText(notOffered.name)).toBeNull();
   click("Tạo thực đơn 7 ngày");
   await screen.findByText("Đã lưu thực đơn cho 7 ngày");
   expect(generate).toHaveBeenCalledExactlyOnceWith("/api/meal-plans/generate",

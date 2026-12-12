@@ -1,4 +1,5 @@
 import { json, request } from "./api";
+import { ingredientGroups } from "../data/ingredientGroups";
 
 export type Service = "catalog" | "optimizer";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -62,24 +63,7 @@ const methods = [
   "SOUP_SIMMERED",
 ];
 export { roles as dishRoles, slots as mealSlots, methods as cookingMethods };
-const groups = [
-  "RICE_GRAIN",
-  "NOODLE_TUBER",
-  "PORK",
-  "BEEF",
-  "POULTRY",
-  "FISH_SEAFOOD",
-  "EGG",
-  "SOY_TOFU",
-  "LEAFY_VEG",
-  "ROOT_FRUIT_VEG",
-  "FRUIT",
-  "MILK_DAIRY",
-  "NUT_SEED",
-  "OIL_FAT",
-  "CONDIMENT",
-  "MIXED",
-];
+const groups = [...ingredientGroups];
 const allergens = [
   "ALLERGEN_SEAFOOD",
   "ALLERGEN_PEANUT",

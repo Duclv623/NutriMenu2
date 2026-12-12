@@ -72,6 +72,7 @@ public class DishDetailResponse {
                 .map(di -> RecipeIngredientDto.builder()
                 .ingredientId(di.getIngredient().getId())
                 .ingredientNameVi(di.getIngredient().getNameVi())
+                .ingredientGroup(di.getIngredient().getIngredientGroup())
                 .rawWeightG(di.servingWeightG())
                 .recipeWeightG(di.getRecipeWeightG())
                 .sourceAmountText(di.getSourceAmountText())

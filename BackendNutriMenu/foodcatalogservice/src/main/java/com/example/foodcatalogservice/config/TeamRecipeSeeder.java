@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -44,11 +45,25 @@ public class TeamRecipeSeeder implements CommandLineRunner {
                 "fiber_scaled_x10","gl_scaled_x10","sodium_scaled_x10","cholesterol_scaled_x10");
 
         Map<String, Ingredient> byCode = new HashMap<>();
+        Set<String> changedIngredients = new HashSet<>();
         for (var row : seed.path("ingredients")) {
             String code = row.path("code").asText();
             String key = "NHOM_" + row.path("source").asText() + "_" + code;
             Ingredient ing = ingredients.findByVfcCode(key).orElseGet(Ingredient::new);
             if (ing.getId() != null) {
+                if (code.equals(ing.getSourceFoodCode()) && row.path("source").asText().equals(ing.getComponentSource())
+                        && Objects.equals(ing.getNameVi(), row.path("name").asText())
+                        && same(ing.getCaloriesPer100g(), num(row,"energy"))
+                        && same(ing.getAvailableCarbG(), num(row,"available"))
+                        && same(ing.getTotalCarbG(), num(row,"total"))
+                        && compatible(ing.getFiberG(), num(row,"fiber"))
+                        && compatible(ing.getSodiumMg(), num(row,"sodium"))
+                        && compatible(ing.getCholesterolMg(), num(row,"cholesterol"))
+                        && same(ing.getFatG(), num(row,"fat")) && same(ing.getProteinG(), num(row,"protein"))) {
+                    if (ing.getFiberG() == null) ing.setFiberG(num(row,"fiber"));
+                    if (ing.getSodiumMg() == null) ing.setSodiumMg(num(row,"sodium"));
+                    if (ing.getCholesterolMg() == null) ing.setCholesterolMg(num(row,"cholesterol"));
+                } else changedIngredients.add(code);
                 byCode.put(code, ing);
                 continue;
             }
@@ -76,12 +91,17 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             row.path("tags").forEach(tag -> ing.getAllergenTags().add(MedicalTag.valueOf(tag.asText())));
             byCode.put(code,ingredients.save(ing));
         }
-        // Seed missing recipes only. Status, portions and tags are managed in the database.
+        // Keep status, portions, ingredients and manually managed tags on existing recipes.
         for (var row : seed.path("dishes")) {
             String code = row.path("code").asText();
+            if (row.path("lines").valueStream().anyMatch(line -> changedIngredients.contains(line.path("code").asText())))
+                continue;
             Dish dish = dishes.findByCode(code).orElseGet(Dish::new);
             if (dish.getId()!=null && !SOURCE.equals(dish.getSource())) throw new IllegalStateException(code);
-            if (dish.getId() != null) continue;
+            if (dish.getId() != null) {
+                refreshMissingEvidence(dish, row, byCode);
+                continue;
+            }
             dish.setSource(SOURCE);
             dish.setNutritionBasis(SOURCE);
             dish.setSourceRecordId(code);
@@ -119,6 +139,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dish.getIngredients().removeAll(previous.values());
             var quality = json.createObjectNode().put("source",SOURCE).put("ingredientsComplete",true)
                     .put("availableCarbExact",row.path("availableExact").asText());
+            addSources(quality, row);
             var evidence = quality.putObject("glycemicEvidence");
             if (dish.getEstimatedGi()!=null) {
                 evidence.put("status","COMPARABLE_PUBLISHED_GI").set("reference",row.path("giReference"));
@@ -131,6 +152,68 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dishes.saveAndFlush(dish);
             jdbc.update("UPDATE dishes SET nutrition_quality_json=? WHERE id=?",metadata,dish.getId());
         }
+    }
+
+    private static boolean same(BigDecimal value, BigDecimal source) {
+        return value == null ? source == null : source != null && value.compareTo(source) == 0;
+    }
+
+    private static boolean compatible(BigDecimal value, BigDecimal source) {
+        return value == null || same(value, source);
+    }
+
+    private static void addSources(ObjectNode quality, JsonNode row) {
+        quality.put("portionReviewNote", "Dinh dưỡng ước tính từ định lượng từng nguyên liệu. "
+                + "Giá trị thực tế có thể thay đổi khi chế biến và để ráo.");
+        quality.set("portionReviewSources", row.path("nutrientSources"));
+    }
+
+    private void refreshMissingEvidence(Dish dish, JsonNode row, Map<String, Ingredient> ingredientsByCode) {
+        if (dish.getCreatedByUserId() != null || dish.servingCount() != 1
+                || !SOURCE.equals(dish.getNutritionBasis())
+                || !"1 khẩu phần theo công thức".equals(dish.getHouseholdUnitLabel())
+                || !row.path("role").asText().equals(dish.getDishRole().name())
+                || !row.path("code").asText().equals(dish.getSourceRecordId())
+                || !row.path("name").asText().equals(dish.getNameVi())
+                || !row.path("method").asText().equals(dish.getCookingMethod().name())
+                || !row.path("prep").asText().equals(dish.getDiabeticCookingTip())
+                || !same(dish.getCaloriesKcal(), num(row,"energy"))
+                || !same(dish.getProteinG(), num(row,"protein")) || !same(dish.getFatG(), num(row,"fat"))
+                || !same(dish.getNetCarbG(), num(row,"available"))
+                || !same(dish.getTotalCarbG(), num(row,"total"))
+                || !compatible(dish.getFiberG(), num(row,"fiber"))
+                || !compatible(dish.getSodiumMg(), num(row,"sodium"))
+                || !compatible(dish.getCholesterolMg(), num(row,"cholesterol"))
+                || dish.getIngredients().size() != row.path("lines").size()
+                || dish.getNutritionQualityJson() == null
+                || !(json.readTree(dish.getNutritionQualityJson()) instanceof ObjectNode quality)
+                || !SOURCE.equals(quality.path("source").asText())) return;
+        for (var line : row.path("lines")) {
+            var expected = ingredientsByCode.get(line.path("code").asText());
+            if (expected == null || dish.getIngredients().stream().noneMatch(link ->
+                    expected.getId().equals(link.getIngredient().getId())
+                    && same(link.getRawWeightG(), num(line,"grams")))) return;
+        }
+        if (dish.getFiberG() == null) dish.setFiberG(num(row,"fiber"));
+        if (dish.getSodiumMg() == null) dish.setSodiumMg(num(row,"sodium"));
+        if (dish.getCholesterolMg() == null) dish.setCholesterolMg(num(row,"cholesterol"));
+        if (!quality.has("portionReviewNote")) addSources(quality, row);
+        var reference = row.path("giReference");
+        if (reference.isObject() && dish.getEstimatedGi() == null && dish.getGlycemicLoad() == null
+                && "GI_UNKNOWN".equals(quality.path("glycemicEvidence").path("status").asText())) {
+            dish.setEstimatedGi(num(reference,"gi"));
+            dish.setGiLevel(GiLevel.fromValue(dish.getEstimatedGi()));
+            dish.setGlycemicLoad(num(row,"gl"));
+            var evidence = quality.putObject("glycemicEvidence");
+            evidence.put("status","COMPARABLE_PUBLISHED_GI").set("reference", reference);
+            evidence.put("screeningGl",dish.getGlycemicLoad());
+            quality.put("type2ReferenceEligible",true);
+        }
+        String updated = json.writeValueAsString(quality);
+        if (!updated.equals(dish.getNutritionQualityJson()) && jdbc.update(
+                "UPDATE dishes SET nutrition_quality_json=? WHERE id=? AND nutrition_quality_json=?",
+                updated, dish.getId(), dish.getNutritionQualityJson()) != 1)
+            throw new IllegalStateException("Concurrent recipe update: " + dish.getCode());
     }
 
     private void relax(String table, String... columns) {

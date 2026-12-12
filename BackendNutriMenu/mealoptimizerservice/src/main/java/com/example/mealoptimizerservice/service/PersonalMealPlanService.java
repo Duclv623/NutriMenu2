@@ -55,6 +55,24 @@ public class PersonalMealPlanService {
                 .map(plan -> mapper.toResponse(account, MealPlanResponse.fromEntity(plan, null, List.of()))).getContent();
     }
 
+    @Transactional(readOnly = true)
+    public List<PersonalMealPlanResponseDTO> inRange(MealAccount account, LocalDate from, LocalDate to) {
+        return plans.findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(account.serviceUserId(), from, to).stream()
+                .map(plan -> mapper.toResponse(account, MealPlanResponse.fromEntity(plan, null, List.of()))).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> generationOptions(String token, long profileVersion) {
+        var account = accounts.account(token);
+        var profile = account.profile();
+        eligible(profile, profileVersion);
+        var defaults = GenerateDailyMealRequest.builder().build();
+        return catalog.combinedType2Candidates(account.serviceUserId(), defaults.getMaxGiAllowed(),
+                        allergyTags(profile), exclusions(token, profile), EnumSet.allOf(MealSlot.class),
+                        !profile.excludedFoods().isEmpty()).stream()
+                .map(dish -> dish.getDishId().toString()).distinct().toList();
+    }
+
     public List<PersonalMealPlanResponseDTO> generate(String token, GenerateMealPlanRequestDTO request) {
         var account = accountForUpdate(token);
         var profile = account.profile();
@@ -185,6 +203,7 @@ public class PersonalMealPlanService {
             if (!ALLERGIES.containsValue(tag)) throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Chưa ánh xạ được dị ứng: " + allergy);
             tags.add(MedicalTag.valueOf(tag));
         }
+        if (tags.contains(MedicalTag.ALLERGEN_SEAFOOD)) tags.add(MedicalTag.ALLERGEN_FISH);
         return tags;
     }
 

@@ -1,4 +1,5 @@
 import { request } from "../../../lib/api";
+import type { IngredientGroup } from "../../../data/ingredientGroups";
 import type { CatalogNutrients, CookingIngredients, Food, MealType } from "../../../types";
 import { isCurrentCatalogCode } from "../../../utils";
 import { foodCategoryLabel } from "../utils/foodLabels";
@@ -19,6 +20,7 @@ type Dish = {
   id: number; nameVi: string; role: string; householdUnitLabel: string; imageUrl?: string;
   standardServingCookedG: number | null; mealSlots: string[]; medicalTags: string[];
   recipeBreakdown: {
+    ingredientGroup?: IngredientGroup;
     ingredientId: number; ingredientNameVi: string; rawWeightG: number | null; sourceAmountText?: string;
     recipeWeightG?: number | null; mainIngredient?: boolean; isMainIngredient?: boolean;
   }[];
@@ -52,6 +54,7 @@ export function toFood(dish: Dish): Food {
     quality = parsed;
   } catch { qualityKnown = false; }
   const ingredients = dish.recipeBreakdown.map(row => ({
+    ...(row.ingredientGroup && { ingredientGroup: row.ingredientGroup }),
     id: String(row.ingredientId), name: row.ingredientNameVi, grams: row.rawWeightG ?? null, sourceAmountText: row.sourceAmountText,
     ...(dish.catalogUse === "personal" && {
       recipeWeightG: row.recipeWeightG ?? row.rawWeightG,
@@ -77,6 +80,7 @@ export function toFood(dish: Dish): Food {
     ? { ...evidence.reference, screeningGl: evidence.screeningGl }
     : undefined;
   const catalogUse = dish.catalogUse ?? "reserve";
+  const meals = [...new Set(dish.mealSlots.map(slot => slots[slot]).filter(Boolean))];
   const guide = dish.createdByUserId == null && dish.catalogUse !== "personal" && Object.hasOwn(cookingGuides, dish.code)
     ? cookingGuides[dish.code] : undefined;
   const catalogSteps = dish.preparationGuideKind === "catalog_recipe" && dish.preparationSteps?.length
@@ -84,10 +88,11 @@ export function toFood(dish: Dish): Food {
   return {
     id: String(dish.id), name: dish.nameVi, category: foodCategoryLabel(dish.role), role: dish.role,
     ...(catalogUse === "personal" && {
-      recipeServings: dish.recipeServings ?? 1, cookingMethod: dish.cookingMethod, mealSlots: dish.mealSlots,
+      recipeServings: dish.recipeServings ?? 1, cookingMethod: dish.cookingMethod,
+      mealSlots: meals.map(meal => meal.toUpperCase()),
     }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
-    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: [...new Set(dish.mealSlots.map(s => slots[s]).filter(Boolean))],
+    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals,
     allergenEvidence: quality.perAllergenEvidence,
     allergens: dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")), ingredients, nutrition,
     cookingIngredients: dish.cookingIngredients ?? guide?.ingredients,

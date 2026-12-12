@@ -1,0 +1,163 @@
+package com.example.mealoptimizerservice.service;
+
+import com.example.mealoptimizerservice.client.*;
+import com.example.mealoptimizerservice.controller.*;
+import com.example.mealoptimizerservice.dto.DishSolverDto;
+import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO;
+import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO.*;
+import com.example.mealoptimizerservice.entity.MealPlanItem;
+import com.example.mealoptimizerservice.entity.enums.*;
+import com.example.mealoptimizerservice.exception.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+import static java.math.BigDecimal.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class MealInsightsTest {
+    private final ObjectMapper json = new ObjectMapper();
+    private final MealAccountClient accounts = mock(MealAccountClient.class);
+    private final PersonalMealPlanService meals = mock(PersonalMealPlanService.class);
+    private final FoodCatalogIntegrationClient catalog = mock(FoodCatalogIntegrationClient.class);
+    private final ShoppingListService shopping = new ShoppingListService(accounts, meals, catalog, json);
+    private static final LocalDate DATE = LocalDate.of(2026, 12, 31);
+    private static final String TOKEN = "Bearer test";
+    private static final Nutrition NUTRIENTS = new Nutrition(valueOf(320), TEN, TEN, TEN, null, TEN);
+    private static final String FISH = """
+            {"id":42,"nameVi":"Cá kho","recipeBreakdown":[{"ingredientId":45,
+             "ingredientNameVi":"Cá thu","ingredientGroup":"FISH_SEAFOOD","rawWeightG":55}]}
+            """;
+
+    private PersonalMealPlanResponseDTO plan(int offset, boolean eaten) {
+        var item = new Item("Cá kho", "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN);
+        return new PersonalMealPlanResponseDTO(Integer.toString(101 + offset), DATE.plusDays(offset).toString(),
+                2, 1, List.of(item), "FEASIBLE", "api", valueOf(300), List.of(), List.of(), null, null,
+                "", true, "", "COMBINED_TYPE2", null, null);
+    }
+
+    @Test void authenticatedRouteCombinesOwnedPlansAndChecksAndRejectsOverlongRange() throws Exception {
+        var account = new MealAccountClient.MealAccount(9, null, Map.of());
+        when(accounts.account(TOKEN)).thenReturn(account);
+        when(meals.inRange(account, DATE, DATE.plusDays(2))).thenReturn(List.of(plan(0, false), plan(1, false)));
+        when(catalog.shoppingRecipes(TOKEN, Set.of("42"))).thenReturn(List.of(json.readTree(FISH)));
+        var api = MockMvcBuilders.standaloneSetup(new MealPlanController(meals, accounts, null),
+                new MealInsightsController(shopping, null, null)).setControllerAdvice(new GlobalExceptionHandler()).build();
+        String path = "/api/meal-plans/shopping-list?fromDate=2026-12-31&includeCompleted=false&toDate=";
+        api.perform(get(path + "2027-01-02").header("Authorization", TOKEN)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.groups[0].section").value("fish"))
+                .andExpect(jsonPath("$.groups[0].rows[0].purchaseAmount").value(120))
+                .andExpect(jsonPath("$.groups[0].rows[0].parts[0].key").value("101:buy2:kbxpxr-322pv3"))
+                .andExpect(jsonPath("$.missing[0]").value("2027-01-02"));
+        verify(accounts).checkedShopping(TOKEN);
+        verify(accounts).pantry(TOKEN);
+        api.perform(get(path + "2027-01-07").header("Authorization", TOKEN)).andExpect(status().isBadRequest());
+        verify(accounts).account(TOKEN);
+    }
+
+    @Test void preservesOtherDaysAndMigratesCompletedChecksWithoutBuyingThemTwice() {
+        var plans = List.of(plan(0, true), plan(1, false));
+        var foods = Map.of("42", json.readTree(FISH));
+        var checked = List.of("101:45:55", "other:1");
+        var result = shopping.summarize(plans, List.of(), foods, checked, List.of(), false);
+        assertEquals(1, result.mealCount());
+        assertEquals(Set.of("101:buy2:kbxpxr-322pv3", "other:1"), result.checked());
+        assertEquals(checked, result.originalChecked());
+        var all = shopping.summarize(plans, List.of(), foods, checked, List.of(), true);
+        var row = all.groups().getFirst().rows().getFirst();
+        assertEquals(110, row.totalAmount().intValueExact());
+        assertEquals(60, row.purchaseAmount().intValueExact());
+        assertTrue(row.parts().getFirst().bought());
+        assertFalse(row.bought());
+        assertEquals(0, shopping.summarize(plans, List.of(), foods, checked,
+                List.of(new MealAccountClient.PantryItem("i-45", "Cá thu")), true).total());
+    }
+
+    @Test void onlyUsesGuidesWithPortionBasisAndKeepsDifferentUnits() {
+        var recipe = json.readTree("""
+            {"nameVi":"Món thử","recipeBreakdown":[],"cookingIngredients":{"basis":"image","portionDivisor":2,
+            "items":[{"name":"Trứng gà","amount":"3 quả"},{"name":"Dầu ăn","amount":"0,125 l"},
+                     {"name":"Dầu ăn","amount":"25 g"},{"name":"Muối","amount":"1 nhúm"}]}}
+            """);
+        var result = shopping.summarize(List.of(plan(0,false)), List.of(), Map.of("42",recipe), List.of(), List.of(), false);
+        assertTrue(result.estimated());
+        assertTrue(result.hasSource());
+        assertTrue(result.warnings().isEmpty());
+        assertEquals(4, result.total());
+        assertEquals(2, result.groups().getFirst().rows().getFirst().purchaseAmount().intValueExact());
+        assertNull(result.groups().get(1).rows().getFirst().purchaseAmount());
+        assertEquals(List.of(70, 15), result.groups().getLast().rows().stream()
+                .map(row -> row.purchaseAmount().intValueExact()).toList());
+        var noRecipe = shopping.summarize(List.of(plan(0,false)), List.of(), Map.of(), List.of(), List.of(), false);
+        assertEquals(Set.of("Cá kho"), noRecipe.warnings());
+    }
+
+    @Test void countsDistinctLoggedDaysAndDoesNotConvertMissingNutritionToZero() {
+        var profile = mock(MealAccountClient.Profile.class);
+        when(profile.confirmed()).thenReturn(true);
+        when(profile.version()).thenReturn(2L);
+        var rows = List.of(plan(-3,false), plan(-2,true), plan(-1,true), plan(0,true), plan(0,true));
+        var result = NutritionTrendService.summarize(rows, profile, DATE, 7);
+        assertEquals(7, result.days().size());
+        assertEquals(3, result.recordedDays());
+        assertEquals(3, result.completeDays());
+        assertEquals(320, result.average().intValueExact());
+        assertEquals(3, result.repeatedDays());
+        assertNull(result.days().getLast().planned().fiberG());
+        assertEquals(List.of("above-target", "all-recorded", "unknown", "repeat"), result.signals());
+        assertEquals(1, json.valueToTree(plan(0,true)).path("summary").path("recordedCount").asInt());
+    }
+
+    @Test void generationOptionsUseTheAuthenticatedProfileAndRejectStaleVersions() {
+        var profile = new MealAccountClient.Profile(40, "male", null, null, "light", "maintain",
+                Set.of("Hải sản"), Set.of(), true, false, false, true, 3, new MealAccountClient.WeightEnergy(1800));
+        when(accounts.account(TOKEN)).thenReturn(new MealAccountClient.MealAccount(7, profile, Map.of()));
+        var service = new PersonalMealPlanService(accounts, catalog, null, null, null, null, null, null);
+        assertThrows(OptimizerBusinessException.class, () -> service.generationOptions(TOKEN, 2));
+        verifyNoInteractions(catalog);
+        when(catalog.combinedType2Candidates(eq(7L), any(), eq(Set.of(MedicalTag.ALLERGEN_SEAFOOD, MedicalTag.ALLERGEN_FISH)),
+                eq(Set.of()), eq(EnumSet.allOf(MealSlot.class)), eq(false)))
+                .thenReturn(List.of(DishSolverDto.builder().dishId(41L).build()));
+        assertEquals(List.of("41"), service.generationOptions(TOKEN, 3));
+    }
+
+    @Test void acceptsTheEditorsPartialIntentAndFiltersExactServingFactors() {
+        var request = json.readValue("""
+                {"baseVersion":3,"profileVersion":1,"itemId":"1","intent":{"keepDish":true,"servingFactor":0.5}}
+                """, ReplacementService.Request.class);
+        var item = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
+                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310)).build();
+        var dish = DishSolverDto.builder().dishId(2L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
+                .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1)
+                .caloriesX10(3000L).proteinX10(200L).fatX10(60L).fiberX10(5L).glX10(10L)
+                .sodiumX10(20L).cholesterolX10(5L).build();
+        var options = ReplacementService.rank(item, List.of(dish), request.intent(), List.of(item), false);
+        assertEquals(List.of(new BigDecimal("0.5")), options.getFirst().portions());
+        assertEquals(new BigDecimal("0.5"), options.getFirst().amount());
+    }
+
+    @Test void ranksOnlyMatchingRolesAndAllowedServings() {
+        var target = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
+                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310))
+                .snapshotFatG(TEN).build();
+        var chicken = DishSolverDto.builder().dishId(3L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
+                .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1)
+                .caloriesX10(3000L).proteinX10(200L).fatX10(60L).fiberX10(5L).glX10(10L)
+                .sodiumX10(20L).cholesterolX10(5L).build();
+        var rules = new ReplacementService.Intent(false,true,false,null,null,null,
+                Map.of("fatG",-1), List.of("ga"), List.of());
+        var options = ReplacementService.rank(target,List.of(chicken),rules,List.of(target),false);
+        assertEquals(1, options.size());
+        assertEquals(ONE,options.getFirst().amount());
+        assertEquals(150, options.getFirst().energyByPortion().get("0.5").intValueExact());
+        assertEquals(450, options.getFirst().energyByPortion().get("1.5").intValueExact());
+        assertEquals(List.of(new BigDecimal("0.5"), ONE, new BigDecimal("1.5")),options.getFirst().portions());
+        chicken.setRole(DishRole.MAIN_STARCH);
+        assertTrue(ReplacementService.rank(target,List.of(chicken),rules,List.of(target),false).isEmpty());
+    }
+}

@@ -1,0 +1,121 @@
+{
+  "RICE_GRAIN": [
+    "Gạo",
+    "Gạo tẻ",
+    "Gạo nếp",
+    "Gạo lứt",
+    "Cơm gạo lứt chín",
+    "Cơm trắng",
+    "Yến mạch",
+    "Bánh mì nguyên cám"
+  ],
+  "NOODLE_TUBER": [
+    "Bánh phở",
+    "Bún",
+    "Bún tươi",
+    "Miến",
+    "Khoai lang",
+    "Khoai tây",
+    "Mì"
+  ],
+  "PORK": [
+    "Thịt lợn|Thịt heo",
+    "Thịt lợn nạc|Thịt heo nạc",
+    "Thịt lợn vai xay"
+  ],
+  "BEEF": [
+    "Thịt bò",
+    "Thịt bò nạc"
+  ],
+  "POULTRY": [
+    "Thịt gà",
+    "Ức gà",
+    "Thịt gà ta lườn luộc",
+    "Thịt gà ta đùi luộc"
+  ],
+  "FISH_SEAFOOD": [
+    "Cá thu",
+    "Cá rô phi",
+    "Cá hồi",
+    "Tôm",
+    "Tôm tươi",
+    "Cá chép",
+    "Mực"
+  ],
+  "LEAFY_VEG": [
+    "Rau cải",
+    "Rau thơm",
+    "Rau sống",
+    "Rau muống",
+    "Rau ngót",
+    "Hành lá",
+    "Bông cải xanh|Súp lơ xanh",
+    "Cải xanh",
+    "Xà lách"
+  ],
+  "ROOT_FRUIT_VEG": [
+    "Cà rốt",
+    "Cà chua",
+    "Dưa chuột|Dưa leo",
+    "Hành tây",
+    "Bí đỏ",
+    "Nấm hương",
+    "Giá đỗ"
+  ],
+  "FRUIT": [
+    "Cam",
+    "Ổi",
+    "Táo",
+    "Chuối",
+    "Chanh",
+    "Xoài",
+    "Thanh long",
+    "Dưa hấu",
+    "Đu đủ"
+  ],
+  "EGG": [
+    "Trứng gà",
+    "Trứng vịt",
+    "Trứng",
+    "Trứng cút"
+  ],
+  "SOY_TOFU": [
+    "Đậu phụ|Đậu hũ",
+    "Đậu nành|Đậu tương"
+  ],
+  "MILK_DAIRY": [
+    "Sữa",
+    "Sữa tươi",
+    "Sữa chua",
+    "Sữa chua không đường",
+    "Sữa tươi không đường"
+  ],
+  "NUT_SEED": [
+    "Hạt hạnh nhân|Hạnh nhân",
+    "Lạc|Đậu phộng",
+    "Vừng|Mè",
+    "Hạt điều"
+  ],
+  "CONDIMENT": [
+    "Muối",
+    "Hạt tiêu|Tiêu|Tiêu xay",
+    "Nước mắm",
+    "Tỏi",
+    "Tỏi băm",
+    "Gừng",
+    "Hành tím",
+    "Hạt nêm",
+    "Đường",
+    "Nước tương|Xì dầu",
+    "Ớt",
+    "Tương ớt",
+    "Bột ngọt|Mì chính"
+  ],
+  "OIL_FAT": [
+    "Dầu ăn",
+    "Dầu ô liu|Dầu oliu",
+    "Dầu thực vật",
+    "Mỡ lợn|Mỡ heo",
+    "Bơ"
+  ]
+}

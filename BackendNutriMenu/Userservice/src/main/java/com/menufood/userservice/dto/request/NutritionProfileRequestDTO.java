@@ -12,7 +12,7 @@ import java.util.Set;
 
 @Getter
 @Setter
-@JsonIgnoreProperties({"name", "age", "weightEnergy"})
+@JsonIgnoreProperties({"name", "age", "weightEnergy", "mealProfileIssue"})
 public class NutritionProfileRequestDTO {
     private LocalDate dateOfBirth;
     private String gender;

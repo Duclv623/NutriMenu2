@@ -26,9 +26,9 @@ import {
   number,
   planCarbohydrateLabel,
   planUsesHistoricalData,
-  scaleAmount,
+  itemNutrition,
   servingLabel,
-  sumNutrition,
+  planNutrition,
 } from "../../../utils";
 import { mealPlanService } from "../../meals/services/mealPlanService";
 import { TodayHealthCard } from "../components/TodayHealthCard";
@@ -39,7 +39,7 @@ export function DashboardPage() {
   const [pending, setPending] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlanItem | null>(null);
   const today = localDate();
-  const day = dailySummaries(w, today, 1)[0];
+  const day = dailySummaries(w, today, 1, API_MODE === "api")[0];
   const { plan, planned: totals, target: calorieGoal } = day;
   const occupied = w.plans.some((p) => p.date === today);
   const plannerUrl = `/thuc-don?date=${today}${plan ? "&plan=" + encodeURIComponent(plan.id) : ""}`;
@@ -62,6 +62,15 @@ export function DashboardPage() {
         </>
       }
     />
+  );
+  if (plan && !totals) return (
+    <div className="dashboard stack-lg">
+      {title}
+      <Alert error>
+        Máy chủ chưa trả tổng dinh dưỡng của thực đơn.{" "}
+        <Button onClick={() => void reload(true).catch((e: Error) => toast(e.message))}>Thử lại</Button>
+      </Alert>
+    </div>
   );
   if (!plan || !totals) {
     const issue = mealProfileIssue(w.profile);
@@ -151,9 +160,7 @@ export function DashboardPage() {
     const checked = recorded.has(key);
     const food = w.foods.find((f) => f.id === item.dishId);
     const name = food?.name || item.name || "Món trong thực đơn";
-    const kcal = item.nutrition
-      ? item.nutrition.energyKcal
-      : scaleAmount(food?.nutrition.energyKcal, item.servingMultiplier);
+    const kcal = itemNutrition(item, food)?.energyKcal;
     return (
       <div className="today-meal" key={key}>
         {food && (
@@ -316,14 +323,14 @@ export function DashboardPage() {
         <div className="today-meal-grid">
           {Object.entries(MEALS).map(([meal, info]) => {
             const group = items.filter((item) => item.meal === meal);
-            const nutrition = sumNutrition(group, w.foods);
+            const nutrition = group.length ? planNutrition(plan, w.foods, group[0].meal) : null;
             return (
               <section className="panel today-meal-card" key={meal}>
                 <div className="meal-card-heading">
                   <h3>{info.name}</h3>
                   <span>
                     {group.length
-                      ? `${number(nutrition.energyKcal)} kcal · ${number(nutrition.netCarbG, 1)} g carb`
+                      ? `${number(nutrition?.energyKcal)} kcal · ${number(nutrition?.netCarbG, 1)} g carb`
                       : "Chưa có món"}
                   </span>
                 </div>

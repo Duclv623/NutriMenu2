@@ -104,7 +104,7 @@ it("publishes lookup-only dishes from the admin list without offering unverified
     method: "PATCH",
     body: JSON.stringify({ catalogUse: "lookup" }),
   });
-  expect(await screen.findByLabelText("Phân loại Món mới")).toHaveValue(
-    "lookup",
+  await waitFor(() =>
+    expect(screen.getByLabelText("Phân loại Món mới")).toHaveValue("lookup"),
   );
 });

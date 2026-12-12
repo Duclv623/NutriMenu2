@@ -14,6 +14,14 @@ public class NutritionProfileController {
     private final CurrentUserService current;
     private final NutritionProfileService profiles;
 
+    private final WeightPreviewService previews;
+
+    @PostMapping("/preview")
+    public WeightPreviewService.Preview preview(Authentication auth, @RequestBody NutritionProfileRequestDTO draft) {
+        current.email(auth);
+        return previews.preview(draft);
+    }
+
     @GetMapping
     public NutritionProfileResponseDTO get(Authentication auth) {
         return profiles.profile(current.email(auth));

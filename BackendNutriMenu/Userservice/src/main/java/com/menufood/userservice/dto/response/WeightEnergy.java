@@ -7,7 +7,13 @@ import com.menufood.userservice.entity.WeightPace;
 /** Daily kcal estimates for adult weight management, using the original Harris–Benedict coefficients. */
 public record WeightEnergy(long bmrKcal, long maintenanceKcal, long targetKcal) {
     public static WeightEnergy estimate(UserProfileResponseDTO profile) {
-        if (!profile.isConfirmed() || !profile.isStableType2Only() || profile.getAge() < 18 || profile.isPregnant() || profile.isSpecialDiet()
+        if (!profile.isConfirmed() || !profile.isStableType2Only()) return null;
+        return preview(profile);
+    }
+
+    // Draft estimates can be compared before confirmation. Only estimate() supplies a saved target.
+    public static WeightEnergy preview(UserProfileResponseDTO profile) {
+        if (profile.getAge() < 18 || profile.isPregnant() || profile.isSpecialDiet()
                 || profile.getGender() == null || profile.getGender() == Gender.OTHER
                 || profile.getHeight() == null || profile.getWeight() == null
                 || profile.getActivityLevel() == null || profile.getGoal() == null) return null;

@@ -28,6 +28,24 @@ public class UserActivityController {
         activity.shopping(current.id(auth), request.checkedIds());
     }
 
+    @GetMapping("/pantry")
+    public JsonNode pantry(Authentication auth) {
+        return activity.pantry(current.id(auth));
+    }
+
+    @PutMapping("/pantry/{key}")
+    @ResponseStatus(NO_CONTENT)
+    public void stock(Authentication auth, @PathVariable String key,
+                      @Valid @RequestBody PantryItemRequestDTO item) {
+        activity.updatePantry(current.id(auth), key, item.name());
+    }
+
+    @DeleteMapping("/pantry/{key}")
+    @ResponseStatus(NO_CONTENT)
+    public void useUp(Authentication auth, @PathVariable String key) {
+        activity.updatePantry(current.id(auth), key, null);
+    }
+
     @GetMapping("/check-ins")
     public JsonNode checkIns(Authentication auth) {
         return activity.checkIns(current.id(auth));

@@ -28,7 +28,7 @@ public class NutritionProfileMapper {
         profile.setDateOfBirth(input.getDateOfBirth());
         profile.setHeight(input.getHeight());
         profile.setWeight(input.getWeight());
-        profile.setTargetWeight(input.getTargetWeight());
+        profile.setTargetWeight("maintain".equals(input.getGoal()) ? input.getWeight() : input.getTargetWeight());
         profile.setWeightPace(input.getWeightPace());
         profile.setConfirmed(input.isConfirmed());
         profile.setStableType2Only(input.isStableType2Only());

@@ -29,6 +29,26 @@ public class MealAccountClient {
         users = RestClient.builder().baseUrl(url).requestFactory(http).build();
     }
 
+    public record PantryItem(String key, String name) {}
+
+    public java.util.List<String> checkedShopping(String authorization) {
+        return activity(authorization, "/api/me/shopping-list", String[].class);
+    }
+
+    public java.util.List<PantryItem> pantry(String authorization) {
+        return activity(authorization, "/api/me/pantry", PantryItem[].class);
+    }
+
+    private <T> java.util.List<T> activity(String token, String path, Class<T[]> type) {
+        try {
+            T[] result = users.get().uri(path).header("Authorization", token).retrieve().body(type);
+            if (result == null) throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Thiếu dữ liệu đi chợ");
+            return java.util.List.of(result);
+        } catch (RestClientException e) {
+            throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Không đọc được dữ liệu đi chợ");
+        }
+    }
+
     public MealAccount account(String authorization) {
         if (!authorization.startsWith("Bearer ")) throw new OptimizerBusinessException(HttpStatus.UNAUTHORIZED, "Cần đăng nhập");
         try {

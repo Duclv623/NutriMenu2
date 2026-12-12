@@ -31,7 +31,7 @@ const enumLabels: Record<string, string> = {
   COMPOSITE_DISH: "Món hỗn hợp",
   SNACK: "Bữa phụ",
   BREAKFAST: "Bữa sáng",
-  MORNING_SNACK: "Bữa phụ sáng",
+  MORNING_SNACK: "Bữa phụ",
   LUNCH: "Bữa trưa",
   AFTERNOON_SNACK: "Bữa phụ",
   DINNER: "Bữa tối",

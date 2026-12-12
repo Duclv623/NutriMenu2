@@ -5488,5 +5488,165 @@
       "Chia phần cá ra bát, dùng kèm phần nước ngâm hoặc sốt cà theo phiên bản. Để dùng nóng, chuyển sang nồi nhỏ, hâm nhẹ và trở cá một lần.",
       "Gắp cá ra đĩa. Chuyển lượng còn dư vào hộp thực phẩm sạch có nắp và bảo quản lạnh theo nhãn."
     ]
+  },
+  "NHOM_ASIA_ROTI_SOY": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Trộn hai loại bột với nước ấm thành khối dẻo.",
+      "Chia bột, cán mỏng thành bánh tròn.",
+      "Áp chảo chống dính không thêm dầu, trở đều, nấu chín kỹ cả hai mặt và phần giữa."
+    ]
+  },
+  "NHOM_ASIA_CHICKEN_RICE": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Nấu gạo với dầu lạc. Lượng cơm trong danh sách là khối lượng cơm chín chưa tính dầu.",
+      "Luộc chín kỹ ức gà bỏ da, thái lát và cân phần chín.",
+      "Luộc cải bó xôi, để ráo, cân phần chín rồi ăn cùng cơm và gà."
+    ]
+  },
+  "NHOM_ASIA_MAJADRA": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Vo gạo và rửa sạch đậu lăng.",
+      "Nấu đậu với nước đến khi gần mềm.",
+      "Thêm gạo, châm nước vừa đủ, đậy nắp nấu tới khi cả gạo và đậu chín mềm."
+    ]
+  },
+  "NHOM_ASIA_COCONUT_RICE": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Vo gạo, đun với nước sạch cho đến khi hạt gạo nở.",
+      "Khuấy nước cốt dừa tươi vào cháo, không thêm đường.",
+      "Đun nhỏ lửa, khuấy đều cho cháo chín nhừ, dùng cả phần nước."
+    ]
+  },
+  "NHOM_ASIA_SOY": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Ngâm đậu trong tủ lạnh qua đêm.",
+      "Đổ nước ngâm, rửa rồi cho vào nồi với nước mới.",
+      "Đun sôi và nấu đến khi đậu chín mềm hoàn toàn, để ráo."
+    ]
+  },
+  "NHOM_ASIA_CHICKPEA": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Ngâm đậu qua đêm trong tủ lạnh.",
+      "Rửa và luộc trong nước mới khoảng 40 phút.",
+      "Kiểm tra lõi đậu, nấu tiếp nếu cần đến khi mềm hẳn rồi để ráo."
+    ]
+  },
+  "NHOM_ASIA_AZUKI": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Ngâm đậu 12 giờ trong tủ lạnh ở 4 °C.",
+      "Thay nước và rửa sạch đậu.",
+      "Hấp khoảng 70 phút, kiểm tra đậu chín mềm trước khi dùng."
+    ]
+  },
+  "NHOM_ASIA_RAJMA": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Ngâm đậu trong tủ lạnh qua đêm, đổ bỏ toàn bộ nước ngâm.",
+      "Thêm nước mới và đun sôi mạnh ít nhất 30 phút. Không dùng nồi nấu chậm cho đậu sống.",
+      "Tiếp tục nấu đến khi đậu chín mềm hoàn toàn rồi để ráo."
+    ]
+  },
+  "NHOM_ASIA_MASOOR": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Nhặt sạn và rửa sạch đậu lăng đỏ.",
+      "Nấu với nước khoảng 25 phút đến khi chín mềm.",
+      "Vớt ra và để ráo, không thêm dầu hoặc đường."
+    ]
+  },
+  "NHOM_ASIA_COWPEA": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Ngâm đậu trong tủ lạnh qua đêm.",
+      "Đổ nước ngâm, rửa rồi luộc trong nước mới đến chín mềm.",
+      "Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C."
+    ]
+  },
+  "NHOM_ASIA_PEANUT": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Loại hạt hỏng, ngâm lạc nhân trong tủ lạnh qua đêm.",
+      "Bỏ nước ngâm, luộc với nước mới đến chín mềm.",
+      "Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C."
+    ]
+  },
+  "NHOM_ASIA_LONGKOU": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Chọn miến chỉ làm từ tinh bột đậu xanh.",
+      "Luộc theo hướng dẫn của nhà sản xuất đến khi chín.",
+      "Vớt và để ráo, không thêm đường hoặc dầu."
+    ]
+  },
+  "NHOM_ASIA_HOPPERS_LENTILS": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Chế dần nước nóng vào bột gạo, trộn thành khối dẻo rồi để nguội bớt.",
+      "Ép bột thành sợi nhỏ xếp thành từng bánh tròn mỏng trên vỉ. Hấp đến khi sợi chín kỹ.",
+      "Rửa đậu lăng, nấu với nước, nghệ và gừng băm đến khi mềm sánh. Ăn cả phần cà ri với bánh."
+    ]
+  },
+  "NHOM_ASIA_HOPPERS_BEANS": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Chế dần nước nóng vào bột gạo, trộn thành khối dẻo rồi để nguội bớt.",
+      "Ép bột thành sợi nhỏ xếp thành từng bánh tròn mỏng trên vỉ. Hấp đến khi sợi chín kỹ.",
+      "Tước xơ, rửa và cắt đậu. Nấu với gừng băm, nghệ và ít nước đến khi chín mềm. Dùng cả phần cà ri với bánh."
+    ]
+  },
+  "NHOM_ASIA_MUNG": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Nhặt và rửa đậu xanh còn vỏ, ngâm trong tủ lạnh qua đêm.",
+      "Bỏ nước ngâm rồi luộc đậu với nước mới đến chín mềm.",
+      "Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C."
+    ]
+  },
+  "NHOM_ASIA_BEEHOON": {
+    "ingredients": {
+      "basis": "team"
+    },
+    "steps": [
+      "Chọn bún gạo khô sợi mảnh, không pha tinh bột khác.",
+      "Luộc trong nước sôi khoảng 90 giây.",
+      "Kiểm tra và nấu tiếp nếu cần cho sợi chín, để ráo."
+    ]
   }
 }

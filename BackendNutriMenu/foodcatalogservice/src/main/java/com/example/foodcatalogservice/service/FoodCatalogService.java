@@ -246,6 +246,35 @@ public class FoodCatalogService {
         return libraryDetail(dish);
     }
 
+    public record ShoppingRecipe(Long id, String nameVi, String code, String sourceRecordId, String nutritionBasis,
+                                 String nutritionQualityJson, List<RecipeIngredientDto> recipeBreakdown,
+                                 tools.jackson.databind.JsonNode cookingIngredients) {}
+
+    private static class Guides {
+        static final tools.jackson.databind.JsonNode DATA = load();
+        private static tools.jackson.databind.JsonNode load() {
+            try (var in = new org.springframework.core.io.ClassPathResource("catalog/cooking-guides.json").getInputStream()) {
+                return new tools.jackson.databind.ObjectMapper().readTree(in);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShoppingRecipe> shoppingRecipes(long userId, List<Long> ids) {
+        // Historical recipes have the same visibility as getHistoricalDish, including archived personal dishes.
+        return dishRepository.findAllById(ids).stream()
+                .filter(d -> d.getCreatedByUserId() == null || d.getCreatedByUserId() == userId)
+                .map(d -> {
+                    var detail = DishDetailResponse.fromEntity(d, true);
+                    var guide = d.getCreatedByUserId() == null && d.getCode() != null
+                            ? Guides.DATA.path(d.getCode()).get("ingredients") : null;
+                    return new ShoppingRecipe(d.getId(), d.getNameVi(), d.getCode(), d.getSourceRecordId(),
+                            d.getNutritionBasis(), d.getNutritionQualityJson(), detail.getRecipeBreakdown(), guide);
+                }).toList();
+    }
+
     private boolean visibleTo(Dish dish, Long userId) {
         return dish.getCreatedByUserId() == null || (Objects.equals(dish.getCreatedByUserId(), userId)
                 && Boolean.TRUE.equals(dish.getIsActive()));
@@ -330,6 +359,7 @@ public class FoodCatalogService {
                 .map(di -> RecipeIngredientDto.builder()
                         .ingredientId(di.getIngredient().getId())
                         .ingredientNameVi(di.getIngredient().getNameVi())
+                        .ingredientGroup(di.getIngredient().getIngredientGroup())
                         .rawWeightG(di.servingWeightG().multiply(multiplier).setScale(1, RoundingMode.HALF_UP))
                         .appliedYieldFactor(di.getAppliedYieldFactor())
                         .cookedWeightG(servingAmount(di.getCookedWeightG(), multiplier))

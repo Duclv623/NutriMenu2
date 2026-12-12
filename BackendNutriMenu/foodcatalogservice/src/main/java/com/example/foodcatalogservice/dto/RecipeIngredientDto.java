@@ -1,4 +1,5 @@
 package com.example.foodcatalogservice.dto;
+import com.example.foodcatalogservice.entity.enums.IngredientGroup;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 public class RecipeIngredientDto {
     private Long ingredientId;
     private String ingredientNameVi;
+    private IngredientGroup ingredientGroup;
     private String sourceAmountText;
     private BigDecimal rawWeightG;
     private BigDecimal recipeWeightG;

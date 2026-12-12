@@ -24,6 +24,7 @@ export function dailySummaries(
   w: UserData,
   today: string,
   days = 7,
+  server = false,
 ): DaySummary[] {
   const plans = new Map<string, Plan>();
   for (const plan of w.plans) {
@@ -45,6 +46,13 @@ export function dailySummaries(
   return Array.from({ length: days }, (_, index) => {
     const date = addDays(today, index - days + 1);
     const plan = plans.get(date);
+    if (server) {
+      return {
+        date, plan, target: plan?.target ?? null, planned: plan?.summary?.planned ?? null,
+        recorded: plan?.summary?.recorded ?? null, recordedCount: plan?.summary?.recordedCount ?? 0,
+        itemCount: plan?.summary?.itemCount ?? 0,
+      };
+    }
     const recorded =
       plan?.items.filter((item) => completed.has(`${plan.id}:${item.id}`)) ||
       [];
@@ -68,84 +76,54 @@ export function dashboardInsights(
   days: DaySummary[],
   today: string,
 ): Insight[] {
-  const insights: Insight[] = [];
+  const signals: string[] = [];
   const current = days.find((day) => day.date === today);
   const menu = current?.plan;
-  const menuUrl = `/thuc-don?date=${today}${menu ? `&plan=${encodeURIComponent(menu.id)}` : ""}`;
   if (!w.profile.confirmed)
-    insights.push({
-      id: "profile",
-      tone: "amber",
-      title: "Hoàn thiện hồ sơ dinh dưỡng",
-      description:
-        "Xác nhận thông tin cá nhân, dị ứng và món không ăn để áp dụng khi tạo thực đơn.",
-      action: "Cập nhật hồ sơ",
-      to: "/ho-so",
-    });
+    signals.push("profile");
   if (!menu)
-    insights.push({
-      id: "no-plan",
-      tone: "neutral",
-      title: "Hôm nay chưa có thực đơn",
-      description:
-        "Lên kế hoạch để xem dinh dưỡng dự kiến và ghi nhận từng món đã ăn.",
-      action: "Lên thực đơn",
-      to: menuUrl,
-    });
+    signals.push("no-plan");
   else if (menu.profileVersion !== w.profile.version)
-    insights.push({
-      id: "stale",
-      tone: "amber",
-      title: "Hồ sơ đã thay đổi",
-      description:
-        "Thực đơn hôm nay được tạo trước lần cập nhật hồ sơ gần nhất. Hãy xem lại trước khi tiếp tục ghi nhận.",
-      action: "Xem lại thực đơn",
-      to: menuUrl,
-    });
+    signals.push("stale");
   else if (!current.recordedCount)
-    insights.push({
-      id: "no-records",
-      tone: "neutral",
-      title: "Bạn chưa ghi nhận món đã ăn hôm nay",
-      description:
-        "Đánh dấu sau khi ăn để cập nhật biểu đồ. Chưa ghi nhận không có nghĩa là bạn chưa ăn.",
-      action: "Ghi nhận đã ăn",
-      to: menuUrl,
-    });
+    signals.push("no-records");
   else if (current.recordedCount < current.itemCount)
-    insights.push({
-      id: "partial",
-      tone: "neutral",
-      title: "Nhật ký hôm nay đang được cập nhật",
-      description: `Đã ghi nhận ${current.recordedCount}/${current.itemCount} món trong thực đơn. Tổng dinh dưỡng chỉ tính những món bạn đã xác nhận.`,
-      action: "Cập nhật nhật ký",
-      to: menuUrl,
-    });
+    signals.push("partial");
   if (
     current?.recorded &&
     current.target &&
     current.recorded.energyKcal !== null &&
     current.recorded.energyKcal > current.target
   ) {
-    insights.push({
-      id: "above-target",
-      tone: "amber",
-      title: "Năng lượng đã ghi nhận vượt mục tiêu hôm nay",
-      description: `Tổng từ các khẩu phần đã xác nhận cao hơn mục tiêu ${Math.round(current.recorded.energyKcal - current.target).toLocaleString("vi-VN")} kcal. Bạn có thể kiểm tra lại món và khẩu phần đã ghi nhận.`,
-      action: "Xem các khẩu phần",
-      to: menuUrl,
-    });
+    signals.push("above-target");
   }
   if (current?.recordedCount && current.recordedCount === current.itemCount)
-    insights.push({
-      id: "all-recorded",
-      tone: "green",
-      title: "Đã ghi nhận đủ các món trong thực đơn hôm nay",
-      description:
-        "Biểu đồ đã cập nhật theo khẩu phần trong thực đơn. Các món ăn thêm bên ngoài chưa nằm trong tổng này.",
-      action: "Xem nhật ký",
-      to: menuUrl,
-    });
+    signals.push("all-recorded");
+  if (current?.planned && Object.values(current.planned).includes(null)) signals.push("unknown");
+  const repeats = new Map<string, Set<string>>();
+  for (const day of days.filter((day) => day.date >= addDays(today, -6))) {
+    for (const item of day.plan?.items || []) {
+      if (!w.completedMeals.includes(`${day.plan!.id}:${item.id}`)) continue;
+      const dates = repeats.get(item.dishId) || new Set<string>();
+      dates.add(day.date);
+      repeats.set(item.dishId, dates);
+    }
+  }
+  const repeated = [...repeats]
+    .sort((a, b) => b[1].size - a[1].size)
+    .find(([, dates]) => dates.size >= 3);
+  const food = repeated && w.foods.find((food) => food.id === repeated[0]);
+  if (food && repeated) signals.push("repeat");
+  if (!signals.length) signals.push("start");
+  return presentInsights(current, today, signals, food?.name, repeated?.[1].size);
+}
+
+export function presentInsights(
+  current: DaySummary | undefined, today: string, signals: string[],
+  repeatedDish?: string | null, repeatedDays = 0,
+): Insight[] {
+  const menu = current?.plan;
+  const menuUrl = `/thuc-don?date=${today}${menu ? `&plan=${encodeURIComponent(menu.id)}` : ""}`;
   const unknown =
     current?.planned &&
     Object.entries(current.planned)
@@ -161,38 +139,94 @@ export function dashboardInsights(
             sodiumMg: "natri",
           })[key],
       );
-  if (unknown?.length)
+  const insights: Insight[] = [];
+  if (signals.includes("profile"))
+    insights.push({
+      id: "profile",
+      tone: "amber",
+      title: "Hoàn thiện hồ sơ dinh dưỡng",
+      description:
+        "Xác nhận thông tin cá nhân, dị ứng và món không ăn để áp dụng khi tạo thực đơn.",
+      action: "Cập nhật hồ sơ",
+      to: "/ho-so",
+    });
+  if (signals.includes("no-plan"))
+    insights.push({
+      id: "no-plan",
+      tone: "neutral",
+      title: "Hôm nay chưa có thực đơn",
+      description:
+        "Lên kế hoạch để xem dinh dưỡng dự kiến và ghi nhận từng món đã ăn.",
+      action: "Lên thực đơn",
+      to: menuUrl,
+    });
+  if (signals.includes("stale"))
+    insights.push({
+      id: "stale",
+      tone: "amber",
+      title: "Hồ sơ đã thay đổi",
+      description:
+        "Thực đơn hôm nay được tạo trước lần cập nhật hồ sơ gần nhất. Hãy xem lại trước khi tiếp tục ghi nhận.",
+      action: "Xem lại thực đơn",
+      to: menuUrl,
+    });
+  if (signals.includes("no-records"))
+    insights.push({
+      id: "no-records",
+      tone: "neutral",
+      title: "Bạn chưa ghi nhận món đã ăn hôm nay",
+      description:
+        "Đánh dấu sau khi ăn để cập nhật biểu đồ. Chưa ghi nhận không có nghĩa là bạn chưa ăn.",
+      action: "Ghi nhận đã ăn",
+      to: menuUrl,
+    });
+  if (signals.includes("partial"))
+    insights.push({
+      id: "partial",
+      tone: "neutral",
+      title: "Nhật ký hôm nay đang được cập nhật",
+      description: `Đã ghi nhận ${current!.recordedCount}/${current!.itemCount} món trong thực đơn. Tổng dinh dưỡng chỉ tính những món bạn đã xác nhận.`,
+      action: "Cập nhật nhật ký",
+      to: menuUrl,
+    });
+  if (signals.includes("above-target"))
+    insights.push({
+      id: "above-target",
+      tone: "amber",
+      title: "Năng lượng đã ghi nhận vượt mục tiêu hôm nay",
+      description: `Tổng từ các khẩu phần đã xác nhận cao hơn mục tiêu ${Math.round(current!.recorded!.energyKcal! - current!.target!).toLocaleString("vi-VN")} kcal. Bạn có thể kiểm tra lại món và khẩu phần đã ghi nhận.`,
+      action: "Xem các khẩu phần",
+      to: menuUrl,
+    });
+  if (signals.includes("all-recorded"))
+    insights.push({
+      id: "all-recorded",
+      tone: "green",
+      title: "Đã ghi nhận đủ các món trong thực đơn hôm nay",
+      description:
+        "Biểu đồ đã cập nhật theo khẩu phần trong thực đơn. Các món ăn thêm bên ngoài chưa nằm trong tổng này.",
+      action: "Xem nhật ký",
+      to: menuUrl,
+    });
+  if (signals.includes("unknown"))
     insights.push({
       id: "unknown",
       tone: "amber",
       title: "Một số chỉ số chưa đủ dữ liệu",
-      description: `Chưa thể tổng hợp ${unknown.join(", ")}. Những giá trị này được để trống, không tính bằng 0.`,
+      description: `Chưa thể tổng hợp ${unknown!.join(", ")}. Những giá trị này được để trống, không tính bằng 0.`,
       action: "Xem chi tiết món",
       to: menuUrl,
     });
-  const repeats = new Map<string, Set<string>>();
-  for (const day of days.filter((day) => day.date >= addDays(today, -6))) {
-    for (const item of day.plan?.items || []) {
-      if (!w.completedMeals.includes(`${day.plan!.id}:${item.id}`)) continue;
-      const dates = repeats.get(item.dishId) || new Set<string>();
-      dates.add(day.date);
-      repeats.set(item.dishId, dates);
-    }
-  }
-  const repeated = [...repeats]
-    .sort((a, b) => b[1].size - a[1].size)
-    .find(([, dates]) => dates.size >= 3);
-  const food = repeated && w.foods.find((food) => food.id === repeated[0]);
-  if (food && repeated)
+  if (signals.includes("repeat"))
     insights.push({
       id: "repeat",
       tone: "neutral",
       title: "Gợi ý thêm sự đa dạng",
-      description: `Bạn đã ghi nhận ${food.name} trong ${repeated[1].size} ngày của 7 ngày gần nhất. Có thể chọn món khác cho thực đơn tiếp theo nếu muốn đổi vị.`,
+      description: `Bạn đã ghi nhận ${repeatedDish} trong ${repeatedDays} ngày của 7 ngày gần nhất. Có thể chọn món khác cho thực đơn tiếp theo nếu muốn đổi vị.`,
       action: "Khám phá món ăn",
       to: "/mon-an",
     });
-  if (!insights.length)
+  if (signals.includes("start"))
     insights.push({
       id: "start",
       tone: "neutral",

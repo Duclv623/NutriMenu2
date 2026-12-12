@@ -1,0 +1,50 @@
+package com.menufood.userservice.service;
+
+import com.menufood.userservice.dto.request.NutritionProfileRequestDTO;
+import com.menufood.userservice.mapper.NutritionProfileMapper;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import static org.junit.jupiter.api.Assertions.*;
+
+class WeightPreviewServiceTest {
+    private final WeightPreviewService previews = new WeightPreviewService(new NutritionProfileMapper());
+
+    @Test void maintenanceUsesTheCurrentWeightEvenWhenTheDraftContainsAnOldTarget() {
+        var input = new NutritionProfileRequestDTO();
+        input.setGoal("maintain");
+        input.setHeight(BigDecimal.valueOf(169));
+        input.setWeight(BigDecimal.valueOf(70));
+        input.setTargetWeight(BigDecimal.valueOf(62));
+        input.setActivityLevel("light");
+        input.setGender("male");
+        input.setDateOfBirth(LocalDate.now().minusYears(40));
+        var mapper = new NutritionProfileMapper();
+        assertEquals(input.getWeight(), mapper.toUserProfile(input).getTargetWeight());
+        assertFalse(mapper.toResponse("Minh", null).getMealProfileIssue().isBlank());
+        for (var option : previews.preview(input).options()) {
+            assertEquals(2206L, option.energy().targetKcal());
+            assertNull(option.days());
+        }
+    }
+
+    @Test void calculatesPacesBeforeConfirmationWithoutSavingOrChangingTheDraft() {
+        var input = new NutritionProfileRequestDTO();
+        input.setDateOfBirth(LocalDate.now().minusYears(40));
+        input.setGender("male");
+        input.setActivityLevel("light");
+        input.setHeight(BigDecimal.valueOf(169));
+        input.setWeight(BigDecimal.valueOf(70));
+        input.setTargetWeight(BigDecimal.valueOf(62));
+        input.setGoal("lose");
+        var result = previews.preview(input);
+        assertEquals(List.of(1906L, 1806L, 1706L), result.options().stream().map(o -> o.energy().targetKcal()).toList());
+        assertEquals(154.0, result.options().get(1).days());
+        assertEquals(24.51, result.bmi(), 0.01);
+        assertFalse(input.isConfirmed());
+        input.setSpecialDiet(true);
+        assertTrue(previews.preview(input).options().stream().allMatch(o -> o.energy() == null && o.days() == null));
+    }
+}

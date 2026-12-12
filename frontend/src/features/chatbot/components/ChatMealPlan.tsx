@@ -21,7 +21,8 @@ import {
   carbohydrateLabel,
   dateLabel,
   number,
-  sumNutrition,
+  itemNutrition,
+  planNutrition,
 } from "../../../utils";
 
 function mealGroups(plan: Plan, foods: Food[]) {
@@ -35,11 +36,7 @@ function mealGroups(plan: Plan, foods: Food[]) {
           item,
           food,
           name: food?.name || item.name || "Món trong thực đơn",
-          energy: item.nutrition
-            ? item.nutrition.energyKcal
-            : food
-              ? sumNutrition([item], [food]).energyKcal
-              : null,
+          energy: itemNutrition(item, food)?.energyKcal ?? null,
         };
       });
     if (!dishes.length) return [];
@@ -62,7 +59,7 @@ function planTotals(plan: Plan, foods: Food[]) {
     plan.items.every(
       (item) => item.nutrition || foods.some((food) => food.id === item.dishId),
     )
-    ? sumNutrition(plan.items, foods)
+    ? planNutrition(plan, foods)
     : null;
 }
 

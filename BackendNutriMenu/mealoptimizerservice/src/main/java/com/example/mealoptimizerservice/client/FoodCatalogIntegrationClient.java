@@ -129,6 +129,23 @@ public class FoodCatalogIntegrationClient {
         }
     }
 
+    public List<JsonNode> shoppingRecipes(String authorization, Set<String> ids) {
+        List<JsonNode> recipes = new java.util.ArrayList<>();
+        var all = List.copyOf(ids);
+        try {
+            for (int i = 0; i < all.size(); i += 100) {
+                var batch = all.subList(i, Math.min(i + 100, all.size()));
+                var rows = restClient.get().uri("/api/foods/shopping-recipes?ids={ids}", String.join(",", batch))
+                        .header("Authorization", authorization).retrieve().body(new ParameterizedTypeReference<List<JsonNode>>() {});
+                if (rows == null) throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Thiếu dữ liệu công thức");
+                recipes.addAll(rows);
+            }
+            return recipes;
+        } catch (RestClientException e) {
+            throw catalogFailure(e);
+        }
+    }
+
     public List<JsonNode> foods(String authorization) {
         try {
             var foods = restClient.get().uri("/api/foods").header("Authorization", authorization)

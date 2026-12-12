@@ -92,8 +92,31 @@ class Type2CatalogTest {
             assertNotNull(dish.getCholesterolX100());
             assertFalse(dish.isFiberUnavailable());
         }
-        System.out.println("V1 eligible dishes by role = " + candidates.stream().collect(
-                Collectors.groupingBy(DishSolverDto::getRole, Collectors.counting())));
+        assertEquals(Map.of(DishRole.COMPOSITE_DISH, 6L, DishRole.MAIN_STARCH, 7L,
+                DishRole.PROTEIN_DISH, 8L, DishRole.VEGGIE_DISH, 6L, DishRole.SNACK, 14L),
+                candidates.stream().collect(Collectors.groupingBy(DishSolverDto::getRole, Collectors.counting())));
+        assertEquals(16, candidates.stream().filter(d -> d.getCode().startsWith("NHOM_ASIA_")).count());
+        var beans = candidates.stream().filter(d -> "NIN_BULK_VPF_000070".equals(d.getCode())).findFirst().orElseThrow();
+        assertEquals(664L, beans.getSourceGlucidX100());
+        assertEquals(145L, beans.getReferenceGlX100());
+        for (var dish : team) {
+            if (!dish.getCode().startsWith("NHOM_ASIA_")) continue;
+            assertTrue(approved.contains(dish.getCode()));
+            var quality = json.readTree(dish.getNutritionQualityJson());
+            assertFalse(quality.path("portionReviewSources").isEmpty());
+            var reference = quality.path("glycemicEvidence").path("reference");
+            assertTrue(reference.path("source").asText().startsWith("https://"));
+            assertFalse(reference.path("locator").asText().isBlank());
+            assertFalse(reference.path("limitation").asText().isBlank());
+            if (dish.getDishRole() == DishRole.COMPOSITE_DISH)
+                assertEquals(Set.of(MealSlot.BREAKFAST), dish.getMealSlots());
+        }
+        filter.setExcludedMedicalTags(Set.of(MedicalTag.ALLERGEN_PEANUT, MedicalTag.ALLERGEN_SOY));
+        var restricted = service.getCandidateDishesForSolver(filter);
+        assertTrue(restricted.stream().noneMatch(d -> Set.of("NHOM_ASIA_SOY", "NHOM_ASIA_PEANUT",
+                "NHOM_ASIA_CHICKEN_RICE", "NHOM_ASIA_ROTI_SOY").contains(d.getCode())));
+        assertTrue(restricted.stream().filter(d -> d.getRole() == DishRole.PROTEIN_DISH).count() >= 6);
+        assertTrue(restricted.stream().filter(d -> d.getRole() == DishRole.COMPOSITE_DISH).count() >= 3);
         var first = team.stream().filter(d -> expected.contains(d.getId())).findFirst().orElseThrow();
         first.getMedicalTags().add(MedicalTag.ALLERGEN_FISH);
         filter.setExcludedMedicalTags(Set.of(MedicalTag.ALLERGEN_FISH));

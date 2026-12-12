@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createDemoData } from "../data/seed";
 import { ChatPage } from "../features/chatbot/pages/ChatPage";
 import { rag } from "../features/chatbot/services/chatService";
@@ -19,8 +19,17 @@ vi.mock("../features/meals/services/mealPlanService", () => ({
   mealPlanService: { generate: vi.fn(), list: vi.fn(), previewSwap: vi.fn(), swap: vi.fn() },
 }));
 
+afterEach(() => vi.unstubAllGlobals());
+
 function workspace() {
   const userData = createDemoData();
+  for (const plan of userData.plans) {
+    plan.dataMode = "api";
+    plan.summary = {
+      planned: { ...userData.foods[0].nutrition, energyKcal: 1743 },
+      recorded: null, byMeal: {}, itemCount: plan.items.length, recordedCount: 0,
+    };
+  }
   vi.mocked(useApp).mockReturnValue({
     userData, user: { id: "test" }, chatMealsReady: true,
     update: vi.fn((mutate: (current: typeof userData) => typeof userData) => Object.assign(userData, mutate(userData))),
@@ -41,6 +50,9 @@ it("takes a catalog answer through details, target selection, checked preview an
   const item = { id: "lunch", dishId: duck.id, name: duck.name, meal: "lunch" as const, servingMultiplier: 1, locked: false };
   const plan = { ...data.plans[0], id: "current", profileVersion: 1, items: [item] };
   data.plans = [plan];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([{
+    dishId: chicken.id, itemId: item.id, amount: 1, portions: [1], nutrition: chicken.nutrition,
+  }])));
   const changed = { ...plan, validationPassed: true, solverStatus: "FEASIBLE" as const, changeSignature: "signature",
     items: [{ ...item, dishId: chicken.id, name: chicken.name }] };
   vi.mocked(rag.context).mockResolvedValue({ dataMode: "http", plan, profile: {} });
@@ -62,6 +74,7 @@ it("takes a catalog answer through details, target selection, checked preview an
   fireEvent.click(await screen.findByRole("button", { name: `Xem món ${chicken.name}` }));
   expect(screen.getByRole("dialog", { name: "Chi tiết món ăn" })).toBeVisible();
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Đóng" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: /Áp dụng Gà luộc lá chanh/ })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: `Áp dụng ${chicken.name} vào thực đơn` }));
   fireEvent.click(screen.getByRole("button", { name: `Bữa trưa · ${duck.name}` }));
   const choose = await screen.findByRole("button", { name: `Xem trước ${chicken.name}` });
@@ -173,7 +186,7 @@ it("creates tomorrow's menu and displays the dishes inline without a settings di
 it.each([409, 500])("reconciles status %s with existing dishes without confirming a new plan", async (status) => {
   vi.mocked(mealPlanService.generate).mockRejectedValue(new ApiError("Lỗi tạo thực đơn", status));
   const { dish } = createTomorrow();
-  expect(await screen.findByText(/^Bạn đã có thực đơn cho ngày 12 tháng 12\..*kcal\.$/, {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(await screen.findByText(/^Bạn đã có thực đơn cho ngày 12 tháng 12\..*1\.743 kcal\.$/, {}, { timeout: 3000 })).toBeInTheDocument();
   expect(await screen.findByRole("button", { name: `Xem chi tiết ${dish.name}` })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /thử lại cho/i })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /thiết lập.*thực đơn/i })).not.toBeInTheDocument();
@@ -258,13 +271,23 @@ it("shows the saved dinner dishes below the answer that gives their total calori
   expect(screen.getByRole("dialog", { name: "Chi tiết món ăn" })).toHaveTextContent("330 kcal");
 });
 
-it("offers only the same dish and half the original portion for a half-portion request", () => {
+it("offers only the same dish and half the original portion for a half-portion request", async () => {
   const plan = workspace().plans[0];
   const item = plan.items[1];
+  const fetchOptions = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json([{
+    dishId: item.dishId, itemId: item.id, amount: 0.5, portions: [0.5], nutrition: item.nutrition, energyByPortion: { "0.5": 173 },
+  }]));
   render(<MemoryRouter><MealChangeModal onClose={vi.fn()} plan={plan} item={item} editor={{
     planId: plan.id, baseVersion: plan.version, itemIds: [item.id],
     instruction: "Giảm khẩu phần đi một nửa", keepDish: true, servingFactor: 0.5, servingDirection: -1,
   }} /></MemoryRouter>);
+  await vi.waitFor(() => expect(screen.getByLabelText("Khẩu phần")).toHaveValue("0.5"));
+  expect(fetchOptions).toHaveBeenCalledWith("/api/meal-plans/" + plan.id + "/replacement-options", expect.objectContaining({method: "POST"}));
+  expect(JSON.parse(String(fetchOptions.mock.calls[0][1]?.body))).toMatchObject({
+    itemId: item.id, intent: { keepDish: true, servingFactor: 0.5, servingDirection: -1 },
+  });
+  expect(screen.getByText(/173 kcal/)).toBeVisible();
+  fetchOptions.mockRestore();
   expect(screen.getByLabelText("Món thay thế")).toHaveValue(item.dishId);
   expect(within(screen.getByLabelText("Món thay thế")).getAllByRole("option")).toHaveLength(1);
   expect(screen.getByLabelText("Khẩu phần")).toHaveValue("0.5");

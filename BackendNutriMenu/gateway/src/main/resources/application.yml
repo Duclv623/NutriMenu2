@@ -62,7 +62,7 @@ spring:
             - id: user-service
               uri: ${USER_SERVICE_URL:http://127.0.0.1:8083}
               predicates:
-                - Path=/api/auth/**,/api/users/me,/api/users/me/profile,/api/me/profile,/api/me/shopping-list,/api/me/check-ins/**,/api/internal/identity
+                - Path=/api/auth/**,/api/users/me,/api/users/me/profile,/api/me/profile,/api/me/profile/preview,/api/me/shopping-list,/api/me/pantry,/api/me/pantry/**,/api/me/check-ins/**,/api/internal/identity
             - id: food-catalog
               uri: ${FOOD_CATALOG_URL:http://127.0.0.1:8081}
               predicates:

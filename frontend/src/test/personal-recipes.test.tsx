@@ -56,7 +56,7 @@ async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
         foods = foods.filter(food => food.id !== recipe.id);
         return new Response(null, { status: 204 });
       }
-      const saved = { ...recipe, nameVi: body.nameVi, preparationSteps: body.preparationSteps };
+      const saved = { ...recipe, nameVi: body.nameVi, mealSlots: body.mealSlots, preparationSteps: body.preparationSteps };
       if (!url.endsWith("/preview")) foods = [...foods.filter(food => food.id !== saved.id), saved];
       return Response.json(saved);
     }
@@ -118,6 +118,42 @@ it("creates a private recipe with ordered steps and refreshes its per-serving pr
   expect(within(detail).getByText("Hấp chín")).toBeVisible();
   click("Đóng");
   expect(await screen.findByText("180 kcal/phần · 1 nguyên liệu")).toBeVisible();
+});
+
+it("edits both legacy snack times as one snack and filters the saved recipe", async () => {
+  const writes = await openLibrary([
+    { ...recipe, mealSlots: ["MORNING_SNACK", "AFTERNOON_SNACK"] },
+    { ...recipe, id: 32, nameVi: "Canh bí đỏ" },
+  ]);
+  await screen.findByText(recipe.nameVi);
+  const filter = screen.getByLabelText("Lọc theo bữa");
+  expect(within(filter).getAllByRole("option", { name: /phụ/i })).toHaveLength(1);
+  const card = screen.getByText(recipe.nameVi).closest("article")!;
+  expect(within(card).getAllByText("Bữa phụ")).toHaveLength(1);
+  fireEvent.click(within(card).getByRole("button", { name: "Sửa" }));
+  const snack = screen.getByRole("checkbox", { name: "Bữa phụ" });
+  expect(snack).toBeChecked();
+  expect(screen.getAllByRole("checkbox", { name: /phụ/i })).toHaveLength(1);
+  click("Xem trước dinh dưỡng");
+  await screen.findByText("Dinh dưỡng ước tính mỗi khẩu phần");
+  expect(writes[0].data?.mealSlots).toEqual(["SNACK"]);
+  click("Lưu công thức");
+  await screen.findByRole("dialog", { name: "Chi tiết món ăn" });
+  expect(writes[1]).toMatchObject({ method: "PUT", data: { mealSlots: ["SNACK"] } });
+  click("Đóng");
+  enter("Lọc theo bữa", "snack");
+  await waitFor(() => expect(screen.queryByText("Canh bí đỏ")).toBeNull());
+  expect(screen.getByText(recipe.nameVi)).toBeVisible();
+  click("Sửa");
+  expect(screen.getByLabelText("Bữa phụ")).toBeChecked();
+  fireEvent.click(screen.getByLabelText("Bữa trưa"));
+  fireEvent.click(screen.getByLabelText("Bữa tối"));
+  expect(screen.getByLabelText("Bữa phụ")).not.toBeChecked();
+  expect(screen.getByLabelText("Bữa trưa")).toBeChecked();
+  expect(screen.getByLabelText("Bữa tối")).toBeChecked();
+  fireEvent.click(screen.getByLabelText("Bữa phụ"));
+  expect(screen.getByLabelText("Bữa trưa")).not.toBeChecked();
+  expect(screen.getByLabelText("Bữa tối")).not.toBeChecked();
 });
 
 it("loads only personal dishes, keeps original weights, edits, favorites and confirms deletion", async () => {

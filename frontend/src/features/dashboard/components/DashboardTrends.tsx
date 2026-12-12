@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { UserData } from "../../../types";
@@ -7,22 +7,16 @@ import {
   dashboardInsights,
   recordedAverage,
   type DaySummary,
+  type Insight,
+  presentInsights,
 } from "../../../insights";
 import { dateLabel, number } from "../../../utils";
-import { Empty } from "../../../components/common/ui";
+import { API_MODE } from "../../../lib/config";
+import { useApiResource } from "../../../lib/useApiResource";
+import { mealInsightsService } from "../../meals/services/mealInsightsService";
+import { Alert, Button, Empty } from "../../../components/common/ui";
 
-export function InsightPanel({
-  workspace,
-  today,
-}: {
-  workspace: UserData;
-  today: string;
-}) {
-  const insights = dashboardInsights(
-    workspace,
-    dailySummaries(workspace, today),
-    today,
-  );
+function InsightPanel({ insights }: { insights: Insight[] }) {
   return (
     <section className="panel insight-panel" aria-labelledby="insights-title">
       <div className="section-title">
@@ -52,21 +46,25 @@ export function InsightPanel({
   );
 }
 
-export function IntakeTrends({
-  workspace,
-  today,
-}: {
-  workspace: UserData;
-  today: string;
-}) {
+export function DashboardTrends({ workspace, today }: { workspace: UserData; today: string }) {
   const [range, setRange] = useState(7);
-  const days = dailySummaries(workspace, today, range);
-  const recordedDays = days.filter((day) => day.recordedCount > 0).length;
-  const completeDays = days.filter(
-    (day) => day.itemCount > 0 && day.recordedCount === day.itemCount,
+  const load = useCallback((signal: AbortSignal) => mealInsightsService.trends(today, range, signal),
+    [today, range, workspace.profile.version, workspace.plans]);
+  const { data, error, retry } = useApiResource(API_MODE === "api" ? load : null);
+  if (error) return <Alert error>{error} <Button onClick={retry}>Thử lại</Button></Alert>;
+  if (API_MODE === "api" && !data) return <p role="status">Đang tải thống kê…</p>;
+  const days = data
+    ? data.days.map(day => ({ ...day, plan: workspace.plans.find(plan => plan.id === day.planId) }))
+    : dailySummaries(workspace, today, range);
+  const insights = data
+    ? presentInsights(days.at(-1), today, data.signals, data.repeatedDish, data.repeatedDays)
+    : dashboardInsights(workspace, days, today);
+  const recordedDays = data ? data.recordedDays : days.filter(day => day.recordedCount > 0).length;
+  const completeDays = data ? data.completeDays : days.filter(
+    day => day.itemCount > 0 && day.recordedCount === day.itemCount,
   ).length;
   return (
-    <section className="panel intake-trends" aria-labelledby="intake-title">
+    <><section className="panel intake-trends" aria-labelledby="intake-title">
       <div className="section-title trend-heading">
         <div>
           <div className="eyebrow">NHẬT KÝ DINH DƯỠNG</div>
@@ -104,7 +102,7 @@ export function IntakeTrends({
         <div>
           <span>Trung bình đã ghi nhận</span>
           <strong>
-            {number(recordedAverage(days))}
+            {number(data ? data.average : recordedAverage(days))}
             <small> kcal/ngày có dữ liệu</small>
           </strong>
         </div>
@@ -162,6 +160,7 @@ export function IntakeTrends({
         </div>
       </details>
     </section>
+    <InsightPanel insights={insights} /></>
   );
 }
 

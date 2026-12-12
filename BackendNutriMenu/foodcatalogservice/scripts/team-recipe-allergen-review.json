@@ -469,5 +469,38 @@
       "ALLERGEN_PEANUT"
     ],
     "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "174273",
+    "source": "USDA",
+    "fctPage": null,
+    "name": "Bột đậu nành nguyên béo, sống",
+    "group": "SOY_TOFU",
+    "allergenTags": [
+      "ALLERGEN_SOY"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "171410",
+    "source": "USDA",
+    "fctPage": null,
+    "name": "Dầu lạc",
+    "group": "OIL_FAT",
+    "allergenTags": [
+      "ALLERGEN_PEANUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
+  },
+  {
+    "foodCode": "170172",
+    "source": "USDA",
+    "fctPage": null,
+    "name": "Nước cốt dừa tươi, không đường",
+    "group": "OIL_FAT",
+    "allergenTags": [
+      "ALLERGEN_NUT"
+    ],
+    "reviewStatus": "PENDING_MANUAL_REVIEW"
   }
 ]

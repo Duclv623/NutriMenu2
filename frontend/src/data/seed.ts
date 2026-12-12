@@ -397,6 +397,7 @@ export function createDemoData(name = "Minh Anh"): UserData {
       },
     ],
     checkedShopping: [],
+    pantry: [],
     checkIns: [],
     conversations: [],
     completedMeals: [],

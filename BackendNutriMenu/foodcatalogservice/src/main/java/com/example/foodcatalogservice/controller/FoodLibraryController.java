@@ -143,6 +143,14 @@ public class FoodLibraryController {
         return catalog.getFoodLibrary(accounts.identity(token).serviceUserId());
     }
 
+    @GetMapping("/foods/shopping-recipes")
+    public List<FoodCatalogService.ShoppingRecipe> shoppingRecipes(@RequestHeader("Authorization") String token,
+            @RequestParam List<Long> ids) {
+        if (ids.isEmpty() || ids.size() > 100)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        return catalog.shoppingRecipes(accounts.identity(token).serviceUserId(), ids);
+    }
+
     @GetMapping("/foods/{id}")
     public DishDetailResponse food(@RequestHeader("Authorization") String token, @PathVariable long id) {
         return catalog.getVisibleDish(accounts.identity(token).serviceUserId(), id);

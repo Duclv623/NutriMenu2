@@ -5,8 +5,7 @@ import { dishChoices, isListedFood } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
-import { canIncludePlanDish } from "../../meals/services/planDishSelection";
-import { chatDishAllowed, chatDishRestrictionReasons } from "../../meals/services/mealChangeOptions";
+import { chatDishRestrictionReasons } from "../../meals/services/mealChangeOptions";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -19,7 +18,7 @@ import {
   servingLabel,
   sourceNutritionNote,
   carbohydrateLabel,
-  sumNutrition,
+  itemNutrition,
   localDate,
 } from "../../../utils";
 import {
@@ -53,6 +52,7 @@ export function FoodDetail({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const food =
     userData.foods.find((entry) => entry.id === selectedId) ?? original;
+  const nutrients = plannedItem && itemNutrition(plannedItem, original);
   return (
     <Modal title="Chi tiết món ăn" onClose={onClose} wide>
       {food.id !== original.id && (
@@ -64,8 +64,8 @@ export function FoodDetail({
       {plannedItem && food.id === original.id && (
         <details className="chat-planned-portion dish-planned-portion">
           <summary><h3>Khẩu phần trong thực đơn</h3> · {plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}</summary>
-          <Nutrition compact value={sumNutrition([plannedItem], [food])}
-            carbLabel={carbohydrateLabel([plannedItem.carbohydrateDefinition ?? food.carbohydrateDefinition])} />
+          {nutrients && <Nutrition compact value={nutrients}
+            carbLabel={carbohydrateLabel([plannedItem.carbohydrateDefinition ?? food.carbohydrateDefinition])} />}
         </details>
       )}
       <FoodDetailContent key={food.id} food={food} onSelect={setSelectedId} />
@@ -81,8 +81,8 @@ function DishHeader({ food }: { food: Food }) {
   const busy = pending.includes(food.id);
   const [generate, setGenerate] = useState(false);
   const restrictions = chatDishRestrictionReasons(food, userData.profile);
-  const canInclude = API_MODE === "api" && chatDishAllowed(food, userData.profile)
-    && canIncludePlanDish(food, userData.profile, userData.disliked);
+  const canInclude = API_MODE === "api" && food.type2PlanEligible === true
+    && !food.isHistoricalOnly && !disliked && !restrictions.length;
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -306,9 +306,13 @@ function FoodDetailContent({
             {!food.glycemicReview && (currentSource || food.nutritionBasis === "NHOM_RECIPE") && (
               <p className="fineprint">
                 {food.type2GiReference ? <>
-                  GI tham chiếu {number(food.type2GiReference.gi, 1)} của mẫu {food.type2GiReference.food}.
+                  GI tham chiếu {number(food.type2GiReference.gi, 2)} của mẫu {food.type2GiReference.food}.
                   {food.type2GiReference.screeningGl != null && (
-                    <> GL ước tính {number(food.type2GiReference.screeningGl, 2)} {food.nutritionBasis === "NHOM_RECIPE" ? "cho một khẩu phần công thức (GI tham chiếu × carb khả dụng ÷ 100)." : "cho phần NIN (GI tham chiếu × glucid nguồn ÷ 100)."}</>
+                    <> GL ước tính {number(food.type2GiReference.screeningGl, 2)} cho một khẩu phần, tính bằng GI tham chiếu × {
+                      food.type2GiReference.availableCarbG != null
+                        ? `${number(food.type2GiReference.availableCarbG, 2)} g carb khả dụng`
+                        : food.nutritionBasis === "NHOM_RECIPE" ? "carb khả dụng" : "glucid nguồn NIN"
+                    } ÷ 100.</>
                   )}{" "}
                   {food.type2GiReference.limitation}{" "}
                   <a href={safeUrl(food.type2GiReference.source)} target="_blank" rel="noreferrer">

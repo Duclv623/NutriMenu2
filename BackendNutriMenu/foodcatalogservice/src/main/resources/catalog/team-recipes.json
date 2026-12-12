@@ -14,7 +14,7 @@
       "total": 75.1,
       "fiber": 0.6,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 74.5,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -32,7 +32,7 @@
       "total": 75.4,
       "fiber": 0.5,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 74.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -50,7 +50,7 @@
       "total": 75.7,
       "fiber": 0.7,
       "sodium": 5.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 75.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -68,7 +68,7 @@
       "total": 76.3,
       "fiber": 0.4,
       "sodium": 5.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 75.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -86,7 +86,7 @@
       "total": 76.18,
       "fiber": 3.4,
       "sodium": 5.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 72.78,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -104,7 +104,7 @@
       "total": 72.4,
       "fiber": 3.4,
       "sodium": 7.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 69.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -122,7 +122,7 @@
       "total": 40.8,
       "fiber": 1.2,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 39.6,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -140,7 +140,7 @@
       "total": 71.4,
       "fiber": 2.0,
       "sodium": 35.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 69.4,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -176,7 +176,7 @@
       "total": 25.0,
       "fiber": 1.0,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 24.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -194,7 +194,7 @@
       "total": 30.18,
       "fiber": 1.8,
       "sodium": 12.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 28.38,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -212,7 +212,7 @@
       "total": 37.9,
       "fiber": 1.5,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 36.4,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -230,7 +230,7 @@
       "total": 37.2,
       "fiber": 9.2,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 28.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -266,7 +266,7 @@
       "total": 27.9,
       "fiber": 0.8,
       "sodium": 350.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 27.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -283,11 +283,12 @@
       "carb": 26.4,
       "total": 26.4,
       "fiber": 1.2,
-      "sodium": null,
-      "cholesterol": null,
+      "sodium": 11.0,
+      "cholesterol": 0.0,
       "available": 25.2,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
-      "tags": []
+      "tags": [],
+      "additionalSource": "https://fdc.nal.usda.gov/food-details/169308/nutrients"
     },
     {
       "code": "2011",
@@ -302,7 +303,7 @@
       "total": 25.3,
       "fiber": 2.0,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 23.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -320,7 +321,7 @@
       "total": 27.7,
       "fiber": 1.2,
       "sodium": 10.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 26.5,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -338,7 +339,7 @@
       "total": 21.93,
       "fiber": 1.0,
       "sodium": 7.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 20.93,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -356,7 +357,7 @@
       "total": 58.4,
       "fiber": 3.5,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 54.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -374,7 +375,7 @@
       "total": 57.3,
       "fiber": 4.0,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 53.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -392,7 +393,7 @@
       "total": 56.2,
       "fiber": 4.3,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 51.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -410,7 +411,7 @@
       "total": 60.1,
       "fiber": 6.0,
       "sodium": 9.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 54.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -428,7 +429,7 @@
       "total": 57.4,
       "fiber": 3.6,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 53.8,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -446,7 +447,7 @@
       "total": 54.8,
       "fiber": 4.8,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 50.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -464,7 +465,7 @@
       "total": 57.8,
       "fiber": 4.7,
       "sodium": 6.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 53.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -482,7 +483,7 @@
       "total": 12.2,
       "fiber": 3.5,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.7,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -502,7 +503,7 @@
       "total": null,
       "fiber": null,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 49.1,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -522,7 +523,7 @@
       "total": 29.3,
       "fiber": 0.6,
       "sodium": 12.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 28.7,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -542,7 +543,7 @@
       "total": 18.0,
       "fiber": 2.5,
       "sodium": 4.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 15.5,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -562,7 +563,7 @@
       "total": 21.1,
       "fiber": 3.5,
       "sodium": 11.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 17.6,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -582,7 +583,7 @@
       "total": 30.3,
       "fiber": 0.8,
       "sodium": 1.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 29.5,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -602,7 +603,7 @@
       "total": 29.1,
       "fiber": 4.5,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 24.6,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -622,7 +623,7 @@
       "total": 8.7,
       "fiber": 0.7,
       "sodium": 14.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -642,7 +643,7 @@
       "total": 6.91,
       "fiber": 1.6,
       "sodium": 28.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 5.31,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -660,7 +661,7 @@
       "total": 13.0,
       "fiber": 4.0,
       "sodium": 27.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 9.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -678,7 +679,7 @@
       "total": 3.33,
       "fiber": 2.0,
       "sodium": 85.2,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.33,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -696,7 +697,7 @@
       "total": 4.26,
       "fiber": 1.8,
       "sodium": 25.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.46,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -714,7 +715,7 @@
       "total": 3.76,
       "fiber": 1.8,
       "sodium": 28.6,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.96,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -732,7 +733,7 @@
       "total": 9.44,
       "fiber": 1.5,
       "sodium": 96.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 7.94,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -750,7 +751,7 @@
       "total": 2.49,
       "fiber": 0.9,
       "sodium": 6.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.59,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -786,7 +787,7 @@
       "total": 2.39,
       "fiber": 0.5,
       "sodium": 14.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.89,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -804,7 +805,7 @@
       "total": 4.52,
       "fiber": 1.5,
       "sodium": 16.12,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.02,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -822,7 +823,7 @@
       "total": 2.69,
       "fiber": 1.6,
       "sodium": 20.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.09,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -840,7 +841,7 @@
       "total": 7.79,
       "fiber": 1.6,
       "sodium": 55.8,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.19,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -858,7 +859,7 @@
       "total": 7.8,
       "fiber": 1.5,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -876,7 +877,7 @@
       "total": 5.08,
       "fiber": 3.5,
       "sodium": 91.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.58,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -894,7 +895,7 @@
       "total": 3.99,
       "fiber": 1.4,
       "sodium": 19.01,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.59,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -912,7 +913,7 @@
       "total": 2.17,
       "fiber": 1.8,
       "sodium": 46.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 0.37,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -928,9 +929,9 @@
       "fat": 0.8,
       "carb": 2.4,
       "total": null,
-      "fiber": null,
+      "fiber": 1.6,
       "sodium": 39.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.4,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -948,7 +949,7 @@
       "total": 3.26,
       "fiber": 1.0,
       "sodium": 37.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.26,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -966,7 +967,7 @@
       "total": 2.43,
       "fiber": 0.5,
       "sodium": 58.5,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.93,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -984,7 +985,7 @@
       "total": 6.94,
       "fiber": 5.0,
       "sodium": 48.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.94,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1038,7 +1039,7 @@
       "total": 3.88,
       "fiber": 1.0,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.88,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1056,7 +1057,7 @@
       "total": 6.83,
       "fiber": 0.7,
       "sodium": 8.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.13,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1074,7 +1075,7 @@
       "total": 4.77,
       "fiber": 0.8,
       "sodium": 12.2,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.97,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1110,7 +1111,7 @@
       "total": 5.11,
       "fiber": 1.5,
       "sodium": 10.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.61,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1128,7 +1129,7 @@
       "total": 3.61,
       "fiber": 0.7,
       "sodium": 13.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.91,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1164,7 +1165,7 @@
       "total": 11.71,
       "fiber": 1.0,
       "sodium": 5.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 10.71,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1182,7 +1183,7 @@
       "total": 7.9,
       "fiber": 1.6,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1200,7 +1201,7 @@
       "total": 7.17,
       "fiber": 2.0,
       "sodium": 23.02,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 5.17,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1218,7 +1219,7 @@
       "total": 9.29,
       "fiber": 1.1,
       "sodium": 7.5,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.19,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1236,7 +1237,7 @@
       "total": 3.36,
       "fiber": 2.3,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 1.06,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1254,7 +1255,7 @@
       "total": 3.36,
       "fiber": 0.5,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.86,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1272,7 +1273,7 @@
       "total": 7.8,
       "fiber": 0.4,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 7.4,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1290,7 +1291,7 @@
       "total": 15.13,
       "fiber": 1.2,
       "sodium": 40.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 13.93,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1308,7 +1309,7 @@
       "total": 6.04,
       "fiber": 2.0,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.04,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1326,7 +1327,7 @@
       "total": 6.07,
       "fiber": 1.5,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.57,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1344,7 +1345,7 @@
       "total": 7.93,
       "fiber": 1.7,
       "sodium": 52.8,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.23,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1362,7 +1363,7 @@
       "total": 4.6,
       "fiber": 1.0,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.6,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1380,7 +1381,7 @@
       "total": 5.65,
       "fiber": 0.9,
       "sodium": 20.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.75,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1398,7 +1399,7 @@
       "total": 6.08,
       "fiber": 3.2,
       "sodium": 23.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.88,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1488,7 +1489,7 @@
       "total": 9.74,
       "fiber": 1.4,
       "sodium": 3.5,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.34,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1506,7 +1507,7 @@
       "total": 5.96,
       "fiber": 1.3,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.66,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1522,7 +1523,7 @@
       "fat": 0.3,
       "carb": 12.4,
       "total": null,
-      "fiber": null,
+      "fiber": 2.6,
       "sodium": 17.0,
       "cholesterol": 0.0,
       "available": 12.4,
@@ -1542,7 +1543,7 @@
       "total": 23.0,
       "fiber": 0.8,
       "sodium": 19.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 22.2,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1560,7 +1561,7 @@
       "total": 12.1,
       "fiber": 4.0,
       "sodium": 37.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1578,7 +1579,7 @@
       "total": 4.3,
       "fiber": 0.7,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.6,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1596,7 +1597,7 @@
       "total": 2.8,
       "fiber": 0.5,
       "sodium": 4.5,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1614,7 +1615,7 @@
       "total": 4.1,
       "fiber": 0.4,
       "sodium": 18.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.7,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1632,7 +1633,7 @@
       "total": 9.23,
       "fiber": 0.4,
       "sodium": 1.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 8.83,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1650,7 +1651,7 @@
       "total": 7.8,
       "fiber": 1.5,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1668,7 +1669,7 @@
       "total": 8.19,
       "fiber": 0.6,
       "sodium": 4.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 7.59,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1686,7 +1687,7 @@
       "total": 8.6,
       "fiber": 2.5,
       "sodium": 4.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1704,7 +1705,7 @@
       "total": 12.5,
       "fiber": 2.5,
       "sodium": 12.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 10.0,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1722,7 +1723,7 @@
       "total": 10.8,
       "fiber": 0.6,
       "sodium": 5.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 10.2,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1740,7 +1741,7 @@
       "total": 18.85,
       "fiber": 2.5,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 16.35,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1758,7 +1759,7 @@
       "total": 4.6,
       "fiber": 0.7,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1776,7 +1777,7 @@
       "total": 12.41,
       "fiber": 1.2,
       "sodium": 2.5,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 11.21,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1794,7 +1795,7 @@
       "total": 11.03,
       "fiber": 0.8,
       "sodium": 1.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 10.23,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1812,7 +1813,7 @@
       "total": 15.1,
       "fiber": 0.8,
       "sodium": 22.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 14.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1830,7 +1831,7 @@
       "total": 16.99,
       "fiber": 0.6,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 16.39,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1866,7 +1867,7 @@
       "total": 3.2,
       "fiber": 0.4,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.8,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1884,7 +1885,7 @@
       "total": 2.8,
       "fiber": 0.5,
       "sodium": 0.93,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 2.3,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1902,7 +1903,7 @@
       "total": 28.3,
       "fiber": 1.4,
       "sodium": 1.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 26.9,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1920,7 +1921,7 @@
       "total": 11.71,
       "fiber": 0.6,
       "sodium": 15.2,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 11.11,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1938,7 +1939,7 @@
       "total": 10.75,
       "fiber": 1.1,
       "sodium": 1.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 9.65,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -1954,9 +1955,9 @@
       "fat": 0.3,
       "carb": 14.1,
       "total": null,
-      "fiber": null,
+      "fiber": 1.8,
       "sodium": 2.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 14.1,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -1974,7 +1975,7 @@
       "total": 14.66,
       "fiber": 3.0,
       "sodium": 3.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 11.66,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2026,9 +2027,9 @@
       "fat": 0.5,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 80.0,
-      "cholesterol": null,
+      "cholesterol": 79.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2044,9 +2045,9 @@
       "fat": 3.9,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 57.0,
-      "cholesterol": null,
+      "cholesterol": 40.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2062,9 +2063,9 @@
       "fat": 4.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 82.0,
-      "cholesterol": null,
+      "cholesterol": 57.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2080,9 +2081,9 @@
       "fat": 1.4,
       "carb": 0.9,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 53.0,
-      "cholesterol": null,
+      "cholesterol": 46.0,
       "available": 0.9,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2098,9 +2099,9 @@
       "fat": 7.0,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 76.0,
-      "cholesterol": null,
+      "cholesterol": 67.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2134,9 +2135,9 @@
       "fat": 13.1,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 70.0,
-      "cholesterol": null,
+      "cholesterol": 75.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2152,9 +2153,9 @@
       "fat": 15.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 66.0,
-      "cholesterol": null,
+      "cholesterol": 74.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2170,9 +2171,9 @@
       "fat": 21.8,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 63.0,
-      "cholesterol": null,
+      "cholesterol": 76.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2206,7 +2207,7 @@
       "fat": 0.8,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
@@ -2227,9 +2228,9 @@
       "fat": 3.6,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 49.0,
-      "cholesterol": null,
+      "cholesterol": 70.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2248,7 +2249,7 @@
       "fat": 1.8,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
@@ -2269,9 +2270,9 @@
       "fat": 3.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 65.0,
-      "cholesterol": null,
+      "cholesterol": 49.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2290,9 +2291,9 @@
       "fat": 5.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 46.0,
-      "cholesterol": null,
+      "cholesterol": 45.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2311,7 +2312,7 @@
       "fat": 9.1,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
@@ -2332,9 +2333,9 @@
       "fat": 0.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 78.0,
-      "cholesterol": null,
+      "cholesterol": 45.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2353,9 +2354,9 @@
       "fat": 3.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 104.0,
-      "cholesterol": null,
+      "cholesterol": 60.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2374,9 +2375,9 @@
       "fat": 2.7,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 600.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2395,7 +2396,7 @@
       "fat": 5.5,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
@@ -2416,15 +2417,16 @@
       "fat": 2.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
-      "sodium": null,
-      "cholesterol": null,
+      "fiber": 0.0,
+      "sodium": 52.0,
+      "cholesterol": 50.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
-      ]
+      ],
+      "additionalSource": "https://fdc.nal.usda.gov/food-details/175176/nutrients"
     },
     {
       "code": "8026",
@@ -2437,7 +2439,7 @@
       "fat": 10.3,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 110.0,
       "cholesterol": null,
       "available": 0.0,
@@ -2458,15 +2460,16 @@
       "fat": 2.6,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
-      "sodium": null,
+      "fiber": 0.0,
+      "sodium": 26.0,
       "cholesterol": null,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
-      ]
+      ],
+      "additionalSource": "NIN 8029, natri"
     },
     {
       "code": "8031",
@@ -2479,9 +2482,9 @@
       "fat": 10.6,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 160.0,
-      "cholesterol": null,
+      "cholesterol": 406.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2500,7 +2503,7 @@
       "fat": 3.3,
       "carb": 2.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 453.0,
       "cholesterol": null,
       "available": 2.0,
@@ -2520,7 +2523,7 @@
       "fat": 0.7,
       "carb": 5.1,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 5.1,
@@ -2540,9 +2543,9 @@
       "fat": 11.7,
       "carb": 0.2,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 51.0,
-      "cholesterol": null,
+      "cholesterol": 126.0,
       "available": 0.2,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2561,7 +2564,7 @@
       "fat": 0.7,
       "carb": 8.3,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 8.3,
@@ -2581,9 +2584,9 @@
       "fat": 2.3,
       "carb": 4.9,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 380.0,
-      "cholesterol": null,
+      "cholesterol": 50.0,
       "available": 4.9,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2601,9 +2604,9 @@
       "fat": 0.9,
       "carb": 0.9,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 148.0,
-      "cholesterol": null,
+      "cholesterol": 152.0,
       "available": 0.9,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2621,9 +2624,9 @@
       "fat": 1.1,
       "carb": 2.5,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 56.0,
-      "cholesterol": null,
+      "cholesterol": 34.0,
       "available": 2.5,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2703,9 +2706,9 @@
       "fat": 11.6,
       "carb": 0.5,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 158.0,
-      "cholesterol": null,
+      "cholesterol": 470.0,
       "available": 0.5,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2723,9 +2726,9 @@
       "fat": 14.2,
       "carb": 1.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 191.0,
-      "cholesterol": null,
+      "cholesterol": 884.0,
       "available": 1.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2743,9 +2746,9 @@
       "fat": 11.1,
       "carb": 0.4,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 141.0,
-      "cholesterol": null,
+      "cholesterol": 844.0,
       "available": 0.4,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2763,9 +2766,9 @@
       "fat": 4.4,
       "carb": 4.8,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 380.0,
-      "cholesterol": null,
+      "cholesterol": 42.0,
       "available": 4.8,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2783,9 +2786,9 @@
       "fat": 4.1,
       "carb": 4.5,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 50.0,
-      "cholesterol": null,
+      "cholesterol": 2.0,
       "available": 4.5,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2805,7 +2808,7 @@
       "total": 5.22,
       "fiber": 0.7,
       "sodium": 17.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.52,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2823,7 +2826,7 @@
       "total": 24.65,
       "fiber": 1.5,
       "sodium": 18.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 23.15,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2841,7 +2844,7 @@
       "total": 8.59,
       "fiber": 3.3,
       "sodium": 7.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 5.29,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2859,7 +2862,7 @@
       "total": 67.6,
       "fiber": 33.5,
       "sodium": 44.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 34.1,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2875,9 +2878,9 @@
       "fat": 0.0,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 38758.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 0.0,
       "basis": "FCT2007_GLUCID_P10",
       "tags": []
@@ -2895,7 +2898,7 @@
       "total": 11.0,
       "fiber": 6.5,
       "sodium": 5.36,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 4.5,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": []
@@ -2911,9 +2914,9 @@
       "fat": 0.01,
       "carb": 3.6,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 7720.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 3.6,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2934,7 +2937,7 @@
       "total": 7.46,
       "fiber": 0.8,
       "sodium": 5637.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "available": 6.66,
       "basis": "NIN_DIFFERENCE_MINUS_FIBER_FCT_CORROBORATED",
       "tags": [
@@ -2971,9 +2974,9 @@
       "fat": 83.5,
       "carb": 0.5,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 11.0,
-      "cholesterol": null,
+      "cholesterol": 270.0,
       "available": 0.5,
       "basis": "FCT2007_GLUCID_P10",
       "tags": [
@@ -2991,7 +2994,7 @@
       "fat": 99.7,
       "carb": 0.0,
       "total": null,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
@@ -3000,6 +3003,336 @@
         "ALLERGEN_NUT",
         "ALLERGEN_PEANUT"
       ]
+    },
+    {
+      "code": "168898",
+      "name": "Bột gạo lứt",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 76.48,
+      "available": 71.88,
+      "energy": 363.0,
+      "protein": 7.23,
+      "fat": 2.78,
+      "carb": 76.48,
+      "fiber": 4.6,
+      "sodium": 8.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "169961",
+      "name": "Đậu cô ve xanh, quả tươi",
+      "group": "ROOT_FRUIT_VEG",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 6.97,
+      "available": 4.27,
+      "energy": 31.0,
+      "protein": 1.83,
+      "fat": 0.22,
+      "carb": 6.97,
+      "fiber": 2.7,
+      "sodium": 6.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "172231",
+      "name": "Bột nghệ nguyên chất",
+      "group": "CONDIMENT",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 67.14,
+      "available": 44.44,
+      "energy": 312.0,
+      "protein": 9.68,
+      "fat": 3.25,
+      "carb": 67.14,
+      "fiber": 22.7,
+      "sodium": 27.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "169742",
+      "name": "Bún gạo khô sợi nhỏ",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 80.18,
+      "available": 78.58,
+      "energy": 364.0,
+      "protein": 5.95,
+      "fat": 0.56,
+      "carb": 80.18,
+      "fiber": 1.6,
+      "sodium": 182.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "169714",
+      "name": "Bột gạo trắng",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 80.13,
+      "available": 77.73,
+      "energy": 366.0,
+      "protein": 5.95,
+      "fat": 1.42,
+      "carb": 80.13,
+      "fiber": 2.4,
+      "sodium": 0.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "174273",
+      "name": "Bột đậu nành nguyên béo, sống",
+      "group": "SOY_TOFU",
+      "tags": [
+        "ALLERGEN_SOY"
+      ],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 31.92,
+      "available": 22.32,
+      "energy": 434.0,
+      "protein": 37.81,
+      "fat": 20.65,
+      "carb": 31.92,
+      "fiber": 9.6,
+      "sodium": 13.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "169757",
+      "name": "Cơm trắng hạt dài đã nấu, không muối",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 28.17,
+      "available": 27.77,
+      "energy": 130.0,
+      "protein": 2.69,
+      "fat": 0.28,
+      "carb": 28.17,
+      "fiber": 0.4,
+      "sodium": 1.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "171478",
+      "name": "Ức gà bỏ da đã luộc chín",
+      "group": "POULTRY",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 0.0,
+      "available": 0.0,
+      "energy": 151.0,
+      "protein": 28.98,
+      "fat": 3.03,
+      "carb": 0.0,
+      "fiber": 0.0,
+      "sodium": 63.0,
+      "cholesterol": 77.0
+    },
+    {
+      "code": "168463",
+      "name": "Cải bó xôi đã luộc để ráo",
+      "group": "LEAFY_VEG",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 3.75,
+      "available": 1.35,
+      "energy": 23.0,
+      "protein": 2.97,
+      "fat": 0.26,
+      "carb": 3.75,
+      "fiber": 2.4,
+      "sodium": 70.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "171410",
+      "name": "Dầu lạc",
+      "group": "OIL_FAT",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 0.0,
+      "available": 0.0,
+      "energy": 884.0,
+      "protein": 0.0,
+      "fat": 100.0,
+      "carb": 0.0,
+      "fiber": 0.0,
+      "sodium": 0.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "170172",
+      "name": "Nước cốt dừa tươi, không đường",
+      "group": "OIL_FAT",
+      "tags": [
+        "ALLERGEN_NUT"
+      ],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 5.54,
+      "available": 3.34,
+      "energy": 230.0,
+      "protein": 2.29,
+      "fat": 23.84,
+      "carb": 5.54,
+      "fiber": 2.2,
+      "sodium": 15.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "172420",
+      "name": "Đậu lăng khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 63.35,
+      "available": 52.65,
+      "energy": 352.0,
+      "protein": 24.63,
+      "fat": 1.06,
+      "carb": 63.35,
+      "fiber": 10.7,
+      "sodium": 6.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "173756",
+      "name": "Đậu gà khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 62.95,
+      "available": 50.75,
+      "energy": 378.0,
+      "protein": 20.47,
+      "fat": 6.04,
+      "carb": 62.95,
+      "fiber": 12.2,
+      "sodium": 24.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "173727",
+      "name": "Đậu đỏ azuki khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 62.9,
+      "available": 50.2,
+      "energy": 329.0,
+      "protein": 19.87,
+      "fat": 0.53,
+      "carb": 62.9,
+      "fiber": 12.7,
+      "sodium": 5.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "173744",
+      "name": "Đậu thận đỏ khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 61.29,
+      "available": 46.09,
+      "energy": 337.0,
+      "protein": 22.53,
+      "fat": 1.06,
+      "carb": 61.29,
+      "fiber": 15.2,
+      "sodium": 12.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "174284",
+      "name": "Đậu lăng đỏ tách đôi, khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 63.1,
+      "available": 52.3,
+      "energy": 358.0,
+      "protein": 23.91,
+      "fat": 2.17,
+      "carb": 63.1,
+      "fiber": 10.8,
+      "sodium": 7.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "173758",
+      "name": "Đậu mắt đen khô",
+      "group": "NUT_SEED",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 60.03,
+      "available": 49.43,
+      "energy": 336.0,
+      "protein": 23.52,
+      "fat": 1.26,
+      "carb": 60.03,
+      "fiber": 10.6,
+      "sodium": 16.0,
+      "cholesterol": 0.0
+    },
+    {
+      "code": "174258",
+      "name": "Miến đậu xanh Long Khẩu khô",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "source": "USDA",
+      "page": null,
+      "basis": "USDA_TOTAL_MINUS_FIBER",
+      "total": 86.09,
+      "available": 85.59,
+      "energy": 351.0,
+      "protein": 0.16,
+      "fat": 0.06,
+      "carb": 86.09,
+      "fiber": 0.5,
+      "sodium": 10.0,
+      "cholesterol": 0.0
     }
   ],
   "dishes": [
@@ -3037,12 +3370,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 243.82,
-      "cholesterol": null,
+      "cholesterol": 86.9,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7002_GRILLED",
@@ -3081,12 +3418,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 320.17,
-      "cholesterol": null,
+      "cholesterol": 86.9,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7002_BRAISED",
@@ -3122,12 +3463,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 251.64,
-      "cholesterol": null,
+      "cholesterol": 86.9,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7005_STEAMED",
@@ -3163,12 +3508,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 218.52,
-      "cholesterol": null,
+      "cholesterol": 44.0,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7005_GRILLED",
@@ -3207,12 +3556,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 294.87,
-      "cholesterol": null,
+      "cholesterol": 44.0,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7005_BRAISED",
@@ -3248,12 +3601,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 226.34,
-      "cholesterol": null,
+      "cholesterol": 44.0,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7011_STEAMED",
@@ -3289,12 +3646,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 246.02,
-      "cholesterol": null,
+      "cholesterol": 62.7,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7011_GRILLED",
@@ -3333,12 +3694,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 322.37,
-      "cholesterol": null,
+      "cholesterol": 62.7,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7011_BRAISED",
@@ -3374,12 +3739,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 253.84,
-      "cholesterol": null,
+      "cholesterol": 62.7,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7013_STEAMED",
@@ -3415,12 +3784,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 232.82,
-      "cholesterol": null,
+      "cholesterol": 82.5,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7013_GRILLED",
@@ -3459,12 +3832,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 309.17,
-      "cholesterol": null,
+      "cholesterol": 82.5,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7013_BRAISED",
@@ -3500,12 +3877,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 240.64,
-      "cholesterol": null,
+      "cholesterol": 82.5,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7014_STEAMED",
@@ -3541,12 +3922,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 228.42,
-      "cholesterol": null,
+      "cholesterol": 81.4,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7014_GRILLED",
@@ -3585,12 +3970,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 304.77,
-      "cholesterol": null,
+      "cholesterol": 81.4,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7014_BRAISED",
@@ -3626,12 +4015,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 236.24,
-      "cholesterol": null,
+      "cholesterol": 81.4,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7017_STEAMED",
@@ -3667,12 +4060,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 239.42,
-      "cholesterol": null,
+      "cholesterol": 73.7,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7017_GRILLED",
@@ -3711,12 +4108,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 315.77,
-      "cholesterol": null,
+      "cholesterol": 73.7,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7017_BRAISED",
@@ -3752,12 +4153,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 247.24,
-      "cholesterol": null,
+      "cholesterol": 73.7,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7023_STEAMED",
@@ -3793,12 +4198,16 @@
       "carb": 1.49,
       "total": null,
       "available": 1.34,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 214.12,
-      "cholesterol": null,
+      "cholesterol": 50.6,
       "availableExact": "1.3372",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7023_GRILLED",
@@ -3837,12 +4246,16 @@
       "carb": 2.03,
       "total": null,
       "available": 1.74,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 290.47,
-      "cholesterol": null,
+      "cholesterol": 50.6,
       "availableExact": "1.741",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7023_BRAISED",
@@ -3878,12 +4291,16 @@
       "carb": 4.3,
       "total": null,
       "available": 3.75,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 221.94,
-      "cholesterol": null,
+      "cholesterol": 50.6,
       "availableExact": "3.7513",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7028_STEAMED",
@@ -3919,12 +4336,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 225.12,
-      "cholesterol": null,
+      "cholesterol": 83.6,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7028_GRILLED",
@@ -3963,12 +4384,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 301.47,
-      "cholesterol": null,
+      "cholesterol": 83.6,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_7028_BRAISED",
@@ -4004,12 +4429,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 232.94,
-      "cholesterol": null,
+      "cholesterol": 83.6,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8001_STEAMED",
@@ -4048,12 +4477,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8001_GRILLED",
@@ -4092,12 +4525,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8001_BRAISED",
@@ -4136,12 +4573,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8003_STEAMED",
@@ -4180,12 +4621,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 209.72,
-      "cholesterol": null,
+      "cholesterol": 77.0,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8003_GRILLED",
@@ -4224,12 +4669,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 286.07,
-      "cholesterol": null,
+      "cholesterol": 77.0,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8003_BRAISED",
@@ -4268,12 +4717,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 217.54,
-      "cholesterol": null,
+      "cholesterol": 77.0,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8009_STEAMED",
@@ -4312,12 +4765,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 227.32,
-      "cholesterol": null,
+      "cholesterol": 53.9,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8009_GRILLED",
@@ -4356,12 +4813,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 303.67,
-      "cholesterol": null,
+      "cholesterol": 53.9,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8009_BRAISED",
@@ -4400,12 +4861,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 235.14,
-      "cholesterol": null,
+      "cholesterol": 53.9,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8011_STEAMED",
@@ -4444,12 +4909,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 206.42,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8011_GRILLED",
@@ -4488,12 +4957,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 282.77,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8011_BRAISED",
@@ -4532,12 +5005,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 214.24,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8019_STEAMED",
@@ -4576,12 +5053,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 241.62,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8019_GRILLED",
@@ -4620,12 +5101,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 317.97,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8019_BRAISED",
@@ -4664,12 +5149,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 249.44,
-      "cholesterol": null,
+      "cholesterol": 49.5,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8020_STEAMED",
@@ -4708,12 +5197,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 270.22,
-      "cholesterol": null,
+      "cholesterol": 66.0,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8020_GRILLED",
@@ -4752,12 +5245,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 346.57,
-      "cholesterol": null,
+      "cholesterol": 66.0,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8020_BRAISED",
@@ -4796,12 +5293,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 278.04,
-      "cholesterol": null,
+      "cholesterol": 66.0,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8022_STEAMED",
@@ -4840,12 +5341,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 660.0,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8022_GRILLED",
@@ -4884,12 +5389,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 660.0,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8022_BRAISED",
@@ -4928,12 +5437,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": null,
-      "cholesterol": null,
+      "cholesterol": 660.0,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8023_STEAMED",
@@ -4972,12 +5485,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8023_GRILLED",
@@ -5016,12 +5533,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8023_BRAISED",
@@ -5060,12 +5581,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": null,
       "cholesterol": null,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8024_STEAMED",
@@ -5104,12 +5629,17 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
-      "sodium": null,
-      "cholesterol": null,
+      "fiber": 0.15,
+      "sodium": 213.02,
+      "cholesterol": 55.0,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/175176/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8024_GRILLED",
@@ -5148,12 +5678,17 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
-      "sodium": null,
-      "cholesterol": null,
+      "fiber": 0.29,
+      "sodium": 289.37,
+      "cholesterol": 55.0,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/175176/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8024_BRAISED",
@@ -5192,12 +5727,17 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
-      "sodium": null,
-      "cholesterol": null,
+      "fiber": 0.55,
+      "sodium": 220.84,
+      "cholesterol": 55.0,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/175176/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8026_STEAMED",
@@ -5236,12 +5776,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 276.82,
       "cholesterol": null,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8026_GRILLED",
@@ -5280,12 +5824,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 353.17,
       "cholesterol": null,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8026_BRAISED",
@@ -5324,12 +5872,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 284.64,
       "cholesterol": null,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8029_STEAMED",
@@ -5368,12 +5920,16 @@
       "carb": 0.5,
       "total": null,
       "available": 0.35,
-      "fiber": null,
-      "sodium": null,
+      "fiber": 0.15,
+      "sodium": 184.42,
       "cholesterol": null,
       "availableExact": "0.3472",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8029_GRILLED",
@@ -5412,12 +5968,16 @@
       "carb": 1.04,
       "total": null,
       "available": 0.75,
-      "fiber": null,
-      "sodium": null,
+      "fiber": 0.29,
+      "sodium": 260.77,
       "cholesterol": null,
       "availableExact": "0.751",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8029_BRAISED",
@@ -5456,12 +6016,16 @@
       "carb": 3.31,
       "total": null,
       "available": 2.76,
-      "fiber": null,
-      "sodium": null,
+      "fiber": 0.55,
+      "sodium": 192.24,
       "cholesterol": null,
       "availableExact": "2.7613",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8051_STEAMED",
@@ -5499,12 +6063,16 @@
       "carb": 1.49,
       "total": null,
       "available": 1.34,
-      "fiber": null,
+      "fiber": 0.15,
       "sodium": 318.62,
-      "cholesterol": null,
+      "cholesterol": 167.2,
       "availableExact": "1.3372",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8051_GRILLED",
@@ -5543,12 +6111,16 @@
       "carb": 2.03,
       "total": null,
       "available": 1.74,
-      "fiber": null,
+      "fiber": 0.29,
       "sodium": 394.97,
-      "cholesterol": null,
+      "cholesterol": 167.2,
       "availableExact": "1.741",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_8051_BRAISED",
@@ -5586,12 +6158,16 @@
       "carb": 4.3,
       "total": null,
       "available": 3.75,
-      "fiber": null,
+      "fiber": 0.55,
       "sodium": 326.44,
-      "cholesterol": null,
+      "cholesterol": 167.2,
       "availableExact": "3.7513",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_9001_BOILED",
@@ -5617,12 +6193,15 @@
       "carb": 0.43,
       "total": null,
       "available": 0.43,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 134.3,
-      "cholesterol": null,
+      "cholesterol": 399.5,
       "availableExact": "0.425",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf"
+      ]
     },
     {
       "code": "NHOM_9001_STEAMED",
@@ -5658,12 +6237,16 @@
       "carb": 0.78,
       "total": null,
       "available": 0.74,
-      "fiber": null,
+      "fiber": 0.04,
       "sodium": 247.72,
-      "cholesterol": null,
+      "cholesterol": 399.5,
       "availableExact": "0.7390",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_9004_BOILED",
@@ -5689,12 +6272,15 @@
       "carb": 0.85,
       "total": null,
       "available": 0.85,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 162.35,
-      "cholesterol": null,
+      "cholesterol": 751.4,
       "availableExact": "0.85",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf"
+      ]
     },
     {
       "code": "NHOM_9004_STEAMED",
@@ -5730,12 +6316,16 @@
       "carb": 1.21,
       "total": null,
       "available": 1.16,
-      "fiber": null,
+      "fiber": 0.04,
       "sodium": 275.77,
-      "cholesterol": null,
+      "cholesterol": 751.4,
       "availableExact": "1.1640",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_9007_BOILED",
@@ -5761,12 +6351,15 @@
       "carb": 0.34,
       "total": null,
       "available": 0.34,
-      "fiber": null,
+      "fiber": 0.0,
       "sodium": 119.85,
-      "cholesterol": null,
+      "cholesterol": 717.4,
       "availableExact": "0.34",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf"
+      ]
     },
     {
       "code": "NHOM_9007_STEAMED",
@@ -5802,12 +6395,16 @@
       "carb": 0.7,
       "total": null,
       "available": 0.65,
-      "fiber": null,
+      "fiber": 0.04,
       "sodium": 233.27,
-      "cholesterol": null,
+      "cholesterol": 717.4,
       "availableExact": "0.6540",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4001_BOILED",
@@ -5833,10 +6430,14 @@
       "available": 3.46,
       "fiber": 1.2,
       "sodium": 2.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "3.456",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4001_STIR",
@@ -5870,12 +6471,16 @@
       "carb": 5.03,
       "total": null,
       "available": 3.89,
-      "fiber": null,
+      "fiber": 1.15,
       "sodium": 3.29,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.8875",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4003_BOILED",
@@ -5901,10 +6506,21 @@
       "available": 7.36,
       "fiber": 0.84,
       "sodium": 10.08,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "7.356",
-      "giReference": null,
-      "gl": null
+      "giReference": {
+        "food": "Bí đỏ luộc",
+        "gi": 66,
+        "source": "https://doi.org/10.1079/BJN20061792",
+        "locator": "Bahado-Singh 2006, pumpkin",
+        "limitation": "Mẫu bí đỏ gọt vỏ cắt khối, luộc 30 phút có GI 66. Công thức nhóm cắt lát và vớt khi vừa mềm. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 6,13 g carb khả dụng/100 g (mã 4003). Phép tính giả định giữ lại lượng carb này sau khi luộc và để ráo.",
+        "availableCarbG": 7.356
+      },
+      "gl": 4.85,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4003_STIR",
@@ -5938,12 +6554,16 @@
       "carb": 8.28,
       "total": null,
       "available": 7.46,
-      "fiber": null,
+      "fiber": 0.82,
       "sodium": 10.33,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "7.4625",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4007_BOILED",
@@ -5971,8 +6591,19 @@
       "sodium": 62.4,
       "cholesterol": 0.0,
       "availableExact": "9.396",
-      "giReference": null,
-      "gl": null
+      "giReference": {
+        "food": "Cà rốt luộc",
+        "gi": 39,
+        "source": "https://doi.org/10.2337/dc08-1239",
+        "locator": "Atkinson 2008, bảng 1",
+        "limitation": "GI 39 là trung bình tham chiếu của cà rốt luộc trong bảng quốc tế. Độ dày lát và thời gian luộc có thể làm kết quả thay đổi. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 7,83 g carb khả dụng/100 g (mã 4007). Phép tính giả định giữ lại lượng carb này sau khi luộc và để ráo.",
+        "availableCarbG": 9.396
+      },
+      "gl": 3.66,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4007_STIR",
@@ -6006,12 +6637,16 @@
       "carb": 10.7,
       "total": null,
       "available": 9.33,
-      "fiber": null,
+      "fiber": 1.37,
       "sodium": 58.29,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "9.3325",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4010_BOILED",
@@ -6037,10 +6672,14 @@
       "available": 6.37,
       "fiber": 1.92,
       "sodium": 33.96,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "6.372",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4010_STIR",
@@ -6074,12 +6713,16 @@
       "carb": 8.37,
       "total": null,
       "available": 6.56,
-      "fiber": null,
+      "fiber": 1.81,
       "sodium": 32.22,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "6.5605",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4011_BOILED",
@@ -6105,10 +6748,14 @@
       "available": 10.8,
       "fiber": 4.8,
       "sodium": 32.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "10.8",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4011_STIR",
@@ -6142,12 +6789,16 @@
       "carb": 15.06,
       "total": null,
       "available": 10.62,
-      "fiber": null,
+      "fiber": 4.45,
       "sodium": 30.79,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "10.6195",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4014_BOILED",
@@ -6173,10 +6824,14 @@
       "available": 1.6,
       "fiber": 2.4,
       "sodium": 102.24,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "1.596",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4014_STIR",
@@ -6210,12 +6865,16 @@
       "carb": 4.43,
       "total": null,
       "available": 2.18,
-      "fiber": null,
+      "fiber": 2.25,
       "sodium": 94.81,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "2.1825",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4015_BOILED",
@@ -6241,10 +6900,14 @@
       "available": 2.95,
       "fiber": 2.16,
       "sodium": 30.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "2.952",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4015_STIR",
@@ -6278,12 +6941,16 @@
       "carb": 5.45,
       "total": null,
       "available": 3.43,
-      "fiber": null,
+      "fiber": 2.03,
       "sodium": 28.59,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.4255",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4016_BOILED",
@@ -6309,10 +6976,14 @@
       "available": 2.35,
       "fiber": 2.16,
       "sodium": 34.32,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "2.352",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4016_STIR",
@@ -6346,12 +7017,16 @@
       "carb": 4.9,
       "total": null,
       "available": 2.88,
-      "fiber": null,
+      "fiber": 2.03,
       "sodium": 32.55,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "2.8755",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4021_BOILED",
@@ -6377,10 +7052,14 @@
       "available": 4.33,
       "fiber": 1.8,
       "sodium": 12.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "4.332",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4021_STIR",
@@ -6414,12 +7093,16 @@
       "carb": 6.39,
       "total": null,
       "available": 4.69,
-      "fiber": null,
+      "fiber": 1.7,
       "sodium": 12.09,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "4.6905",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4030_BOILED",
@@ -6447,8 +7130,19 @@
       "sodium": 5.99,
       "cholesterol": 0.0,
       "availableExact": "9.588",
-      "giReference": null,
-      "gl": null
+      "giReference": {
+        "food": "Sitaw",
+        "gi": 23.0,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 291",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "availableCarbG": 9.588
+      },
+      "gl": 2.21,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4030_STIR",
@@ -6482,12 +7176,16 @@
       "carb": 11.75,
       "total": null,
       "available": 9.51,
-      "fiber": null,
+      "fiber": 2.25,
       "sodium": 6.58,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "9.5085",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4036_BOILED",
@@ -6513,10 +7211,21 @@
       "available": 6.2,
       "fiber": 2.4,
       "sodium": 27.62,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "6.204",
-      "giReference": null,
-      "gl": null
+      "giReference": {
+        "food": "Togue",
+        "gi": 25.0,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 308",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "availableCarbG": 6.204
+      },
+      "gl": 1.55,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4036_STIR",
@@ -6550,12 +7259,16 @@
       "carb": 8.65,
       "total": null,
       "available": 6.41,
-      "fiber": null,
+      "fiber": 2.25,
       "sodium": 26.41,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "6.4065",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4052_BOILED",
@@ -6581,10 +7294,14 @@
       "available": 1.27,
       "fiber": 2.76,
       "sodium": 2.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "1.272",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4052_STIR",
@@ -6618,12 +7335,16 @@
       "carb": 4.46,
       "total": null,
       "available": 1.89,
-      "fiber": null,
+      "fiber": 2.58,
       "sodium": 3.29,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "1.8855",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4054_BOILED",
@@ -6649,10 +7370,14 @@
       "available": 3.43,
       "fiber": 0.6,
       "sodium": 3.6,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "3.432",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4054_STIR",
@@ -6686,12 +7411,16 @@
       "carb": 4.46,
       "total": null,
       "available": 3.87,
-      "fiber": null,
+      "fiber": 0.6,
       "sodium": 4.39,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.8655",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4072_BOILED",
@@ -6717,10 +7446,14 @@
       "available": 1.31,
       "fiber": 1.92,
       "sodium": 24.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "1.308",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4072_STIR",
@@ -6754,12 +7487,16 @@
       "carb": 3.72,
       "total": null,
       "available": 1.92,
-      "fiber": null,
+      "fiber": 1.81,
       "sodium": 23.09,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "1.9185",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4076_BOILED",
@@ -6785,10 +7522,14 @@
       "available": 3.11,
       "fiber": 1.68,
       "sodium": 22.81,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "3.108",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4076_STIR",
@@ -6822,12 +7563,16 @@
       "carb": 5.15,
       "total": null,
       "available": 3.57,
-      "fiber": null,
+      "fiber": 1.59,
       "sodium": 22.0,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.5685",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4083_BOILED",
@@ -6853,10 +7598,14 @@
       "available": 2.71,
       "fiber": 1.2,
       "sodium": 44.88,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "2.712",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4083_STIR",
@@ -6890,12 +7639,16 @@
       "carb": 4.35,
       "total": null,
       "available": 3.21,
-      "fiber": null,
+      "fiber": 1.15,
       "sodium": 42.23,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.2055",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4096_BOILED",
@@ -6921,10 +7674,14 @@
       "available": 7.48,
       "fiber": 2.04,
       "sodium": 63.36,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "7.476",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4096_STIR",
@@ -6958,12 +7715,16 @@
       "carb": 9.49,
       "total": null,
       "available": 7.57,
-      "fiber": null,
+      "fiber": 1.92,
       "sodium": 59.17,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "7.5725",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4098_BOILED",
@@ -6989,10 +7750,21 @@
       "available": 4.32,
       "fiber": 1.2,
       "sodium": 2.4,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "4.32",
-      "giReference": null,
-      "gl": null
+      "giReference": {
+        "food": "Sayote",
+        "gi": 27.0,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 307",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "availableCarbG": 4.32
+      },
+      "gl": 1.17,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4098_STIR",
@@ -7026,12 +7798,16 @@
       "carb": 5.82,
       "total": null,
       "available": 4.68,
-      "fiber": null,
+      "fiber": 1.15,
       "sodium": 3.29,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "4.6795",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4099_BOILED",
@@ -7057,10 +7833,14 @@
       "available": 5.7,
       "fiber": 1.08,
       "sodium": 24.0,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "5.70",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4099_STIR",
@@ -7094,12 +7874,16 @@
       "carb": 6.98,
       "total": null,
       "available": 5.94,
-      "fiber": null,
+      "fiber": 1.04,
       "sodium": 23.09,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "5.9445",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4100_BOILED",
@@ -7125,10 +7909,14 @@
       "available": 3.46,
       "fiber": 3.84,
       "sodium": 27.6,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "3.456",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4100_STIR",
@@ -7162,12 +7950,16 @@
       "carb": 7.45,
       "total": null,
       "available": 3.89,
-      "fiber": null,
+      "fiber": 3.57,
       "sodium": 26.39,
-      "cholesterol": null,
+      "cholesterol": 13.5,
       "availableExact": "3.8875",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4001_SOUP",
@@ -7205,12 +7997,16 @@
       "carb": 3.96,
       "total": null,
       "available": 3.04,
-      "fiber": null,
+      "fiber": 0.92,
       "sodium": 170.38,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "3.0426",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4054_SOUP",
@@ -7248,12 +8044,16 @@
       "carb": 3.5,
       "total": null,
       "available": 3.02,
-      "fiber": null,
+      "fiber": 0.47,
       "sodium": 171.28,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "3.0246",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4015_SOUP",
@@ -7291,12 +8091,16 @@
       "carb": 4.31,
       "total": null,
       "available": 2.66,
-      "fiber": null,
+      "fiber": 1.64,
       "sodium": 191.08,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "2.6646",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4030_SOUP",
@@ -7334,12 +8138,16 @@
       "carb": 9.46,
       "total": null,
       "available": 7.64,
-      "fiber": null,
+      "fiber": 1.82,
       "sodium": 173.08,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "7.6416",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4010_SOUP",
@@ -7377,12 +8185,16 @@
       "carb": 6.69,
       "total": null,
       "available": 5.23,
-      "fiber": null,
+      "fiber": 1.46,
       "sodium": 194.05,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "5.2296",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4099_SOUP",
@@ -7420,12 +8232,16 @@
       "carb": 5.56,
       "total": null,
       "available": 4.73,
-      "fiber": null,
+      "fiber": 0.83,
       "sodium": 186.58,
-      "cholesterol": null,
+      "cholesterol": 53.2,
       "availableExact": "4.7256",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4030_PEANUT",
@@ -7459,12 +8275,16 @@
       "carb": 10.61,
       "total": null,
       "available": 8.59,
-      "fiber": null,
+      "fiber": 2.03,
       "sodium": 121.13,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "8.586",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4010_PEANUT",
@@ -7498,12 +8318,16 @@
       "carb": 7.84,
       "total": null,
       "available": 6.17,
-      "fiber": null,
+      "fiber": 1.67,
       "sodium": 142.1,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "6.174",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_4099_PEANUT",
@@ -7537,12 +8361,16 @@
       "carb": 6.71,
       "total": null,
       "available": 5.67,
-      "fiber": null,
+      "fiber": 1.04,
       "sodium": 134.63,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "5.670",
       "giReference": null,
-      "gl": null
+      "gl": null,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_2014_GI",
@@ -7568,7 +8396,7 @@
       "available": 33.49,
       "fiber": 1.6,
       "sodium": 11.2,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "33.488",
       "giReference": {
         "gi": 66,
@@ -7582,7 +8410,11 @@
         "scale": "GLUCOSE_100",
         "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
       },
-      "gl": 22.1
+      "gl": 22.1,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_2008_GI",
@@ -7622,7 +8454,11 @@
         "scale": "GLUCOSE_100",
         "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
       },
-      "gl": 15.73
+      "gl": 15.73,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_2010_GI",
@@ -7647,8 +8483,8 @@
       "total": 36.96,
       "available": 35.28,
       "fiber": 1.68,
-      "sodium": null,
-      "cholesterol": null,
+      "sodium": 15.4,
+      "cholesterol": 0.0,
       "availableExact": "35.28",
       "giReference": {
         "gi": 56,
@@ -7662,7 +8498,12 @@
         "scale": "GLUCOSE_100",
         "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
       },
-      "gl": 19.76
+      "gl": 19.76,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/169308/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_5040_GI",
@@ -7702,7 +8543,11 @@
         "scale": "GLUCOSE_100",
         "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
       },
-      "gl": 2.62
+      "gl": 2.62,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
     },
     {
       "code": "NHOM_5006_GI",
@@ -7726,7 +8571,7 @@
       "carb": 12.4,
       "total": null,
       "available": 12.4,
-      "fiber": null,
+      "fiber": 2.6,
       "sodium": 17.0,
       "cholesterol": 0.0,
       "availableExact": "12.4",
@@ -7744,7 +8589,10 @@
         "studyDoi": "https://doi.org/10.3109/09637486.2010.537254",
         "scaleNote": "Nghiên cứu gốc báo cáo GI 69 với bánh mì trắng làm chuẩn. Bảng Sydney ghi 49 trên thang glucose = 100."
       },
-      "gl": 6.08
+      "gl": 6.08,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf"
+      ]
     },
     {
       "code": "NHOM_5015_GI",
@@ -7770,7 +8618,7 @@
       "available": 11.48,
       "fiber": 0.52,
       "sodium": 1.3,
-      "cholesterol": null,
+      "cholesterol": 0.0,
       "availableExact": "11.479",
       "giReference": {
         "gi": 82,
@@ -7784,7 +8632,736 @@
         "scale": "GLUCOSE_100",
         "limitation": "GI của mẫu công bố cùng thực phẩm và kiểu chế biến. Giống và lô thực phẩm có thể khác."
       },
-      "gl": 9.41
+      "gl": 9.41,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_HOPPERS_LENTILS",
+      "source": "NHOM_RECIPE",
+      "name": "Bánh sợi gạo lứt hấp với cà ri đậu lăng Sri Lanka",
+      "role": "COMPOSITE_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "168898",
+          "grams": 65
+        },
+        {
+          "code": "174284",
+          "grams": 35
+        },
+        {
+          "code": "172231",
+          "grams": 1
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        }
+      ],
+      "prep": "Chế dần nước nóng vào bột gạo, trộn thành khối dẻo rồi để nguội bớt. Ép bột thành sợi nhỏ xếp thành từng bánh tròn mỏng trên vỉ. Hấp đến khi sợi chín kỹ. Rửa đậu lăng, nấu với nước, nghệ và gừng băm đến khi mềm sánh. Ăn cả phần cà ri với bánh.",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "energy": 366.01,
+      "protein": 13.18,
+      "fat": 2.62,
+      "carb": 72.81,
+      "total": 72.81,
+      "available": 65.68,
+      "fiber": 7.13,
+      "sodium": 8.2,
+      "cholesterol": 0.0,
+      "availableExact": "65.6830",
+      "giReference": {
+        "food": "Brown rice flour string hoppers + lentil curry",
+        "gi": 44.3,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 794",
+        "limitation": "Mẫu nghiên cứu dùng bánh sợi gạo lứt và cà ri đậu lăng. Tỷ lệ bột và đậu, loại gia vị và độ chín là lựa chọn của công thức, chưa đo GI riêng.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 29.1,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/168898/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172231/nutrients",
+        "https://fdc.nal.usda.gov/food-details/174284/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_HOPPERS_BEANS",
+      "source": "NHOM_RECIPE",
+      "name": "Bánh sợi gạo trắng hấp với cà ri đậu cô ve Sri Lanka",
+      "role": "COMPOSITE_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "169714",
+          "grams": 80
+        },
+        {
+          "code": "169961",
+          "grams": 130
+        },
+        {
+          "code": "172231",
+          "grams": 1
+        },
+        {
+          "code": "13003",
+          "grams": 4
+        }
+      ],
+      "prep": "Chế dần nước nóng vào bột gạo, trộn thành khối dẻo rồi để nguội bớt. Ép bột thành sợi nhỏ xếp thành từng bánh tròn mỏng trên vỉ. Hấp đến khi sợi chín kỹ. Tước xơ, rửa và cắt đậu. Nấu với gừng băm, nghệ và ít nước đến khi chín mềm. Dùng cả phần cà ri với bánh.",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "energy": 337.86,
+      "protein": 7.25,
+      "fat": 1.47,
+      "carb": 74.18,
+      "total": 74.18,
+      "available": 68.39,
+      "fiber": 5.79,
+      "sodium": 8.35,
+      "cholesterol": 0.0,
+      "availableExact": "68.3910",
+      "giReference": {
+        "food": "White rice flour string hoppers + beans curry",
+        "gi": 41.96,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 793",
+        "limitation": "Mẫu là bánh sợi gạo trắng kèm cà ri đậu. Bảng không ghi giống đậu hay tỷ lệ. Công thức dùng đậu cô ve tươi, nghệ và gừng, chưa đo GI riêng.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 28.7,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/169714/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169961/nutrients",
+        "https://fdc.nal.usda.gov/food-details/172231/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_ROTI_SOY",
+      "source": "NHOM_RECIPE",
+      "name": "Bánh roti gạo đậu nành Sri Lanka",
+      "role": "COMPOSITE_DISH",
+      "method": "PAN_FRIED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "169714",
+          "grams": 60
+        },
+        {
+          "code": "174273",
+          "grams": 20
+        }
+      ],
+      "prep": "Trộn hai loại bột với nước ấm thành khối dẻo. Chia bột, cán mỏng thành bánh tròn. Áp chảo chống dính không thêm dầu, trở đều, nấu chín kỹ cả hai mặt và phần giữa.",
+      "group": "RICE_GRAIN",
+      "tags": [
+        "ALLERGEN_SOY"
+      ],
+      "energy": 306.4,
+      "protein": 11.13,
+      "fat": 4.98,
+      "carb": 54.46,
+      "total": 54.46,
+      "available": 51.1,
+      "fiber": 3.36,
+      "sodium": 2.6,
+      "cholesterol": 0.0,
+      "availableExact": "51.102",
+      "giReference": {
+        "food": "Roti, made from 75% rice flour and 25% soy flour #",
+        "gi": 36,
+        "sampleCountry": "Sri Lanka",
+        "studyCitation": "Perera, M.P.M.S.H., et al., Effect of vegetable mixed curry on glycaemic index and glycaemic load of soy flour incorporated traditional sri lankan breakfast foods in healthy adults. Pakistan Journal of Nutrition, 2014. 13(11): p. 616-621.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3915, Perera, M.P.M.S.H., et al., Effect of vegetable mixed curry on glycaemic index and glycaemic load of soy flour incorporated traditional sri lankan breakfast foods in healthy adults. Pakistan Journal of Nutrition, 2014. 13(11): p. 616-621.",
+        "limitation": "Bột gạo và bột đậu nành theo tỷ lệ 75:25. Độ dày, độ béo của bột và thời gian nấu có thể khác mẫu.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 18.4,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/169714/nutrients",
+        "https://fdc.nal.usda.gov/food-details/174273/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_CHICKEN_RICE",
+      "source": "NHOM_RECIPE",
+      "name": "Cơm ức gà rau xanh kiểu Singapore",
+      "role": "COMPOSITE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "169757",
+          "grams": 194
+        },
+        {
+          "code": "171478",
+          "grams": 100
+        },
+        {
+          "code": "168463",
+          "grams": 120
+        },
+        {
+          "code": "171410",
+          "grams": 30
+        }
+      ],
+      "prep": "Nấu gạo với dầu lạc. Lượng cơm trong danh sách là khối lượng cơm chín chưa tính dầu. Luộc chín kỹ ức gà bỏ da, thái lát và cân phần chín. Luộc cải bó xôi, để ráo, cân phần chín rồi ăn cùng cơm và gà.",
+      "group": "RICE_GRAIN",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "energy": 696.0,
+      "protein": 37.76,
+      "fat": 33.89,
+      "carb": 59.15,
+      "total": 59.15,
+      "available": 55.49,
+      "fiber": 3.66,
+      "sodium": 148.94,
+      "cholesterol": 77.0,
+      "availableExact": "55.4938",
+      "giReference": {
+        "food": "White rice cooked with oil, served with chicken breast and leafy vegetables",
+        "gi": 50,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 13",
+        "limitation": "Khối lượng cơm, gà, rau và dầu theo mẫu Singapore. Dùng cải bó xôi làm đại diện rau lá, tính toàn bộ dầu. Cân cơm, gà và rau đã nấu.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 27.75,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/168463/nutrients",
+        "https://fdc.nal.usda.gov/food-details/169757/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171410/nutrients",
+        "https://fdc.nal.usda.gov/food-details/171478/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_MAJADRA",
+      "source": "NHOM_RECIPE",
+      "name": "Cơm đậu lăng kiểu Syria",
+      "role": "COMPOSITE_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "1004",
+          "grams": 40
+        },
+        {
+          "code": "172420",
+          "grams": 55
+        }
+      ],
+      "prep": "Vo gạo và rửa sạch đậu lăng. Nấu đậu với nước đến khi gần mềm. Thêm gạo, châm nước vừa đủ, đậy nắp nấu tới khi cả gạo và đậu chín mềm.",
+      "group": "RICE_GRAIN",
+      "tags": [],
+      "energy": 332.0,
+      "protein": 16.71,
+      "fat": 0.98,
+      "carb": 65.36,
+      "total": 65.36,
+      "available": 59.32,
+      "fiber": 6.05,
+      "sodium": 5.3,
+      "cholesterol": 0.0,
+      "availableExact": "59.3175",
+      "giReference": {
+        "food": "Majadra (Syrian dish of lentils and rice) #",
+        "gi": 24,
+        "sampleCountry": "Israel",
+        "studyCitation": "Indar-Brown, K., C. Noreberg, and Z. Madar, Glycemic and insulinemic responses after ingestion of ethnic foods by NIDDM and healthy subjects. The American Journal of Clinical Nutrition, 1992. 55(1): p. 89-95.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3753, Indar-Brown, K., C. Noreberg, and Z. Madar, Glycemic and insulinemic responses after ingestion of ethnic foods by NIDDM and healthy subjects. The American Journal of Clinical Nutrition, 1992. 55(1): p. 89-95.",
+        "limitation": "Mẫu Majadra gồm gạo và đậu lăng. Tỷ lệ 40 g gạo và 55 g đậu khô là công thức đề xuất, chưa đo GI riêng.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 14.24,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/172420/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_COCONUT_RICE",
+      "source": "NHOM_RECIPE",
+      "name": "Cháo gạo cốt dừa Sri Lanka",
+      "role": "COMPOSITE_DISH",
+      "method": "SOUP_SIMMERED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "1004",
+          "grams": 25
+        },
+        {
+          "code": "170172",
+          "grams": 90
+        }
+      ],
+      "prep": "Vo gạo, đun với nước sạch cho đến khi hạt gạo nở. Khuấy nước cốt dừa tươi vào cháo, không thêm đường. Đun nhỏ lửa, khuấy đều cho cháo chín nhừ, dùng cả phần nước.",
+      "group": "RICE_GRAIN",
+      "tags": [
+        "ALLERGEN_NUT"
+      ],
+      "energy": 293.5,
+      "protein": 4.04,
+      "fat": 21.71,
+      "carb": 24.06,
+      "total": 24.06,
+      "available": 21.98,
+      "fiber": 2.08,
+      "sodium": 14.75,
+      "cholesterol": 0.0,
+      "availableExact": "21.981",
+      "giReference": {
+        "food": "Coconut milk porridge",
+        "gi": 31,
+        "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
+        "locator": "Henry 2021, bảng 1, dòng 776",
+        "limitation": "Theo tỷ lệ gạo và nước cốt dừa 25:90 của mẫu Sri Lanka. Độ đặc và lượng chất béo bão hòa trong cốt dừa có thể khác.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 6.81,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://fdc.nal.usda.gov/food-details/170172/nutrients",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_MUNG",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu xanh nguyên hạt luộc kiểu Philippines",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "3010",
+          "grams": 60
+        }
+      ],
+      "prep": "Nhặt và rửa đậu xanh còn vỏ, ngâm trong tủ lạnh qua đêm. Bỏ nước ngâm rồi luộc đậu với nước mới đến chín mềm. Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 207.6,
+      "protein": 14.04,
+      "fat": 1.44,
+      "carb": 34.68,
+      "total": 34.68,
+      "available": 31.86,
+      "fiber": 2.82,
+      "sodium": 3.6,
+      "cholesterol": 0.0,
+      "availableExact": "31.86",
+      "giReference": {
+        "food": "Mung beans (Vigna radiata L. R. Wilczek), soaked overnight, boiled, cooled overnight, microwaved #",
+        "gi": 15,
+        "sampleCountry": "Philippines",
+        "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3149, Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 4.78,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_SOY",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu nành luộc",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "3007",
+          "grams": 60
+        }
+      ],
+      "prep": "Ngâm đậu trong tủ lạnh qua đêm. Đổ nước ngâm, rửa rồi cho vào nồi với nước mới. Đun sôi và nấu đến khi đậu chín mềm hoàn toàn, để ráo.",
+      "group": "SOY_TOFU",
+      "tags": [
+        "ALLERGEN_SOY"
+      ],
+      "energy": 250.8,
+      "protein": 20.4,
+      "fat": 11.04,
+      "carb": 17.46,
+      "total": 17.46,
+      "available": 14.76,
+      "fiber": 2.7,
+      "sodium": 1.2,
+      "cholesterol": 0.0,
+      "availableExact": "14.76",
+      "giReference": {
+        "food": "Soya beans, dried, boiled #",
+        "gi": 20,
+        "sampleCountry": "Australia",
+        "studyCitation": "Fitz-Henry, A., In vitro and in vivo rates of carbohydrates digestion in Aboriginal bushfoods and contemporary Western Foods., in Human Nutrition Unit. 1982, University of Sydney: Australia.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3168, Fitz-Henry, A., In vitro and in vivo rates of carbohydrates digestion in Aboriginal bushfoods and contemporary Western Foods., in Human Nutrition Unit. 1982, University of Sydney: Australia.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 2.95,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_CHICKPEA",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu gà luộc kiểu Sri Lanka",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "173756",
+          "grams": 60
+        }
+      ],
+      "prep": "Ngâm đậu qua đêm trong tủ lạnh. Rửa và luộc trong nước mới khoảng 40 phút. Kiểm tra lõi đậu, nấu tiếp nếu cần đến khi mềm hẳn rồi để ráo.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 226.8,
+      "protein": 12.28,
+      "fat": 3.62,
+      "carb": 37.77,
+      "total": 37.77,
+      "available": 30.45,
+      "fiber": 7.32,
+      "sodium": 14.4,
+      "cholesterol": 0.0,
+      "availableExact": "30.45",
+      "giReference": {
+        "food": "Chickpea, dried, soaked overnight, boiled for 40 min #",
+        "gi": 23,
+        "sampleCountry": "Sri Lanka",
+        "studyCitation": "Widanagamage, R.D., et al., Carbohydrate-rich foods: glycaemic indices and the effect of constituent macronutrients. International Journal of Food Sciences and Nutrition, 2009. 60(Suppl 4): p.215-223.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 4127, Widanagamage, R.D., et al., Carbohydrate-rich foods: glycaemic indices and the effect of constituent macronutrients. International Journal of Food Sciences and Nutrition, 2009. 60(Suppl 4): p.215-223.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 7.0,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/173756/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_AZUKI",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu đỏ azuki hấp",
+      "role": "PROTEIN_DISH",
+      "method": "STEAMED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "173727",
+          "grams": 55
+        }
+      ],
+      "prep": "Ngâm đậu 12 giờ trong tủ lạnh ở 4 °C. Thay nước và rửa sạch đậu. Hấp khoảng 70 phút, kiểm tra đậu chín mềm trước khi dùng.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 180.95,
+      "protein": 10.93,
+      "fat": 0.29,
+      "carb": 34.6,
+      "total": 34.6,
+      "available": 27.61,
+      "fiber": 6.99,
+      "sodium": 2.75,
+      "cholesterol": 0.0,
+      "availableExact": "27.61",
+      "giReference": {
+        "food": "Adzuki beans (Vigna angularis var. angularis), pre-soaked at 4o°C for 12 h, steamed for 70 min #",
+        "gi": 29,
+        "sampleCountry": "China",
+        "studyCitation": "Zhu, R., et al., Acute Effects of Three Cooked Non-Cereal Starchy Foods on Postprandial Glycemic Responses and in Vitro Carbohydrate Digestion in Comparison with Whole Grains: A Randomized Trial. Nutrients, 2019. 11(3).",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3073, Zhu, R., et al., Acute Effects of Three Cooked Non-Cereal Starchy Foods on Postprandial Glycemic Responses and in Vitro Carbohydrate Digestion in Comparison with Whole Grains: A Randomized Trial. Nutrients, 2019. 11(3).",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 8.01,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/173727/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_RAJMA",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu thận đỏ luộc kiểu Ấn Độ",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "173744",
+          "grams": 55
+        }
+      ],
+      "prep": "Ngâm đậu trong tủ lạnh qua đêm, đổ bỏ toàn bộ nước ngâm. Thêm nước mới và đun sôi mạnh ít nhất 30 phút. Không dùng nồi nấu chậm cho đậu sống. Tiếp tục nấu đến khi đậu chín mềm hoàn toàn rồi để ráo.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 185.35,
+      "protein": 12.39,
+      "fat": 0.58,
+      "carb": 33.71,
+      "total": 33.71,
+      "available": 25.35,
+      "fiber": 8.36,
+      "sodium": 6.6,
+      "cholesterol": 0.0,
+      "availableExact": "25.3495",
+      "giReference": {
+        "food": "Rajmah (Phaseolus vulgaris), boiled #",
+        "gi": 19,
+        "sampleCountry": "India",
+        "studyCitation": "Dilawari, J.B., et al., Reduction of postprandial plasma glucose by Bengal gram dal (Cicer arietinum) and rajmah (Phaseolus vulgaris). The American Journal of Clinical Nutrition, 1981. 34(11): p. 2450-3.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3891, Dilawari, J.B., et al., Reduction of postprandial plasma glucose by Bengal gram dal (Cicer arietinum) and rajmah (Phaseolus vulgaris). The American Journal of Clinical Nutrition, 1981. 34(11): p. 2450-3.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 4.82,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/173744/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_MASOOR",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu lăng đỏ luộc",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "174284",
+          "grams": 55
+        }
+      ],
+      "prep": "Nhặt sạn và rửa sạch đậu lăng đỏ. Nấu với nước khoảng 25 phút đến khi chín mềm. Vớt ra và để ráo, không thêm dầu hoặc đường.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 196.9,
+      "protein": 13.15,
+      "fat": 1.19,
+      "carb": 34.71,
+      "total": 34.71,
+      "available": 28.77,
+      "fiber": 5.94,
+      "sodium": 3.85,
+      "cholesterol": 0.0,
+      "availableExact": "28.765",
+      "giReference": {
+        "food": "Lentils, red, split, dried, boiled 25 min #",
+        "gi": 21,
+        "sampleCountry": "UK",
+        "studyCitation": "Henry, C.J.K., et al., Glycaemic index and glycaemic load values of commercially available products in the UK. British Journal of Nutrition, 2005. 94(6): p. 922-930.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3143, Henry, C.J.K., et al., Glycaemic index and glycaemic load values of commercially available products in the UK. British Journal of Nutrition, 2005. 94(6): p. 922-930.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 6.04,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/174284/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_COWPEA",
+      "source": "NHOM_RECIPE",
+      "name": "Đậu mắt đen luộc kiểu Philippines",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "173758",
+          "grams": 60
+        }
+      ],
+      "prep": "Ngâm đậu trong tủ lạnh qua đêm. Đổ nước ngâm, rửa rồi luộc trong nước mới đến chín mềm. Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C.",
+      "group": "NUT_SEED",
+      "tags": [],
+      "energy": 201.6,
+      "protein": 14.11,
+      "fat": 0.76,
+      "carb": 36.02,
+      "total": 36.02,
+      "available": 29.66,
+      "fiber": 6.36,
+      "sodium": 9.6,
+      "cholesterol": 0.0,
+      "availableExact": "29.658",
+      "giReference": {
+        "food": "Cowpeas (Vigna unguiculata L. Walp.), soaked overnight, boiled, cooled overnight, microwaved #",
+        "gi": 11,
+        "sampleCountry": "Philippines",
+        "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3091, Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 3.26,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/173758/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_PEANUT",
+      "source": "NHOM_RECIPE",
+      "name": "Lạc luộc kiểu Philippines",
+      "role": "PROTEIN_DISH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "3017",
+          "grams": 40
+        }
+      ],
+      "prep": "Loại hạt hỏng, ngâm lạc nhân trong tủ lạnh qua đêm. Bỏ nước ngâm, luộc với nước mới đến chín mềm. Để ráo, chia hộp nông và làm lạnh trong vòng 2 giờ ở 4 °C hoặc thấp hơn. Hôm sau hâm trong lò vi sóng, đảo đều và làm nóng kỹ tới 74 °C.",
+      "group": "NUT_SEED",
+      "tags": [
+        "ALLERGEN_PEANUT"
+      ],
+      "energy": 233.2,
+      "protein": 11.0,
+      "fat": 17.8,
+      "carb": 7.2,
+      "total": 7.2,
+      "available": 6.2,
+      "fiber": 1.0,
+      "sodium": 1.6,
+      "cholesterol": 0.0,
+      "availableExact": "6.2",
+      "giReference": {
+        "food": "Peanuts/Groundnuts (Arachis hypogaea L.), soaked overnight, boiled, cooled overnight, microwaved #",
+        "gi": 7,
+        "sampleCountry": "Philippines",
+        "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 3243, Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74.",
+        "limitation": "GI tham chiếu của mẫu nghiên cứu. Giống, thời gian nấu và lượng chất tan mất khi để ráo có thể khác. Dinh dưỡng ước tính từ hạt khô trước khi ngâm.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 0.43,
+      "nutrientSources": [
+        "/api/chatbot/documents/vtn-fct-2007/pdf",
+        "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_BEEHOON",
+      "source": "NHOM_RECIPE",
+      "name": "Bún gạo sợi nhỏ kiểu Singapore",
+      "role": "MAIN_STARCH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "169742",
+          "grams": 50
+        }
+      ],
+      "prep": "Chọn bún gạo khô sợi mảnh, không pha tinh bột khác. Luộc trong nước sôi khoảng 90 giây. Kiểm tra và nấu tiếp nếu cần cho sợi chín, để ráo.",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "energy": 182.0,
+      "protein": 2.98,
+      "fat": 0.28,
+      "carb": 40.09,
+      "total": 40.09,
+      "available": 39.29,
+      "fiber": 0.8,
+      "sodium": 91.0,
+      "cholesterol": 0.0,
+      "availableExact": "39.29",
+      "giReference": {
+        "food": "Beehoon (rice vermicelli), cooked for 1.5 min",
+        "gi": 35,
+        "sampleCountry": "Singapore",
+        "studyCitation": "Sun, L., et al., Glycaemic index and glycaemic load of selected popular foods consumed in Southeast Asia. British Journal of Nutrition, 2015. 113(5): p. 843-8.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 1987, Sun, L., et al., Glycaemic index and glycaemic load of selected popular foods consumed in Southeast Asia. British Journal of Nutrition, 2015. 113(5): p. 843-8.",
+        "limitation": "Mẫu beehoon NTUC FairPrice tại Singapore nấu 90 giây. Thành phần bún và thời gian nấu khác có thể làm đổi GI.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 13.75,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/169742/nutrients"
+      ]
+    },
+    {
+      "code": "NHOM_ASIA_LONGKOU",
+      "source": "NHOM_RECIPE",
+      "name": "Miến đậu xanh Long Khẩu luộc",
+      "role": "MAIN_STARCH",
+      "method": "BOILED",
+      "servings": 1,
+      "lines": [
+        {
+          "code": "174258",
+          "grams": 45
+        }
+      ],
+      "prep": "Chọn miến chỉ làm từ tinh bột đậu xanh. Luộc theo hướng dẫn của nhà sản xuất đến khi chín. Vớt và để ráo, không thêm đường hoặc dầu.",
+      "group": "NOODLE_TUBER",
+      "tags": [],
+      "energy": 157.95,
+      "protein": 0.07,
+      "fat": 0.03,
+      "carb": 38.74,
+      "total": 38.74,
+      "available": 38.52,
+      "fiber": 0.23,
+      "sodium": 4.5,
+      "cholesterol": 0.0,
+      "availableExact": "38.5155",
+      "giReference": {
+        "food": "Mung bean noodles (Longkou beanthread), dried, boiled",
+        "gi": 39,
+        "sampleCountry": "China",
+        "studyCitation": "Chan, H.M.S., et al., The glycaemic index values of Vietnamese foods. European Journal of Clinical Nutrition, 2001. 55(12): p. 1076-1083.",
+        "source": "https://glycemicindex.com/gi-search/",
+        "locator": "GI Search 1493, Chan, H.M.S., et al., The glycaemic index values of Vietnamese foods. European Journal of Clinical Nutrition, 2001. 55(12): p. 1076-1083.",
+        "limitation": "Chỉ áp dụng cho miến đậu xanh Long Khẩu. Miến dong và miến pha tinh bột khác có GI khác.",
+        "scale": "GLUCOSE_100"
+      },
+      "gl": 15.02,
+      "nutrientSources": [
+        "https://fdc.nal.usda.gov/food-details/174258/nutrients"
+      ]
     }
   ]
 }

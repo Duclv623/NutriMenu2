@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { Alert, Badge, Button, FoodMark } from "../../../components/common/ui";
 import { MEALS } from "../../../data/seed";
+import { useReplacementOptions } from "../../meals/services/useReplacementOptions";
 import { API_MODE } from "../../../lib/config";
 import { useApp } from "../../../store/UserDataProvider";
 import type {
@@ -17,7 +18,7 @@ import {
   dateLabel,
   number,
   servingLabel,
-  sumNutrition,
+  planNutrition,
   mealProfileIssue,
 } from "../../../utils";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
@@ -100,16 +101,15 @@ export function ChatDishSuggestions({
       (item) =>
         !unavailable(item) && (!editor || editor.itemIds.includes(item.id)),
     ) || [];
-  const suggestions =
-    plan && source && !unavailable(source)
-      ? rankedReplacements(
-          w.foods,
-          w.profile,
-          plan,
-          source,
-          intent,
-          API_MODE === "api",
-        )
+  const optionsPlan = !stale && (query || (source && !unavailable(source))) ? plan : undefined;
+  const remote = useReplacementOptions(optionsPlan, query ? undefined : source?.id, intent);
+  const suggestions = API_MODE === "api"
+    ? (remote.data ?? []).flatMap(option => {
+        const food = w.foods.find(row => row.id === option.dishId);
+        return food ? [{ food, amount: option.amount, nutrition: option.nutrition }] : [];
+      })
+    : plan && source && !unavailable(source)
+      ? rankedReplacements(w.foods, w.profile, plan, source, intent, false)
       : [];
   const catalogMatches = query
     ? w.foods.filter(
@@ -121,8 +121,9 @@ export function ChatDishSuggestions({
   const catalog = catalogMatches.filter((food) =>
     chatDishAllowed(food, w.profile),
   );
-  const candidateTargets = (food: Food) =>
-    targets.filter(
+  const candidateTargets = (food: Food) => API_MODE === "api"
+    ? targets.filter(item => remote.data?.some(option => option.itemId === item.id && option.dishId === food.id))
+    : targets.filter(
       (item) =>
         replacementFoods(
           [food, ...w.foods.filter((row) => row.id !== food.id)],
@@ -132,7 +133,7 @@ export function ChatDishSuggestions({
           { replaceDish: true },
         ).some((row) => row.id === food.id) &&
         food.id !== item.dishId &&
-        replacementPortions(food, item, undefined, API_MODE === "api").length >
+        replacementPortions(food, item, undefined, false).length >
           0,
     );
   const applicationReasons = (food: Food) => {
@@ -143,7 +144,7 @@ export function ChatDishSuggestions({
       reasons.push(
         "Món này thuộc danh mục chỉ tra cứu, chưa hỗ trợ đưa vào thực đơn.",
       );
-    if (!reasons.length && plan && !candidateTargets(food).length)
+    if (!reasons.length && plan && (API_MODE === "demo" || remote.data) && !candidateTargets(food).length)
       reasons.push(
         "Chưa có món cùng nhóm có thể thay trong thực đơn này, hoặc món chưa được hỗ trợ ở chế độ thực đơn đang chọn.",
       );
@@ -162,17 +163,8 @@ export function ChatDishSuggestions({
     setSelected(selection);
     try {
       assertEligible(w.profile);
-      const valid = rankedReplacements(
-        w.foods,
-        w.profile,
-        plan,
-        selection.item,
-        intent,
-        API_MODE === "api",
-      ).some(
-        (row) =>
-          row.food.id === selection.food.id && row.amount === selection.amount,
-      );
+      const valid = suggestions.some(row =>
+        row.food.id === selection.food.id && row.amount === selection.amount);
       if (!valid)
         throw new Error(
           "Món hoặc khẩu phần không còn phù hợp. Hãy chọn lại phương án.",
@@ -186,6 +178,7 @@ export function ChatDishSuggestions({
           intent,
         );
         if (
+          !next.summary?.planned ||
           !next.validationPassed ||
           !next.changeSignature ||
           !["OPTIMAL", "FEASIBLE"].includes(next.solverStatus)
@@ -296,8 +289,8 @@ export function ChatDishSuggestions({
     [...(query?.terms || []), ...(editor?.preferredTerms || [])].some((term) =>
       /^(?:cá|ca)$/.test(term),
     );
-  const before = plan && checked && sumNutrition(plan.items, w.foods);
-  const after = checked && sumNutrition(checked.items, w.foods);
+  const before = plan && checked && planNutrition(plan, w.foods);
+  const after = checked && planNutrition(checked, w.foods);
   return (
     <section
       className="chat-edit-card chat-suggestions"
@@ -366,6 +359,9 @@ export function ChatDishSuggestions({
           )}
         </>
       )}
+      {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
+      {API_MODE === "api" && optionsPlan && !remote.data && !remote.error &&
+        <p role="status">Đang kiểm tra món thay thế…</p>}
       {fishNeedsClarification && (
         <Alert>
           Hồ sơ đang ghi dị ứng hải sản, chưa rõ có bao gồm cá hay không. Cần
@@ -445,7 +441,7 @@ export function ChatDishSuggestions({
           </RevealSequence>
         </div>
       )}
-      {!rows.length && (!editor || source) && !stale && (
+      {!rows.length && (!editor || source) && !stale && (query || API_MODE === "demo" || remote.data) && (
         <p>
           {query
             ? "Danh mục hiện tại chưa có món khớp với từ khóa này. Bạn có thể thử tên nguyên liệu hoặc tên món khác."

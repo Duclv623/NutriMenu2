@@ -1,6 +1,6 @@
 import type { Profile, UserData } from "../types";
 
-export const DATA_RESOURCES = ["profile", "foods", "plans", "favorites", "disliked", "checkIns", "checkedShopping", "capabilities"] as const;
+export const DATA_RESOURCES = ["profile", "foods", "plans", "favorites", "disliked", "checkIns", "checkedShopping", "pantry", "capabilities"] as const;
 export type DataResource = typeof DATA_RESOURCES[number];
 export type UserDataCache = {
   owner: string | null;
@@ -14,14 +14,15 @@ export const emptyUserData = (): UserData => ({
   profile: { name: "", dateOfBirth: "", age: 0, gender: "", height: 0, weight: 0, targetWeight: 0,
     activityLevel: "", goal: "", allergies: [], excludedFoods: [], preferences: "", pregnant: false,
     specialDiet: false, stableType2Only: false, confirmed: false, version: 0 },
-  foods: [], plans: [], favorites: [], disliked: [], checkedShopping: [], checkIns: [], conversations: [], completedMeals: [],
+  foods: [], plans: [], favorites: [], disliked: [], checkedShopping: [], pantry: [], checkIns: [], conversations: [], completedMeals: [],
 });
 export function createUserDataCache(owner: string | null, data = emptyUserData()): UserDataCache {
   return { owner, data, loaded: new Set(), updatedAt: new Map(), versions: new Map(), pending: new Map() };
 }
 export function resourcesForPage(path: string, profile?: Profile): DataResource[] {
+  if (path === "/mua-sam") return ["profile", "plans"];
   const dashboard = path === "/" && !!profile?.dateOfBirth;
-  const meals = dashboard || ["/thuc-don", "/tro-ly", "/mua-sam", "/lich-su"].includes(path);
+  const meals = dashboard || ["/thuc-don", "/tro-ly", "/lich-su"].includes(path);
   const tracking = path === "/theo-doi";
   const catalog = meals || tracking || ["/mon-an", "/yeu-thich", "/quan-tri"].includes(path);
   const keys: DataResource[] = ["profile"];
@@ -30,13 +31,12 @@ export function resourcesForPage(path: string, profile?: Profile): DataResource[
   if (meals || tracking) keys.push("plans");
   if (meals && !dashboard) keys.push("capabilities");
   if (tracking || dashboard) keys.push("checkIns");
-  if (path === "/mua-sam") keys.push("checkedShopping");
   return keys;
 }
 export function isPageDataReady(path: string, cache: UserDataCache) {
   const keys = resourcesForPage(path, cache.data.profile);
   if (!keys.every(key => cache.loaded.has(key))) return false;
-  if (keys.includes("plans")) {
+  if (keys.includes("plans") && keys.includes("foods")) {
     const available = new Set(cache.data.foods.map(food => food.id));
     return cache.data.plans.every(plan => plan.items.every(item => available.has(item.dishId)));
   }

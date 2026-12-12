@@ -57,7 +57,7 @@ import {
   mealProfileIssue,
   safeUrl,
   uid,
-  sumNutrition,
+  planNutrition,
   number,
 } from "../../../utils";
 import {
@@ -931,7 +931,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
               <strong>NutriGuide</strong>
               <span>
                 {selectedPlan
-                  ? `Cùng xem ${selectedPlan.items.length} món · ${number(sumNutrition(selectedPlan.items, w.foods).energyKcal)} kcal`
+                  ? `Cùng xem ${selectedPlan.items.length} món · ${number(planNutrition(selectedPlan, w.foods)?.energyKcal)} kcal`
                   : "Cùng bạn hiểu hơn về bữa ăn mỗi ngày"}
               </span>
             </div>

@@ -128,6 +128,28 @@ class PersonalRecipeTest {
     }
 
     @Test
+    void normalizesLegacySnackTimesForPreviewSaveAndEdit() throws Exception {
+        var snack = body(chicken, 2).replace("\"LUNCH\",\"DINNER\"", "\"SNACK\"");
+        var legacy = snack.replace("\"SNACK\"", "\"MORNING_SNACK\",\"AFTERNOON_SNACK\"");
+        mvc.perform(post(PATH + "/preview").header(AUTH, "A").contentType(MediaType.APPLICATION_JSON).content(legacy))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mealSlots.length()").value(1))
+                .andExpect(jsonPath("$.mealSlots[0]").value("SNACK")).andExpect(jsonPath("$.energyKcal").value(180.0));
+        var saved = mvc.perform(post(PATH).header(AUTH, "A").contentType(MediaType.APPLICATION_JSON).content(legacy))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mealSlots.length()").value(1))
+                .andExpect(jsonPath("$.mealSlots[0]").value("SNACK")).andReturn().getResponse();
+        long id = json.readTree(saved.getContentAsByteArray()).path("id").asLong();
+        mvc.perform(put(PATH + "/" + id).header(AUTH, "A").contentType(MediaType.APPLICATION_JSON).content(snack))
+                .andExpect(status().isOk());
+        mvc.perform(put(PATH + "/" + id).header(AUTH, "A").contentType(MediaType.APPLICATION_JSON)
+                        .content(snack.replace("\"SNACK\"", "\"SNACK\",\"LUNCH\"")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/foods/" + id).header(AUTH, "A")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.mealSlots.length()").value(1)).andExpect(jsonPath("$.mealSlots[0]").value("SNACK"))
+                .andExpect(jsonPath("$.energyKcal").value(180.0)).andExpect(jsonPath("$.solverEligible").value(false));
+        mvc.perform(delete(PATH + "/" + id).header(AUTH, "A")).andExpect(status().isNoContent());
+    }
+
+    @Test
     void editsIngredientsAndKeepsTheSameNutrientsAfterReload() throws Exception {
         var veg = ingredients.save(Ingredient.builder().nameVi("Bông cải xanh").ingredientGroup(IngredientGroup.MIXED)
                 .caloriesPer100g(new BigDecimal("34")).totalCarbG(new BigDecimal("7")).fiberG(new BigDecimal("2"))

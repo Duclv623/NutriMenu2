@@ -47,7 +47,8 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/auth/login` | `{email,password}` → `{user,accessToken?}` |
 | POST | `/auth/register` | `{name,email,password}` → `{user,accessToken?}` |
 | POST | `/auth/logout` | Hủy phiên server, 204 |
-| GET | `/me/profile` | Profile |
+| GET | `/me/profile` | Profile kèm `mealProfileIssue` (rỗng nếu hồ sơ đủ điều kiện) và `weightEnergy` |
+| POST | `/me/profile/preview` | Gửi ngày sinh, giới tính, số đo, mục tiêu, mức vận động và tình trạng sức khỏe. Trả `{bmi, options: [{pace, energy, days}]}` mà không ghi hồ sơ. |
 | GET | `/foods/search` | Tìm theo trang. Tham số preference nhận all, favorite, dislike hoặc personal cho công thức của chính tài khoản. |
 | GET | `/foods`, `/foods/:id` | Catalog dishes with recipe and nutritional details |
 | GET | `/foods/:id?historical=true` | Đọc món trong lịch sử thực đơn, kể cả công thức đã xóa mềm của chính tài khoản |
@@ -59,6 +60,10 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | GET | `/me/favorites`, `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
 | GET | `/meal-plans`, `/meal-plans/capabilities` | Owned plans with item completion status, or available operations |
 | PUT | `/me/profile` | `Profile` → `Profile` có version mới; kiểm tra version hiện tại |
+| GET | `/meal-plans/generation-options?profileVersion=…` | Mảng ID món được chọn theo hồ sơ hiện tại và bộ lọc của Optimizer. |
+| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn theo thứ tự gợi ý, kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition` và `energyByPortion`. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
+| GET | `/meal-plans/trends?toDate=…&days=7` | Tổng dinh dưỡng theo ngày, số ngày đã ghi nhận, trung bình và các tín hiệu cho biểu đồ. Hỗ trợ 7, 14 hoặc 30 ngày. |
+| GET | `/meal-plans/shopping-list?fromDate=…&toDate=…&includeCompleted=false` | 1–7 ngày, tùy chọn `planId`. Trả nhóm nguyên liệu, lượng cần mua, trạng thái đã mua, nguyên liệu có sẵn và cảnh báo. Bỏ hẳn `includeCompleted` để dùng API cũ. |
 | POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?}` → `Plan[]` |
 | POST | `/meal-plans/:id/swap-preview` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion}` → `Plan` có `changeSignature`, `validationPassed`; chưa lưu |
 | POST | `/meal-plans/:id/swap` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,previewSignature}` → `Plan` đã kiểm tra/giải lại |
@@ -66,7 +71,10 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | PATCH | `/meal-plans/:id/items/:itemId/lock` | `{baseVersion,locked}` → Plan từ Optimizer |
 | PUT/DELETE | `/me/favorites/:dishId` | 204 |
 | PUT | `/me/meal-logs` | `{key,completed}`; key UI là `planId:itemId` |
-| PUT | `/me/shopping-list` | `{checkedIds:string[]}`; key là `planId:ingredientId` |
+| PUT | `/me/shopping-list` | `{checkedIds:string[]}` lưu các phần đã mua theo món và định lượng bằng khóa `planId:buy2:fingerprint`. Vẫn đọc khóa cũ theo thực đơn. |
+| GET | `/me/pantry` | `{key:string,name:string}[]` theo tài khoản, mặc định rỗng |
+| PUT | `/me/pantry/{key}` | `{name:string}` lưu nguyên liệu có sẵn, trả 204 |
+| DELETE | `/me/pantry/{key}` | Bỏ dấu có sẵn, trả 204 |
 | POST | `/me/check-ins` | `CheckIn` → `CheckIn` |
 | DELETE | `/me/check-ins/:id` | 204 |
 
@@ -82,9 +90,13 @@ Xem trước, tạo và sửa dùng chung các trường `nameVi`, `dishRole`, `
 
 Mỗi dòng nguyên liệu gồm `ingredientId` duy nhất, `mainIngredient` và `rawWeightG` là số gam sống cho **cả món**. Nhập từ 0,1 g với tối đa hai chữ số thập phân. Khối lượng mỗi nguyên liệu sau khi chia phần nằm trong khoảng 0,01 đến 9.999,99 g.
 
+Khi lấy món, `recipeBreakdown[].ingredientGroup` là mã `IngredientGroup` của từng nguyên liệu. Trang đi chợ dùng mã này để phân nhóm và làm tròn sau khi cộng dồn. `primaryIngredientGroup` chỉ mô tả nhóm chính của món.
+
 Máy chủ tự sinh mã món và trả về `catalogUse: "personal"`. Dinh dưỡng ước tính và `recipeBreakdown[].rawWeightG` tính cho **một khẩu phần**. Khi sửa, lấy định lượng gốc từ `recipeBreakdown[].recipeWeightG`. Công thức cũ dùng một khẩu phần và định lượng gốc bằng `rawWeightG`. Chỉ dùng các bước có `preparationGuideKind: "personal_recipe"` để điền vào biểu mẫu. Công thức cá nhân không tham gia tạo thực đơn tự động.
 
 Các API cũ tại `/api/v1/users/me` yêu cầu Bearer token. Người dùng chưa đăng nhập có thể tra cứu món công khai. Máy chủ xác định chủ công thức và sở thích từ token đăng nhập. Chỉ gửi `X-User-Id` sẽ không cấp quyền truy cập dữ liệu cá nhân.
+
+Ở chế độ API, Meal Optimizer trả `summary` cho từng thực đơn, kể cả kết quả xem trước đổi món. `planned` và `byMeal` tổng hợp các món chưa bị bỏ qua. `recorded` chỉ gồm món đã ăn và bằng `null` nếu chưa ghi nhận. Chỉ số bị thiếu vẫn là `null`. `items[].nutrition` và `items[].glycemicLoad` đã tính theo khẩu phần. FE chỉ tính từ danh mục mẫu khi chạy chế độ demo và không tự chuyển sang demo nếu API gặp lỗi.
 
 ## Một phần tử trong mảng kết quả tạo thực đơn
 
@@ -100,7 +112,16 @@ Các API cũ tại `/api/v1/users/me` yêu cầu Bearer token. Người dùng ch
   "target": 1800,
   "createdAt": "2026-11-10T12:00:00Z",
   "notes": [],
-  "items": [{ "id": "item-1", "dishId": "food-1", "meal": "breakfast", "servingMultiplier": 1, "locked": false }]
+  "items": [{
+    "id": "10", "dishId": "42", "meal": "breakfast", "servingMultiplier": 1, "locked": false, "completed": false,
+    "glycemicLoad": 8.5,
+    "nutrition": { "energyKcal": 320, "netCarbG": 30, "proteinG": 15, "fatG": 12, "fiberG": null, "sodiumMg": 200 }
+  }],
+  "summary": {
+    "planned": { "energyKcal": 320, "netCarbG": 30, "proteinG": 15, "fatG": 12, "fiberG": null, "sodiumMg": 200 },
+    "byMeal": { "breakfast": { "energyKcal": 320, "netCarbG": 30, "proteinG": 15, "fatG": 12, "fiberG": null, "sodiumMg": 200 } },
+    "recorded": null, "recordedCount": 0, "itemCount": 1
+  }
 }
 ```
 

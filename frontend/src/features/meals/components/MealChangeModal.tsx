@@ -6,8 +6,9 @@ import { useApp } from "../../../store/UserDataProvider";
 import type { MealChangeIntent, Plan, PlanItem, MealResult } from "../../../types";
 
 import { MEALS } from "../../../data/seed";
-import { assertEligible, number, sumNutrition } from "../../../utils";
-import { replacementFoods } from "../services/mealChangeOptions";
+import { assertEligible, number, planNutrition } from "../../../utils";
+import { useReplacementOptions } from "../services/useReplacementOptions";
+import { replacementFoods, replacementPortions } from "../services/mealChangeOptions";
 import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { Alert, Button, FoodMark, Modal, Nutrition } from "../../../components/common/ui";
 export function MealChangeModal({
@@ -25,7 +26,8 @@ export function MealChangeModal({
 }) {
   const { userData: w, update, toast } = useApp();
   const requested = editor?.requestedServings ??
-    (editor?.servingFactor === undefined ? undefined : item.servingMultiplier * editor.servingFactor);
+    (API_MODE === "demo" && editor?.servingFactor !== undefined
+      ? item.servingMultiplier * editor.servingFactor : undefined);
   const intent: MealChangeIntent | undefined = editor && {
     keepDish: editor.keepDish,
     replaceDish: editor.replaceDish,
@@ -38,36 +40,37 @@ export function MealChangeModal({
     excludedTerms: editor.excludedTerms,
   };
   const [dishId, setFoodId] = useState(item.dishId);
-  const [servingMultiplier, setServings] = useState(
-    requested ?? item.servingMultiplier,
-  );
+  const [selectedAmount, setServings] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(false);
   const [checkedPreview, setCheckedPreview] = useState<Plan | null>(null);
   const currentFood = w.foods.find((f) => f.id === item.dishId);
-  const options = replacementFoods(w.foods, w.profile, plan, item, intent);
+  const remote = useReplacementOptions(plan, item.id, intent);
+  const options = API_MODE === "api"
+    ? (remote.data ?? []).flatMap(option => w.foods.find(f => f.id === option.dishId) ?? [])
+    : replacementFoods(w.foods, w.profile, plan, item, intent);
   const food = options.find((f) => f.id === dishId);
-  const rules = food?.servingRules || { min: 0.5, max: 3, step: 0.5 };
-  const firstPortion = Math.ceil(rules.min / rules.step) * rules.step;
-  const portions = Array.from(
-    {
-      length: Math.max(
-        0,
-        Math.floor((rules.max - firstPortion) / rules.step) + 1,
-      ),
-    },
-    (_, i) => firstPortion + i * rules.step,
-  ).filter((s) =>
-    (API_MODE !== "api" || Number.isInteger(s * 2) && s <= 3) &&
-    (requested === undefined || Math.abs(requested - s) < 1e-8) &&
-    (!editor?.servingDirection || Math.sign(s - item.servingMultiplier) === editor.servingDirection),
-  );
+  const amountsFor = (id: string) => {
+    if (API_MODE === "api") return remote.data?.find(row => row.dishId === id)?.portions ?? [];
+    const choice = options.find(f => f.id === id);
+    return choice ? replacementPortions(choice, item, intent, false) : [];
+  };
+  const chosen = remote.data?.find(row => row.dishId === dishId);
+  const servingMultiplier = selectedAmount ??
+    (API_MODE === "api" ? chosen?.amount : requested) ?? item.servingMultiplier;
+  const portions = amountsFor(dishId);
   const validPortion = portions.some((s) => Math.abs(s - servingMultiplier) < 1e-8);
   const changed = dishId !== item.dishId || servingMultiplier !== item.servingMultiplier;
-  const items = plan.items.map((i) =>
+  const previewKcal = API_MODE === "api"
+    ? chosen?.energyByPortion?.[servingMultiplier]
+    : food?.nutrition.energyKcal == null ? null : food.nutrition.energyKcal * servingMultiplier;
+  const items = API_MODE === "demo" ? plan.items.map((i) =>
     i.id === item.id ? { ...i, dishId, servingMultiplier, nutrition: undefined } : i,
-  );
+  ) : plan.items;
+  const after = preview && (checkedPreview || API_MODE === "demo")
+    ? planNutrition(checkedPreview ?? { ...plan, items }, w.foods)
+    : null;
   async function checkPreview() {
     setBusy(true);
     setError("");
@@ -85,6 +88,7 @@ export function MealChangeModal({
           intent,
         );
         if (
+          !result.summary?.planned ||
           !result.validationPassed ||
           !result.changeSignature ||
           !["OPTIMAL", "FEASIBLE"].includes(result.solverStatus)
@@ -130,7 +134,6 @@ export function MealChangeModal({
           throw new Error(
             "Phiên bản hồ sơ đã thay đổi. Hãy tải lại hồ sơ trước khi đổi món.",
           );
-        sumNutrition(next.items, w.foods);
       } else
         next = {
           ...plan,
@@ -157,7 +160,9 @@ export function MealChangeModal({
   return (
     <Modal title={`Đổi món · ${MEALS[item.meal].name}`} onClose={() => { if (!busy) onClose(); }} wide>
       <div className="stack">
-        {!options.length && (
+        {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
+        {API_MODE === "api" && !remote.error && !remote.data && <p role="status">Đang tìm món thay thế…</p>}
+        {!options.length && (API_MODE === "demo" || remote.data) && (
           <Alert>
             Chưa có món cùng nhóm phù hợp với yêu cầu và hồ sơ để thay thế. Bạn
             có thể điều chỉnh yêu cầu; thực đơn vẫn được giữ nguyên.
@@ -177,15 +182,8 @@ export function MealChangeModal({
             disabled={busy}
             onChange={(e) => {
               setFoodId(e.target.value);
-              const nextFood = options.find((f) => f.id === e.target.value);
-              const nextRules = nextFood?.servingRules || {
-                min: 0.5,
-                max: 3,
-                step: 0.5,
-              };
-              if (requested !== undefined) setServings(requested);
-              else if (!editor?.servingDirection)
-                setServings(Math.ceil(nextRules.min / nextRules.step) * nextRules.step);
+              const allowed = amountsFor(e.target.value);
+              setServings(API_MODE === "api" ? undefined : allowed[0]);
               setPreview(false);
               setCheckedPreview(null);
             }}
@@ -232,19 +230,19 @@ export function MealChangeModal({
               <strong>{food.name}</strong>
               <span>
                 {number(food.grams == null ? null : food.grams * servingMultiplier)} g ·{" "}
-                {number(food.nutrition.energyKcal == null ? null : food.nutrition.energyKcal * servingMultiplier)} kcal
+                {number(previewKcal)} kcal
               </span>
             </div>
           </div>
         )}
-        {preview && food && (
+        {preview && food && after && (
           <>
             <h3>Thay đổi dự kiến</h3>
             <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
-            <p>Tổng năng lượng cả ngày {number(sumNutrition(plan.items, w.foods).energyKcal)} → {number(sumNutrition(checkedPreview?.items || items, w.foods).energyKcal)} kcal</p>
+            <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal)} → {number(after.energyKcal)} kcal</p>
             <h3>Tổng dinh dưỡng sau thay đổi</h3>
             <Nutrition
-              value={sumNutrition(checkedPreview?.items || items, w.foods)}
+              value={after}
             />
             <Alert>
               {API_MODE === "demo"

@@ -1,0 +1,281 @@
+{
+  "usdaSource": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "sydneySource": "https://glycemicindex.com/gi-search/",
+  "retrieved": "2026-12-12",
+  "per100g": {
+    "169308": {
+      "description": "Taro, raw",
+      "energy": 112.0,
+      "cholesterol": 0.0,
+      "fiber": 4.1,
+      "sodium": 11.0,
+      "protein": 1.5,
+      "fat": 0.2,
+      "carb": 26.46
+    },
+    "175176": {
+      "description": "Fish, tilapia, raw",
+      "fat": 1.7,
+      "cholesterol": 50.0,
+      "protein": 20.08,
+      "sodium": 52.0,
+      "fiber": 0.0,
+      "carb": 0.0,
+      "energy": 96.0
+    },
+    "168463": {
+      "description": "Spinach, cooked, boiled, drained, without salt",
+      "carb": 3.75,
+      "cholesterol": 0.0,
+      "fat": 0.26,
+      "protein": 2.97,
+      "fiber": 2.4,
+      "sodium": 70.0,
+      "energy": 23.0
+    },
+    "171410": {
+      "description": "Oil, peanut, salad or cooking",
+      "fat": 100.0,
+      "carb": 0.0,
+      "energy": 884.0,
+      "protein": 0.0,
+      "fiber": 0.0,
+      "sodium": 0.0,
+      "cholesterol": 0.0
+    },
+    "171478": {
+      "description": "Chicken, broilers or fryers, breast, meat only, cooked, stewed",
+      "protein": 28.98,
+      "fiber": 0.0,
+      "sodium": 63.0,
+      "cholesterol": 77.0,
+      "fat": 3.03,
+      "carb": 0.0,
+      "energy": 151.0
+    },
+    "173727": {
+      "description": "Beans, adzuki, mature seeds, raw",
+      "cholesterol": 0.0,
+      "fiber": 12.7,
+      "sodium": 5.0,
+      "protein": 19.87,
+      "fat": 0.53,
+      "carb": 62.9,
+      "energy": 329.0
+    },
+    "173744": {
+      "description": "Beans, kidney, red, mature seeds, raw",
+      "carb": 61.29,
+      "energy": 337.0,
+      "protein": 22.53,
+      "fiber": 15.2,
+      "sodium": 12.0,
+      "cholesterol": 0.0,
+      "fat": 1.06
+    },
+    "173758": {
+      "description": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw",
+      "carb": 60.03,
+      "energy": 336.0,
+      "protein": 23.52,
+      "fiber": 10.6,
+      "sodium": 16.0,
+      "cholesterol": 0.0,
+      "fat": 1.26
+    },
+    "173756": {
+      "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+      "carb": 62.95,
+      "energy": 378.0,
+      "fiber": 12.2,
+      "protein": 20.47,
+      "cholesterol": 0.0,
+      "sodium": 24.0,
+      "fat": 6.04
+    },
+    "174258": {
+      "description": "Noodles, chinese, cellophane or long rice (mung beans), dehydrated",
+      "carb": 86.09,
+      "energy": 351.0,
+      "protein": 0.16,
+      "fiber": 0.5,
+      "sodium": 10.0,
+      "cholesterol": 0.0,
+      "fat": 0.06
+    },
+    "174273": {
+      "description": "Soy flour, full-fat, raw",
+      "carb": 31.92,
+      "energy": 434.0,
+      "protein": 37.81,
+      "fat": 20.65,
+      "fiber": 9.6,
+      "sodium": 13.0,
+      "cholesterol": 0.0
+    },
+    "174284": {
+      "description": "Lentils, pink or red, raw",
+      "cholesterol": 0.0,
+      "carb": 63.1,
+      "energy": 358.0,
+      "protein": 23.91,
+      "fat": 2.17,
+      "fiber": 10.8,
+      "sodium": 7.0
+    },
+    "169714": {
+      "description": "Rice flour, white, unenriched",
+      "fat": 1.42,
+      "carb": 80.13,
+      "energy": 366.0,
+      "protein": 5.95,
+      "fiber": 2.4,
+      "sodium": 0.0,
+      "cholesterol": 0.0
+    },
+    "169757": {
+      "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+      "fat": 0.28,
+      "carb": 28.17,
+      "energy": 130.0,
+      "protein": 2.69,
+      "fiber": 0.4,
+      "sodium": 1.0,
+      "cholesterol": 0.0
+    },
+    "172420": {
+      "description": "Lentils, raw",
+      "cholesterol": 0.0,
+      "fat": 1.06,
+      "sodium": 6.0,
+      "fiber": 10.7,
+      "protein": 24.63,
+      "carb": 63.35,
+      "energy": 352.0
+    },
+    "170172": {
+      "description": "Nuts, coconut milk, raw (liquid expressed from grated meat and water)",
+      "cholesterol": 0.0,
+      "protein": 2.29,
+      "fiber": 2.2,
+      "sodium": 15.0,
+      "fat": 23.84,
+      "carb": 5.54,
+      "energy": 230.0
+    },
+    "168898": {
+      "description": "Rice flour, brown",
+      "fiber": 4.6,
+      "sodium": 8.0,
+      "protein": 7.23,
+      "cholesterol": 0.0,
+      "fat": 2.78,
+      "carb": 76.48,
+      "energy": 363.0
+    },
+    "169742": {
+      "description": "Rice noodles, dry",
+      "fat": 0.56,
+      "energy": 364.0,
+      "cholesterol": 0.0,
+      "fiber": 1.6,
+      "sodium": 182.0,
+      "protein": 5.95,
+      "carb": 80.18
+    },
+    "169961": {
+      "description": "Beans, snap, green, raw",
+      "fat": 0.22,
+      "protein": 1.83,
+      "fiber": 2.7,
+      "sodium": 6.0,
+      "carb": 6.97,
+      "energy": 31.0,
+      "cholesterol": 0.0
+    },
+    "172231": {
+      "description": "Spices, turmeric, ground",
+      "cholesterol": 0.0,
+      "fat": 3.25,
+      "carb": 67.14,
+      "energy": 312.0,
+      "protein": 9.68,
+      "fiber": 22.7,
+      "sodium": 27.0
+    }
+  },
+  "sydney": {
+    "3915": {
+      "food": "Roti, made from 75% rice flour and 25% soy flour #",
+      "gi": 36,
+      "sampleCountry": "Sri Lanka",
+      "studyCitation": "Perera, M.P.M.S.H., et al., Effect of vegetable mixed curry on glycaemic index and glycaemic load of soy flour incorporated traditional sri lankan breakfast foods in healthy adults. Pakistan Journal of Nutrition, 2014. 13(11): p. 616-621."
+    },
+    "3753": {
+      "food": "Majadra (Syrian dish of lentils and rice) #",
+      "gi": 24,
+      "sampleCountry": "Israel",
+      "studyCitation": "Indar-Brown, K., C. Noreberg, and Z. Madar, Glycemic and insulinemic responses after ingestion of ethnic foods by NIDDM and healthy subjects. The American Journal of Clinical Nutrition, 1992. 55(1): p. 89-95."
+    },
+    "3168": {
+      "food": "Soya beans, dried, boiled #",
+      "gi": 20,
+      "sampleCountry": "Australia",
+      "studyCitation": "Fitz-Henry, A., In vitro and in vivo rates of carbohydrates digestion in Aboriginal bushfoods and contemporary Western Foods., in Human Nutrition Unit. 1982, University of Sydney: Australia."
+    },
+    "4127": {
+      "food": "Chickpea, dried, soaked overnight, boiled for 40 min #",
+      "gi": 23,
+      "sampleCountry": "Sri Lanka",
+      "studyCitation": "Widanagamage, R.D., et al., Carbohydrate-rich foods: glycaemic indices and the effect of constituent macronutrients. International Journal of Food Sciences and Nutrition, 2009. 60(Suppl 4): p.215-223."
+    },
+    "3073": {
+      "food": "Adzuki beans (Vigna angularis var. angularis), pre-soaked at 4o°C for 12 h, steamed for 70 min #",
+      "gi": 29,
+      "sampleCountry": "China",
+      "studyCitation": "Zhu, R., et al., Acute Effects of Three Cooked Non-Cereal Starchy Foods on Postprandial Glycemic Responses and in Vitro Carbohydrate Digestion in Comparison with Whole Grains: A Randomized Trial. Nutrients, 2019. 11(3)."
+    },
+    "3891": {
+      "food": "Rajmah (Phaseolus vulgaris), boiled #",
+      "gi": 19,
+      "sampleCountry": "India",
+      "studyCitation": "Dilawari, J.B., et al., Reduction of postprandial plasma glucose by Bengal gram dal (Cicer arietinum) and rajmah (Phaseolus vulgaris). The American Journal of Clinical Nutrition, 1981. 34(11): p. 2450-3."
+    },
+    "3143": {
+      "food": "Lentils, red, split, dried, boiled 25 min #",
+      "gi": 21,
+      "sampleCountry": "UK",
+      "studyCitation": "Henry, C.J.K., et al., Glycaemic index and glycaemic load values of commercially available products in the UK. British Journal of Nutrition, 2005. 94(6): p. 922-930."
+    },
+    "3091": {
+      "food": "Cowpeas (Vigna unguiculata L. Walp.), soaked overnight, boiled, cooled overnight, microwaved #",
+      "gi": 11,
+      "sampleCountry": "Philippines",
+      "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74."
+    },
+    "3243": {
+      "food": "Peanuts/Groundnuts (Arachis hypogaea L.), soaked overnight, boiled, cooled overnight, microwaved #",
+      "gi": 7,
+      "sampleCountry": "Philippines",
+      "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74."
+    },
+    "1493": {
+      "food": "Mung bean noodles (Longkou beanthread), dried, boiled",
+      "gi": 39,
+      "sampleCountry": "China",
+      "studyCitation": "Chan, H.M.S., et al., The glycaemic index values of Vietnamese foods. European Journal of Clinical Nutrition, 2001. 55(12): p. 1076-1083."
+    },
+    "3149": {
+      "food": "Mung beans (Vigna radiata L. R. Wilczek), soaked overnight, boiled, cooled overnight, microwaved #",
+      "gi": 15,
+      "sampleCountry": "Philippines",
+      "studyCitation": "Trinidad, T.P., et al., The potential health benefits of legumes as a good source of dietary fibre. British Journal of Nutrition, 2010. 103(4): p. 569-74."
+    },
+    "1987": {
+      "food": "Beehoon (rice vermicelli), cooked for 1.5 min",
+      "gi": 35,
+      "sampleCountry": "Singapore",
+      "studyCitation": "Sun, L., et al., Glycaemic index and glycaemic load of selected popular foods consumed in Southeast Asia. British Journal of Nutrition, 2015. 113(5): p. 843-8."
+    }
+  }
+}

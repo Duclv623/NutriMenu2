@@ -21,7 +21,8 @@ import {
   downloadFile,
   localDate,
   number,
-  sumNutrition,
+  planNutrition,
+  itemNutrition,
   servingLabel,
 } from "../../../utils";
 import { API_MODE } from "../../../lib/config";
@@ -75,7 +76,7 @@ export function MealPlannerPage() {
   const setDate = (value: string) => {
     setParams({ date: value });
   };
-  const totals = plan ? sumNutrition(plan.items, w.foods) : null;
+  const totals = plan && planNutrition(plan, w.foods);
   const teamRecipe = plan?.planningMode === "TEAM_TYPE2_REFERENCE";
   const type2Reference = teamRecipe || plan?.planningMode === "TYPE2_REFERENCE" || plan?.planningMode === "COMBINED_TYPE2";
   const usesSourcePortions = type2Reference || plan?.planningMode === "GENERAL_REFERENCE";
@@ -196,6 +197,13 @@ export function MealPlannerPage() {
               <Download size={16} />
               Xuất thực đơn
             </Button>
+            {plan && !rejected && (
+              <Link className="button secondary"
+                to={"/mua-sam?" + new URLSearchParams({ date, days: "1", plan: plan.id })}>
+                <ShoppingBasket size={17} />
+                Tạo danh sách đi chợ
+              </Link>
+            )}
             <Button onClick={() => setGenerateOpen(true)}>
               <Plus size={17} />
               Tạo thực đơn
@@ -299,6 +307,7 @@ export function MealPlannerPage() {
                 (meal) => {
                   const items = plan.items.filter((i) => i.meal === meal);
                   if (!items.length) return null;
+                  const mealTotal = planNutrition(plan, w.foods, meal);
                   return (
                     <section className="panel meal-panel" key={meal}>
                       <div className="meal-panel-heading">
@@ -307,7 +316,7 @@ export function MealPlannerPage() {
                             <h3>{MEALS[meal].name}</h3>
                             {type2Reference && plan.mainMealGlucidLimitG != null && (
                               <span>
-                                {number(sumNutrition(items, w.foods).netCarbG, 2)} g glucid · Giới hạn{" "}
+                                {number(mealTotal?.netCarbG, 2)} g glucid · Giới hạn{" "}
                                 {number(meal === "snack" ? plan.snackGlucidLimitG : plan.mainMealGlucidLimitG)} g
                               </span>
                             )}
@@ -317,12 +326,13 @@ export function MealPlannerPage() {
                           </div>
                         </div>
                         <strong>
-                          {number(sumNutrition(items, w.foods).energyKcal)}{" "}
+                          {number(mealTotal?.energyKcal)}{" "}
                           <small>kcal</small>
                         </strong>
                       </div>
                       {items.map((item) => {
                         const food = w.foods.find((f) => f.id === item.dishId);
+                        const nutrients = itemNutrition(item, food);
                         const completed = w.completedMeals.includes(
                           `${plan.id}:${item.id}`,
                         );
@@ -363,36 +373,21 @@ export function MealPlannerPage() {
                                   <span>
                                     {usesSourcePortions ? "Glucid" : "Carb"}{" "}
                                     <strong>
-                                      {number(
-                                        item.nutrition?.netCarbG ??
-                                          (food?.nutrition.netCarbG ?? 0) *
-                                            item.servingMultiplier,
-                                        1,
-                                      )}{" "}
+                                      {number(nutrients?.netCarbG, 1)}{" "}
                                       g
                                     </strong>
                                   </span>
                                   <span>
                                     Đạm{" "}
                                     <strong>
-                                      {number(
-                                        item.nutrition?.proteinG ??
-                                          (food?.nutrition.proteinG ?? 0) *
-                                            item.servingMultiplier,
-                                        1,
-                                      )}{" "}
+                                      {number(nutrients?.proteinG, 1)}{" "}
                                       g
                                     </strong>
                                   </span>
                                   <span>
                                     Béo{" "}
                                     <strong>
-                                      {number(
-                                        item.nutrition?.fatG ??
-                                          (food?.nutrition.fatG ?? 0) *
-                                            item.servingMultiplier,
-                                        1,
-                                      )}{" "}
+                                      {number(nutrients?.fatG, 1)}{" "}
                                       g
                                     </strong>
                                   </span>
@@ -400,8 +395,8 @@ export function MealPlannerPage() {
                                 {type2Reference && food?.type2GiReference && (
                                   <small className="fineprint">
                                     GI tham chiếu {number(food.type2GiReference.gi, 1)}
-                                    {food.type2GiReference.screeningGl != null && (
-                                      <> · GL ước tính {number(food.type2GiReference.screeningGl * item.servingMultiplier, 2)}</>
+                                    {item.glycemicLoad != null && (
+                                      <> · GL ước tính {number(item.glycemicLoad, 2)}</>
                                     )}
                                   </small>
                                 )}

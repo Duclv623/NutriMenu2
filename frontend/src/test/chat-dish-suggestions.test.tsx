@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createDemoData } from "../data/seed";
 import { ChatDishSuggestions } from "../features/chatbot/components/ChatDishSuggestions";
 import { FoodDetail } from "../features/catalog/components/FoodDetail";
@@ -22,6 +22,8 @@ vi.mock("../store/UserDataProvider", () => ({ useApp: vi.fn() }));
 vi.mock("../features/meals/services/mealPlanService", () => ({
   mealPlanService: { previewSwap: vi.fn(), swap: vi.fn() },
 }));
+
+afterEach(() => vi.unstubAllGlobals());
 
 function setup(query = false) {
   const data = createDemoData();
@@ -74,11 +76,16 @@ function setup(query = false) {
   const plan = {
     ...data.plans[0],
     id: "plan",
+    dataMode: "api" as const,
+    summary: { planned: { ...duck.nutrition, energyKcal: 1732 }, recorded: null, byMeal: {}, itemCount: 1, recordedCount: 0 },
     profileVersion: 1,
     version: 1,
     items: [item],
   };
   data.plans = [plan];
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([{
+    itemId: item.id, dishId: chicken.id, amount: 1, portions: [1], nutrition: chicken.nutrition,
+  }])));
   const editor = {
     planId: plan.id,
     baseVersion: 1,
@@ -124,7 +131,7 @@ function setup(query = false) {
   };
 }
 
-it("offers live catalog dishes matching the ingredient and allows details and an explicit target choice", () => {
+it("offers live catalog dishes matching the ingredient and allows details and an explicit target choice", async () => {
   const { props, chicken, onFood, onPrepare, item } = setup(true);
   render(
     <MemoryRouter>
@@ -132,6 +139,9 @@ it("offers live catalog dishes matching the ingredient and allows details and an
     </MemoryRouter>,
   );
   expect(screen.queryByText("Cá hấp")).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("button", {
+    name: `Áp dụng ${chicken.name} vào thực đơn`,
+  })).toBeEnabled());
   fireEvent.click(
     screen.getByRole("button", { name: `Xem món ${chicken.name}` }),
   );
@@ -323,6 +333,7 @@ it("previews without writing, then passes the server signature to apply and reco
     validationPassed: true,
     solverStatus: "FEASIBLE" as const,
     changeSignature: "checked-signature",
+    summary: { ...plan.summary, planned: { ...chicken.nutrition, energyKcal: 1649 } },
     items: [{ ...item, dishId: chicken.id, name: chicken.name }],
   };
   vi.mocked(mealPlanService.previewSwap).mockResolvedValueOnce(next);
@@ -336,10 +347,11 @@ it("previews without writing, then passes the server signature to apply and reco
     </MemoryRouter>,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: `Xem trước ${chicken.name}` }),
+    await screen.findByRole("button", { name: `Xem trước ${chicken.name}` }),
   );
   const preview = await screen.findByLabelText("Xem trước đổi món");
   expect(within(preview).getByText("Chất béo cả ngày")).toBeVisible();
+  expect(preview).toHaveTextContent("1.732 → 1.649 kcal");
   expect(mealPlanService.swap).not.toHaveBeenCalled();
   fireEvent.click(
     within(preview).getByRole("button", { name: "Áp dụng vào thực đơn" }),
@@ -374,7 +386,7 @@ it("does not expose an apply action after the preview is rejected", async () => 
     </MemoryRouter>,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: `Xem trước ${chicken.name}` }),
+    await screen.findByRole("button", { name: `Xem trước ${chicken.name}` }),
   );
   expect(
     await screen.findByText("Không đáp ứng mục tiêu dinh dưỡng"),

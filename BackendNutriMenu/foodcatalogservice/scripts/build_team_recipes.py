@@ -7,6 +7,8 @@ import re
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+import asian_recipes
+from type2_evidence import add_usda_ingredients, supplement_ingredient, reference, FDC, FCT_URL, NIN_URL
 
 SERVICE = Path(__file__).resolve().parents[1]
 DATA = SERVICE.parents[1] / "ai-service/data/structured"
@@ -225,10 +227,14 @@ def ingredients():
                 "total": total,
                 "fiber": fiber,
                 "sodium": sodium,
+                "cholesterol": None,
                 "available": available,
                 "basis": basis,
                 "tags": tags(code, group, name),
             }
+    for item in result.values():
+        supplement_ingredient(item, nin.get(item['code'], {}))
+    add_usda_ingredients(result, asian_recipes.INGREDIENTS)
     return result
 
 
@@ -237,6 +243,7 @@ def dishes(foods):
     result = []
 
     def add(code, name, role, method, amounts, note, ref=None):
+        ref = ref or reference('NHOM_' + code)
         lines = [{"code": k, "grams": g} for k, g in amounts]
         if any(k not in foods for k, g in amounts):
             raise ValueError((name, amounts))
@@ -260,12 +267,15 @@ def dishes(foods):
                 "available",
                 "fiber",
                 "sodium",
+                "cholesterol",
             )
         }
         available = totals["available"]
         if available is None:
             return
-        glycemic_load = rounded(Decimal(ref["gi"]) * available / 100) if ref else None
+        if ref and 'availableCarbG' in ref and Decimal(str(ref['availableCarbG'])) != available:
+            raise ValueError(f"Carbohydrate changed for {code}")
+        glycemic_load = rounded(Decimal(str(ref["gi"])) * available / 100) if ref else None
         result.append(
             dict(
                 code="NHOM_" + code,
@@ -463,6 +473,21 @@ def dishes(foods):
             name + ". Cân phần ăn được trước chế biến.",
             ref,
         )
+    for code, name, role, method, amounts, steps, ref in asian_recipes.recipes():
+        add('ASIA_' + code, name, role, method, amounts, ' '.join(steps), ref)
+    for dish in result:
+        sources = set()
+        for line in dish['lines']:
+            item = foods[line['code']]
+            if item['source'] == 'USDA':
+                sources.add(FDC.format(item['code']))
+            if item['source'] == 'NIN' or item.get('additionalSource', '').startswith('NIN '):
+                sources.add(NIN_URL)
+            if item['page'] is not None:
+                sources.add(FCT_URL)
+            if item.get('additionalSource', '').startswith('https://'):
+                sources.add(item['additionalSource'])
+        dish['nutrientSources'] = sorted(sources)
     return result
 
 
@@ -489,11 +514,10 @@ def main():
     ]
     for target, data in [(OUT / "team-recipes.json", bundle), (REVIEW, review)]:
         target.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
         )
-    eligible = [
-        d for d in recipes if d["giReference"] or Decimal(d["availableExact"]) <= 9
-    ]
+    eligible = [d for d in recipes if d["giReference"] and d["giReference"]["gi"] <= 50
+                and all(d[k] is not None for k in ("gl", "fiber", "sodium", "cholesterol"))]
     print(
         len(foods),
         Counter(x["source"] for x in foods.values()),

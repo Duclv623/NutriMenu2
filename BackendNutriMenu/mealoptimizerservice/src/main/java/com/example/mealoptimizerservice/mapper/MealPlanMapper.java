@@ -29,7 +29,7 @@ public class MealPlanMapper {
                         row.getFatG(), row.getFiberG(), row.getSodiumMg());
                 destination.add(new Item(row.getDishNameVi(), row.getItemId().toString(), row.getDishId().toString(), meal,
                         row.getServingMultiplier(), Boolean.TRUE.equals(row.getIsLocked()),
-                        row.getStatus() == MealItemStatus.COMPLETED, nutrition));
+                        row.getStatus() == MealItemStatus.COMPLETED, nutrition, row.getGlycemicLoad()));
             }
         });
         String id = raw.getPlanId().toString();

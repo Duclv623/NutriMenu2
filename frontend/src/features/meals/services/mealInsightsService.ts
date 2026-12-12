@@ -1,12 +1,16 @@
 import { request } from "../../../lib/api";
+import type { ShoppingResponse } from "../../shopping/shoppingList";
 
-export type Shopping = {
-  totalMealsIncluded: number;
-  items: {
-    ingredientId: number;
-    ingredientNameVi: string;
-    totalRawWeightG: number;
-  }[];
+import type { DaySummary } from "../../../insights";
+
+export type Trends = {
+  days: (Omit<DaySummary, "plan"> & { planId: string | null })[];
+  recordedDays: number;
+  completeDays: number;
+  average: number | null;
+  signals: string[];
+  repeatedDish: string | null;
+  repeatedDays: number;
 };
 export type Analytics = {
   analyzedDays: number;
@@ -19,8 +23,10 @@ export type Analytics = {
 };
 
 export const mealInsightsService = {
-  shopping: (range: { fromDate: string; toDate: string }, signal: AbortSignal) =>
-    request<Shopping>("/meal-plans/shopping-list?" + new URLSearchParams(range), { signal }),
+  shopping: (range: { fromDate: string; toDate: string; includeCompleted: string; planId?: string }, signal: AbortSignal) =>
+    request<ShoppingResponse>("/meal-plans/shopping-list?" + new URLSearchParams(range), { signal }),
+  trends: (toDate: string, days: number, signal: AbortSignal) =>
+    request<Trends>("/meal-plans/trends?" + new URLSearchParams({ toDate, days: String(days) }), { signal }),
   analytics: (days: string, signal: AbortSignal) =>
     request<Analytics>("/meal-plans/analytics?" + new URLSearchParams({ days }), { signal }),
   recent: (days: string) =>

@@ -3,6 +3,7 @@ package com.example.mealoptimizerservice.entity;
 import com.example.mealoptimizerservice.entity.enums.*;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -35,7 +36,8 @@ public class MealPlan {
     private Integer mainMealGlucidLimitG;
     private Integer snackGlucidLimitG;
     @Builder.Default
-    @Column(name="template_code", columnDefinition="varchar(50) default 'STANDARD_4_MEALS'")
+    @Column(name = "template_code", length = 50)
+    @ColumnDefault("'STANDARD_4_MEALS'")
     private String templateCode = "STANDARD_4_MEALS";
 
     @Id

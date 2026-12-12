@@ -1,8 +1,9 @@
 import { API_MODE } from "../../../lib/config";
-import { profileService } from "../services/profileService";
+import { profileService, type PaceOption } from "../services/profileService";
 import { ACTIVITY_LEVELS, GOALS, estimateWeightEnergy, estimatedGoalDays, weightPaces } from "../services/weightManagement";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useApiResource } from "../../../lib/useApiResource";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSceneTransition } from "../../../lib/useSceneTransition";
 import {
@@ -55,12 +56,10 @@ function goalDuration(days: number) {
   return `khoảng ${Math.round(days / 7)} tuần`;
 }
 
-function WeightPaceChoices({ profile, onChange }: { profile: Profile; onChange: (pace: WeightPace) => void }) {
+function WeightPaceChoices({ profile, onChange, options }: {
+  profile: Profile; onChange: (pace: WeightPace) => void; options: PaceOption[];
+}) {
   if (profile.goal !== "lose" && profile.goal !== "gain") return null;
-  const options = (Object.keys(weightPaces) as WeightPace[]).map(pace => {
-    const energy = estimateWeightEnergy({ ...profile, weightPace: pace });
-    return { pace, energy, days: estimatedGoalDays(profile, energy) };
-  });
   if (!options.some(({ days }) => days !== null && days > 0)) return null;
   return (
     <fieldset>
@@ -112,10 +111,25 @@ export function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const bmi =
-    draft.height >= 80 && draft.weight >= 20
-      ? draft.weight / (draft.height / 100) ** 2
-      : null;
+  const measurements = JSON.stringify({
+    dateOfBirth: draft.dateOfBirth, gender: draft.gender, height: draft.height, weight: draft.weight,
+    targetWeight: draft.targetWeight, goal: draft.goal, activityLevel: draft.activityLevel,
+    pregnant: draft.pregnant, specialDiet: draft.specialDiet,
+  });
+  const load = useCallback(async (signal: AbortSignal) => {
+    await new Promise<void>(resolve => setTimeout(resolve, 200));
+    if (signal.aborted) throw new Error("Đã thay đổi hồ sơ.");
+    return profileService.preview(measurements, signal);
+  }, [measurements]);
+  const ready = draft.dateOfBirth && draft.gender && draft.height && draft.weight && draft.goal && draft.activityLevel;
+  const preview = useApiResource(API_MODE === "api" && ready ? load : null);
+  const options = API_MODE === "demo" ? (Object.keys(weightPaces) as WeightPace[]).map(pace => {
+    const energy = estimateWeightEnergy({ ...draft, weightPace: pace });
+    return { pace, energy, days: estimatedGoalDays(draft, energy) };
+  }) : preview.data?.options ?? [];
+  const selected = options.find(option => option.pace === (draft.weightPace ?? "MODERATE"));
+  const bmi = API_MODE === "api" ? preview.data?.bmi ?? null :
+    draft.height >= 80 && draft.weight >= 20 ? draft.weight / (draft.height / 100) ** 2 : null;
   const field = <K extends keyof Profile>(key: K, value: Profile[K]) =>
     setDraft((p) => ({ ...p, [key]: value }));
   const dirty =
@@ -126,8 +140,8 @@ export function ProfilePage() {
         .map((s) => s.trim())
         .filter(Boolean),
     }) !== JSON.stringify(w.profile);
-  const energy = API_MODE === "api" && !dirty ? draft.weightEnergy ?? null : estimateWeightEnergy(draft);
-  const goalDays = estimatedGoalDays(draft, energy);
+  const energy = API_MODE === "api" && !dirty ? draft.weightEnergy ?? null : selected?.energy;
+  const goalDays = selected?.days ?? null;
   async function save(e: FormEvent) {
     e.preventDefault();
     if (busy || moving) return;
@@ -193,7 +207,7 @@ export function ProfilePage() {
   return (
     <div
       ref={sceneRef}
-      inert={moving}
+      inert={moving || busy}
       aria-busy={busy || moving}
       className={`stack-lg profile-page ${setup ? "is-setup" : ""}`}
     >
@@ -458,7 +472,8 @@ export function ProfilePage() {
           {(!setup || step >= 2) && (
             <section className="panel form-panel">
               <div className="form-section-title"><Scale size={20} /><h2>Năng lượng quản lý cân nặng</h2></div>
-              {(!setup || step === 2) && <WeightPaceChoices profile={draft} onChange={pace => field("weightPace", pace)} />}
+              {preview.error && <Alert error>{preview.error} <Button type="button" onClick={preview.retry}>Thử lại</Button></Alert>}
+              {(!setup || step === 2) && <WeightPaceChoices options={options} profile={draft} onChange={pace => field("weightPace", pace)} />}
               {energy ? <div className="stack" aria-live="polite">
                 <strong>{energy.targetKcal.toLocaleString("vi-VN")} kcal/ngày theo mục tiêu</strong>
                 {goalDays === 0 && <span>Đã đạt mốc {draft.targetWeight.toLocaleString("vi-VN")} kg. Mức ăn hiện tại dùng để giữ cân.</span>}

@@ -6,7 +6,7 @@ const api = vi.hoisted(() => ({ profile: vi.fn(), foods: vi.fn(), plans: vi.fn()
 vi.mock("../features/profile/services/profileService", () => ({ profileService: { get: api.profile } }));
 vi.mock("../features/catalog/services/foodService", () => ({ foodService: { list: api.foods, preferences: api.preferences, favorites: api.favorites, get: api.food } }));
 vi.mock("../features/meals/services/mealPlanService", () => ({ mealPlanService: { list: api.plans, capabilities: api.capabilities } }));
-vi.mock("../features/activity/services/activityService", () => ({ activityService: { getCheckIns: api.checkIns, getShopping: api.shopping } }));
+vi.mock("../features/activity/services/activityService", () => ({ activityService: { getCheckIns: api.checkIns, getShopping: api.shopping, pantry: async () => [] } }));
 const data = createDemoData();
 beforeEach(() => {
   vi.clearAllMocks();
@@ -21,8 +21,9 @@ it("reuses profile and the entire catalog across pages and deduplicates concurre
   await loadPageData("/mon-an",cache);
   expect(api.foods).not.toHaveBeenCalled();
   await Promise.all([loadPageData("/thuc-don",cache),loadPageData("/mua-sam",cache),loadPageData("/theo-doi",cache)]);
-  for (const name of ["profile","foods","plans","favorites","checkIns","shopping","capabilities"] as const)
+  for (const name of ["profile","foods","plans","favorites","checkIns","capabilities"] as const)
     expect(api[name],name).toHaveBeenCalledTimes(1);
+  expect(api.shopping).not.toHaveBeenCalled();
   expect(isPageDataReady("/thuc-don",cache)).toBe(true);
   expect(cache.data.checkIns).toEqual(data.checkIns);
   expect(cache.data.plans).toEqual(data.plans);

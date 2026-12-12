@@ -50,8 +50,18 @@ const library = () => render(<MemoryRouter><FoodLibraryView /></MemoryRouter>);
 
 it("covers every public version lacking a GI reference with portion-specific, sourced evidence", () => {
   const rows: { code: string; giReference?: unknown }[] = [...read("nin-dishes.json"), ...team.dishes];
-  const target = rows.filter(r => approved.type2.includes(r.code) && !r.giReference);
-  expect(new Set(Object.keys(glycemicReviews))).toEqual(new Set(target.map(r => r.code)));
+  const target = rows.filter(r => approved.type2.includes(r.code));
+  // Keep the original reviews when a single-food match is promoted to the catalog.
+  const reviewed = new Set(Object.keys(glycemicReviews));
+  for (const row of target.filter(r => !r.giReference)) expect(reviewed.has(row.code)).toBe(true);
+  for (const code of reviewed) {
+    const row = target.find(r => r.code === code);
+    expect(row).toBeDefined();
+    if (row?.giReference) {
+      expect(glycemicReviews[code].status).toBe("ESTIMATE");
+      expect(row.giReference).toMatchObject({ gi: glycemicReviews[code].gi, availableCarbG: glycemicReviews[code].availableCarbG });
+    }
+  }
   for (const r of Object.values(glycemicReviews)) {
     expect(r.basis.trim().length).toBeGreaterThan(30);
     expect(r.sources.length).toBeGreaterThan(0);
@@ -134,18 +144,18 @@ it("preserves a recipe supplied by the API and keeps personal recipes separate",
   expect(personal.steps).toEqual(["Hấp chín."]);
 });
 
-it("lists 326 public names while retaining IDs for all 1144 records and distinguishing personal recipes", () => {
+it("lists 342 public names while retaining IDs for all 1160 records and distinguishing personal recipes", () => {
   const publicFoods = foods.filter(isListedFood);
-  expect(publicFoods).toHaveLength(352);
+  expect(publicFoods).toHaveLength(368);
   expect(foods.filter(food => !isListedFood(food))).toHaveLength(792);
-  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "type2"))).toHaveLength(326);
+  expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "type2"))).toHaveLength(342);
   expect(groupCatalogFoods(publicFoods.filter(food => food.catalogUse === "lookup"))).toHaveLength(0);
   state.foods = [...foods];
   library();
-  expect(screen.getByText("326 kết quả")).toBeVisible();
-  expect(screen.getByText("Trang 1 / 28")).toBeVisible();
+  expect(screen.getByText("342 kết quả")).toBeVisible();
+  expect(screen.getByText("Trang 1 / 29")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Trang sau" }));
-  expect(screen.getByText("Trang 2 / 28")).toBeVisible();
+  expect(screen.getByText("Trang 2 / 29")).toBeVisible();
   const publicFood = publicFoods[0];
   const personal = { ...publicFood, id: "personal", catalogUse: undefined };
   expect(groupCatalogFoods([publicFood, personal])).toHaveLength(2);
