@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 670" width="1280" height="670"><title>Kiến trúc tổng thể NutriMenu</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#436178"/></marker></defs><style>text{font-family:Arial,sans-serif;fill:#173448}.head{font-weight:bold;font-size:21px}.body{font-size:17px}.note{font-size:16px}</style><rect width="1280" height="670" fill="white"/>
+<rect x="435" y="15" width="410" height="72" rx="10" fill="#eff6fc" stroke="#648092" stroke-width="1.5"/>
+<text x="640" y="45" text-anchor="middle" class="head">Giao diện web NutriGuide</text>
+<text x="640" y="70" text-anchor="middle" class="body">React · Người dùng và quản trị viên</text>
+<path d="M640 87V126" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="693" y="113" text-anchor="middle" class="note">HTTP /api</text>
+<rect x="435" y="128" width="410" height="72" rx="10" fill="#dbeafa" stroke="#648092" stroke-width="1.5"/>
+<text x="640" y="158" text-anchor="middle" class="head">API Gateway</text>
+<text x="640" y="183" text-anchor="middle" class="body">Spring Cloud Gateway · Xác thực JWT, định tuyến</text>
+<path d="M640 200V226" fill="none" stroke="#436178" stroke-width="2" />
+<path d="M163 226H1117" fill="none" stroke="#436178" stroke-width="2" />
+<path d="M163 226V255" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="15" y="257" width="296" height="94" rx="10" fill="#e7f4f0" stroke="#648092" stroke-width="1.5"/>
+<text x="163" y="287" text-anchor="middle" class="head">User Service</text>
+<text x="163" y="312" text-anchor="middle" class="body">Tài khoản, hồ sơ dinh dưỡng</text>
+<text x="163" y="337" text-anchor="middle" class="body">Xác thực và hoạt động cá nhân</text>
+<path d="M163 351V393" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="15" y="395" width="296" height="88" rx="10" fill="#fbf4e7" stroke="#648092" stroke-width="1.5"/>
+<text x="163" y="425" text-anchor="middle" class="head">Kho dữ liệu</text>
+<text x="163" y="450" text-anchor="middle" class="body">PostgreSQL · tài khoản, hồ sơ</text>
+<text x="163" y="475" text-anchor="middle" class="body">Redis · mã OTP</text>
+<path d="M301 351h17v165h-10" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="15" y="493" width="292" height="46" rx="10" fill="#f1edf8" stroke="#648092" stroke-width="1.5"/>
+<text x="161" y="523" text-anchor="middle" class="head">Dịch vụ gửi email</text>
+<path d="M481 226V255" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="333" y="257" width="296" height="94" rx="10" fill="#e7f4f0" stroke="#648092" stroke-width="1.5"/>
+<text x="481" y="287" text-anchor="middle" class="head">Food Catalog Service</text>
+<text x="481" y="312" text-anchor="middle" class="body">Món ăn, nguyên liệu</text>
+<text x="481" y="337" text-anchor="middle" class="body">Tính dinh dưỡng theo khẩu phần</text>
+<path d="M481 351V393" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="333" y="395" width="296" height="88" rx="10" fill="#fbf4e7" stroke="#648092" stroke-width="1.5"/>
+<text x="481" y="425" text-anchor="middle" class="head">Kho dữ liệu</text>
+<text x="481" y="450" text-anchor="middle" class="body">PostgreSQL · danh mục món</text>
+<text x="481" y="475" text-anchor="middle" class="body">Công thức và dữ liệu nguyên liệu</text>
+<path d="M799 226V255" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="651" y="257" width="296" height="94" rx="10" fill="#e7f4f0" stroke="#648092" stroke-width="1.5"/>
+<text x="799" y="287" text-anchor="middle" class="head">Meal Optimizer Service</text>
+<text x="799" y="312" text-anchor="middle" class="body">Lập và điều chỉnh thực đơn</text>
+<text x="799" y="337" text-anchor="middle" class="body">Bộ giải OR-Tools CP-SAT</text>
+<path d="M799 351V393" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="651" y="395" width="296" height="88" rx="10" fill="#fbf4e7" stroke="#648092" stroke-width="1.5"/>
+<text x="799" y="425" text-anchor="middle" class="head">Kho dữ liệu</text>
+<text x="799" y="450" text-anchor="middle" class="body">PostgreSQL · thực đơn</text>
+<text x="799" y="475" text-anchor="middle" class="body">Món theo bữa và kết quả tối ưu</text>
+<path d="M1117 226V255" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="969" y="257" width="296" height="94" rx="10" fill="#e7f4f0" stroke="#648092" stroke-width="1.5"/>
+<text x="1117" y="287" text-anchor="middle" class="head">AI Service</text>
+<text x="1117" y="312" text-anchor="middle" class="body">Chatbot dinh dưỡng</text>
+<text x="1117" y="337" text-anchor="middle" class="body">FastAPI · truy xuất tài liệu (RAG)</text>
+<path d="M1117 351V393" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="969" y="395" width="296" height="88" rx="10" fill="#fbf4e7" stroke="#648092" stroke-width="1.5"/>
+<text x="1117" y="425" text-anchor="middle" class="head">Kho dữ liệu</text>
+<text x="1117" y="450" text-anchor="middle" class="body">PostgreSQL · lịch sử hội thoại</text>
+<text x="1117" y="475" text-anchor="middle" class="body">ChromaDB · chỉ mục tài liệu</text>
+<path d="M1255 351h17v165h-10" fill="none" stroke="#436178" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="969" y="493" width="292" height="46" rx="10" fill="#f1edf8" stroke="#648092" stroke-width="1.5"/>
+<text x="1115" y="523" text-anchor="middle" class="head">Nhà cung cấp mô hình AI</text>
+<text x="20" y="585" text-anchor="start" class="head">Giao tiếp nội bộ chính</text>
+<text x="20" y="617" text-anchor="start" class="body">• Meal Optimizer lấy hồ sơ từ User Service và danh sách món ứng viên từ Food Catalog Service.</text>
+<text x="20" y="645" text-anchor="start" class="body">• AI Service xác minh tài khoản qua User Service và đọc ngữ cảnh thực đơn qua API nội bộ của Gateway.</text>
+</svg>

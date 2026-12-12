@@ -24,7 +24,8 @@ type Context = {
   loadError: string;
   storageError: string;
   login: (user: User) => void;
-  logout: () => Promise<void>;
+  logout: (allDevices?: boolean) => Promise<void>;
+  clearSession: () => void;
   reload: (background?: boolean) => Promise<void>;
   update: (fn: (state: UserData) => UserData) => void;
   toast: (message: string) => void;
@@ -189,13 +190,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     sessionStorage.setItem("nutriguide.user", JSON.stringify(next));
     setUser(next);
   };
-  const logout = useCallback(async () => {
-    try {
-      if (API_MODE === "api") await logoutAccount();
-    } catch (error) {
-      toast((error as Error).message);
-      throw error;
-    }
+  const clearSession = useCallback(() => {
     loadTicket.current++;
     ownerRef.current = null;
     clearTimeout(warmTimer.current);
@@ -205,7 +200,11 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     const initial = API_MODE === "api" ? emptyUserData() : createDemoData();
     cacheRef.current = createUserDataCache(null, initial);
     setUserData(initial);
-  }, [toast]);
+  }, []);
+  const logout = useCallback(async (allDevices = false) => {
+    if (API_MODE === "api") await logoutAccount(allDevices);
+    clearSession();
+  }, [clearSession]);
   useEffect(() => {
     const unauthorized = () => {
       if (API_MODE === "demo") {
@@ -242,6 +241,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         storageError,
         login,
         logout,
+        clearSession,
         reload,
         update: (fn) => {
           const expectedOwner = user?.id;

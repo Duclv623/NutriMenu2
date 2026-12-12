@@ -25,6 +25,7 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
+    private final com.menufood.userservice.service.AccessSessions sessions;
     private final UserService userService;
     private final TokenService tokenService;
     private final RSAKey signingKey;
@@ -60,7 +61,23 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(HttpServletResponse response) {
+    public void logout(HttpServletResponse response, org.springframework.security.core.Authentication auth) {
+        if (auth.getPrincipal() instanceof org.springframework.security.oauth2.jwt.Jwt jwt) {
+            sessions.revoke(jwt);
+        }
+        clearCookie(response);
+    }
+
+    @PostMapping("/logout-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logoutAll(HttpServletResponse response,
+            @org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.oauth2.jwt.Jwt jwt) {
+        if (jwt == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        sessions.revokeAll(java.util.UUID.fromString(jwt.getSubject()));
+        clearCookie(response);
+    }
+
+    private void clearCookie(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("nutriguide_access", "")
                 .httpOnly(true).secure(secureCookie).sameSite("Strict").path("/api/chatbot").maxAge(0).build().toString());
     }

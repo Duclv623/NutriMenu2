@@ -24,6 +24,17 @@ app:
     jwk-set-uri: ${USER_SERVICE_URL:http://127.0.0.1:8083}/api/auth/jwks
 
 spring:
+  config:
+    import: "optional:file:../.env[.properties]"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
   application:
     name: api-gateway
   cloud:
