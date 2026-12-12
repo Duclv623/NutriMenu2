@@ -98,7 +98,15 @@ export function toFood(dish: Dish): Food {
   };
 }
 
+export type CatalogPage = { content: Food[]; total: number; roles: string[] };
+
 export const foodService = {
+  search: async (query: string, signal: AbortSignal): Promise<CatalogPage> => {
+    const page = await request<{ content: Dish[]; total: number; roles: string[] }>(
+      "/foods/search?" + query, { signal },
+    );
+    return { ...page, content: page.content.map(toFood) };
+  },
   list: async () => (await request<Dish[]>("/foods")).map(toFood),
   get: async (id: string) => toFood(await request<Dish>('/foods/' + encodeURIComponent(id))),
   preferences: () => request<{ favorites: string[]; disliked: string[] }>("/foods/preferences"),

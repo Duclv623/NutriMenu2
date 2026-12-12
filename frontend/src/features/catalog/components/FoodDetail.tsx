@@ -73,7 +73,7 @@ export function FoodDetail({
 }
 
 function DishHeader({ food }: { food: Food }) {
-  const { userData } = useApp();
+  const { userData, loadMealData, toast } = useApp();
   const favorite = userData.favorites.includes(food.id);
   const disliked = userData.disliked?.includes(food.id);
   const { pending, save } = useFoodPreference();
@@ -112,7 +112,7 @@ function DishHeader({ food }: { food: Food }) {
               {disliked ? "Đã đánh dấu không thích" : "Không thích"}
             </Button>
           )}
-          {canInclude && <Button onClick={() => setGenerate(true)}><Plus size={17} />Thêm vào thực đơn</Button>}
+          {canInclude && <Button onClick={() => void loadMealData().then(() => setGenerate(true)).catch((e: Error) => toast(e.message))}><Plus size={17} />Thêm vào thực đơn</Button>}
         </div>
       </div>
       {generate && <OptimizerGenerateDialog date={localDate()} initialDishId={food.id} onClose={() => setGenerate(false)} />}
@@ -174,7 +174,7 @@ function FoodDetailContent({
   food: Food;
   onSelect: (id: string) => void;
 }) {
-  const { userData } = useApp();
+  const { userData, loadMealData, toast } = useApp();
   const [tab, setTab] = useState("ingredients");
   const cooking = food.cookingIngredients;
   const cookingItems = cooking?.items ?? food.ingredients.map(item => ({
@@ -410,7 +410,11 @@ function FoodDetailContent({
               key={entry.id}
               className={tab === entry.id ? "active" : ""}
               aria-pressed={tab === entry.id}
-              onClick={() => setTab(entry.id)}
+              onClick={() => {
+                if (entry.id === "compare" || entry.id === "similar") {
+                  void loadMealData().then(() => setTab(entry.id)).catch((e: Error) => toast(e.message));
+                } else setTab(entry.id);
+              }}
             >
               {entry.title}
             </button>

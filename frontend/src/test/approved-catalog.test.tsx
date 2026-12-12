@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { createDemoData } from "../data/seed";
-import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
+import { FoodLibraryView } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
 import { canReplacePlanDish } from "../features/meals/services/planDishSelection";
@@ -37,7 +37,7 @@ const dishes = records.map((row, index): Parameters<typeof toFood>[0] => ({
   energyKcal: index + 1, netCarbG: null, proteinG: null, fatG: null, fiberG: null, sodiumMg: null,
 }));
 const foods = dishes.map(toFood);
-const library = () => render(<MemoryRouter><FoodLibraryPage /></MemoryRouter>);
+const library = () => render(<MemoryRouter><FoodLibraryView /></MemoryRouter>);
 
 it("covers every public version lacking a GI reference with portion-specific, sourced evidence", () => {
   const rows: { code: string; giReference?: unknown }[] = [...read("nin-dishes.json"), ...team.dishes];
@@ -201,7 +201,7 @@ it("keeps reserve variants out of favorites and restricts type 2 changes by cata
   const reserved = foods.find(food => food.recipeSource === "NIN_BULK_VPF_000063")!;
   state.foods = [reserved, selected];
   state.favorites = [reserved.id, selected.id];
-  render(<MemoryRouter><FoodLibraryPage favoritesOnly /></MemoryRouter>);
+  render(<MemoryRouter><FoodLibraryView favoritesOnly /></MemoryRouter>);
   expect(screen.getByText("1 kết quả")).toBeVisible();
   expect(screen.queryByText("2 phiên bản")).toBeNull();
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };

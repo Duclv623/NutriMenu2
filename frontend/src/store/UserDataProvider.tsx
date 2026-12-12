@@ -28,6 +28,7 @@ type Context = {
   clearSession: () => void;
   reload: (background?: boolean) => Promise<void>;
   loadChatMeals: (force?: boolean) => Promise<void>;
+  loadMealData: (force?: boolean) => Promise<void>;
   update: (fn: (state: UserData) => UserData) => void;
   toast: (message: string) => void;
   notice: string;
@@ -132,7 +133,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       setUserData(next);
       ownerRef.current = user.id;
       // Warm the remaining small/shared datasets after the first screen has rendered.
-      if (API_MODE === "api" && page !== "/tro-ly" && warmedCache.current !== cache) {
+      if (API_MODE === "api" && !["/tro-ly", "/mon-an", "/yeu-thich"].includes(page) && warmedCache.current !== cache) {
         warmedCache.current = cache;
         clearTimeout(warmTimer.current);
         warmTimer.current = setTimeout(() => {
@@ -154,7 +155,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     }
   }, [user, page]);
   const reload = useCallback((background = false) => load(true, background), [load]);
-  const loadChatMeals = useCallback(async (force = false) => {
+  const loadMealData = useCallback(async (force = false) => {
     const cache = cacheRef.current;
     if (API_MODE !== "api" || !user || cache.owner !== user.id) return;
     await loadPageData("/tro-ly", cache, force);
@@ -250,7 +251,8 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         logout,
         clearSession,
         reload,
-        loadChatMeals,
+        loadChatMeals: loadMealData,
+        loadMealData,
         update: (fn) => {
           const expectedOwner = user?.id;
           const cache = cacheRef.current;

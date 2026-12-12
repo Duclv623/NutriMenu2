@@ -147,10 +147,20 @@ public class FoodCatalogService {
 
     @Transactional
     public DishDetailResponse createDish(CreateDishRequest req, Long createdByUserId) {
+        return create(req, createdByUserId, createdByUserId == null ? "lookup" : "personal");
+    }
+
+    @Transactional
+    public DishDetailResponse seedDish(CreateDishRequest req, Long createdByUserId) {
+        return create(req, createdByUserId, null);
+    }
+
+    private DishDetailResponse create(CreateDishRequest req, Long createdByUserId, String usage) {
         Dish dish = new Dish();
+        dish.setCatalogUse(usage);
         dish.setCreatedByUserId(createdByUserId);
         populateAndComputeDish(dish, req);
-        return DishDetailResponse.fromEntity(dishRepository.save(dish), true);
+        return libraryDetail(dishRepository.save(dish));
     }
 
     @Transactional
@@ -232,7 +242,7 @@ public class FoodCatalogService {
         return libraryDetail(dish);
     }
 
-    private DishDetailResponse libraryDetail(Dish dish) {
+    DishDetailResponse libraryDetail(Dish dish) {
         var detail = DishDetailResponse.fromEntity(dish, true);
         detail.setCatalogUse(selection.catalogUse(dish));
         return detail;

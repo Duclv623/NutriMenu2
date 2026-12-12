@@ -190,6 +190,10 @@ public class Dish {
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
 
+    // Null only during the initial import of an existing catalog.
+    @Column(name = "catalog_use", length = 16)
+    private String catalogUse;
+
     @Builder.Default
     @Column(name = "popularity_score", nullable = false)
     private Integer popularityScore = 100;

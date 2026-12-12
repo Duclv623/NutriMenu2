@@ -19,6 +19,7 @@ afterEach(() => vi.restoreAllMocks());
 it("reuses profile and the entire catalog across pages and deduplicates concurrent requests", async () => {
   const cache = createUserDataCache("a");
   await loadPageData("/mon-an",cache);
+  expect(api.foods).not.toHaveBeenCalled();
   await Promise.all([loadPageData("/thuc-don",cache),loadPageData("/mua-sam",cache),loadPageData("/theo-doi",cache)]);
   for (const name of ["profile","foods","plans","favorites","checkIns","shopping","capabilities"] as const)
     expect(api[name],name).toHaveBeenCalledTimes(1);
@@ -51,7 +52,7 @@ it("an older plan read cannot overwrite a newly saved or completed plan", async 
 it("revalidates stale personal data while keeping a fresh catalog and a renderable page", async () => {
   const clock = vi.spyOn(Date,"now").mockReturnValue(100_000);
   const cache = createUserDataCache("a");
-  await loadPageData("/mon-an",cache);
+  await loadPageData("/thuc-don",cache);
   clock.mockReturnValue(131_000);
   expect(isPageDataReady("/mon-an",cache)).toBe(true);
   await loadPageData("/mon-an",cache);
@@ -61,8 +62,8 @@ it("revalidates stale personal data while keeping a fresh catalog and a renderab
 });
 it("an explicit reload fetches fresh data and restores the source snapshot", async () => {
   const cache = createUserDataCache("a");
-  await loadPageData("/mon-an",cache);
-  await loadPageData("/mon-an",cache,true);
+  await loadPageData("/thuc-don",cache);
+  await loadPageData("/thuc-don",cache,true);
   expect(api.foods).toHaveBeenCalledTimes(2);
   expect(api.profile).toHaveBeenCalledTimes(2);
 });
@@ -86,14 +87,14 @@ it("a catalog refresh keeps dishes needed by historical plans without making the
   await loadPageData("/thuc-don",cache);
   const referenced = data.plans[0].items[0].dishId;
   api.foods.mockResolvedValueOnce(data.foods.filter(food => food.id !== referenced));
-  await loadPageData("/mon-an",cache,true);
+  await loadPageData("/thuc-don",cache,true);
   expect(cache.data.foods.find(food => food.id === referenced)).toMatchObject({ isHistoricalOnly: true,catalogSelectable: false });
   expect(isPageDataReady("/thuc-don",cache)).toBe(true);
 });
 it("separate account caches do not share favorites, plans or in-flight requests", async () => {
   const first = createUserDataCache("a"); const second = createUserDataCache("b");
   api.favorites.mockResolvedValueOnce(["private-a"]).mockResolvedValueOnce(["private-b"]);
-  await loadPageData("/mon-an",first); await loadPageData("/mon-an",second);
+  await loadPageData("/thuc-don",first); await loadPageData("/thuc-don",second);
   expect(first.data.favorites).toEqual(["private-a"]);
   expect(second.data.favorites).toEqual(["private-b"]);
   expect(api.foods).toHaveBeenCalledTimes(2);

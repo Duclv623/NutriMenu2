@@ -415,6 +415,7 @@ export const serviceActions: Action[] = [
     num("yieldFactor", "Hệ số khối lượng", 1, 0.1, undefined, 0.01),
     num("oilAbsorptionPct", "Dầu hấp thụ (%)", 0, 0, 100, 0.1),
   ]),
+  catalog("GET", "admin/dishes", "Duyệt và hiển thị món ăn"),
   catalog("PATCH", "admin/dishes/{id}/status", "Đổi trạng thái món", [
     dish(),
     bool("isActive", "Đang hoạt động", true),

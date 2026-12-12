@@ -1,0 +1,191 @@
+package com.example.foodcatalogservice.service;
+
+import com.example.foodcatalogservice.client.UserIdentityClient.DietaryProfile;
+import com.example.foodcatalogservice.dao.repository.DishRepository;
+import com.example.foodcatalogservice.dto.response.DishDetailResponse;
+import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.exception.BusinessRuleException;
+import com.example.foodcatalogservice.exception.ResourceNotFoundException;
+import java.util.*;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class CatalogSearch {
+    private final NamedParameterJdbcTemplate jdbc;
+    private final DishRepository dishes;
+    private final FoodCatalogService catalog;
+    private final CatalogSelection selection;
+
+    public record Filters(String keyword, String role, String meal, String gi, String preference,
+                          String sort, int page, int size) {}
+    public record Results(List<DishDetailResponse> content, long total, List<String> roles) {}
+    public record AdminRow(Long id, String nameVi, String code, String catalogUse,
+                           boolean active, boolean eligibleForType2) {}
+    public record AdminPage(List<AdminRow> content, long total) {}
+
+    private static final Set<String> USES = Set.of("lookup", "type2", "reserve");
+    private static final Map<String, List<String>> MEALS = Map.of(
+            "breakfast", List.of("BREAKFAST"), "lunch", List.of("LUNCH"),
+            "dinner", List.of("DINNER"), "snack", List.of("MORNING_SNACK", "AFTERNOON_SNACK"));
+    public static final Map<String, String> ALLERGENS = Map.of("Cá", "ALLERGEN_FISH", "Hải sản", "ALLERGEN_SEAFOOD",
+            "Trứng", "ALLERGEN_EGG", "Sữa", "ALLERGEN_DAIRY", "Đậu nành", "ALLERGEN_SOY",
+            "Hạt", "ALLERGEN_NUT", "Đậu phộng", "ALLERGEN_PEANUT", "Lúa mì", "ALLERGEN_WHEAT");
+    private static final String VISIBLE = """
+            d.is_active AND ((d.created_by_user_id IS NULL AND d.catalog_use IN ('type2','lookup'))
+                OR (d.created_by_user_id = :owner AND d.catalog_use = 'personal'))
+            """;
+    private static final String GI = """
+            CASE WHEN d.nutrition_basis = 'NIN_SOURCE_PORTION' THEN
+                  CAST(CAST(d.nutrition_quality_json AS jsonb) #>> '{glycemicEvidence,reference,gi}' AS numeric)
+                 ELSE d.estimated_gi END
+            """;
+
+    private static BusinessRuleException invalid(String reason) {
+        return new BusinessRuleException(HttpStatus.BAD_REQUEST, reason);
+    }
+
+    private static Map<String,Object> params(String keyword, int page, int size) {
+        if (page < 0 || size < 1 || size > 100 || keyword.length() > 200)
+            throw invalid("Trang, kích thước trang hoặc từ khóa không hợp lệ.");
+        Map<String,Object> args = new HashMap<>();
+        args.put("keyword", VietnameseTextUtils.removeAccents(keyword));
+        args.put("size", size);
+        args.put("offset", (long) page * size);
+        return args;
+    }
+
+    public Results search(long owner, Filters filter, DietaryProfile profile) {
+        var args = params(filter.keyword(), filter.page(), filter.size());
+        args.put("owner", owner);
+        var roles = jdbc.queryForList("SELECT DISTINCT dish_role FROM dishes d WHERE " + VISIBLE
+                + " ORDER BY dish_role", args, String.class);
+        var where = new StringBuilder(VISIBLE).append(" AND strpos(d.name_normalized, :keyword) > 0");
+        if (!filter.role().equals("all")) {
+            args.put("role", filter.role());
+            where.append(" AND d.dish_role = :role");
+        }
+        if (!filter.meal().equals("all")) {
+            if (!MEALS.containsKey(filter.meal())) throw invalid("Bữa ăn không hợp lệ.");
+            args.put("slots", MEALS.get(filter.meal()));
+            where.append(" AND EXISTS (SELECT 1 FROM dish_meal_slots s WHERE s.dish_id=d.id AND s.meal_slot IN (:slots))");
+        }
+        if (!filter.preference().equals("all")) {
+            if (!Set.of("favorite","dislike").contains(filter.preference())) throw invalid("Sở thích không hợp lệ.");
+            args.put("pref", filter.preference().toUpperCase(Locale.ROOT));
+            where.append("""
+                     AND EXISTS (SELECT 1 FROM user_food_preferences p WHERE p.dish_id=d.id
+                                 AND p.user_id=:owner AND p.preference_type=:pref)
+                    """);
+        }
+        if (profile != null) restrict(where, args, profile);
+        String giFilter = switch (filter.gi()) {
+            case "all" -> "";
+            case "LOW" -> "WHERE gi <= 55";
+            case "MEDIUM" -> "WHERE gi > 55 AND gi < 70";
+            case "HIGH" -> "WHERE gi >= 70";
+            case "NONE" -> "WHERE gi IS NULL AND gi_status IS DISTINCT FROM 'NOT_APPLICABLE'";
+            case "NA" -> "WHERE gi_status = 'NOT_APPLICABLE'";
+            default -> throw invalid("Mức GI không hợp lệ.");
+        };
+        String order = switch (filter.sort()) {
+            case "energyKcal" -> "energy ASC NULLS LAST, normalized, code, id";
+            case "name" -> "normalized, name_vi, code, id";
+            default -> throw invalid("Kiểu sắp xếp không hợp lệ.");
+        };
+        // Filter variants before grouping. Personal recipes always remain separate.
+        String query = """
+                WITH filtered AS (
+                    SELECT d.id, d.code, d.name_vi, d.name_normalized AS normalized,
+                           CASE WHEN d.created_by_user_id IS NULL THEN 'name:' || lower(regexp_replace(trim(d.name_vi),'[[:space:]]+',' ','g'))
+                                ELSE 'id:' || d.id END AS family,
+                           CASE WHEN d.nutrition_basis='NIN_SOURCE_PORTION' AND strpos(d.nutrition_quality_json, '"energyKcal"') > 0
+                                THEN NULL ELSE d.calories_kcal END AS energy,
+                           CAST(d.nutrition_quality_json AS jsonb) #>> '{glycemicEvidence,status}' AS gi_status,
+                           %s AS gi
+                    FROM dishes d WHERE %s
+                ), grouped AS (
+                    SELECT DISTINCT ON (family) * FROM filtered %s ORDER BY family, %s
+                )
+                """.formatted(GI, where, giFilter, order);
+        long total = jdbc.queryForObject(query + "SELECT count(*) FROM grouped", args, Long.class);
+        var ids = jdbc.queryForList(query + "SELECT id FROM grouped ORDER BY " + order
+                + " LIMIT :size OFFSET :offset", args, Long.class);
+        return new Results(ordered(ids).stream().map(catalog::libraryDetail).toList(), total, roles);
+    }
+
+    private List<Dish> ordered(List<Long> ids) {
+        var byId = dishes.findAllById(ids).stream().collect(Collectors.toMap(Dish::getId, d -> d));
+        return ids.stream().map(byId::get).filter(Objects::nonNull).toList();
+    }
+
+    private static void restrict(StringBuilder where, Map<String,Object> args, DietaryProfile profile) {
+        if (profile.allergies().isEmpty() && profile.excludedFoods().isEmpty()) return;
+        where.append("""
+                 AND EXISTS (SELECT 1 FROM dish_ingredients i WHERE i.dish_id=d.id)
+                 AND COALESCE(jsonb_array_length(CAST(d.nutrition_quality_json AS jsonb)->'blockingOcrUncertainties'),0)=0
+                 AND COALESCE(jsonb_array_length(CAST(d.nutrition_quality_json AS jsonb)->'nonQuantifiedSourceAnnotations'),0)=0
+                """);
+        if (!profile.allergies().isEmpty()) {
+            Set<String> tags = new HashSet<>();
+            for (String name : profile.allergies()) {
+                String tag = ALLERGENS.getOrDefault(name, name);
+                if (!ALLERGENS.containsValue(tag)) {
+                    where.append(" AND false");
+                    return;
+                }
+                tags.add(tag);
+            }
+            args.put("tags", tags);
+            where.append(" AND NOT EXISTS (SELECT 1 FROM dish_medical_tags t WHERE t.dish_id=d.id AND t.medical_tag IN (:tags))");
+        }
+        if (!profile.excludedFoods().isEmpty()) {
+            args.put("terms", profile.excludedFoods().stream().map(VietnameseTextUtils::removeAccents).toList());
+            where.append("""
+                     AND NOT EXISTS (
+                        SELECT 1 FROM unnest(ARRAY[:terms]) AS banned(term)
+                        WHERE strpos(d.name_normalized, term)>0 OR EXISTS (
+                            SELECT 1 FROM dish_ingredients r JOIN ingredients i ON i.id=r.ingredient_id
+                            WHERE r.dish_id=d.id AND strpos(i.name_normalized, term)>0))
+                    """);
+        }
+    }
+
+    public AdminPage admin(String keyword, String usage, int page, int size) {
+        var args = params(keyword, page, size);
+        String from = """
+                 FROM dishes d WHERE d.created_by_user_id IS NULL
+                 AND (strpos(d.name_normalized,:keyword)>0 OR strpos(lower(d.code),:keyword)>0)
+                """;
+        if (!usage.equals("all")) {
+            if (!USES.contains(usage)) throw invalid("Phân loại không hợp lệ.");
+            args.put("usage", usage);
+            from += " AND d.catalog_use=:usage";
+        }
+        long total = jdbc.queryForObject("SELECT count(*) " + from, args, Long.class);
+        var ids = jdbc.queryForList("SELECT d.id " + from + " ORDER BY d.name_normalized,d.id LIMIT :size OFFSET :offset", args, Long.class);
+        return new AdminPage(ordered(ids).stream().map(this::adminRow).toList(), total);
+    }
+
+    private AdminRow adminRow(Dish dish) {
+        return new AdminRow(dish.getId(), dish.getNameVi(), dish.getCode(), selection.catalogUse(dish),
+                Boolean.TRUE.equals(dish.getIsActive()), selection.eligibleForType2(dish));
+    }
+
+    @Transactional
+    public AdminRow classify(long id, String usage) {
+        if (usage == null || !USES.contains(usage)) throw invalid("Phân loại không hợp lệ.");
+        var dish = dishes.findById(id).filter(d -> d.getCreatedByUserId() == null)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món chung."));
+        if ("type2".equals(usage) && !selection.eligibleForType2(dish))
+            throw invalid("Món chưa đủ dữ liệu để duyệt cho thực đơn típ 2.");
+        dish.setCatalogUse(usage);
+        return adminRow(dish);
+    }
+}

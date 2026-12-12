@@ -6,10 +6,12 @@ import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import { allowedFood } from "../../../utils";
 import type { Food } from "../../../types";
+import { foodService, type CatalogPage } from "../services/foodService";
 import {
   Button,
   Checkbox,
   Empty,
+  Alert,
   IconButton,
   PageTitle,
 } from "../../../components/common/ui";
@@ -21,7 +23,9 @@ const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
 function libraryGi(food: Food) {
-  return food.glycemicReview ? food.glycemicReview.gi : food.type2GiReference?.gi ?? food.estimatedGi;
+  return food.glycemicReview
+    ? food.glycemicReview.gi
+    : (food.type2GiReference?.gi ?? food.estimatedGi);
 }
 
 function libraryGiLevel(food: Food) {
@@ -36,6 +40,21 @@ export function FoodLibraryPage({
 }: {
   favoritesOnly?: boolean;
 }) {
+  return (
+    <FoodLibraryView
+      favoritesOnly={favoritesOnly}
+      fetchPage={API_MODE === "api" ? foodService.search : undefined}
+    />
+  );
+}
+
+export function FoodLibraryView({
+  favoritesOnly = false,
+  fetchPage,
+}: {
+  favoritesOnly?: boolean;
+  fetchPage?: typeof foodService.search;
+}) {
   const { userData: w } = useApp();
   const { pending, save } = useFoodPreference();
   const [search, setSearch] = useState("");
@@ -49,9 +68,19 @@ export function FoodLibraryPage({
   const [pageSize, setPageSize] = useState(MIN_PAGE_SIZE);
   const [pageAnchor, setPageAnchor] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
-  const listed = useMemo(() => w.foods.filter(isListedFood), [w.foods]);
-  const categories = ["Tất cả", ...new Set(listed.map((f) => f.category))];
-  const groups = useMemo(() => {
+  const [remote, setRemote] = useState<CatalogPage>();
+  const [loading, setLoading] = useState(!!fetchPage);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const listed = useMemo(
+    () => (fetchPage ? [] : w.foods.filter(isListedFood)),
+    [w.foods, fetchPage],
+  );
+  const categories = [
+    "Tất cả",
+    ...new Set(fetchPage ? remote?.roles : listed.map((f) => f.category)),
+  ];
+  const localGroups = useMemo(() => {
     const normalize = (s: string) =>
       s
         .normalize("NFD")
@@ -73,10 +102,12 @@ export function FoodLibraryPage({
       )
       .sort((a, b) =>
         sort === "energyKcal"
-          ? (a.nutrition.energyKcal ?? Infinity) - (b.nutrition.energyKcal ?? Infinity)
+          ? (a.nutrition.energyKcal ?? Infinity) -
+            (b.nutrition.energyKcal ?? Infinity)
           : sort === "time"
             ? (a.minutes ?? Infinity) - (b.minutes ?? Infinity)
-            : a.name.localeCompare(b.name, "vi") || (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
+            : a.name.localeCompare(b.name, "vi") ||
+              (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
       );
     return groupCatalogFoods(filtered);
   }, [
@@ -91,13 +122,16 @@ export function FoodLibraryPage({
     giLevel,
     preference,
   ]);
-  const hasResults = groups.length > 0;
+  const total = fetchPage ? (remote?.total ?? 0) : localGroups.length;
+  const hasResults = total > 0;
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
 
     const measure = () => {
-      const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+      const columns = getComputedStyle(grid)
+        .gridTemplateColumns.trim()
+        .split(/\s+/).length;
       setPageSize(Math.max(MIN_PAGE_SIZE, columns * DESKTOP_ROWS));
     };
     measure();
@@ -111,20 +145,64 @@ export function FoodLibraryPage({
     return () => observer.disconnect();
   }, [hasResults]);
 
-  const lastResultIndex = Math.max(0, groups.length - 1);
+  const lastResultIndex = Math.max(0, total - 1);
   useEffect(() => {
     setPageAnchor((anchor) => Math.min(anchor, lastResultIndex));
   }, [lastResultIndex]);
-  const pageCount = Math.ceil(groups.length / pageSize);
+  const pageCount = Math.ceil(total / pageSize);
   // Keep the previously visible result on the page when the column count changes.
-  const pageIndex = Math.floor(Math.min(pageAnchor, lastResultIndex) / pageSize);
+  const pageIndex = Math.floor(
+    Math.min(pageAnchor, lastResultIndex) / pageSize,
+  );
   const pageStart = pageIndex * pageSize;
+  const query = new URLSearchParams({
+    keyword: search.trim(),
+    meal,
+    role: category === "Tất cả" ? "all" : category,
+    preference: favoritesOnly ? preference : "all",
+    gi: giLevel,
+    compatible: String(compatible),
+    sort,
+    page: String(pageIndex),
+    size: String(pageSize),
+  }).toString();
+  const favorites = favoritesOnly ? w.favorites : null;
+  const disliked = favoritesOnly ? w.disliked : null;
+  const profileVersion = compatible ? w.profile.version : null;
+  useEffect(() => {
+    if (!fetchPage) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    const timer = setTimeout(
+      () => {
+        fetchPage(query, controller.signal)
+          .then((result) => {
+            if (!controller.signal.aborted) setRemote(result);
+          })
+          .catch((failure: Error) => {
+            if (!controller.signal.aborted) setError(failure.message);
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) setLoading(false);
+          });
+      },
+      search.trim() ? 250 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchPage, query, search, favorites, disliked, profileVersion, retry]);
+  const visible = fetchPage
+    ? (remote?.content ?? [])
+    : localGroups.slice(pageStart, pageStart + pageSize).map(([food]) => food);
   const filter = (fn: () => void) => {
     fn();
     setPageAnchor(0);
   };
   const hasCookingTimes = listed.some((food) => food.minutes !== null);
-  const selectedFood = groups.find(([food]) => food.id === selectedId)?.[0];
+  const selectedFood = visible.find((food) => food.id === selectedId);
   return (
     <div className="stack-lg">
       <PageTitle
@@ -159,6 +237,7 @@ export function FoodLibraryPage({
           <Search size={18} />
           <input
             aria-label="Tìm tên món ăn"
+            maxLength={200}
             value={search}
             onChange={(e) => filter(() => setSearch(e.target.value))}
             placeholder="Bạn muốn tìm món gì?"
@@ -179,7 +258,7 @@ export function FoodLibraryPage({
         <select
           aria-label="Sắp xếp món"
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => filter(() => setSort(e.target.value))}
         >
           <option value="name">Theo tên A–Z</option>
           <option value="energyKcal">Năng lượng tăng dần</option>
@@ -223,16 +302,30 @@ export function FoodLibraryPage({
       <div className="result-meta">
         <span>
           <SlidersHorizontal size={15} />
-          {groups.length} kết quả
+          {loading
+            ? "Đang tìm món…"
+            : error
+              ? "Không tải được danh mục"
+              : `${total} kết quả`}
         </span>
         {API_MODE === "demo" && (
           <span>Danh mục minh họa · Chưa xác minh dinh dưỡng</span>
         )}
       </div>
-      {hasResults ? (
+      {error ? (
+        <Alert error>
+          {error}{" "}
+          <Button onClick={() => setRetry((r) => r + 1)}>Thử lại</Button>
+        </Alert>
+      ) : hasResults ? (
         <>
-          <div className="food-grid" ref={gridRef}>
-            {groups.slice(pageStart, pageStart + pageSize).map(([food]) => {
+          <div
+            className="food-grid"
+            ref={gridRef}
+            aria-busy={loading}
+            inert={loading}
+          >
+            {visible.map((food) => {
               const favorite = w.favorites.includes(food.id);
               return (
                 <article className="food-card panel" key={food.id}>
@@ -241,16 +334,28 @@ export function FoodLibraryPage({
                     <IconButton
                       type="button"
                       className="food-card-favorite"
-                      label={favorite ? `Bỏ yêu thích ${food.name}` : `Yêu thích ${food.name}`}
+                      label={
+                        favorite
+                          ? `Bỏ yêu thích ${food.name}`
+                          : `Yêu thích ${food.name}`
+                      }
                       aria-pressed={favorite}
                       disabled={pending.includes(food.id)}
-                      onClick={() => void save(food, favorite ? null : "favorite")}
+                      onClick={() =>
+                        void save(food, favorite ? null : "favorite")
+                      }
                     >
-                      <Heart size={20} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
+                      <Heart
+                        size={20}
+                        fill={favorite ? "currentColor" : "none"}
+                        aria-hidden="true"
+                      />
                     </IconButton>
                   </div>
                   <div className="food-card-content">
-                    <span className="dish-category">{foodCategoryLabel(food.category)}</span>
+                    <span className="dish-category">
+                      {foodCategoryLabel(food.category)}
+                    </span>
                     <h2>
                       <button
                         type="button"
@@ -267,7 +372,7 @@ export function FoodLibraryPage({
           </div>
           <div className="pagination">
             <button
-              disabled={pageIndex === 0}
+              disabled={loading || pageIndex === 0}
               onClick={() => setPageAnchor(pageStart - pageSize)}
             >
               Trang trước
@@ -276,14 +381,14 @@ export function FoodLibraryPage({
               Trang {pageIndex + 1} / {pageCount}
             </span>
             <button
-              disabled={pageIndex + 1 >= pageCount}
+              disabled={loading || pageIndex + 1 >= pageCount}
               onClick={() => setPageAnchor(pageStart + pageSize)}
             >
               Trang sau
             </button>
           </div>
         </>
-      ) : (
+      ) : loading ? null : (
         <Empty
           title={
             favoritesOnly

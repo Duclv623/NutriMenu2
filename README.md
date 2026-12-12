@@ -55,6 +55,17 @@ Open http://127.0.0.1:5173. Use one hostname consistently for JWT document cooki
 Configure JWT_PRIVATE_KEY_PATH/JWT_PUBLIC_KEY_PATH for persistent signing keys;
 development-generated JWTs expire when User Service restarts.
 
+## Catalog search and publication
+
+Open **Quản trị dinh dưỡng → Danh mục món ăn → Duyệt và hiển thị món ăn** to search shared dishes by name or code, change classification, and toggle availability. New shared dishes start as lookup-only. Personal recipes stay with their owner.
+
+Food Catalog adds the nullable `dishes.catalog_use` column through its existing schema update on startup. After seeding, it imports `approved-dishes.json` only for rows without a classification. Existing classifications and team recipe activation settings survive restarts. A team recipe already in PostgreSQL requires an explicit data update to pick up later edits to the seed file.
+
+- `reserve` hides a shared dish from the library. `lookup` lists it for browsing. `type2` admits a reviewed dish to the type 2 candidate filter, subject to the existing solver rules. Inactive dishes are excluded from search.
+- `GET /api/foods/search` accepts `keyword`, `role`, `meal`, `gi`, `preference`, `compatible`, `sort`, zero-based `page`, and `size` (1–100). The response includes `content`, grouped `total`, and available `roles`. Matching ignores Vietnamese accents. Filters apply before grouping.
+- Planning, comparisons and shopping can still use the complete collection from `GET /api/foods`. Historical lookups remain available by ID.
+- To run the catalog integration tests, set `CATALOG_TEST_DB_URL` to an empty, disposable PostgreSQL JDBC database and provide `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Run `..\Userservice\mvnw.cmd test` from `BackendNutriMenu/foodcatalogservice`. The tests start the catalog seeders.
+
 ## Flow and limits
 
 Frontend features call their own APIs through the gateway. Profile and activity go to User Service,

@@ -48,6 +48,10 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             String code = row.path("code").asText();
             String key = "NHOM_" + row.path("source").asText() + "_" + code;
             Ingredient ing = ingredients.findByVfcCode(key).orElseGet(Ingredient::new);
+            if (ing.getId() != null) {
+                byCode.put(code, ing);
+                continue;
+            }
             ing.setVfcCode(key);
             ing.setSourceFoodCode(code);
             ing.setComponentSource(row.path("source").asText());
@@ -72,11 +76,12 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             row.path("tags").forEach(tag -> ing.getAllergenTags().add(MedicalTag.valueOf(tag.asText())));
             byCode.put(code,ingredients.save(ing));
         }
-        jdbc.update("UPDATE dishes SET is_active=false WHERE source=?", SOURCE);
+        // Seed missing recipes only. Status, portions and tags are managed in the database.
         for (var row : seed.path("dishes")) {
             String code = row.path("code").asText();
             Dish dish = dishes.findByCode(code).orElseGet(Dish::new);
             if (dish.getId()!=null && !SOURCE.equals(dish.getSource())) throw new IllegalStateException(code);
+            if (dish.getId() != null) continue;
             dish.setSource(SOURCE);
             dish.setNutritionBasis(SOURCE);
             dish.setSourceRecordId(code);

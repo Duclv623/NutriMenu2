@@ -6,6 +6,7 @@ import com.example.foodcatalogservice.entity.Ingredient;
 import com.example.foodcatalogservice.entity.YieldRetentionFactor;
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.FoodCatalogService;
+import com.example.foodcatalogservice.service.CatalogSearch;
 import com.example.foodcatalogservice.service.IngredientService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -23,6 +24,7 @@ import java.util.List;
 public class AdminCatalogController {
 
     private final FoodCatalogService catalogService;
+    private final CatalogSearch search;
     private final IngredientService ingredientService;
 
     @PostMapping("/ingredients")
@@ -60,6 +62,20 @@ public class AdminCatalogController {
     @PostMapping("/yield-factors")
     public ResponseEntity<YieldRetentionFactor> createYieldFactor(@RequestBody @Valid UpsertYieldFactorRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ingredientService.upsertYieldFactor(req));
+    }
+
+    @GetMapping("/dishes")
+    public CatalogSearch.AdminPage dishes(@RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "all") String usage,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "15") int size) {
+        return search.admin(keyword, usage, page, size);
+    }
+
+    public record Classification(String catalogUse) {}
+
+    @PatchMapping("/dishes/{id}/classification")
+    public CatalogSearch.AdminRow classify(@PathVariable long id, @RequestBody Classification request) {
+        return search.classify(id, request.catalogUse());
     }
 
     @PatchMapping("/dishes/{id}/status")
