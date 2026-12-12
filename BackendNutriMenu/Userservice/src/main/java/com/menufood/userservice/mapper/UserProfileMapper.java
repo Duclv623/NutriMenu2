@@ -20,8 +20,10 @@ public class UserProfileMapper {
         profile.setWeight(request.getWeight());
         profile.setActivityLevel(request.getActivityLevel());
         profile.setGoal(request.getGoal());
+        if (request.getWeightPace() != null) profile.setWeightPace(request.getWeightPace());
         profile.setTargetWeight(request.getTargetWeight());
         profile.setConfirmed(request.isConfirmed());
+        profile.setStableType2Only(request.isStableType2Only());
         profile.setPregnant(request.isPregnant());
         profile.setSpecialDiet(request.isSpecialDiet());
         profile.getAllergies().clear();
@@ -47,8 +49,10 @@ public class UserProfileMapper {
                 .weight(profile.getWeight())
                 .activityLevel(profile.getActivityLevel())
                 .goal(profile.getGoal())
+                .weightPace(profile.getWeightPace())
                 .targetWeight(profile.getTargetWeight())
                 .confirmed(profile.isConfirmed())
+                .stableType2Only(profile.isStableType2Only())
                 .pregnant(profile.isPregnant())
                 .specialDiet(profile.isSpecialDiet())
                 .version(profile.getVersion())

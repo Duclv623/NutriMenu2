@@ -16,7 +16,7 @@ vi.mock("../features/chatbot/services/chatService", () => ({
   ragDocumentUrl: vi.fn(),
 }));
 vi.mock("../features/meals/services/mealPlanService", () => ({
-  mealPlanService: { generateFromChat: vi.fn(), list: vi.fn() },
+  mealPlanService: { generate: vi.fn(), list: vi.fn() },
 }));
 
 function workspace() {
@@ -37,7 +37,7 @@ it("keeps the transcript when a plan is selected without showing an old setup ac
     session_id: "session", message_id: "reply", answer: "Đã chuẩn bị yêu cầu",
     citations: [], warnings: [],
     meal_result: { view: "generate", generation: {
-      date: "2026-12-21", days: 7, target: 1700, planningMode: "GENERAL_REFERENCE",
+      date: "2026-12-21", days: 7,
     } },
   });
   render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
@@ -74,7 +74,7 @@ it("selects the day returned by a dated question and sends that plan on the next
   await waitFor(() => expect(rag.chat).toHaveBeenCalledTimes(2));
   expect(vi.mocked(rag.chat).mock.calls.map(call => call[3])).toEqual(["13", "11"]);
   expect(vi.mocked(rag.chat).mock.calls[1][1]).toBe("session");
-  expect(mealPlanService.generateFromChat).not.toHaveBeenCalled();
+  expect(mealPlanService.generate).not.toHaveBeenCalled();
 });
 
 function createTomorrow(existing = true) {
@@ -88,7 +88,7 @@ function createTomorrow(existing = true) {
     session_id: "session", message_id: "reply", answer: "Đã nhận yêu cầu tạo thực đơn.",
     citations: [], warnings: [],
     meal_result: { view: "generate", autoCreate: true, generation: {
-      date: plan.date, days: 1, planningMode: "COMBINED_TYPE2",
+      date: plan.date, days: 1,
     } },
   });
   vi.mocked(rag.context).mockResolvedValue({ dataMode: "http", plan, profile: {} });
@@ -101,11 +101,11 @@ function createTomorrow(existing = true) {
 }
 
 it("creates tomorrow's menu and displays the dishes inline without a settings dialog", async () => {
-  vi.mocked(mealPlanService.generateFromChat).mockResolvedValue([{ date: "2026-12-12", planId: "created", version: 1 }]);
-  const { plan, dish, extraDish } = createTomorrow();
+  const { plan, dish, extraDish } = createTomorrow(false);
+  vi.mocked(mealPlanService.generate).mockResolvedValue([plan]);
   const details = await screen.findByRole("button", { name: `Xem chi tiết ${dish.name}` });
-  expect(mealPlanService.generateFromChat).toHaveBeenCalledWith({
-    date: plan.date, days: 1, planningMode: "COMBINED_TYPE2",
+  expect(mealPlanService.generate).toHaveBeenCalledWith({
+    date: plan.date, days: 1,
   }, 1);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.getByRole("img", { name: dish.name })).toBeInTheDocument();
@@ -125,7 +125,7 @@ it("creates tomorrow's menu and displays the dishes inline without a settings di
 });
 
 it.each([409, 500])("reconciles status %s with existing dishes without confirming a new plan", async (status) => {
-  vi.mocked(mealPlanService.generateFromChat).mockRejectedValue(new ApiError("Lỗi tạo thực đơn", status));
+  vi.mocked(mealPlanService.generate).mockRejectedValue(new ApiError("Lỗi tạo thực đơn", status));
   const { dish } = createTomorrow();
   expect(await screen.findByText(/^Bạn đã có thực đơn cho ngày 12 tháng 12\..*kcal\.$/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: `Xem chi tiết ${dish.name}` })).toBeInTheDocument();
@@ -135,19 +135,19 @@ it.each([409, 500])("reconciles status %s with existing dishes without confirmin
 });
 
 it("retries a failed creation with the original date and displays the saved plan in the same chat", async () => {
-  vi.mocked(mealPlanService.generateFromChat).mockRejectedValueOnce(new ApiError("Lỗi máy chủ", 500));
+  vi.mocked(mealPlanService.generate).mockRejectedValueOnce(new ApiError("Lỗi máy chủ", 500));
   const { plan, dish } = createTomorrow(false);
   const retry = await screen.findByRole("button", { name: "Thử lại cho 12/12" });
   expect(screen.getByText(/Chưa tạo được thực đơn cho Thứ Bảy, 12\/12\/2026\./i)).toBeVisible();
-  vi.mocked(mealPlanService.generateFromChat).mockResolvedValueOnce([{ date: plan.date, planId: plan.id, version: plan.version }]);
+  vi.mocked(mealPlanService.generate).mockResolvedValueOnce([plan]);
   vi.mocked(mealPlanService.list).mockResolvedValue([plan]);
 
   fireEvent.click(retry);
   expect(await screen.findByRole("button", { name: `Xem chi tiết ${dish.name}` })).toBeVisible();
-  const [first, second] = vi.mocked(mealPlanService.generateFromChat).mock.calls;
+  const [first, second] = vi.mocked(mealPlanService.generate).mock.calls;
   expect(first?.[0].date).toBe("2026-12-12");
   expect(second).toEqual(first);
-  expect(mealPlanService.generateFromChat).toHaveBeenCalledTimes(2);
+  expect(mealPlanService.generate).toHaveBeenCalledTimes(2);
   expect(rag.chat).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("button", { name: "Thử lại cho 12/12" })).not.toBeInTheDocument();
 });

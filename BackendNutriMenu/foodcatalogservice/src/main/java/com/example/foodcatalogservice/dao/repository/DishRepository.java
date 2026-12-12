@@ -25,6 +25,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         JOIN d.mealSlots ms
         WHERE d.isActive = true
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
+          AND (d.createdByUserId IS NULL OR substring(d.code, 1, 3) = 'QA_')
           AND d.estimatedGi <= :maxGi
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND ms IN :slots

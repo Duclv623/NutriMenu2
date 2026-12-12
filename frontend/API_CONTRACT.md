@@ -18,6 +18,9 @@ Favorite removal is supported. Arbitrary savePlan and overwrite-regeneration are
 | servingMultiplier | number | standard servings | Required. Swap accepts 0.5 to 3 in steps of 0.5. Item nutrition already includes this factor. |
 | locked | boolean | none | Required. Whether this item is locked. |
 | activityLevel | string | enum | sedentary, light, moderate, active, very_active. Empty string for an unset profile. |
+| goal | string | enum | `lose`, `maintain` or `gain`. |
+| weightPace | string | enum | `GRADUAL`, `MODERATE` (default) or `STRONG`. Applies until the target weight is reached. |
+| weightEnergy | object or null | kcal/day | Calculated by User Service. Contains `bmrKcal`, `maintenanceKcal` and `targetKcal` when an estimate is available. |
 | excludedFoods | string[] | user terms | Profile response uses an array. Terms may identify dishes or ingredients. |
 | meal | string | enum | breakfast, lunch, dinner, snack in the personal plan. |
 | profileVersion | integer | revision | Required. Profile revision used to generate the plan. |
@@ -34,7 +37,7 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 - `Food.ingredients[].grams` là gram cho một khẩu phần. `PlanItem.servingMultiplier` là hệ số phần; gram và dinh dưỡng nhân cùng hệ số này. Phải chuẩn hóa trạng thái sống/chín trên backend. Schema UI hiện chỉ dùng dữ liệu đã đủ, không thay giá trị thiếu bằng 0.
 - Lỗi `{ "message": "..." }`, hoặc `{ "detail": "..." }` / `{ "detail": { "code": "...", "message": "..." } }`.
 - 401 hết phiên; 403 không có quyền; 409 xung đột phiên bản; 422 không hợp lệ; 429 quá hạn mức; 503 dịch vụ chưa sẵn sàng.
-- Frontend timeout thông thường 30 giây, chat 90 giây. Hợp đồng hiện chờ solver đồng bộ. Nếu giải lâu, backend/frontend cần bổ sung job API, polling và hủy job; chưa triển khai luồng này.
+- Frontend chờ 90 giây khi tạo thực đơn, dùng công cụ thực đơn, trò chuyện hoặc gọi API quản trị. Các yêu cầu khác có thời hạn 30 giây.
 
 ## Gateway
 
@@ -45,10 +48,16 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/auth/logout` | Hủy phiên server, 204 |
 | GET | `/me/profile` | Profile |
 | GET | `/foods`, `/foods/:id` | Catalog dishes with recipe and nutritional details |
+| GET | `/foods/:id?historical=true` | Đọc món trong lịch sử thực đơn, kể cả công thức đã xóa mềm của chính tài khoản |
+| GET | `/foods/tools/ingredients?keyword=...` | Up to 30 ingredients supported by the recipe calculator, with `id` and `nameVi` |
+| POST | `/foods/tools/users/me/custom-dishes/preview` | Estimate nutrients for one serving without persisting |
+| POST | `/foods/tools/users/me/custom-dishes` | Create a personal recipe for the authenticated owner |
+| PUT | `/foods/tools/users/me/custom-dishes/:id` | Replace an owned recipe and recalculate nutrition |
+| DELETE | `/foods/tools/users/me/custom-dishes/:id` | Archive an owned recipe and remove its preference, 204 |
 | GET | `/me/favorites`, `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
 | GET | `/meal-plans`, `/meal-plans/capabilities` | Owned plans with item completion status, or available operations |
 | PUT | `/me/profile` | `Profile` → `Profile` có version mới; kiểm tra version hiện tại |
-| POST | `/meal-plans/generate` | `{date,target,snacks,maxMinutes,excludeRepeat,profileVersion}` → `Plan` |
+| POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?}` → `Plan[]` |
 | POST | `/meal-plans/:id/swap-preview` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion}` → `Plan` có `changeSignature`, `validationPassed`; chưa lưu |
 | POST | `/meal-plans/:id/swap` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,previewSignature}` → `Plan` đã kiểm tra/giải lại |
 | DELETE | `/meal-plans/:id` | 204 |
@@ -61,9 +70,21 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 
 Frontend nạp tài nguyên theo từng trang. Khi mở thực đơn cũ, frontend lấy thêm chi tiết của các món đã rời danh mục hoạt động.
 
-Backend chịu trách nhiệm tính mục tiêu hợp lệ, xử lý mọi dị ứng/hạn chế và xác nhận phạm vi. `target` frontend gửi là mong muốn, không phải chỉ định được chấp nhận mặc định. Giữ món phải được gửi hoặc đọc từ plan hiện tại theo ngày; backend không bỏ ràng buộc bắt buộc khi vô nghiệm. API swap nhận ID món + số phần như một yêu cầu; server quyết định có chấp nhận hay giải lại, không lưu trực tiếp số client tự tính.
+Tạo thực đơn từ ngày ISO `date` cho `days` bằng 1 (mặc định) hoặc 7 ngày liên tiếp. Nếu gửi `includeDishId`, món phải có trong ngày đầu. Máy chủ đọc `weightEnergy.targetKcal` do User Service tính theo hồ sơ đã xác nhận, gồm mức vận động, mục tiêu và tốc độ thay đổi cân nặng. Bộ tối ưu áp dụng mẫu bốn bữa cho đái tháo đường típ 2 và các bộ lọc của hồ sơ. Máy chủ từ chối trường nhập mục tiêu dinh dưỡng thủ công và số ngày khác (400), ngày trùng hoặc phiên bản hồ sơ cũ (409), hồ sơ chưa đủ điều kiện hoặc không có phương án phù hợp (422). Toàn bộ khoảng ngày được lưu trong một giao dịch.
 
-## Kết quả CP-SAT
+API swap nhận ID món + số phần như một yêu cầu; server quyết định có chấp nhận hay giải lại, không lưu trực tiếp số client tự tính.
+
+## Công thức của tôi
+
+Xem trước, tạo và sửa dùng chung các trường `nameVi`, `dishRole`, `cookingMethod`, `mealSlots`, `householdUnitLabel`, `recipeServings` (số nguyên dương, mặc định 1) và `recipeItems`. Có thể gửi thêm `imageUrl` (HTTP hoặc HTTPS) và `preparationSteps` (mảng các bước theo thứ tự).
+
+Mỗi dòng nguyên liệu gồm `ingredientId` duy nhất, `mainIngredient` và `rawWeightG` là số gam sống cho **cả món**. Nhập từ 0,1 g với tối đa hai chữ số thập phân. Khối lượng mỗi nguyên liệu sau khi chia phần nằm trong khoảng 0,01 đến 9.999,99 g.
+
+Máy chủ tự sinh mã món và trả về `catalogUse: "personal"`. Dinh dưỡng ước tính và `recipeBreakdown[].rawWeightG` tính cho **một khẩu phần**. Khi sửa, lấy định lượng gốc từ `recipeBreakdown[].recipeWeightG`. Công thức cũ dùng một khẩu phần và định lượng gốc bằng `rawWeightG`. Chỉ dùng các bước có `preparationGuideKind: "personal_recipe"` để điền vào biểu mẫu. Công thức cá nhân không tham gia tạo thực đơn tự động.
+
+Các API cũ tại `/api/v1/users/me` yêu cầu Bearer token. Người dùng chưa đăng nhập có thể tra cứu món công khai. Máy chủ xác định chủ công thức và sở thích từ token đăng nhập. Chỉ gửi `X-User-Id` sẽ không cấp quyền truy cập dữ liệu cá nhân.
+
+## Một phần tử trong mảng kết quả tạo thực đơn
 
 ```json
 {
@@ -72,6 +93,7 @@ Backend chịu trách nhiệm tính mục tiêu hợp lệ, xử lý mọi dị 
   "profileVersion": 3,
   "version": 1,
   "dataMode": "api",
+  "planningMode": "COMBINED_TYPE2",
   "solverStatus": "FEASIBLE",
   "target": 1800,
   "createdAt": "2026-11-10T12:00:00Z",

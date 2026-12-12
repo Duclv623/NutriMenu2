@@ -1,0 +1,101 @@
+package com.example.foodcatalogservice.service;
+
+import com.example.foodcatalogservice.config.NinCatalogSeeder;
+import com.example.foodcatalogservice.config.TeamRecipeSeeder;
+import com.example.foodcatalogservice.dao.repository.*;
+import com.example.foodcatalogservice.dto.DishSolverDto;
+import com.example.foodcatalogservice.dto.request.CandidateFilterRequest;
+import com.example.foodcatalogservice.entity.*;
+import com.example.foodcatalogservice.entity.enums.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.json.JsonMapper;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class Type2CatalogTest {
+    @Test void legacySnackFiltersCollapseToOneSlot() {
+        var json = JsonMapper.builder().build();
+        var request = json.readValue("""
+                {"requiredMealSlots":["MORNING_SNACK","AFTERNOON_SNACK","SNACK"]}
+                """, CandidateFilterRequest.class);
+        assertEquals(Set.of(MealSlot.SNACK), request.getRequiredMealSlots());
+        assertEquals("[\"SNACK\"]", json.writeValueAsString(request.getRequiredMealSlots()));
+        assertEquals(4, MealSlot.values().length);
+    }
+
+    @Test void libraryAndSolverUseTheSameServingEvidence() throws Exception {
+        var json = JsonMapper.builder().build();
+        var selection = new CatalogSelection(json);
+        var repository = mock(DishRepository.class);
+        var ingredients = mock(IngredientRepository.class);
+        var jdbc = mock(JdbcTemplate.class);
+        var preferences = mock(UserFoodPreferenceRepository.class);
+        var service = new FoodCatalogService(repository, selection, ingredients, preferences, null, json);
+        var team = new ArrayList<Dish>();
+        var nin = new ArrayList<Dish>();
+        when(ingredients.save(any())).thenAnswer(call -> call.getArgument(0));
+        when(repository.saveAndFlush(any())).thenAnswer(call -> {
+            Dish dish = call.getArgument(0);
+            team.add(dish);
+            return dish;
+        });
+        when(repository.saveAll(anyList())).thenAnswer(call -> {
+            List<Dish> dishes = call.getArgument(0);
+            nin.addAll(dishes);
+            return dishes;
+        });
+        new NinCatalogSeeder(repository, jdbc, json).run();
+        new TeamRecipeSeeder(jdbc, json, ingredients, repository).run();
+        when(repository.findBySourceAndIsActiveTrue("NHOM_RECIPE")).thenReturn(team);
+        when(repository.findNinCandidates(anySet(), eq(false), anySet())).thenReturn(nin);
+        var library = new ArrayList<>(nin);
+        library.addAll(team);
+        Set<Long> expected = new HashSet<>();
+        long id = 0;
+        for (var dish : library) {
+            dish.setId(++id);
+            dish.syncScaledValuesForCpSat();
+            if (dish.getDishRole() == DishRole.SNACK)
+                assertEquals(Set.of(MealSlot.SNACK), dish.getMealSlots(), dish.getCode());
+            else assertFalse(dish.getMealSlots().contains(MealSlot.SNACK), dish.getCode());
+            if (!selection.isType2(dish)) continue;
+            when(repository.findById(id)).thenReturn(Optional.of(dish));
+            var detail = service.getVisibleDish(7L, id);
+            assertEquals("type2", detail.getCatalogUse());
+            if (detail.isType2PlanEligible()) expected.add(id);
+        }
+        var filter = CandidateFilterRequest.builder().generalReference(true).type2Reference(true)
+                .excludedMedicalTags(Set.of()).build();
+        var candidates = new ArrayList<>(service.getCandidateDishesForSolver(filter));
+        filter.setTeamRecipe(true);
+        candidates.addAll(service.getCandidateDishesForSolver(filter));
+        assertFalse(expected.isEmpty());
+        assertEquals(expected, candidates.stream().map(DishSolverDto::getDishId).collect(Collectors.toSet()));
+        for (var dish : candidates) {
+            assertEquals(dish.getRole() == DishRole.SNACK, dish.getValidMealSlots().contains(MealSlot.SNACK));
+            assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(50)) <= 0);
+            assertNotNull(dish.getReferenceGlX100());
+            assertNotNull(dish.getSourceGlucidX100());
+            assertTrue(dish.getEnergyX100() > 0);
+            assertNotNull(dish.getSodiumX100());
+            assertNotNull(dish.getCholesterolX100());
+            assertFalse(dish.isFiberUnavailable());
+        }
+        System.out.println("V1 eligible dishes by role = " + candidates.stream().collect(
+                Collectors.groupingBy(DishSolverDto::getRole, Collectors.counting())));
+        var first = team.stream().filter(d -> expected.contains(d.getId())).findFirst().orElseThrow();
+        first.getMedicalTags().add(MedicalTag.ALLERGEN_FISH);
+        filter.setExcludedMedicalTags(Set.of(MedicalTag.ALLERGEN_FISH));
+        assertTrue(service.getCandidateDishesForSolver(filter).stream().noneMatch(d -> d.getDishId().equals(first.getId())));
+        filter.setExcludedMedicalTags(Set.of());
+        filter.setUserId(7L);
+        when(preferences.findByUserId(7L)).thenReturn(List.of(UserFoodPreference.builder()
+                .dish(first).preferenceType(PreferenceType.DISLIKE).build()));
+        assertTrue(service.getCandidateDishesForSolver(filter).stream().noneMatch(d -> d.getDishId().equals(first.getId())));
+    }
+}

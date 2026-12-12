@@ -1,6 +1,7 @@
 package com.example.mealoptimizerservice.client;
 
 import com.example.mealoptimizerservice.dto.DishSolverDto;
+import com.example.mealoptimizerservice.entity.enums.DishRole;
 import com.example.mealoptimizerservice.entity.enums.MealSlot;
 import com.example.mealoptimizerservice.entity.enums.MedicalTag;
 import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
@@ -43,24 +44,11 @@ public class FoodCatalogIntegrationClient {
     public List<DishSolverDto> fetchCandidatesForSolver(
             Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
             Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots) {
-        return fetchCandidatesForSolver(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots, false);
-    }
-
-    public List<DishSolverDto> fetchCandidatesForSolver(
-            Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
-            Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference) {
         return fetchCandidatesForSolver(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,
-                generalReference, false);
+                false, false, false);
     }
 
-    public List<DishSolverDto> fetchCandidatesForSolver(
-            Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
-            Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference, boolean type2Reference) {
-        return fetchCandidatesForSolver(userId,maxGi,contraindications,excludedDishIds,requiredMealSlots,
-                generalReference,type2Reference,false);
-    }
-
-    public List<DishSolverDto> fetchCandidatesForSolver(Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
+    private List<DishSolverDto> fetchCandidatesForSolver(Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
             Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference,
             boolean type2Reference, boolean teamRecipe) {
         try {
@@ -81,7 +69,7 @@ public class FoodCatalogIntegrationClient {
     }
 
     public List<DishSolverDto> combinedType2Candidates(Long userId, BigDecimal maxGi, Set<MedicalTag> tags,
-            Set<Long> excludedIds, Set<MealSlot> slots) {
+            Set<Long> excludedIds, Set<MealSlot> slots, boolean teamOnly) {
         Set<MedicalTag> allergies = java.util.EnumSet.noneOf(MedicalTag.class);
         for (MedicalTag tag : tags) {
             if (tag.name().startsWith("ALLERGEN_")) allergies.add(tag);
@@ -91,11 +79,28 @@ public class FoodCatalogIntegrationClient {
         }
         var candidates = new java.util.ArrayList<>(fetchCandidatesForSolver(userId, maxGi, allergies,
                 excludedIds, slots, true, true, true));
-        if (allergies.isEmpty())
+        if (!teamOnly && allergies.isEmpty())
             candidates.addAll(fetchCandidatesForSolver(userId, maxGi, Set.of(), excludedIds, slots, true, true, false));
-        return candidates.stream().filter(d -> d.getSourceGlucidX100() != null)
-                .filter(d -> d.getReferenceGlX100() == null || (d.getReferenceGi() != null
-                        && d.getReferenceGi().compareTo(maxGi) <= 0)).toList();
+        var eligible = candidates.stream()
+                .filter(d -> d.supportsType2(maxGi) && !excludedIds.contains(d.getDishId()))
+                .filter(d -> slots.stream().anyMatch(d::fitsType2Slot))
+                .toList();
+        requireMealGroups(eligible);
+        return eligible;
+    }
+
+    static void requireMealGroups(List<DishSolverDto> dishes) {
+        var counts = dishes.stream().collect(java.util.stream.Collectors.groupingBy(
+                DishSolverDto::getRole, java.util.stream.Collectors.mapping(DishSolverDto::getDishId,
+                        java.util.stream.Collectors.toSet())));
+        var missing = new java.util.ArrayList<String>();
+        if (counts.getOrDefault(DishRole.MAIN_STARCH, Set.of()).size() < 1) missing.add("tinh bột");
+        if (counts.getOrDefault(DishRole.PROTEIN_DISH, Set.of()).size() < 3) missing.add("món đạm (cần 3 món khác nhau)");
+        if (counts.getOrDefault(DishRole.VEGGIE_DISH, Set.of()).size() < 3) missing.add("món rau (cần 3 món khác nhau)");
+        if (counts.getOrDefault(DishRole.SNACK, Set.of()).size() < 1) missing.add("bữa phụ");
+        if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 50 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
+                + String.join(", ", missing) + ".");
     }
 
     public Optional<DishSolverDto> findDishById(Long dishId, Long userId, boolean activeOnly) {
@@ -131,7 +136,7 @@ public class FoodCatalogIntegrationClient {
 
     public JsonNode food(String authorization, String id) {
         try {
-            return restClient.get().uri("/api/foods/{id}", id).header("Authorization", authorization)
+            return restClient.get().uri("/api/foods/{id}?historical=true", id).header("Authorization", authorization)
                     .retrieve().body(JsonNode.class);
         } catch (RestClientException e) {
             throw catalogFailure(e);

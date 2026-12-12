@@ -1,14 +1,15 @@
 import { foodCategoryLabel } from "../utils/foodLabels";
 import { groupCatalogFoods, isListedFood } from "../utils/catalogSelection";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Heart, Search, SlidersHorizontal } from "lucide-react";
+import { Heart, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
-import { allowedFood } from "../../../utils";
+import { allowedFood, number } from "../../../utils";
 import type { Food } from "../../../types";
 import {
   Button,
   Checkbox,
+  Confirm,
   Empty,
   IconButton,
   PageTitle,
@@ -16,6 +17,8 @@ import {
 import { useFoodPreference } from "../components/CatalogTools";
 import { FoodDetail } from "../components/FoodDetail";
 import { FoodPhoto } from "../components/FoodPhoto";
+import { RecipeEditor } from "../components/RecipeEditor";
+import { foodService } from "../services/foodService";
 import { MEALS } from "../../../data/seed";
 const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
@@ -36,20 +39,24 @@ export function FoodLibraryPage({
 }: {
   favoritesOnly?: boolean;
 }) {
-  const { userData: w } = useApp();
+  const { userData: w, update, toast } = useApp();
   const { pending, save } = useFoodPreference();
   const [search, setSearch] = useState("");
   const [meal, setMeal] = useState("all");
   const [category, setCategory] = useState("Tất cả");
   const [compatible, setCompatible] = useState(false);
   const [giLevel, setGiLevel] = useState("all");
-  const [preference, setPreference] = useState("favorite");
+  const [preference, setPreference] = useState<"favorite" | "dislike" | "personal">("favorite");
+  const personal = favoritesOnly && preference === "personal";
+  const [editor, setEditor] = useState<Food | "new" | null>(null);
+  const [deleting, setDeleting] = useState<Food | null>(null);
   const [sort, setSort] = useState("name");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pageSize, setPageSize] = useState(MIN_PAGE_SIZE);
   const [pageAnchor, setPageAnchor] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
-  const listed = useMemo(() => w.foods.filter(isListedFood), [w.foods]);
+  const listed = useMemo(() => w.foods.filter(food =>
+    isListedFood(food) && (!personal || food.catalogUse === "personal")), [w.foods, personal]);
   const categories = ["Tất cả", ...new Set(listed.map((f) => f.category))];
   const groups = useMemo(() => {
     const normalize = (s: string) =>
@@ -61,11 +68,11 @@ export function FoodLibraryPage({
     const filtered = listed
       .filter(
         (f) =>
-          (!favoritesOnly ||
+          (!favoritesOnly || personal ||
             (preference === "favorite"
               ? w.favorites.includes(f.id)
               : w.disliked?.includes(f.id))) &&
-          normalize(f.name).includes(normalize(search)) &&
+          normalize(f.name).includes(normalize(search.trim())) &&
           (category === "Tất cả" || f.category === category) &&
           (meal === "all" || f.meals.includes(meal as keyof typeof MEALS)) &&
           (giLevel === "all" || giLevel === libraryGiLevel(f)) &&
@@ -90,6 +97,7 @@ export function FoodLibraryPage({
     favoritesOnly,
     giLevel,
     preference,
+    personal,
   ]);
   const hasResults = groups.length > 0;
   useLayoutEffect(() => {
@@ -125,6 +133,43 @@ export function FoodLibraryPage({
   };
   const hasCookingTimes = listed.some((food) => food.minutes !== null);
   const selectedFood = groups.find(([food]) => food.id === selectedId)?.[0];
+  function resetFilters() {
+    setSearch("");
+    setMeal("all");
+    setCategory("Tất cả");
+    setGiLevel("all");
+    setCompatible(false);
+    setSort("name");
+    setPageAnchor(0);
+  }
+  function switchTab(next: typeof preference) {
+    if (next === preference) return;
+    if (personal || next === "personal") resetFilters();
+    setPageAnchor(0);
+    setPreference(next);
+  }
+  function onSaved(saved: Food) {
+    update(state => ({
+      ...state,
+      foods: [...state.foods.filter(food => food.id !== saved.id), saved],
+    }));
+    resetFilters();
+    setEditor(null);
+    setSelectedId(saved.id);
+    toast("Đã lưu công thức.");
+  }
+  async function removeRecipe(food: Food) {
+    await foodService.deleteRecipe(food.id);
+    update(state => ({
+      ...state,
+      foods: state.foods.filter(item => item.id !== food.id),
+      favorites: state.favorites.filter(id => id !== food.id),
+      disliked: state.disliked?.filter(id => id !== food.id),
+    }));
+    resetFilters();
+    toast("Đã xóa công thức.");
+  }
+  const createButton = <Button onClick={() => setEditor("new")}><Plus size={17} /> Nhập công thức</Button>;
   return (
     <div className="stack-lg">
       <PageTitle
@@ -137,31 +182,43 @@ export function FoodLibraryPage({
         }
       />
       {favoritesOnly && API_MODE === "api" && (
-        <div className="workflow-tabs" aria-label="Sở thích món ăn">
+        <div className="workflow-tabs preference-tabs" aria-label="Sở thích món ăn">
           <Button
             variant={preference === "favorite" ? "primary" : "secondary"}
             aria-pressed={preference === "favorite"}
-            onClick={() => filter(() => setPreference("favorite"))}
+            onClick={() => switchTab("favorite")}
           >
             Yêu thích
           </Button>
           <Button
             variant={preference === "dislike" ? "primary" : "secondary"}
             aria-pressed={preference === "dislike"}
-            onClick={() => filter(() => setPreference("dislike"))}
+            onClick={() => switchTab("dislike")}
           >
             Không thích
           </Button>
+          <Button
+            variant={personal ? "primary" : "secondary"}
+            aria-pressed={personal}
+            onClick={() => switchTab("personal")}
+          >
+            Công thức của tôi
+          </Button>
         </div>
       )}
-      <div className="panel library-filters">
+      {personal && listed.length === 0 ? (
+        <Empty title="Hãy tạo công thức đầu tiên của bạn" action={createButton}>
+          Lưu nguyên liệu và cách nấu để xem dinh dưỡng ước tính cho từng khẩu phần.
+        </Empty>
+      ) : <>
+      <div className={`panel library-filters${personal ? " recipe-filters" : ""}`}>
         <div className="search-input">
           <Search size={18} />
           <input
-            aria-label="Tìm tên món ăn"
+            aria-label={personal ? "Tìm công thức" : "Tìm tên món ăn"}
             value={search}
             onChange={(e) => filter(() => setSearch(e.target.value))}
-            placeholder="Bạn muốn tìm món gì?"
+            placeholder={personal ? "Tìm công thức…" : "Bạn muốn tìm món gì?"}
           />
         </div>
         <select
@@ -179,13 +236,13 @@ export function FoodLibraryPage({
         <select
           aria-label="Sắp xếp món"
           value={sort}
-          onChange={(e) => setSort(e.target.value)}
+          onChange={(e) => filter(() => setSort(e.target.value))}
         >
           <option value="name">Theo tên A–Z</option>
           <option value="energyKcal">Năng lượng tăng dần</option>
           {hasCookingTimes && <option value="time">Nấu nhanh nhất</option>}
         </select>
-        {API_MODE === "api" && (
+        {personal ? createButton : API_MODE === "api" && (
           <select
             aria-label="Lọc theo mức GI"
             value={giLevel}
@@ -231,7 +288,7 @@ export function FoodLibraryPage({
       </div>
       {hasResults ? (
         <>
-          <div className="food-grid" ref={gridRef}>
+          <div className={personal ? "food-grid recipe-cards" : "food-grid"} ref={gridRef}>
             {groups.slice(pageStart, pageStart + pageSize).map(([food]) => {
               const favorite = w.favorites.includes(food.id);
               return (
@@ -260,6 +317,17 @@ export function FoodLibraryPage({
                         {food.name}
                       </button>
                     </h2>
+                    {personal && <>
+                      <p className="recipe-meta">
+                        {number(food.nutrition.energyKcal, 1)} kcal/phần · {food.ingredients.length} nguyên liệu
+                      </p>
+                      <div className="recipe-actions">
+                        <Button variant="secondary" onClick={() => setSelectedId(food.id)}>Xem</Button>
+                        <Button variant="ghost" onClick={() => setEditor(food)}>Sửa</Button>
+                        <IconButton label={`Xóa công thức ${food.name}`} disabled={pending.includes(food.id)}
+                          onClick={() => setDeleting(food)}><Trash2 size={17} /></IconButton>
+                      </div>
+                    </>}
                   </div>
                 </article>
               );
@@ -286,7 +354,7 @@ export function FoodLibraryPage({
       ) : (
         <Empty
           title={
-            favoritesOnly
+            personal ? "Chưa tìm thấy công thức phù hợp" : favoritesOnly
               ? "Chưa có món phù hợp với lựa chọn"
               : "Chưa tìm thấy món ăn"
           }
@@ -294,6 +362,12 @@ export function FoodLibraryPage({
           Thử đổi bộ lọc hoặc tìm bằng từ khóa khác.
         </Empty>
       )}
+      </>}
+      {editor && <RecipeEditor food={editor === "new" ? undefined : editor}
+        onClose={() => setEditor(null)} onSaved={onSaved} />}
+      {deleting && <Confirm title="Xóa công thức?"
+        description={`“${deleting.name}” sẽ được gỡ khỏi công thức của bạn và danh sách sở thích.`}
+        onClose={() => setDeleting(null)} onConfirm={() => removeRecipe(deleting)} />}
       {selectedFood && (
         <FoodDetail food={selectedFood} onClose={() => setSelectedId(null)} />
       )}

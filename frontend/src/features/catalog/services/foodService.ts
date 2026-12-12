@@ -1,5 +1,5 @@
 import { request } from "../../../lib/api";
-import type { CookingIngredients, Food, MealType } from "../../../types";
+import type { CatalogNutrients, CookingIngredients, Food, MealType } from "../../../types";
 import { isCurrentCatalogCode } from "../../../utils";
 import { foodCategoryLabel } from "../utils/foodLabels";
 import catalogGuides from "../../../../../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/cooking-guides.json";
@@ -8,14 +8,20 @@ const cookingGuides = catalogGuides as Record<string, { ingredients: CookingIngr
 
 type Dish = {
   createdByUserId?: number | null;
-  catalogUse?: Food["catalogUse"] | "personal";
+  catalogUse?: Food["catalogUse"];
+  type2PlanEligible?: boolean;
+  recipeServings?: number;
+  cookingMethod?: string;
   giLevel?: Food["giLevel"];
   estimatedGi?: number | null; glycemicLoad?: number | null;
   code: string; recipePreparation?: string; sourceRecordId?: string; sourceUrl?: string; nutritionBasis?: string;
   nutritionQualityJson?: string; solverEligible?: boolean; servingWeightBasis?: string;
   id: number; nameVi: string; role: string; householdUnitLabel: string; imageUrl?: string;
   standardServingCookedG: number | null; mealSlots: string[]; medicalTags: string[];
-  recipeBreakdown: { ingredientId: number; ingredientNameVi: string; rawWeightG: number | null; sourceAmountText?: string }[];
+  recipeBreakdown: {
+    ingredientId: number; ingredientNameVi: string; rawWeightG: number | null; sourceAmountText?: string;
+    recipeWeightG?: number | null; mainIngredient?: boolean; isMainIngredient?: boolean;
+  }[];
   energyKcal: number | null; netCarbG: number | null; proteinG: number | null; fatG: number | null; fiberG: number | null; sodiumMg: number | null;
   preparationSteps: string[]; preparationGuideKind?: string;
   cookingIngredients?: Food["cookingIngredients"];
@@ -47,6 +53,10 @@ export function toFood(dish: Dish): Food {
   } catch { qualityKnown = false; }
   const ingredients = dish.recipeBreakdown.map(row => ({
     id: String(row.ingredientId), name: row.ingredientNameVi, grams: row.rawWeightG ?? null, sourceAmountText: row.sourceAmountText,
+    ...(dish.catalogUse === "personal" && {
+      recipeWeightG: row.recipeWeightG ?? row.rawWeightG,
+      mainIngredient: row.mainIngredient ?? row.isMainIngredient ?? false,
+    }),
   }));
   const annotations = Array.isArray(quality.nonQuantifiedSourceAnnotations) ? quality.nonQuantifiedSourceAnnotations : [];
   const sourceNotes = annotations.map((note, index) => ({
@@ -66,13 +76,16 @@ export function toFood(dish: Dish): Food {
   const type2GiReference = evidence?.status === "COMPARABLE_PUBLISHED_GI" && evidence.reference
     ? { ...evidence.reference, screeningGl: evidence.screeningGl }
     : undefined;
-  const catalogUse = dish.catalogUse === "personal" ? undefined : dish.catalogUse ?? "reserve";
+  const catalogUse = dish.catalogUse ?? "reserve";
   const guide = dish.createdByUserId == null && dish.catalogUse !== "personal" && Object.hasOwn(cookingGuides, dish.code)
     ? cookingGuides[dish.code] : undefined;
   const catalogSteps = dish.preparationGuideKind === "catalog_recipe" && dish.preparationSteps?.length
     ? dish.preparationSteps : guide?.steps;
   return {
     id: String(dish.id), name: dish.nameVi, category: foodCategoryLabel(dish.role), role: dish.role,
+    ...(catalogUse === "personal" && {
+      recipeServings: dish.recipeServings ?? 1, cookingMethod: dish.cookingMethod, mealSlots: dish.mealSlots,
+    }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
     giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: dish.mealSlots.map(s => slots[s]).filter(Boolean),
     allergenEvidence: quality.perAllergenEvidence,
@@ -90,6 +103,7 @@ export function toFood(dish: Dish): Food {
     sourceRecordId: dish.sourceRecordId, sourceUrl: dish.sourceUrl, nutritionBasis: dish.nutritionBasis,
     carbohydrateDefinition: quality.carbohydrateDefinition || (dish.code.startsWith("NIN_") ? "UNSPECIFIED_SOURCE_GLUCID" : null),
     nutritionQualityJson: dish.nutritionQualityJson, solverEligible: dish.solverEligible,
+    type2PlanEligible: dish.type2PlanEligible === true,
     type2ReferenceEligible: quality.type2ReferenceEligible === true, type2GiReference,
     browseStudyReference: quality.browseStudyReference === true,
     servingWeightBasis: dish.servingWeightBasis, householdUnitLabel: dish.householdUnitLabel,
@@ -98,9 +112,32 @@ export function toFood(dish: Dish): Food {
   };
 }
 
+export type PersonalRecipe = {
+  nameVi: string;
+  imageUrl?: string;
+  dishRole: string;
+  cookingMethod: string;
+  mealSlots: string[];
+  recipeServings: number;
+  householdUnitLabel: string;
+  recipeItems: { ingredientId: number; rawWeightG: number; mainIngredient: boolean }[];
+  preparationSteps: string[];
+};
+
+const recipePath = "/foods/tools/users/me/custom-dishes";
+
 export const foodService = {
+  previewRecipe: (recipe: PersonalRecipe) =>
+    request<CatalogNutrients>(recipePath + "/preview", { method: "POST", body: JSON.stringify(recipe) }),
+  saveRecipe: async (recipe: PersonalRecipe, id?: string) => {
+    const path = id ? recipePath + "/" + encodeURIComponent(id) : recipePath;
+    return toFood(await request<Dish>(path, { method: id ? "PUT" : "POST", body: JSON.stringify(recipe) }));
+  },
+  deleteRecipe: (id: string) =>
+    request<void>(recipePath + "/" + encodeURIComponent(id), { method: "DELETE" }),
   list: async () => (await request<Dish[]>("/foods")).map(toFood),
-  get: async (id: string) => toFood(await request<Dish>('/foods/' + encodeURIComponent(id))),
+  get: async (id: string, historical = false) =>
+    toFood(await request<Dish>("/foods/" + encodeURIComponent(id) + (historical ? "?historical=true" : ""))),
   preferences: () => request<{ favorites: string[]; disliked: string[] }>("/foods/preferences"),
   favorites: () => request<string[]>("/me/favorites"),
   favorite: (id: string, selected: boolean) =>

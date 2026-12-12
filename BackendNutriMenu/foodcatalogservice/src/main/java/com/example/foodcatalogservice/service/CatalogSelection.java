@@ -30,7 +30,7 @@ public class CatalogSelection {
     public String catalogUse(Dish dish) {
         if (isType2(dish)) return "type2";
         if (approved.lookup().contains(dish.getCode())) return "lookup";
-        if (dish.getCreatedByUserId() != null && !dish.getCode().startsWith("QA_")) return "personal";
+        if (dish.isPersonalRecipe()) return "personal";
         return "reserve";
     }
 }

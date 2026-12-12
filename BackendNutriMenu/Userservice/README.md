@@ -98,7 +98,19 @@ Test dùng H2 ở chế độ PostgreSQL và chạy cùng migration Flyway; khô
 
 Thu hồi JWT trước khi hết hạn, đổi mật khẩu khi đang đăng nhập, quản trị tài khoản, sửa họ tên, lịch sử cân nặng và lưu hồ sơ nháp.
 
-User Service chưa tính nhu cầu dinh dưỡng, gợi ý thực đơn hoặc chatbot. Trường `OTHER` hiện chỉ lưu lựa chọn giới tính; service tính mục tiêu dinh dưỡng cần thống nhất cách xử lý dữ liệu này.
+## Ước tính năng lượng cho thực đơn V1
+
+Flyway V8 lưu `weightPace`. V9 thêm `user_profiles.stable_type2_only` với giá trị mặc định `false` cho cả hồ sơ cũ. Người dùng xác nhận qua `PUT /api/me/profile` bằng `stableType2Only: true` khi mắc đái tháo đường típ 2 ổn định và không có bệnh kèm. Để nhận ước tính, hồ sơ cần `confirmed: true`, đủ 18 tuổi, không mang thai và không cần chế độ ăn đặc biệt.
+
+`GET /api/me/profile` và `GET /api/internal/meal-account` dùng chung `weightEnergy`. Các trường năng lượng do máy chủ tính theo kcal/ngày. User Service bỏ qua ước tính do client gửi lên.
+
+| Trường | Cách tính |
+|---|---|
+| `bmrKcal` | Harris–Benedict nguyên bản với W là cân nặng thực tế (kg), H là chiều cao (cm), A là tuổi. Nam dùng 66,47 + 13,75W + 5,003H − 6,755A. Nữ dùng 655,1 + 9,563W + 1,85H − 4,676A. |
+| `maintenanceKcal` | Nhân BMR chưa làm tròn với 1,2 / 1,375 / 1,55 / 1,725 / 1,9 tương ứng với sedentary / light / moderate / active / very_active, sau đó làm tròn. |
+| `targetKcal` | Duy trì bằng TDEE. Khi cần tăng hoặc giảm, cộng hoặc trừ 300, 400 hoặc 500 kcal tương ứng GRADUAL, MODERATE hoặc STRONG. Khi đạt hoặc vượt cân nặng đích theo hướng đã chọn, dùng TDEE. |
+
+`weightEnergy` trả về `null` nếu chưa đủ điều kiện, thiếu dữ liệu, giới tính OTHER, BMI dưới 16, mục tiêu giảm cân có BMI dưới 18,5 hoặc năng lượng mục tiêu ≤ 1.200 hay > 3.500 kcal/ngày. Người dùng cần kiểm tra hồ sơ và trao đổi với chuyên gia khi nằm ngoài phạm vi hỗ trợ.
 
 ## API hồ sơ và nhật ký
 

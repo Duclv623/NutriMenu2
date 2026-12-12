@@ -7,7 +7,8 @@ $pidFile = Join-Path $runtime 'services.json'
 if (Test-Path -LiteralPath $pidFile) {
     $tracked = Get-Content -LiteralPath $pidFile -Raw | ConvertFrom-Json
     foreach ($entry in $tracked) {
-        if (Get-Process -Id $entry.pid -ErrorAction SilentlyContinue) {
+        $process = Get-Process -Id $entry.pid -ErrorAction SilentlyContinue
+        if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq ([DateTimeOffset]$entry.started).UtcDateTime.Ticks) {
             throw 'A previous launch is still running. Use stop-all.ps1 first.'
         }
     }
@@ -37,8 +38,8 @@ foreach ($service in @('users','catalog','optimizer','gateway','chatbot','fronte
 }
 if ($LaunchAll) {
     Write-Host 'Opened 6 service terminal windows (users, catalog, optimizer, gateway, chatbot, frontend).'
-    Write-Host 'Wait for startup, then run .\check-demo.ps1 and open http://127.0.0.1:5173. Use .\stop-all.ps1 to close all windows.'
+    Write-Host 'After startup, open http://127.0.0.1:5173. Use .\stop-all.ps1 to close all windows.'
 } else {
     Write-Host 'Services were launched. Logs: .runtime\<service>.log and <service>-error.log.'
-    Write-Host 'Wait for startup, then run .\check-demo.ps1 and open http://127.0.0.1:5173.'
+    Write-Host 'After startup, open http://127.0.0.1:5173.'
 }

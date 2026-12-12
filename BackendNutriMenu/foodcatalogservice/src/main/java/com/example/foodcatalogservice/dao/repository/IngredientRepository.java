@@ -9,11 +9,30 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
     Optional<Ingredient> findByVfcCode(String vfcCode);
+
+    String RECIPE_INGREDIENTS = """
+        SELECT i FROM Ingredient i
+        WHERE i.componentSource IS NULL
+          AND i.totalCarbG IS NOT NULL AND i.fiberG IS NOT NULL
+          AND i.saturatedFatG IS NOT NULL AND i.sodiumMg IS NOT NULL
+          AND i.potassiumMg IS NOT NULL AND i.purineMg IS NOT NULL AND i.giValue IS NOT NULL
+        """;
+
+    @Query(RECIPE_INGREDIENTS + " AND i.id IN :ids")
+    List<Ingredient> findRecipeIngredientsByIdIn(@Param("ids") Set<Long> ids);
+
+    @Query(RECIPE_INGREDIENTS + """
+          AND i.nameNormalized LIKE CONCAT('%', :keyword, '%')
+        ORDER BY i.nameVi, i.id
+    """)
+    List<Ingredient> searchRecipeIngredients(@Param("keyword") String keyword, Pageable pageable);
 
     @Query("""
         SELECT i FROM Ingredient i

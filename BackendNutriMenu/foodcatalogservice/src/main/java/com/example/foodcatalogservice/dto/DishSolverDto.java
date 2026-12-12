@@ -23,10 +23,15 @@ public class DishSolverDto {
     private Long sourceGlucidX100;
     private Long referenceGlX100;
     private BigDecimal referenceGi;
-    private long fiberX10;
+    // Set only after verifying all source nutrients for the same serving.
+    private Long energyX100;
+    private Long sodiumX100;
+    private Long cholesterolX100;
+    private long fruitGramsX100;
+    private Long fiberX10;
     private long proteinX10;
     private long fatX10;
-    private long glX10;
+    private Long glX10;
     private boolean fiberUnavailable;
     private boolean sodiumUnavailable;
     private boolean cholesterolUnavailable;
@@ -34,8 +39,8 @@ public class DishSolverDto {
     private int maxServingX2;
     private int stepServingX2;
     private int basePreferenceScore;
-    private long sodiumX10;
-    private long cholesterolX10;
+    private Long sodiumX10;
+    private Long cholesterolX10;
     private BigDecimal standardServingCookedG;
     private String householdUnitLabel;
     private Map<Long, RawIngredientNeedDto> rawIngredientsPerServing;

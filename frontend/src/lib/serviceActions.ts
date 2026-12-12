@@ -3,13 +3,6 @@ import { json, request } from "./api";
 export type Service = "catalog" | "optimizer";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export const MEAL_PLANS = "users/me/meal-plans";
-export function generationMacroTargets(kcal: number) {
-  return {
-    targetNetCarbG: Math.min(350, (kcal * 0.55) / 4),
-    targetProteinG: Math.max(35, (kcal * 0.175) / 4),
-    targetFatG: Math.min(120, (kcal * 0.275) / 9),
-  };
-}
 export type Field = {
   name: string;
   label: string;
@@ -69,6 +62,7 @@ const methods = [
   "GRILLED",
   "SOUP_SIMMERED",
 ];
+export { roles as dishRoles, slots as mealSlots, methods as cookingMethods };
 const groups = [
   "RICE_GRAIN",
   "NOODLE_TUBER",
@@ -188,7 +182,9 @@ const page = [
 const keyword = str("?keyword", "Từ khóa");
 const adminId = num("{id}", "ID bản ghi", undefined, 1);
 const template = str("templateCode", "Mẫu thực đơn", false, "STANDARD_4_MEALS");
-const targetFields = [
+// Solver diagnostics are restricted to the administration console.
+const daily = [
+  date("planDate", "Ngày thực đơn"),
   num(
     "targetCaloriesKcal",
     "Mục tiêu năng lượng (kcal)",
@@ -235,8 +231,6 @@ const targetFields = [
   dishIds("excludedDishIds", "Món cần loại bổ sung"),
   bool("enableRandomPerturbation", "Đa dạng hóa điểm ưu tiên", true),
 ];
-const daily = [date("planDate", "Ngày thực đơn"), ...targetFields,
-  { ...dish("includeDishId", "Món muốn có trong ngày"), required: false }];
 const servingNumber = (
   name: string,
   label: string,
@@ -286,12 +280,6 @@ const coverage = [
   num("maxGiAllowed", "GI tối đa", 50, 0, 100, 0.1),
   multi("excludedMedicalTags", "Nhãn cần loại", tags),
   dishIds("excludedRecentDishIds", "Món cần loại"),
-];
-const change = [
-  plan,
-  item("itemId"),
-  dish("dishId", "Món thay thế"),
-  num("servingMultiplier", "Số khẩu phần", 1, 0.5, 3, 0.5),
 ];
 const weights = [
   num("weightCarbDeviation", "Trọng số sai lệch carb", 50),
@@ -510,49 +498,9 @@ export const serviceActions: Action[] = [
     date("?fromDate", "Từ ngày"),
     date("?toDate", "Đến ngày"),
   ]),
-  meal("PUT", "/{id}/items/{itemId}/manual-replace", "Thay món theo lựa chọn", [
-    plan,
-    item(),
-    dish("newDishId", "Món thay thế"),
-    servingNumber("newServingScaledX2", "Số khẩu phần mới", 1, 3),
-  ]),
   meal("GET", "/analytics", "Xem thống kê dinh dưỡng", [
     num("?days", "Số ngày", 7, 1, 365),
   ]),
-  meal("POST", "/generate-from-profile", "Tạo thực đơn theo hồ sơ", [
-    date("planDate", "Ngày thực đơn"),
-    bool("hasDyslipidemia", "Rối loạn mỡ máu"),
-    bool("hasHypertension", "Tăng huyết áp"),
-    bool("hasGout", "Gout"),
-    bool("hasChronicKidneyDisease", "Bệnh thận mạn"),
-  ]),
-  meal("POST", "/generate-daily", "Tạo thực đơn một ngày", daily),
-  meal("POST", "/{id}/swap-dish", "Tự tìm món thay thế", [
-    plan,
-    item("droppedMealPlanItemId"),
-    dishIds("additionalExcludedDishIds", "Món không muốn chọn"),
-  ]),
-  meal("POST", "/{id}/rebalance-remaining", "Cân bằng lại các bữa còn lại", [
-    plan,
-    multi("alreadyEatenSlots", "Các bữa đã ăn", slots, true),
-    num(
-      "consumedCaloriesKcal",
-      "Năng lượng đã ăn (kcal)",
-      0,
-      0,
-      undefined,
-      0.1,
-    ),
-    num("consumedNetCarbG", "Carb thuần đã ăn (g)", 0, 0, undefined, 0.1),
-    num("consumedProteinG", "Đạm đã ăn (g)", 0, 0, undefined, 0.1),
-    num("consumedFatG", "Chất béo đã ăn (g)", 0, 0, undefined, 0.1),
-  ]),
-  meal("POST", "/generate-weekly", "Tạo thực đơn bảy ngày", [
-    date("startDate", "Ngày bắt đầu"),
-    ...prefixFields("dailyTargetTemplate", targetFields),
-  ]),
-  meal("POST", "/{id}/change-preview", "Xem trước phương án đổi món", change),
-  meal("POST", "/{id}/change-apply", "Áp dụng phương án đã xem trước", change),
   optimizer(
     "GET",
     "internal/optimizer/capabilities",
@@ -563,12 +511,6 @@ export const serviceActions: Action[] = [
     "internal/optimizer/users/me/recent-dishes",
     "Xem món đã ăn gần đây",
     [num("?days", "Số ngày", 3, 1, 365)],
-  ),
-  optimizer(
-    "POST",
-    "internal/optimizer/feasibility-check",
-    "Kiểm tra khả năng tạo thực đơn",
-    daily,
   ),
   settings("GET", "profiles", "Xem cấu hình trọng số"),
   settings("POST", "profiles", "Tạo cấu hình trọng số", [
@@ -661,7 +603,7 @@ export function runServiceAction<T = unknown>(
   if (action.service === "catalog" && !path.startsWith("admin/") && !path.startsWith("internal/")) {
     base = "/foods/tools/";
   }
-  if (action.service === "optimizer" && (path.startsWith(MEAL_PLANS) || path === "internal/optimizer/feasibility-check")) {
+  if (action.service === "optimizer" && path.startsWith(MEAL_PLANS)) {
     base = "/meal-plans/tools/";
   }
   return request<T>(base + path + (query.size ? "?" + query : ""), {

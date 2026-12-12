@@ -388,6 +388,9 @@ class HttpMealGateway(DisabledMealGateway):
         merged = {}
         if user_profile.scope_status != "unknown":
             merged["scope_status"] = user_profile.scope_status
+        if user_profile.profile_version != profile.profile_version:
+            return profile
+        merged["weight_energy"] = user_profile.weight_energy
         for field in ("age", "gender", "height", "weight", "target_weight", "activity_level", "goal"):
             if getattr(profile, field) is None and getattr(user_profile, field) is not None:
                 merged[field] = getattr(user_profile, field)
@@ -425,7 +428,7 @@ class HttpMealGateway(DisabledMealGateway):
             target_weight = float(raw_target) if isinstance(raw_target, (int, float)) and raw_target > 0 else None
             pregnant = bool(data.get("pregnant"))
             special_diet = bool(data.get("specialDiet"))
-            confirmed = bool(data.get("confirmed"))
+            confirmed = data.get("confirmed") is True and data.get("stableType2Only") is True
             scope_status = (
                 "out_of_scope" if (pregnant or special_diet or (age is not None and age < 18))
                 else "eligible" if (confirmed and age is not None and age >= 18)
@@ -449,6 +452,7 @@ class HttpMealGateway(DisabledMealGateway):
                 "restrictedIngredients": excluded,
                 "preferences": prefs,
                 "scopeStatus": scope_status,
+                "weightEnergy": data.get("weightEnergy") if scope_status == "eligible" else None,
                 "restrictionsResolved": False,
             })
         except MealServiceError:

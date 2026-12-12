@@ -18,7 +18,8 @@ public class MealAccountClient {
     public record MealAccount(long serviceUserId, Profile profile, Map<String, PlanMetadata> previousPlans) {}
     public record Profile(int age, String gender, BigDecimal height, BigDecimal weight, String activityLevel, String goal,
                           Set<String> allergies, Set<String> excludedFoods, boolean confirmed, boolean pregnant,
-                          boolean specialDiet, long version) {}
+                          boolean specialDiet, boolean stableType2Only, long version, WeightEnergy weightEnergy) {}
+    public record WeightEnergy(int targetKcal) {}
     public record PlanMetadata(long profileVersion, String createdAt) {}
 
     public MealAccountClient(@Value("${app.services.user-url}") String url) {

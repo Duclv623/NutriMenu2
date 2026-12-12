@@ -81,6 +81,19 @@ it("a tool refresh starts a new plan read after saving and ignores an earlier in
   await oldRead;
   expect(cache.data.plans[0].id).toBe("saved-by-tool");
 });
+it("loads a recipe archived by the owner for plan history only", async () => {
+  const cache = createUserDataCache("a");
+  const referenced = data.plans[0].items[0].dishId;
+  const archived = data.foods.find(food => food.id === referenced)!;
+  api.foods.mockResolvedValueOnce(data.foods.filter(food => food.id !== referenced));
+  api.food.mockResolvedValueOnce({ ...archived, catalogUse: "personal" });
+  await loadPageData("/lich-su", cache);
+  expect(api.food).toHaveBeenCalledWith(referenced, true);
+  expect(cache.data.foods.find(food => food.id === referenced)).toMatchObject({
+    catalogUse: "personal", isHistoricalOnly: true, catalogSelectable: false,
+  });
+  expect(isPageDataReady("/lich-su", cache)).toBe(true);
+});
 it("a catalog refresh keeps dishes needed by historical plans without making them selectable", async () => {
   const cache = createUserDataCache("a");
   await loadPageData("/thuc-don",cache);

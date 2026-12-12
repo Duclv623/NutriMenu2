@@ -37,8 +37,6 @@ public class FoodCatalogService {
     private final IngredientRepository ingredientRepository;
     private final UserFoodPreferenceRepository preferenceRepository;
     private final NutritionCalculationEngine calculationEngine;
-    @org.springframework.beans.factory.annotation.Value("${app.catalog.recipe-max-carb-without-gi:9}")
-    private BigDecimal recipeMaxCarbWithoutGi;
 
     private final tools.jackson.databind.ObjectMapper json;
 
@@ -47,21 +45,21 @@ public class FoodCatalogService {
     // -------------------------------------------------------------------------
     @Transactional
     public DishDetailResponse updateDishStatus(Long dishId, boolean isActive) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         dish.setIsActive(isActive);
         return DishDetailResponse.fromEntity(dishRepository.save(dish), false);
     }
 
     @Transactional
     public DishDetailResponse updateDishPopularity(Long dishId, int popularityScore) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         dish.setPopularityScore(popularityScore);
         return DishDetailResponse.fromEntity(dishRepository.save(dish), false);
     }
 
     @Transactional
     public DishDetailResponse updateServingRules(Long dishId, UpdateServingRulesRequest req) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         if (req.getMinServingScaledX2() > req.getMaxServingScaledX2()) {
             throw new BusinessRuleException(HttpStatus.BAD_REQUEST, "minServingScaledX2 không được lớn hơn maxServingScaledX2");
         }
@@ -78,7 +76,7 @@ public class FoodCatalogService {
 
     @Transactional
     public DishDetailResponse overrideMedicalTags(Long dishId, OverrideMedicalTagsRequest req) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         dish.setMedicalTags(new HashSet<>(req.getMedicalTags()));
         dish.setLockManualTags(req.getLockManualTags());
         return DishDetailResponse.fromEntity(dishRepository.save(dish), false);
@@ -113,13 +111,13 @@ public class FoodCatalogService {
             recommendations.add("Tải lượng đường huyết (GL = " + tempDish.getGlycemicLoad() + ") vượt ngưỡng 20. Hãy giảm 25% khối lượng tinh bột hoặc thêm rau xanh.");
         }
         if (tempDish.getMedicalTags().contains(MedicalTag.HIGH_SODIUM)) {
-            recommendations.add("Lượng Natri (" + tempDish.getSodiumMg() + "mg) vượt ngưỡng 600mg/khẩu phần, rủi ro cho bệnh nhân kèm Tăng huyết áp.");
+            recommendations.add("Lượng Natri (" + tempDish.getSodiumMg() + "mg) vượt ngưỡng 600mg/khẩu phần.");
         }
         if (tempDish.getMedicalTags().contains(MedicalTag.HIGH_SATURATED_FAT)) {
             recommendations.add("Chất béo bão hòa hoặc Cholesterol cao. Khuyến nghị đổi sang phương pháp STEAMED (Hấp) hoặc BOILED (Luộc).");
         }
         if (recommendations.isEmpty()) {
-            recommendations.add("Công thức đạt chuẩn an toàn y khoa cho bệnh nhân Đái tháo đường típ 2.");
+            recommendations.add("Chưa phát hiện cảnh báo từ các chỉ số đã có. Cần kiểm tra khẩu phần và thực đơn cả ngày.");
         }
 
         return SimulationResultResponse.builder()
@@ -155,7 +153,7 @@ public class FoodCatalogService {
 
     @Transactional
     public DishDetailResponse updateDish(Long dishId, CreateDishRequest req) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         dish.getIngredients().clear();
         populateAndComputeDish(dish, req);
         return DishDetailResponse.fromEntity(dishRepository.save(dish), true);
@@ -224,31 +222,40 @@ public class FoodCatalogService {
     }
 
     @Transactional(readOnly = true)
-    public DishDetailResponse getVisibleDish(long userId, long id) {
-        Dish dish = getDishOrThrow(id);
-        if (dish.getCreatedByUserId() != null && !Objects.equals(dish.getCreatedByUserId(), userId)) {
-            throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + id);
-        }
+    public DishDetailResponse getVisibleDish(Long userId, long id) {
+        return libraryDetail(visibleDish(userId, id));
+    }
+
+    @Transactional(readOnly = true)
+    public DishDetailResponse getHistoricalDish(long userId, long id) {
+        // Older plans may refer to an archived dish. Keep this read separate from active recipe tools.
+        Dish dish = dishRepository.findById(id)
+                .filter(d -> d.getCreatedByUserId() == null || d.getCreatedByUserId() == userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn ID: " + id));
         return libraryDetail(dish);
+    }
+
+    private boolean visibleTo(Dish dish, Long userId) {
+        return dish.getCreatedByUserId() == null || (Objects.equals(dish.getCreatedByUserId(), userId)
+                && Boolean.TRUE.equals(dish.getIsActive()));
+    }
+
+    private Dish visibleDish(Long userId, long id) {
+        return dishRepository.findById(id).filter(dish -> visibleTo(dish, userId))
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn ID: " + id));
     }
 
     private DishDetailResponse libraryDetail(Dish dish) {
         var detail = DishDetailResponse.fromEntity(dish, true);
         detail.setCatalogUse(selection.catalogUse(dish));
+        detail.setType2PlanEligible(detail.isSolverEligible() && selection.isType2(dish)
+                && type2Portion(dish) != null);
         return detail;
-    }
-
-    @Transactional(readOnly = true)
-    public DishDetailResponse getDishDetail(Long dishId) {
-        return DishDetailResponse.fromEntity(getDishOrThrow(dishId), true);
     }
 
     @Transactional
     public void setUserDishPreference(Long userId, Long dishId, PreferenceType type) {
-        Dish dish = getDishOrThrow(dishId);
-        if (dish.getCreatedByUserId() != null && !Objects.equals(dish.getCreatedByUserId(), userId)) {
-            throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId);
-        }
+        Dish dish = visibleDish(userId, dishId);
         UserFoodPreference pref = preferenceRepository.findByUserIdAndDishId(userId, dishId)
                 .orElse(UserFoodPreference.builder()
                         .userId(userId)
@@ -262,7 +269,8 @@ public class FoodCatalogService {
 
     @Transactional(readOnly = true)
     public UserPreferenceResponse getUserPreferences(Long userId) {
-        List<UserFoodPreference> prefs = preferenceRepository.findByUserId(userId);
+        List<UserFoodPreference> prefs = preferenceRepository.findByUserId(userId).stream()
+                .filter(p -> visibleTo(p.getDish(), userId)).toList();
         List<DishDetailResponse> favorites = prefs.stream()
                 .filter(p -> p.getPreferenceType() == PreferenceType.FAVORITE)
                 .map(p -> DishDetailResponse.fromEntity(p.getDish(), false))
@@ -300,9 +308,10 @@ public class FoodCatalogService {
         BigDecimal adjChol = servingAmount(d.getCholesterolMg(), multiplier);
         BigDecimal adjGl = servingAmount(d.getGlycemicLoad(), multiplier);
 
-        TrafficLightBadge badge = reference || d.isTeamRecipe() ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), adjGl);
+        TrafficLightBadge badge = reference || d.isTeamRecipe() || d.isPersonalRecipe() ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), adjGl);
         boolean isGlExceeded = !reference && adjGl != null && adjGl.compareTo(new BigDecimal("20.0")) >= 0;
-        String warningMsg = d.isTeamRecipe() ? "Ước tính từ công thức. GI và GL chỉ hiển thị khi có mẫu công bố." : reference ? "Chưa có GI/GL để đánh giá khẩu phần này." : isGlExceeded
+        String warningMsg = d.isPersonalRecipe() ? "Dinh dưỡng ước tính từ công thức cá nhân. Chưa đủ dữ liệu để xác nhận mức độ phù hợp." :
+                d.isTeamRecipe() ? "Ước tính từ công thức. GI và GL chỉ hiển thị khi có mẫu công bố." : reference ? "Chưa có GI/GL để đánh giá khẩu phần này." : isGlExceeded
                 ? String.format("CẢNH BÁO: Nếu ăn %.1f khẩu phần này, tải lượng đường huyết (GL) tăng lên %s (>= 20), dễ gây tăng đường huyết sau ăn!", multiplier, adjGl)
                 : "Lượng đường huyết của khẩu phần này nằm trong ngưỡng an toàn.";
 
@@ -310,7 +319,7 @@ public class FoodCatalogService {
                 .map(di -> RecipeIngredientDto.builder()
                         .ingredientId(di.getIngredient().getId())
                         .ingredientNameVi(di.getIngredient().getNameVi())
-                        .rawWeightG(di.getRawWeightG().multiply(multiplier).setScale(1, RoundingMode.HALF_UP))
+                        .rawWeightG(di.servingWeightG().multiply(multiplier).setScale(1, RoundingMode.HALF_UP))
                         .appliedYieldFactor(di.getAppliedYieldFactor())
                         .cookedWeightG(servingAmount(di.getCookedWeightG(), multiplier))
                         .isMainIngredient(Boolean.TRUE.equals(di.getIsMainIngredient()))
@@ -341,16 +350,16 @@ public class FoodCatalogService {
     @Transactional(readOnly = true)
     public SafetyCheckResponse checkPersonalizedSafety(Long dishId, SafetyCheckRequest req) {
         Dish d = getDishOrThrow(dishId);
-        if (d.isTeamRecipe()) {
+        if (d.isTeamRecipe() || d.isPersonalRecipe()) {
             Set<MedicalTag> conflicts=EnumSet.noneOf(MedicalTag.class);
             if (req.getPatientContraindications()!=null) {
                 conflicts.addAll(d.getMedicalTags());
                 conflicts.retainAll(req.getPatientContraindications());
             }
             return SafetyCheckResponse.builder().dishId(dishId).dishNameVi(d.getNameVi()).isSafeForPatient(false)
-                    .conflictingTags(conflicts).detailedWarnings(List.of(conflicts.isEmpty()
+                    .conflictingTags(conflicts).detailedWarnings(new ArrayList<>(List.of(conflicts.isEmpty()
                             ? "Đã đối chiếu thành phần khai báo. Cần kiểm tra nhãn sản phẩm và nguy cơ tiếp xúc chéo."
-                            : "Thành phần công thức trùng với dị ứng đã lưu."))
+                            : "Thành phần công thức trùng với dị ứng đã lưu.")))
                     .cookingAdjustmentTips(List.of()).build();
         }
         if (d.hasNinReferenceNutrition()) {
@@ -393,11 +402,11 @@ public class FoodCatalogService {
             tips.add("Hãy giảm khẩu phần ăn xuống 0.5 khẩu phần và ăn kèm rau lá xanh luộc trước.");
         }
         if (conflicts.contains(MedicalTag.HIGH_SODIUM)) {
-            warnings.add("Hàm lượng Natri cao (" + d.getSodiumMg() + "mg), không phù hợp với bệnh Tăng huyết áp.");
+            warnings.add("Hàm lượng Natri cao (" + d.getSodiumMg() + "mg).");
             tips.add("Giảm 50% lượng muối/nước mắm khi chế biến và hạn chế chan nước kho.");
         }
         if (conflicts.contains(MedicalTag.HIGH_SATURATED_FAT)) {
-            warnings.add("Giàu chất béo bão hòa (" + d.getSaturatedFatG() + "g) hoặc Cholesterol (" + d.getCholesterolMg() + "mg), cần hạn chế với Rối loạn mỡ máu.");
+            warnings.add("Giàu chất béo bão hòa (" + d.getSaturatedFatG() + "g) hoặc Cholesterol (" + d.getCholesterolMg() + "mg).");
             tips.add("Bỏ da/mỡ động vật và ưu tiên luộc hoặc hấp.");
         }
 
@@ -435,7 +444,7 @@ public class FoodCatalogService {
     public DishComparisonResponse compareTwoDishes(Long dish1Id, Long dish2Id) {
         Dish d1 = getDishOrThrow(dish1Id);
         Dish d2 = getDishOrThrow(dish2Id);
-        if (d1.isTeamRecipe() || d2.isTeamRecipe() || d1.hasNinReferenceNutrition() || d2.hasNinReferenceNutrition()) {
+        if (d1.isPersonalRecipe() || d2.isPersonalRecipe() || d1.isTeamRecipe() || d2.isTeamRecipe() || d1.hasNinReferenceNutrition() || d2.hasNinReferenceNutrition()) {
             BigDecimal carb1 = d1.reportedNutrient("carbohydrateG", d1.getNetCarbG());
             BigDecimal carb2 = d2.reportedNutrient("carbohydrateG", d2.getNetCarbG());
             return DishComparisonResponse.builder().dish1(DishDetailResponse.fromEntity(d1, false))
@@ -495,8 +504,9 @@ public class FoodCatalogService {
             return dishRepository.findBySourceAndIsActiveTrue("NHOM_RECIPE").stream()
                     .filter(selection::isType2)
                     .filter(d -> !mergedExcludedIds.contains(d.getId()) && Collections.disjoint(d.getMedicalTags(), avoid)
+                            && (avoid.isEmpty() || !d.getIngredients().isEmpty())
                             && !Collections.disjoint(d.getMealSlots(), slots))
-                    .map(d -> teamCandidate(d, mergedLikedIds.contains(d.getId())))
+                    .map(d -> toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId())))
                     .filter(Objects::nonNull).toList();
         }
         if (Boolean.TRUE.equals(req.getGeneralReference())) {
@@ -509,7 +519,8 @@ public class FoodCatalogService {
                     .map(d -> type2Reference
                             ? toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId()))
                             : toSolverDto(d, mergedLikedIds.contains(d.getId())))
-                    .filter(Objects::nonNull).toList();
+                    .filter(Objects::nonNull)
+                    .filter(d -> !Collections.disjoint(d.getValidMealSlots(), slots)).toList();
         }
         int limitPerRole = (req.getMaxCandidatesPerRole() == null || req.getMaxCandidatesPerRole() <= 0)
                 ? 25 : req.getMaxCandidatesPerRole();
@@ -531,52 +542,82 @@ public class FoodCatalogService {
         return result;
     }
 
-    private DishSolverDto teamCandidate(Dish dish, boolean favorite) {
-        var quality = json.readTree(dish.getNutritionQualityJson());
-        BigDecimal carb = new BigDecimal(quality.path("availableCarbExact").asText());
-        DishSolverDto candidate = toSolverDto(dish, favorite);
-        if (dish.getEstimatedGi() == null) {
-            if (dish.getDishRole() == DishRole.MAIN_STARCH || dish.getDishRole() == DishRole.SNACK
-                    || carb.compareTo(recipeMaxCarbWithoutGi) > 0) return null;
-            // Apply the proxy to the actual portion selected by the solver too.
-            if (carb.signum() > 0) candidate.setMaxServingX2(Math.min(candidate.getMaxServingX2(),
-                    recipeMaxCarbWithoutGi.multiply(BigDecimal.valueOf(2)).divideToIntegralValue(carb).intValue()));
-        } else {
-            candidate.setReferenceGi(dish.getEstimatedGi());
-            candidate.setReferenceGlX100(dish.getGlycemicLoad().movePointRight(2).longValueExact());
-        }
-        candidate.setSourceGlucidX100(carb.movePointRight(2).setScale(0,RoundingMode.CEILING).longValueExact());
-        return candidate;
-    }
+    private static final Set<String> REQUIRED_NUTRIENTS = Set.of("energyKcal", "carbohydrateG", "proteinG",
+            "fatG", "fiberG", "sodiumMg", "cholesterolMg", "gi", "gl", "glycemicLoad", "estimatedGi");
 
-    private DishSolverDto toType2ReferenceCandidate(Dish dish, boolean favorite) {
-        if (dish.getNutritionQualityJson() == null) return null;
+    record Type2Portion(BigDecimal gi, long gl, long carb, long energy, long sodium, long cholesterol) {}
+
+    // A known zero is valid. NIN also uses numeric placeholders marked in missingFields.
+    Type2Portion type2Portion(Dish dish) {
+        if (dish.getNutritionQualityJson() == null || (!dish.isTeamRecipe() && !dish.hasNinReferenceNutrition()))
+            return null;
         try {
-            var evidence = json.readTree(dish.getNutritionQualityJson());
-            if (!evidence.path("type2ReferenceEligible").asBoolean(false)) return null;
-            DishRole role = dish.getDishRole();
-            var gl = evidence.path("glycemicEvidence").path("screeningGl");
-            if ((role == DishRole.MAIN_STARCH || role == DishRole.SNACK) && !gl.isNumber()) return null;
-            DishSolverDto candidate = toSolverDto(dish, favorite);
-            if (role != DishRole.SNACK)
-                candidate.setValidMealSlots(EnumSet.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER));
-            if (gl.isNumber()) {
-                var gi = evidence.path("glycemicEvidence").path("reference").path("gi");
-                if (!gi.isNumber()) return null;
-                candidate.setReferenceGi(gi.decimalValue());
-                candidate.setReferenceGlX100(gl.decimalValue().movePointRight(2).longValueExact());
+            var quality = json.readTree(dish.getNutritionQualityJson());
+            var missing = quality.path("missingFields");
+            if (dish.hasNinReferenceNutrition() && !missing.isArray()) return null;
+            if (missing.isArray()) {
+                for (var field : missing) {
+                    if (REQUIRED_NUTRIENTS.contains(field.asText())) return null;
+                }
             }
-            return candidate;
-        } catch (tools.jackson.core.JacksonException error) {
+            var evidence = quality.path("glycemicEvidence");
+            var gi = evidence.path("reference").path("gi");
+            var gl = evidence.path("screeningGl");
+            if (!quality.path("type2ReferenceEligible").asBoolean(false)
+                    || !"COMPARABLE_PUBLISHED_GI".equals(evidence.path("status").asText())
+                    || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() < 0
+                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) > 0 || gl.decimalValue().signum() < 0)
+                return null;
+            if (dish.isTeamRecipe() && (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
+                    || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
+                    || dish.getGlycemicLoad().compareTo(gl.decimalValue()) != 0)) return null;
+            BigDecimal energy = dish.getCaloriesKcal();
+            if (energy == null || energy.signum() <= 0 || Arrays.asList(dish.getNetCarbG(), dish.getSodiumMg(),
+                    dish.getCholesterolMg(), dish.getFiberG(), dish.getProteinG(), dish.getFatG()).stream()
+                    .anyMatch(value -> value == null || value.signum() < 0)) return null;
+            return new Type2Portion(gi.decimalValue(), hundredths(gl.decimalValue()), hundredths(dish.getNetCarbG()),
+                    hundredths(energy), hundredths(dish.getSodiumMg()), hundredths(dish.getCholesterolMg()));
+        } catch (tools.jackson.core.JacksonException | ArithmeticException error) {
             return null;
         }
     }
 
+    private static long hundredths(BigDecimal value) {
+        return value.movePointRight(2).longValueExact();
+    }
+
+    private DishSolverDto toType2ReferenceCandidate(Dish dish, boolean favorite) {
+        var portion = type2Portion(dish);
+        if (portion == null) return null;
+        var candidate = toSolverDto(dish, favorite);
+        // Use the verified serving, including the GI-derived GL for NIN entries.
+        candidate.setGlX10(Math.round(portion.gl() / 10.0));
+        candidate.setValidMealSlots(dish.getDishRole() == DishRole.SNACK
+                ? EnumSet.of(MealSlot.SNACK)
+                : EnumSet.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER));
+        candidate.setReferenceGi(portion.gi());
+        candidate.setReferenceGlX100(portion.gl());
+        candidate.setSourceGlucidX100(portion.carb());
+        candidate.setEnergyX100(portion.energy());
+        candidate.setSodiumX100(portion.sodium());
+        candidate.setCholesterolX100(portion.cholesterol());
+        if (dish.getPrimaryIngredientGroup() == IngredientGroup.FRUIT && dish.servingCount() > 0) {
+            BigDecimal grams = dish.isTeamRecipe() ? dish.getIngredients().stream()
+                    .filter(link -> link.getIngredient().getIngredientGroup() == IngredientGroup.FRUIT)
+                    .map(DishIngredient::getRawWeightG).filter(Objects::nonNull)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .divide(BigDecimal.valueOf(dish.servingCount()), 2, RoundingMode.HALF_UP)
+                    : dish.getStandardServingCookedG();
+            if (grams != null && grams.signum() > 0) candidate.setFruitGramsX100(hundredths(grams));
+        }
+        return candidate;
+    }
+
     @Transactional(readOnly = true)
     public DishSolverDto getSingleSolverDto(Long dishId, Long userId, boolean activeOnly) {
-        Dish dish = getDishOrThrow(dishId);
+        Dish dish = getCatalogDish(dishId);
         boolean visibleToUser = dish.getCreatedByUserId() == null || Objects.equals(dish.getCreatedByUserId(), userId);
-        if (!visibleToUser || (activeOnly && (!Boolean.TRUE.equals(dish.getIsActive()) || (dish.hasNinReferenceNutrition() || dish.isTeamRecipe())))) {
+        if (!visibleToUser || (activeOnly && (!Boolean.TRUE.equals(dish.getIsActive()) || dish.hasNinReferenceNutrition() || dish.isTeamRecipe()))) {
             throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId);
         }
         return toSolverDto(dish, false);
@@ -585,6 +626,7 @@ public class FoodCatalogService {
     @Transactional(readOnly = true)
     public List<DishDetailResponse> getBatchDetails(List<Long> dishIds) {
         return dishRepository.findAllById(dishIds).stream()
+                .filter(d -> !d.isPersonalRecipe())
                 .map(d -> DishDetailResponse.fromEntity(d, false))
                 .toList();
     }
@@ -592,6 +634,12 @@ public class FoodCatalogService {
     // -------------------------------------------------------------------------
     // HELPERS
     // -------------------------------------------------------------------------
+    // Administrative catalog edits and solver requests carry no verified recipe owner.
+    private Dish getCatalogDish(Long dishId) {
+        return dishRepository.findById(dishId).filter(dish -> !dish.isPersonalRecipe())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId));
+    }
+
     private Dish getDishOrThrow(Long dishId) {
         return dishRepository.findById(dishId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId));
@@ -661,15 +709,15 @@ public class FoodCatalogService {
                 .netCarbX10(d.getNetCarbScaledX10())
                 .sourceGlucidX100(d.hasNinReferenceNutrition() && d.reportedNutrient("carbohydrateG", d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
-                .fiberX10(Objects.requireNonNullElse(d.getFiberScaledX10(), 0L))
+                .fiberX10(d.getFiberScaledX10())
                 .proteinX10(d.getProteinScaledX10())
                 .fatX10(d.getFatScaledX10())
-                .glX10(Objects.requireNonNullElse(d.getGlScaledX10(), 0L))
+                .glX10(d.getGlScaledX10())
                 .fiberUnavailable(d.reportedNutrient("fiberG", d.getFiberG()) == null)
                 .sodiumUnavailable(d.reportedNutrient("sodiumMg", d.getSodiumMg()) == null)
                 .cholesterolUnavailable(d.reportedNutrient("cholesterolMg", d.getCholesterolMg()) == null)
-                .sodiumX10(Objects.requireNonNullElse(d.getSodiumScaledX10(), 0L))
-                .cholesterolX10(Objects.requireNonNullElse(d.getCholesterolScaledX10(), 0L))
+                .sodiumX10(d.getSodiumScaledX10())
+                .cholesterolX10(d.getCholesterolScaledX10())
                 .standardServingCookedG(d.getStandardServingCookedG())
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())

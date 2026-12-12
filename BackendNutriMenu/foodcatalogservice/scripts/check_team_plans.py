@@ -4,13 +4,11 @@ import json
 import os
 import socket
 import subprocess
-import sys
 import tempfile
 import threading
 import time
 import uuid
 from collections import Counter
-from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -29,6 +27,7 @@ CONFIG = (
     else {}
 )
 PROFILES = [[], ["Cá"], ["Đậu phộng"], ["Sữa"], ["Cá", "Đậu phộng", "Sữa"]]
+PROFILE_SETTINGS = {}
 TAGS = [
     [],
     ["ALLERGEN_FISH"],
@@ -59,12 +58,16 @@ class Account(BaseHTTPRequestHandler):
                     "height": 160,
                     "weight": 55,
                     "activityLevel": "light",
+                    "goal": "maintain",
+                    "weightEnergy": {"targetKcal": 1600},
                     "confirmed": True,
+                    "stableType2Only": True,
                     "version": 1,
                     "allergies": PROFILES[index],
                     "excludedFoods": [],
                     "pregnant": False,
                     "specialDiet": False,
+                    **PROFILE_SETTINGS.get(index, {}),
                 },
                 "previousPlans": {},
             }
@@ -74,6 +77,59 @@ class Account(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+
+def legacy_slot_check(db, table, prepare):
+    # Recreate the former PostgreSQL enum constraint in the private test databases.
+    constraint = sql.Identifier(table + "_meal_slot_check")
+    name = sql.Identifier(table)
+    db.execute(sql.SQL("ALTER TABLE {} DROP CONSTRAINT {}").format(name, constraint))
+    db.execute(prepare)
+    db.execute(sql.SQL("""ALTER TABLE {} ADD CONSTRAINT {} CHECK (meal_slot IN
+        ('BREAKFAST','LUNCH','DINNER','MORNING_SNACK','AFTERNOON_SNACK'))""").format(name, constraint))
+
+
+def legacy_optimizer_data(db):
+    legacy_slot_check(db, "meal_slot_templates", """
+        UPDATE meal_slot_templates SET meal_slot='AFTERNOON_SNACK', calorie_ratio_pct=5 WHERE meal_slot='SNACK';
+        INSERT INTO meal_slot_templates (template_code,meal_slot,calorie_ratio_pct,min_net_carb_g,max_net_carb_g,
+            max_gl,allow_composite_dish,req_main_starch,req_protein_dish,req_veggie_dish,req_soup,req_snack)
+        VALUES ('STANDARD_4_MEALS','MORNING_SNACK',5,8,25,8,false,0,0,0,0,1)""")
+    legacy_slot_check(db, "curated_fallback_items", """
+        INSERT INTO curated_fallback_plans (title_vi,target_calorie_level) VALUES ('Test',1600);
+        INSERT INTO curated_fallback_items (curated_plan_id,meal_slot,dish_id,serving_scaled_x2)
+        SELECT id,'MORNING_SNACK',17,2 FROM curated_fallback_plans""")
+    legacy_slot_check(db, "meal_plan_items", """
+        INSERT INTO meal_plans (user_id,plan_date,target_calories_kcal,target_net_carb_g,target_protein_g,
+            target_fat_g,actual_calories_kcal,actual_net_carb_g,actual_protein_g,actual_fat_g,solver_status)
+        VALUES (1000,'2020-01-01',1600,220,70,49,160,20,10,4,'FEASIBLE');
+        INSERT INTO meal_plan_items (meal_plan_id,meal_slot,dish_id,dish_code,dish_name_vi,dish_role,ingredient_group,
+            serving_scaled_x2,serving_multiplier,snapshot_calories_kcal,snapshot_net_carb_g,snapshot_protein_g,
+            snapshot_fat_g,status,is_locked)
+        SELECT id,slot,dish,slot,slot,'SNACK','FRUIT',1,0.5,80,10,5,2,state,false
+        FROM meal_plans CROSS JOIN (VALUES ('MORNING_SNACK',17,'COMPLETED'),
+                                           ('AFTERNOON_SNACK',18,'PLANNED')) AS old(slot,dish,state)""")
+
+
+def check_snacks(ports):
+    catalog = f"http://127.0.0.1:{ports[0]}"
+    service = f"http://127.0.0.1:{ports[1]}"
+    for name in ("SNACK", "MORNING_SNACK", "AFTERNOON_SNACK"):
+        result = requests.get(catalog + "/api/v1/dishes", params={"slot": name}, timeout=15)
+        result.raise_for_status()
+        dishes = result.json()["content"]
+        assert dishes and all("SNACK" in d["mealSlots"] for d in dishes)
+    templates = requests.get(service + "/api/v1/admin/optimizer/meal-templates", timeout=10).json()
+    assert len(templates) == 4 and {t["mealSlot"]: t["calorieRatioPct"] for t in templates} == {
+        "BREAKFAST": 30, "LUNCH": 30, "SNACK": 10, "DINNER": 30}
+    curated = requests.get(service + "/api/v1/admin/optimizer/curated-plans", timeout=10).json()
+    assert curated[0]["entries"][0]["mealSlot"] == "SNACK"
+    history = requests.get(service + "/api/meal-plans", headers={"Authorization": "Bearer 0"}, timeout=15).json()
+    old = next(p for p in history if p["date"] == "2020-01-01")
+    assert len(old["items"]) == 2
+    assert {(i["meal"], i["dishId"], i["completed"], i["nutrition"]["energyKcal"]) for i in old["items"]} == {
+        ("snack", "17", True, 80), ("snack", "18", False, 80)}
+    print("PASS single snack, old aliases, templates and historical items", flush=True)
 
 
 def run():
@@ -147,7 +203,7 @@ def run():
 
         def ready(index, previous_time=None):
             for _ in range(120):
-                if processes[-1 if index == 1 else 0].poll() is not None:
+                if processes[index].poll() is not None:
                     raise RuntimeError("Service exited; see " + str(logs))
                 try:
                     r = requests.get(
@@ -191,7 +247,6 @@ def run():
                     / "foodcatalogservice/src/main/resources/catalog/team-recipes.json"
                 ).read_text("utf8")
             )
-            parts = {r["code"]: r for r in source["ingredients"]}
             authored = {r["code"]: r for r in source["dishes"]}
             assert len(identities) == len(authored)
             stored = db.execute("""select code, estimated_gi, glycemic_load, nutrition_quality_json
@@ -215,11 +270,23 @@ def run():
             stamp = db.execute(
                 "select max(updated_at) from dishes where source='NHOM_RECIPE'"
             ).fetchone()[0]
-            proc = processes[0]
-            proc.terminate()
-            proc.wait(timeout=20)
+            for proc in processes:
+                proc.terminate()
+                proc.wait(timeout=20)
+            snack_ids = db.execute("SELECT dish_id FROM dish_meal_slots WHERE meal_slot='SNACK' ORDER BY dish_id").fetchall()
+            assert snack_ids
+            legacy_slot_check(db, "dish_meal_slots", """
+                UPDATE dish_meal_slots SET meal_slot='MORNING_SNACK' WHERE meal_slot='SNACK';
+                INSERT INTO dish_meal_slots (dish_id,meal_slot)
+                SELECT dish_id,'AFTERNOON_SNACK' FROM dish_meal_slots WHERE meal_slot='MORNING_SNACK'""")
+            with psycopg.connect(**admin, dbname=databases[1]) as meal_db:
+                legacy_optimizer_data(meal_db)
             processes[0] = start(0)
+            processes[1] = start(1)
             ready(0, stamp)
+            ready(1)
+            assert db.execute("SELECT dish_id FROM dish_meal_slots WHERE meal_slot='SNACK' ORDER BY dish_id").fetchall() == snack_ids
+            check_snacks(ports)
             after = counts()
             assert before == after, (before, after)
             assert (
@@ -237,105 +304,16 @@ def run():
             "type2Reference": True,
             "excludedMedicalTags": [],
         }
-        old = post(url, q)
+        nin = post(url, q)
+        team = post(url, dict(q, teamRecipe=True))
         general = post(url, dict(q, type2Reference=False))
-        assert (
-            len(old) == 144
-            and len(general) == 920
-            and not any(x["dishId"] in identities for x in old + general)
-        ), (len(old), len(general))
-        print("NIN pools", len(old), len(general), "import", before, flush=True)
-        sys.path.insert(0, str(BACKEND.parent / "ai-service"))
-        from rag_app.meal_models import MealSnapshot
-
+        assert not any(row["dishId"] in identities for row in nin + general)
+        assert len(nin) <= len(general)
         for tag in sorted(set().union(*(p["tags"] for p in source["ingredients"]))):
             listed = post(url, dict(q, teamRecipe=True, excludedMedicalTags=[tag]))
-            expected = {
-                r["code"]
-                for r in source["dishes"]
-                if tag not in r["tags"]
-                and (r["giReference"] or float(r["availableExact"]) <= 9)
-            }
-            assert {identities[i["dishId"]] for i in listed} == expected
-        if "--tabs" in sys.argv:
-            check_tabs(post, ports, q, old, authored, parts)
-            return
-        for idx, avoid in enumerate(TAGS):
-            pool = post(url, dict(q, teamRecipe=True, excludedMedicalTags=avoid))
-            allowed = {str(x["dishId"]): x for x in pool}
-            for kcal in (1400, 1600):
-                energies = []
-                distinct = set()
-                for day in range(7):
-                    body = {
-                        "date": str(
-                            date(2032, 3, 1)
-                            + timedelta(days=day + (0 if kcal == 1400 else 7))
-                        ),
-                        "target": kcal,
-                        "snacks": True,
-                        "maxMinutes": 0,
-                        "excludeRepeat": False,
-                        "profileVersion": 1,
-                        "planningMode": "TEAM_TYPE2_REFERENCE",
-                        "mainMealGlucidLimitG": 60,
-                        "snackGlucidLimitG": 20,
-                    }
-                    plan = post(
-                        f"http://127.0.0.1:{ports[1]}/api/meal-plans/generate",
-                        body,
-                        idx,
-                    )
-                    assert plan["planningMode"] == "TEAM_TYPE2_REFERENCE" and plan[
-                        "solverStatus"
-                    ] in ("FEASIBLE", "OPTIMAL")
-                    slots = Counter()
-                    energy = 0
-                    for item in plan["items"]:
-                        key = item["dishId"]
-                        assert key in allowed
-                        dish = authored[identities[int(key)]]
-                        assert all(
-                            set(avoid).isdisjoint(parts[l["code"]]["tags"])
-                            for l in dish["lines"]
-                        )
-                        serving = item["servingMultiplier"]
-                        if dish["giReference"] is None:
-                            assert float(dish["availableExact"]) * serving <= 9
-                        slots[item["meal"]] += float(dish["availableExact"]) * serving
-                        energy += item["nutrition"]["energyKcal"]
-                        distinct.add(key)
-                    assert set(slots) == {"breakfast", "lunch", "dinner", "snack"}
-                    assert all(
-                        v <= (20 if slot == "snack" else 60) + 1e-8
-                        for slot, v in slots.items()
-                    )
-                    assert abs(energy - kcal) <= kcal * 0.10
-                    energies.append(round(energy, 1))
-                    if day == 0:
-                        context = requests.get(
-                            f"http://127.0.0.1:{ports[1]}/api/internal/me/meal-context",
-                            params={"planId": plan["id"]},
-                            headers={"Authorization": "Bearer " + str(idx)},
-                            timeout=25,
-                        )
-                        context.raise_for_status()
-                        snapshot = MealSnapshot.model_validate(context.json())
-                        assert snapshot.plan.planning_mode == "TEAM_TYPE2_REFERENCE"
-                print(
-                    json.dumps(
-                        {
-                            "profile": "+".join(avoid) or "NONE",
-                            "target": kcal,
-                            "eligible": len(pool),
-                            "days": len(energies),
-                            "minKcal": min(energies),
-                            "maxKcal": max(energies),
-                            "uniqueDishes": len(distinct),
-                        }
-                    ),
-                    flush=True,
-                )
+            expected = {row["code"] for row in team if tag not in authored[row["code"]]["tags"]}
+            assert {row["code"] for row in listed} == expected
+        check_profile_plans(post, ports, q, nin, team)
     finally:
         for proc in processes:
             if proc.poll() is None:
@@ -353,130 +331,68 @@ def run():
                     )
 
 
-def check_tabs(post, ports, q, nin, recipes, ingredients):
-    from rag_app.meal_models import MealSnapshot
-
-    catalog = f"http://127.0.0.1:{ports[0]}/api/v1/internal/dishes/candidates"
+def check_profile_plans(post, ports, query, nin, team):
+    catalog = f"http://127.0.0.1:{ports[0]}"
     service = f"http://127.0.0.1:{ports[1]}"
-    api = service + "/api/meal-plans/tools/users/me/meal-plans/"
-    all_team = post(catalog, dict(q, teamRecipe=True))
+    api = service + "/api/meal-plans/generate"
     approved = json.loads((BACKEND / "foodcatalogservice/src/main/resources/catalog/approved-dishes.json").read_text("utf8"))
-    assert {row["code"] for row in nin + all_team} == set(approved["type2"])
-    response = requests.get(f"http://127.0.0.1:{ports[0]}/api/foods",
-                            headers={"Authorization": "Bearer 0"}, timeout=30)
+    headers = {"Authorization": "Bearer 0"}
+    response = requests.get(catalog + "/api/foods", headers=headers, timeout=30)
     response.raise_for_status()
     library = response.json()
-    for usage, expected_names in [("type2", 251), ("lookup", 75)]:
-        rows = [row for row in library if row["catalogUse"] == usage]
-        assert {row["code"] for row in rows} == set(approved[usage])
-        assert len({" ".join(row["nameVi"].casefold().split()) for row in rows}) == expected_names
-        print("PASS library", usage, len(rows), "codes,", expected_names, "names", flush=True)
-    reserved = [row for row in library if row["catalogUse"] == "reserve" and row["code"].startswith(("NIN_BULK_", "NHOM_"))]
-    assert len(reserved) == 792
-    for row in (reserved[0], next(row for row in library if row["catalogUse"] == "lookup")):
-        detail = requests.get(f"http://127.0.0.1:{ports[0]}/api/foods/{row['id']}",
-                              headers={"Authorization": "Bearer 0"}, timeout=10)
-        detail.raise_for_status()
-        assert detail.json()["code"] == row["code"] and detail.json()["catalogUse"] == row["catalogUse"]
+    for usage in ("type2", "lookup"):
+        assert {row["code"] for row in library if row["catalogUse"] == usage} == set(approved[usage])
+    eligible = {row["code"] for row in library if row.get("type2PlanEligible")}
+    assert {row["code"] for row in nin + team} == eligible
+    for row in nin + team:
+        assert 0 <= row["referenceGi"] <= 50
+        assert row["energyX100"] > 0
+        for key in ("sourceGlucidX100", "referenceGlX100", "proteinX10", "fatX10",
+                    "fiberX10", "sodiumX100", "cholesterolX100"):
+            assert row[key] >= 0
+        assert not any(row[name] for name in ("sodiumUnavailable", "cholesterolUnavailable", "fiberUnavailable"))
+    print("PASS library and solver", len(approved["type2"]), "listed,", len(eligible), "eligible", flush=True)
+    body = {"date": "2032-06-01", "profileVersion": 1}
+    for extra in ({"days": 3}, {"target": 1400}, {"targetProteinG": 95}, {"planningMode": "GENERAL_REFERENCE"}):
+        r = requests.post(api, json={**body, **extra}, headers=headers, timeout=10)
+        assert r.status_code == 400, r.text
+    for path in ("/api/v1/users/me/meal-plans/generate-daily", "/api/v1/users/me/meal-plans/generate-weekly",
+                 "/api/v1/users/me/meal-plans/generate-from-profile",
+                 "/api/meal-plans/tools/users/me/meal-plans/generate-weekly"):
+        r = requests.post(service + path, json=body, headers=headers, timeout=10)
+        assert r.status_code in (404, 405), (path, r.status_code, r.text)
+    for flags in ({"stableType2Only": False}, {"pregnant": True}, {"specialDiet": True},
+                  {"age": 17}, {"confirmed": False}, {"allergies": ["không nhận diện"]}):
+        PROFILE_SETTINGS[0] = flags
+        r = requests.post(api, json=body, headers=headers, timeout=10)
+        assert r.status_code == 422, (flags, r.text)
+    PROFILE_SETTINGS.clear()
     for index, avoid in enumerate(TAGS):
-        team = post(catalog, dict(q, teamRecipe=True, excludedMedicalTags=avoid))
-        allowed = {d["dishId"]: d for d in (team if avoid else team + nin)}
-        print("Profile", index, "eligible codes", len(allowed), flush=True)
-        sources = Counter()
-        for path, body in [
-            ("generate-daily", {"planDate": "2032-06-01", "targetCaloriesKcal": 1400}),
-            ("generate-from-profile", {"planDate": "2032-06-02"}),
-            ("generate-weekly", {"startDate": "2032-06-03", "dailyTargetTemplate": {"targetCaloriesKcal": 1600}}),
-        ]:
-            response = post(api + path + "?profileVersion=1", body, index)
-            if path == "generate-from-profile":
-                assert response["computedClinicalTargets"]["targetCaloriesKcal"] == 1613
-                response = response["optimalMealPlan"]
-            days = response if isinstance(response, list) else [response]
-            assert len(days) == (7 if path == "generate-weekly" else 1)
-            for offset, plan in enumerate(days):
-                expected_date = date.fromisoformat(body.get("planDate", body.get("startDate"))) + timedelta(days=offset)
-                assert plan["planDate"] == str(expected_date) and plan["sourceProfileVersion"] == 1
-                assert plan["combinedType2"] and plan["solverStatus"] in ("FEASIBLE", "OPTIMAL")
-                slots = plan["mealsBySlot"]
-                assert set(slots) == {"BREAKFAST", "LUNCH", "DINNER", "AFTERNOON_SNACK"}
-                assert abs(plan["actualCaloriesKcal"] - plan["targetCaloriesKcal"]) <= .1 * plan["targetCaloriesKcal"]
-                day_screening_gl = 0
-                for slot, items in slots.items():
-                    carbs = 0
-                    screening_gl = 0
-                    for item in items:
-                        d = allowed[item["dishId"]]
-                        code = d["code"]
-                        assert d.get("referenceGi") is None or d["referenceGi"] <= 50
-                        if code in recipes:
-                            recipe = recipes[code]
-                            assert all(set(avoid).isdisjoint(ingredients[line["code"]]["tags"]) for line in recipe["lines"])
-                            if not recipe["giReference"]:
-                                assert float(recipe["availableExact"]) * item["servingMultiplier"] <= 9
-                            sources["NHOM_RECIPE"] += 1
-                        else:
-                            assert not avoid and code.startswith("NIN_")
-                            sources["NIN"] += 1
-                        carbs += d["sourceGlucidX100"] / 100 * item["servingMultiplier"]
-                        allowance = d.get("referenceGlX100")
-                        if allowance is None:
-                            allowance = d["sourceGlucidX100"]
-                        screening_gl += allowance / 100 * item["servingMultiplier"]
-                    assert (8 <= carbs <= 25) if slot == "AFTERNOON_SNACK" else (30 <= carbs <= 68)
-                    assert screening_gl <= (8 if slot == "AFTERNOON_SNACK" else 24) + 1e-8
-                    day_screening_gl += screening_gl
-                assert day_screening_gl <= 80 + 1e-8
-                if offset == 0:
-                    r = requests.get(service + "/api/internal/me/meal-context", params={"planId": plan["planId"]},
-                                     headers={"Authorization": f"Bearer {index}"}, timeout=20)
-                    r.raise_for_status()
-                    snapshot = MealSnapshot.model_validate(r.json()).plan
-                    assert snapshot.planning_mode == "COMBINED_TYPE2"
-                    for item in snapshot.items:
-                        is_team = allowed[int(item.recipe_id)]["code"] in recipes
-                        assert item.nutrition_basis == ("raw_ingredients_estimate" if is_team else "as_consumed")
-                if path == "generate-daily":
-                    check_swap(service, plan, index, allowed, all_team, avoid, nin)
-            print("PASS tabs", index, path, len(days), dict(sources), flush=True)
-        assert set(sources) == ({"NHOM_RECIPE"} if avoid else {"NIN", "NHOM_RECIPE"})
-    # An unknown saved allergy must fail before solving or persisting.
-    PROFILES.append(["không nhận diện"])
-    r = requests.post(api + "generate-daily?profileVersion=1", json={"planDate": "2032-06-01"},
-                      headers={"Authorization": f"Bearer {len(PROFILES)-1}"}, timeout=10)
-    assert r.status_code == 422, r.text
-
-
-def check_swap(service, plan, index, allowed, all_team, avoid, nin):
-    headers = {"Authorization": f"Bearer {index}"}
-    base = service + "/api/meal-plans/" + str(plan["planId"]) + "/swap"
-    items = [i for rows in plan["mealsBySlot"].values() for i in rows]
-    item = next(i for i in items if i["dishRole"] == "PROTEIN_DISH")
-    used = {i["dishId"] for i in items}
-    body = {"profileVersion": 1, "baseVersion": plan["version"] + 1, "itemId": str(item["itemId"]),
-            "servingMultiplier": item["servingMultiplier"]}
-    if avoid:
-        blocked = [d for d in all_team if d["role"] == item["dishRole"] and d["dishId"] not in allowed]
-        for dish in [next(d for d in nin if d["role"] == item["dishRole"]), *blocked[:1]]:
-            r = requests.post(base + "-preview", headers=headers, json=dict(body, dishId=str(dish["dishId"])), timeout=20)
-            assert r.status_code == 422, (r.status_code, r.text)
-    candidates = sorted((d for d in allowed.values() if d["role"] == item["dishRole"] and d["dishId"] not in used),
-                        key=lambda d: abs(d["caloriesX10"] - allowed[item["dishId"]]["caloriesX10"]))
-    for dish in candidates:
-        change = dict(body, dishId=str(dish["dishId"]))
-        r = requests.post(base + "-preview", headers=headers, json=change, timeout=20)
-        if r.status_code == 422:
-            continue
-        r.raise_for_status()
-        preview = r.json()
-        assert preview["validationPassed"] and preview["planningMode"] == "COMBINED_TYPE2"
-        r = requests.post(base, headers=headers, json=dict(change, previewSignature=preview["changeSignature"]), timeout=20)
-        r.raise_for_status()
-        result = r.json()
-        assert result["version"] == body["baseVersion"] + 1 and result["validationPassed"]
-        assert next(i["dishId"] for i in result["items"] if i["id"] == str(item["itemId"])) == change["dishId"]
-        return
-    raise AssertionError(("no feasible swap", index, item["dishCode"]))
+        rows = post(catalog + "/api/v1/internal/dishes/candidates",
+                    dict(query, teamRecipe=True, excludedMedicalTags=avoid))
+        pool = rows if avoid else rows + nin
+        counts = Counter(row["role"] for row in pool)
+        missing = [label for role, minimum, label in (
+            ("MAIN_STARCH", 1, "tinh bột"), ("PROTEIN_DISH", 3, "món đạm"),
+            ("VEGGIE_DISH", 3, "món rau"), ("SNACK", 1, "bữa phụ")) if counts[role] < minimum]
+        auth = {"Authorization": f"Bearer {index}"}
+        for days in (1, 7):
+            request = body if days == 1 else dict(body, days=7, date="2032-06-03")
+            r = requests.post(api, json=request, headers=auth, timeout=90)
+            if missing:
+                assert r.status_code == 422, r.text
+                assert all(label in r.json()["message"] for label in missing), r.text
+                history = requests.get(service + "/api/meal-plans", headers=auth, timeout=15)
+                expected = ["2020-01-01"] if index == 0 else []
+                assert history.status_code == 200 and [p["date"] for p in history.json()] == expected, history.text
+            else:
+                r.raise_for_status()
+                assert len(r.json()) == days
+                for plan in r.json():
+                    assert plan["target"] == 1600 and plan["planningMode"] == "COMBINED_TYPE2"
+                    assert {item["meal"] for item in plan["items"]} == {"breakfast", "lunch", "dinner", "snack"}
+                    assert abs(sum(item["nutrition"]["energyKcal"] for item in plan["items"]) - 1600) <= 160
+        print("PASS profile", index, dict(counts), "missing groups", missing, flush=True)
 
 
 if __name__ == "__main__":

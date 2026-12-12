@@ -35,7 +35,7 @@ export async function loadPageData(path: string, cache = createUserDataCache(nul
     const historical = await Promise.all(Array.from(missing, id => {
       const key = `food:${id}`;
       if (!cache.pending.has(key)) {
-        const pending = foodService.get(id)
+        const pending = foodService.get(id, true)
           .then(food => ({ ...food, catalogSelectable: false, isHistoricalOnly: true }))
           .finally(() => cache.pending.delete(key));
         cache.pending.set(key, pending);

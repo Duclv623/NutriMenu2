@@ -42,7 +42,7 @@ public class NutritionCalculationEngine {
 
         for (DishIngredient item : items) {
             Ingredient ing = item.getIngredient();
-            BigDecimal rawG = item.getRawWeightG();
+            BigDecimal rawG = item.servingWeightG();
             BigDecimal ratio100 = rawG.divide(new BigDecimal("100.0"), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository

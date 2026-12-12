@@ -1,4 +1,4 @@
-"""Interpret settings the connected daily and weekly planner can actually use."""
+"""Extract only the dates of a profile-based plan."""
 import re
 from datetime import date, timedelta
 
@@ -16,7 +16,10 @@ DIRECT_CREATION = re.compile(
 WEEKDAY = re.compile(r"\bthu (hai|ba|tu|nam|sau|bay|[2-7])\b|\bchu nhat\b")
 WEEK_DURATION = re.compile(r"\b(?:mot|ca|1) tuan\b")
 TYPE_2 = re.compile(r"\b(tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 2\b")
-MEDICAL_MENU = re.compile(r"\b(?:benh ly|kiem tra gi/gl|tieu duong|dai thao duong|kiem soat duong huyet|tham khao tip 2)\b")
+MANUAL_TARGET = re.compile(
+    r"\b\d[\d., ]*\s*(?:kcal|calo|calories?|(?:g|gam|mg)\s*(?:carb\w*|dam|protein|beo|lipid|fat|glucid|xo|natri))\b"
+    r"|\b(?:gi|gl|carb\w*|dam|protein|beo|lipid|fat|glucid|xo|natri)\s*(?:toi da|toi thieu|duoi|tren|=|:)?\s*\d"
+)
 UNSUPPORTED_CONDITION = re.compile(
     r"\b(?:(?:tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 1|"
     r"tieu duong thai ky|dai thao duong thai ky|tang huyet ap|roi loan mo mau|gout|suy than|benh than man)\b"
@@ -63,12 +66,12 @@ def generation_settings(message, today, previous=None):
     text = re.sub(r"\b(\d+)[- ]days?\b", r"\1 ngay", text)
     text = re.sub(r"\b(?:one|a|this) week\b", "mot tuan", text)
     if UNSUPPORTED_CONDITION.search(text):
-        return None, "Chế độ Bệnh lý chỉ hỗ trợ đái tháo đường típ 2. Yêu cầu vừa nêu nằm ngoài phạm vi tạo thực đơn."
+        return None, "Chức năng tạo thực đơn chỉ hỗ trợ đái tháo đường típ 2. Yêu cầu vừa nêu nằm ngoài phạm vi tạo thực đơn."
     # The 2 in "típ 2 ngày mai" names the condition, not the number of days.
     text = TYPE_2.sub("dai thao duong", text)
     text = re.sub(r"(?<!thu )\b(" + "|".join(NUMBER_WORDS) + r")(?= (?:ngay|bua|phut|nguoi)\b)",
                   lambda m: str(NUMBER_WORDS[m[1]]), text)
-    draft = dict(previous or {})
+    draft = {key: value for key, value in (previous or {}).items() if key in {"date", "days"}}
     interval = DATE_RANGE.search(text)
     try:
         requested_date = plan_date(interval[1] if interval else text, today)
@@ -90,26 +93,18 @@ def generation_settings(message, today, previous=None):
         not WEEKDAY.search(text) and re.search(r"\b(?:tuan (?:toi|sau|nay)|next week)\b", text)
     )):
         draft["days"] = 7
-    if target := re.search(r"\b(\d{1,2}(?:[., ]\d{3})|\d+)\s*(?:kcal|calo)\b", text):
-        value = int(re.sub(r"\D", "", target[1]))
-        if not 1000 <= value <= 3500:
-            draft.pop("target", None)
-            return draft, "Bộ tạo thực đơn nhận mục tiêu từ 1.000 đến 3.500 kcal/ngày. Bạn muốn nhập mục tiêu nào trong khoảng này?"
-        draft["target"] = value
-    if re.search(r"\b(?:pho thong|tham khao chung)\b", text):
-        draft["planningMode"] = "GENERAL_REFERENCE"
-    elif MEDICAL_MENU.search(text):
-        draft["planningMode"] = "COMBINED_TYPE2"
+    if MANUAL_TARGET.search(text) or re.search(r"\b(?:pho thong|tham khao chung)\b", text):
+        return None, ("Thực đơn tham khảo cho đái tháo đường típ 2 dùng mục tiêu dinh dưỡng tự tính từ hồ sơ. "
+                      "Bạn có thể cập nhật mục tiêu cân nặng và mức vận động trong hồ sơ rồi nhắn lại ngày muốn tạo.")
     if draft.get("days", 1) not in (1, 7):
         draft.pop("days", None)
         return draft, "Hệ thống tạo được 1 ngày hoặc 7 ngày liên tiếp. Bạn muốn chọn khoảng nào?"
     if re.search(r"\b(?:re|tiet kiem|ngan sach|gia tien|\d+\s*(?:k|nghin|ngan|dong|vnd))\b", text):
-        return None, "Danh mục món hiện chưa có giá, nên mình chưa thể tạo thực đơn theo ngân sách. Bạn có muốn chọn ngày và mục tiêu kcal thay cho giới hạn chi phí không?"
+        return None, "Danh mục món hiện chưa có giá, nên mình chưa thể tạo thực đơn theo ngân sách. Bạn muốn tạo thực đơn theo hồ sơ từ ngày nào?"
     restrictions = re.sub(r"\b(?:4 bua|bon bua|(?:tranh|khong) lap mon trong ngay)\b", "", text)
     if re.search(r"\b(?:chay|khong (?:an|dung|chua)|khong (?:co |can )?bua phu|bo bua|tranh|di ung|\d+ (?:phut|bua|nguoi)|it muoi|it duong)\b", restrictions):
         return None, ("Mẫu đang tạo gồm bữa sáng, trưa, tối và bữa phụ. Điều kiện loại trừ món và dị ứng lấy từ hồ sơ đã lưu. "
                       "Mình chưa thể áp dụng đầy đủ điều kiện riêng bạn vừa nêu qua chat. Bạn có thể cập nhật hồ sơ hoặc điều chỉnh yêu cầu.")
     draft.setdefault("date", today.isoformat())
     draft.setdefault("days", 1)
-    draft.setdefault("planningMode", "COMBINED_TYPE2")
     return draft, None

@@ -479,6 +479,29 @@
 .goal-choices {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.pace-choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  margin-bottom: 8px;
+}
+.pace-choices .choice-content {
+  padding-right: 25px;
+}
+.pace-choices .choice-content small {
+  font-size: 0.75rem;
+}
+.pace-kcal {
+  color: var(--brand-dark);
+  font-size: 1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pace-choices .profile-choice:has(input:disabled) {
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+}
+.pace-choices input:disabled {
+  cursor: default;
+}
 .activity-choices {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;

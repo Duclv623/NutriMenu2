@@ -1,5 +1,6 @@
 import { API_MODE } from "../../../lib/config";
 import { profileService } from "../services/profileService";
+import { ACTIVITY_LEVELS, GOALS, estimateWeightEnergy, estimatedGoalDays, weightPaces } from "../services/weightManagement";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +18,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Profile } from "../../../types";
+import type { Profile, WeightPace } from "../../../types";
 
 import {
   Alert,
@@ -26,18 +27,6 @@ import {
   Checkbox,
   PageTitle,
 } from "../../../components/common/ui";
-const GOALS: Record<string, string> = {
-  maintain: "Duy trì cân nặng",
-  lose: "Giảm cân",
-  gain: "Tăng cân",
-};
-const ACTIVITY_LEVELS: Record<string, string> = {
-  sedentary: "Ít vận động",
-  light: "Vận động nhẹ (1–3 ngày/tuần)",
-  moderate: "Vận động vừa (3–5 ngày/tuần)",
-  active: "Vận động nhiều",
-  very_active: "Vận động rất nhiều",
-};
 const GOAL_HINTS: Record<string, string> = {
   maintain: "Giữ cân nặng hiện tại",
   lose: "Hướng tới cân nặng thấp hơn",
@@ -60,6 +49,44 @@ const ALLERGIES = [
   "Đậu phộng",
   "Lúa mì",
 ];
+
+function goalDuration(days: number) {
+  if (days < 7) return `khoảng ${Math.max(1, Math.round(days))} ngày`;
+  return `khoảng ${Math.round(days / 7)} tuần`;
+}
+
+function WeightPaceChoices({ profile, onChange }: { profile: Profile; onChange: (pace: WeightPace) => void }) {
+  if (profile.goal !== "lose" && profile.goal !== "gain") return null;
+  const options = (Object.keys(weightPaces) as WeightPace[]).map(pace => {
+    const energy = estimateWeightEnergy({ ...profile, weightPace: pace });
+    return { pace, energy, days: estimatedGoalDays(profile, energy) };
+  });
+  if (!options.some(({ days }) => days !== null && days > 0)) return null;
+  return (
+    <fieldset>
+      <legend>Tốc độ {profile.goal === "lose" ? "giảm" : "tăng"} cân</legend>
+      <div className="profile-choices pace-choices">
+        {options.map(({ pace, energy, days }) => (
+          <label key={pace} className="profile-choice">
+            <input type="radio" name="weightPace" value={pace} disabled={!energy}
+              checked={(profile.weightPace ?? "MODERATE") === pace}
+              onChange={() => onChange(pace)} />
+            <span className="choice-content">
+              <strong>{weightPaces[pace].label}</strong>
+              {energy && days !== null ? <>
+                <span className="pace-kcal">{energy.targetKcal.toLocaleString("vi-VN")} kcal/ngày</span>
+                <small>Đạt {profile.targetWeight.toLocaleString("vi-VN")} kg sau {goalDuration(days)}</small>
+              </> : <small>Chưa có mức ăn phù hợp cho tốc độ này.</small>}
+            </span>
+            <Check size={15} className="choice-check" />
+          </label>
+        ))}
+      </div>
+      <small>Thời gian là ước tính ban đầu theo cân nặng hiện tại và tốc độ đã chọn. Tiến độ thực tế có thể thay đổi.</small>
+    </fieldset>
+  );
+}
+
 export function ProfilePage() {
   const { userData: w, update, toast } = useApp();
   const navigate = useNavigate();
@@ -84,6 +111,7 @@ export function ProfilePage() {
   const [excluded, setExcluded] = useState(w.profile.excludedFoods.join(", "));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
   const bmi =
     draft.height >= 80 && draft.weight >= 20
       ? draft.weight / (draft.height / 100) ** 2
@@ -98,6 +126,8 @@ export function ProfilePage() {
         .map((s) => s.trim())
         .filter(Boolean),
     }) !== JSON.stringify(w.profile);
+  const energy = API_MODE === "api" && !dirty ? draft.weightEnergy ?? null : estimateWeightEnergy(draft);
+  const goalDays = estimatedGoalDays(draft, energy);
   async function save(e: FormEvent) {
     e.preventDefault();
     if (busy || moving) return;
@@ -116,8 +146,7 @@ export function ProfilePage() {
       setError("Hãy kiểm tra và xác nhận thông tin trước khi lưu hồ sơ.");
       return;
     }
-    const targetWeight =
-      setup && draft.goal === "maintain" ? draft.weight : draft.targetWeight;
+    const targetWeight = draft.goal === "maintain" ? draft.weight : draft.targetWeight;
     setBusy(true);
     try {
       if (
@@ -143,6 +172,7 @@ export function ProfilePage() {
         version: API_MODE === "api" ? draft.version : w.profile.version + 1,
       };
       if (API_MODE === "api") next = await profileService.save(next);
+      else next.weightEnergy = estimateWeightEnergy(next);
       if (setup) {
         await transition(() => {
           update((s) => ({ ...s, profile: next }));
@@ -375,7 +405,7 @@ export function ProfilePage() {
                       onChange={(e) => field("weight", Number(e.target.value))}
                     />
                   </label>
-                  {(!setup || draft.goal !== "maintain") && (
+                  {draft.goal !== "maintain" && (
                     <label>
                       Cân nặng mục tiêu (kg)
                       <input
@@ -420,13 +450,26 @@ export function ProfilePage() {
                         </dd>
                       </div>
                     </dl>
-                    <p>
-                      Tự cập nhật khi bạn thay đổi số đo. Mục tiêu năng lượng
-                      được xác định khi tạo thực đơn.
-                    </p>
                   </aside>
                 )}
               </div>
+            </section>
+          )}
+          {(!setup || step >= 2) && (
+            <section className="panel form-panel">
+              <div className="form-section-title"><Scale size={20} /><h2>Năng lượng quản lý cân nặng</h2></div>
+              {(!setup || step === 2) && <WeightPaceChoices profile={draft} onChange={pace => field("weightPace", pace)} />}
+              {energy ? <div className="stack" aria-live="polite">
+                <strong>{energy.targetKcal.toLocaleString("vi-VN")} kcal/ngày theo mục tiêu</strong>
+                {goalDays === 0 && <span>Đã đạt mốc {draft.targetWeight.toLocaleString("vi-VN")} kg. Mức ăn hiện tại dùng để giữ cân.</span>}
+                {setup && step === 3 && goalDays !== null && goalDays > 0 && (
+                  <span>Dự kiến đạt {draft.targetWeight.toLocaleString("vi-VN")} kg sau {goalDuration(goalDays)}.</span>
+                )}
+                <span>Mức duy trì ước tính {energy.maintenanceKcal.toLocaleString("vi-VN")} kcal/ngày</span>
+                <small>Chuyển hóa cơ bản theo Harris–Benedict: {energy.bmrKcal.toLocaleString("vi-VN")} kcal/ngày.</small>
+              </div> : <p>{bmi !== null && bmi < 16
+                ? "Với BMI dưới 16, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để lập kế hoạch cân nặng."
+                : "Chưa có ước tính phù hợp. Hãy kiểm tra số đo, tuổi, giới tính dùng cho công thức và mục tiêu cân nặng."}</p>}
             </section>
           )}
           {(!setup || step === 3) && (
@@ -532,6 +575,19 @@ export function ProfilePage() {
                         ` đến ${draft.targetWeight} kg`}{" "}
                       · {ACTIVITY_LEVELS[draft.activityLevel]}
                     </div>
+                  )}
+                  <Checkbox checked={draft.pregnant} onChange={(v) => field("pregnant", v)}>
+                    Tôi đang mang thai.
+                  </Checkbox>
+                  <Checkbox checked={draft.specialDiet} onChange={(v) => field("specialDiet", v)}>
+                    Tôi cần chế độ ăn đặc biệt.
+                  </Checkbox>
+                  <Checkbox checked={draft.stableType2Only ?? false} onChange={(v) => field("stableType2Only", v)}>
+                    Tôi mắc đái tháo đường típ 2, sức khỏe ổn định và không có bệnh lý kèm theo.
+                  </Checkbox>
+                  {!draft.stableType2Only && (
+                    <small>Bạn vẫn có thể lưu hồ sơ. Chỉ xác nhận nếu đúng với tình trạng của bạn.
+                      Nếu có bệnh kèm hoặc chưa rõ, hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng trước khi lập thực đơn.</small>
                   )}
                   <Checkbox
                     checked={draft.confirmed}

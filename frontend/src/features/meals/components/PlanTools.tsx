@@ -1,275 +1,22 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { MEALS } from "../../../data/seed";
-import { canReplacePlanDish } from "../services/planDishSelection";
-import { dishChoices } from "../../catalog/utils/catalogSelection";
-import {
-  MEAL_PLANS,
-  actionKey,
-  serviceAction,
-} from "../../../lib/serviceActions";
-import { useApp } from "../../../store/UserDataProvider";
-import type { GeneratedMealDay, MealGeneration, Plan, PlanItem } from "../../../types";
-import { addDays, dateLabel, mealProfileIssue, number, sumNutrition } from "../../../utils";
-import { ActionForm, ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
-import { Alert, Badge, Button, Modal } from "../../../components/common/ui";
-
-const generationModes = [
-  ["generate-daily", "Một ngày"],
-  ["generate-from-profile", "Theo hồ sơ"],
-  ["generate-weekly", "Bảy ngày"],
-] as const;
-const saved = (row: Record<string, unknown>) =>
-  row.planId != null && (row.solverStatus === "OPTIMAL" || row.solverStatus === "FEASIBLE");
-
-function generationRows(value: unknown) {
-  if (Array.isArray(value)) return value.filter(asObject);
-  if (!asObject(value)) return [];
-  return [asObject(value.optimalMealPlan) ? value.optimalMealPlan : value];
-}
-
-export function OptimizerGenerateDialog({
-  date,
-  draft,
-  initialDishId,
-  onGenerated,
-  onClose,
-}: {
-  date: string;
-  draft?: MealGeneration;
-  initialDishId?: string;
-  onGenerated?: (days: GeneratedMealDay[]) => void;
-  onClose: () => void;
-}) {
-  const { userData } = useApp();
-  const [submitting, setSubmitting] = useState(false);
-  const [mode, setMode] =
-    useState<(typeof generationModes)[number][0]>(draft?.days === 7 ? "generate-weekly" : "generate-daily");
-  const baseAction = serviceAction("optimizer", "POST", MEAL_PLANS + "/" + mode);
-  const planningMode = draft?.planningMode === "GENERAL_REFERENCE" ? "GENERAL_REFERENCE" : "COMBINED_TYPE2";
-  const action = draft && mode !== "generate-from-profile"
-    ? { ...baseAction, fields: [...baseAction.fields, { name: "?planningMode", label: "Chế độ" }] }
-    : baseAction;
-  const profileIssue = mealProfileIssue(userData.profile);
-  const weekly = mode === "generate-weekly";
-  const profile = mode === "generate-from-profile";
-  const occupied = (day: string) =>
-    userData.plans.some((plan) => plan.date === day);
-  const existing = (
-    weekly ? Array.from({ length: 7 }, (_, i) => addDays(date, i)) : [date]
-  ).filter(occupied);
-  const initialDate = draft?.date ?? (existing.length
-    ? (Array.from({ length: 30 }, (_, i) => addDays(date, i + 1)).find((day) =>
-        weekly
-          ? Array.from({ length: 7 }, (_, i) => addDays(day, i)).every(
-              (day) => !occupied(day),
-            )
-          : !occupied(day),
-      ) ?? date)
-    : date);
-  const prefix = weekly ? "dailyTargetTemplate." : "";
-  const fixed = profile
-    ? {}
-    : {
-        [prefix + "templateCode"]: "STANDARD_4_MEALS",
-        [prefix + "weightProfileId"]: "",
-        ...(draft ? { "?planningMode": planningMode } : {}),
-      };
-  const advanced = profile
-    ? []
-    : action.fields
-        .map((field) => field.name)
-        .filter(
-          (name) =>
-            !["planDate", "startDate", "includeDishId", prefix + "targetCaloriesKcal"].includes(
-              name,
-            ),
-        );
-
-  function results(value: unknown) {
-    const rows = generationRows(value);
-    const completed = rows.filter(saved);
-    return (
-      <>
-        <h3>
-          {weekly
-            ? "Kết quả theo ngày"
-            : completed.length
-              ? "Đã tạo thực đơn"
-              : "Kết quả tạo thực đơn"}
-        </h3>
-        {!!rows.length && (
-          <div className="workflow-result-list">
-            {rows.map((row, index) => (
-              <div
-                key={String(row.planDate ?? index)}
-                className="workflow-result-row"
-              >
-                <span>
-                  {typeof row.planDate === "string"
-                    ? dateLabel(row.planDate)
-                    : "Ngày đã chọn"}
-                </span>
-                <Badge tone={saved(row) ? "green" : "amber"}>
-                  {saved(row) ? "Đã lưu" : "Chưa có phương án"}
-                </Badge>
-                {saved(row) && typeof row.planDate === "string" && (
-                  <Link
-                    className="text-link"
-                    to={
-                      "/thuc-don?" +
-                      new URLSearchParams({
-                        date: row.planDate,
-                        plan: String(row.planId),
-                      })
-                    }
-                    onClick={onClose}
-                  >
-                    Xem thực đơn
-                  </Link>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </>
-    );
-  }
-
-  return (
-    <Modal title="Tạo thực đơn" onClose={() => { if (!submitting) onClose(); }} wide>
-      {profileIssue ? (
-        <Alert error>
-          {profileIssue}{" "}
-          <Link className="text-link" to="/ho-so" onClick={onClose}>
-            Mở hồ sơ dinh dưỡng
-          </Link>
-        </Alert>
-      ) : (
-        <>
-          {!draft && <div className="workflow-tabs" aria-label="Cách tạo thực đơn">
-            {generationModes.map(([value, label]) => (
-              <Button
-                key={value}
-                type="button"
-                disabled={submitting}
-                variant={mode === value ? "primary" : "secondary"}
-                aria-pressed={mode === value}
-                onClick={() => setMode(value)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>}
-          {draft && <p>{weekly ? "Bảy ngày" : "Một ngày"} · {planningMode === "GENERAL_REFERENCE" ? "Phổ thông" : "Tham khảo típ 2"}</p>}
-          {initialDishId && <p>Tạo thực đơn mới với món <strong>{userData.foods.find(food => food.id === initialDishId)?.name}</strong>. Hệ thống chỉ lưu khi tìm được thực đơn phù hợp với hồ sơ và ngày đã chọn.</p>}
-          <ActionForm
-            key={actionKey(action)}
-            action={action}
-            fixed={fixed}
-            choices={{ includeDishId: dishChoices(userData.foods.filter(food =>
-              (["breakfast", "lunch", "snack"] as const).some(meal =>
-                canReplacePlanDish(food, planningMode, meal, userData.profile)))) }}
-            advanced={advanced}
-            initial={{
-              [weekly ? "startDate" : "planDate"]: initialDate,
-              ...(initialDishId && mode === "generate-daily" ? { includeDishId: initialDishId } : {}),
-              ...(draft?.target ? { [prefix + "targetCaloriesKcal"]: String(draft.target) } : {}),
-            }}
-            submitLabel={draft ? "Xác nhận tạo thực đơn" : undefined}
-            onBusyChange={setSubmitting}
-            onResult={onGenerated && ((value) => onGenerated(generationRows(value).flatMap(row =>
-              typeof row.planDate !== "string" ? [] : [{
-                date: row.planDate,
-                ...(saved(row) && typeof row.version === "number"
-                  ? { planId: String(row.planId), version: row.version + 1 }
-                  : {}),
-              }],
-            )))}
-            renderResult={results}
-            description={
-              profile ? (
-                <p>
-                  Bộ tối ưu đọc chiều cao, cân nặng và mức vận động trong hồ sơ.
-                  Các bệnh nền được chọn cho lần tạo này.
-                </p>
-              ) : weekly ? (
-                <p>Tạo cho bảy ngày liên tiếp. Chọn khoảng ngày còn trống.</p>
-              ) : undefined
-            }
-          />
-        </>
-      )}
-    </Modal>
-  );
-}
+import { MEAL_PLANS, serviceAction } from "../../../lib/serviceActions";
+import type { Plan } from "../../../types";
+import { dateLabel, number } from "../../../utils";
+import { ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
+import { Alert } from "../../../components/common/ui";
 
 export type PlanTool =
   | { kind: "rate" }
-  | { kind: "nutrition" }
-  | { kind: "rebalance" }
-  | { kind: "feasibility" }
-  | { kind: "swap" | "replace"; item: PlanItem };
+  | { kind: "nutrition" };
 
 export function PlanToolDialog({
   tool,
   plan,
-  date,
   onClose,
 }: {
   tool: PlanTool;
   plan?: Plan;
-  date: string;
   onClose: () => void;
 }) {
-  const { userData } = useApp();
-  const foods = userData.foods;
-  if (tool.kind === "feasibility") {
-    const action = serviceAction(
-      "optimizer",
-      "POST",
-      "internal/optimizer/feasibility-check",
-    );
-    return (
-      <ServiceActionDialog
-        action={action}
-        onClose={onClose}
-        initial={{ planDate: date }}
-        advanced={action.fields
-          .map((field) => field.name)
-          .filter((name) => !["planDate", "targetCaloriesKcal"].includes(name))}
-        renderResult={(value) => {
-          if (!asObject(value))
-            return <Alert error>Chưa có kết quả kiểm tra.</Alert>;
-          const feasible =
-            value.isFeasibleUnderStandardRules ??
-            value.feasibleUnderStandardRules;
-          const rows = [
-            value.detectedConflicts,
-            value.actionableRecommendations,
-          ].flatMap((entries) =>
-            Array.isArray(entries)
-              ? entries.filter(
-                  (entry): entry is string => typeof entry === "string",
-                )
-              : [],
-          );
-          return (
-            <Alert error={feasible === false}>
-              <strong>
-                {feasible === true
-                  ? "Có phương án khả thi"
-                  : "Kết quả kiểm tra ràng buộc"}
-              </strong>
-              {rows.map((entry) => (
-                <p key={entry}>{entry}</p>
-              ))}
-            </Alert>
-          );
-        }}
-      />
-    );
-  }
   if (!plan) return null;
   const fixed: Record<string, string> = { "{id}": plan.id };
   if (tool.kind === "nutrition") {
@@ -286,7 +33,7 @@ export function PlanToolDialog({
             return <Alert error>Chưa có số liệu dinh dưỡng.</Alert>;
           const nutrients = [
             ["actualCaloriesKcal", "Năng lượng", "kcal"],
-            ["actualNetCarbG", "Carb thuần", "g"],
+            ["actualNetCarbG", "Glucid", "g"],
             ["actualProteinG", "Đạm", "g"],
             ["actualFatG", "Chất béo", "g"],
             ["actualFiberG", "Chất xơ", "g"],
@@ -312,8 +59,7 @@ export function PlanToolDialog({
       />
     );
   }
-  if (tool.kind === "rate")
-    return (
+  return (
       <ServiceActionDialog
         action={serviceAction("optimizer", "POST", MEAL_PLANS + "/{id}/rate")}
         onClose={onClose}
@@ -325,90 +71,4 @@ export function PlanToolDialog({
         renderResult={() => <p>Đã lưu đánh giá.</p>}
       />
     );
-  if (tool.kind === "rebalance") {
-    const slots = {
-      breakfast: "BREAKFAST",
-      lunch: "LUNCH",
-      dinner: "DINNER",
-      snack: "AFTERNOON_SNACK",
-    } as const;
-    const eaten = (Object.keys(slots) as (keyof typeof slots)[]).filter(
-      (slot) => {
-        const items = plan.items.filter((item) => item.meal === slot);
-        return (
-          items.length > 0 &&
-          items.every((item) =>
-            userData.completedMeals.includes(plan.id + ":" + item.id),
-          )
-        );
-      },
-    );
-    const totals = sumNutrition(
-      plan.items.filter((item) => eaten.includes(item.meal)),
-      foods,
-    );
-    return (
-      <ServiceActionDialog
-        action={serviceAction(
-          "optimizer",
-          "POST",
-          MEAL_PLANS + "/{id}/rebalance-remaining",
-        )}
-        fixed={fixed}
-        onClose={onClose}
-        initial={{
-          alreadyEatenSlots: eaten.map((slot) => slots[slot]),
-          consumedCaloriesKcal: totals.energyKcal?.toFixed(1) ?? "",
-          consumedNetCarbG: totals.netCarbG?.toFixed(1) ?? "",
-          consumedProteinG: totals.proteinG?.toFixed(1) ?? "",
-          consumedFatG: totals.fatG?.toFixed(1) ?? "",
-        }}
-        description={
-          <p>
-            Chọn các bữa đã ăn và kiểm tra lại số liệu đã dùng. Các bữa còn lại
-            sẽ được tối ưu lại.
-          </p>
-        }
-        renderResult={() => <p>Đã cập nhật các bữa còn lại.</p>}
-      />
-    );
-  }
-  const item = tool.item;
-  const food = foods.find((entry) => entry.id === item.dishId);
-  const label = food?.name || item.name || "Món đã chọn";
-  const direct = tool.kind === "replace";
-  const action = direct
-    ? serviceAction(
-        "optimizer",
-        "PUT",
-        MEAL_PLANS + "/{id}/items/{itemId}/manual-replace",
-      )
-    : serviceAction("optimizer", "POST", MEAL_PLANS + "/{id}/swap-dish");
-  fixed[direct ? "{itemId}" : "droppedMealPlanItemId"] = item.id;
-  const choices = dishChoices(
-    foods.filter(
-      (option) =>
-        canReplacePlanDish(option, plan.planningMode, item.meal, userData.profile) &&
-        (!food?.role || food.role === option.role),
-    ),
-  );
-  return (
-    <ServiceActionDialog
-      action={action}
-      onClose={onClose}
-      fixed={fixed}
-      choices={{ newDishId: choices }}
-      initial={
-        direct ? { newServingScaledX2: String(item.servingMultiplier) } : undefined
-      }
-      advanced={direct ? undefined : ["additionalExcludedDishIds"]}
-      description={
-        <p>
-          {MEALS[item.meal].name} · {label} · {number(item.servingMultiplier, 2)} khẩu
-          phần
-        </p>
-      }
-      renderResult={() => <p>Đã cập nhật món trong thực đơn.</p>}
-    />
-  );
 }

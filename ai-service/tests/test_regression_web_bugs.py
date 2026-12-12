@@ -79,7 +79,8 @@ def test_daily_energy_reads_user_profile_when_no_plan_today(chat_service):
         "allergies": [],
         "excludedFoods": [],
         "preferences": "",
-        "confirmed": True,
+        "confirmed": True, "stableType2Only": True,
+        "weightEnergy": {"bmrKcal": 1550, "maintenanceKcal": 2131, "targetKcal": 2131},
         "pregnant": False,
         "specialDiet": False,
         "version": 1,
@@ -95,9 +96,9 @@ def test_daily_energy_reads_user_profile_when_no_plan_today(chat_service):
     try:
         reply = service.chat(ChatRequest(message="một ngày tôi nên nạp bao nhiêu calo", save_history=False), "user:1", "Bearer token")
         assert reply.status == "answered"
-        assert "Khoảng tham khảo khởi đầu" in reply.answer
-        assert "63,58" in reply.answer
-        assert "1270–1910 kcal/ngày" in reply.answer
+        assert "Harris–Benedict" in reply.answer
+        assert "2131 kcal/ngày" in reply.answer
+        assert not reply.citations
     finally:
         gateway.close()
 
@@ -117,7 +118,8 @@ def test_out_of_scope_profile_from_user_service_blocks_energy_calc(chat_service)
         "allergies": [],
         "excludedFoods": [],
         "preferences": "",
-        "confirmed": True,
+        "confirmed": True, "stableType2Only": True,
+        "weightEnergy": {"bmrKcal": 1550, "maintenanceKcal": 2131, "targetKcal": 2131},
         "pregnant": True,
         "specialDiet": False,
         "version": 1,
@@ -139,9 +141,9 @@ def test_height_present_but_unconfirmed_scope_does_not_claim_only_weight_exists(
     from rag_app.meal_models import NutritionProfile
 
     profile = NutritionProfile(profile_version=2, age=30, height=168, weight=63, scope_status="unknown")
-    reply = reference_reply(Settings(_env_file=None), corpus, profile)
+    reply = reference_reply(profile)
     assert reply.status == "needs_clarification"
-    assert "chiều cao 168 cm" in reply.answer
+    assert "típ 2 ổn định" in reply.answer
     assert "chỉ từ cân nặng hiện tại" not in reply.answer
 
 
@@ -281,7 +283,8 @@ def test_meal_context_with_java_unknown_scope_enriches_from_user_service(chat_se
         "allergies": [],
         "excludedFoods": [],
         "preferences": "",
-        "confirmed": True,
+        "confirmed": True, "stableType2Only": True,
+        "weightEnergy": {"bmrKcal": 1550, "maintenanceKcal": 2131, "targetKcal": 2131},
         "pregnant": False,
         "specialDiet": False,
         "version": 1,
@@ -299,9 +302,9 @@ def test_meal_context_with_java_unknown_scope_enriches_from_user_service(chat_se
     try:
         reply = service.chat(ChatRequest(message="một ngày tôi nên nạp bao nhiêu calo", save_history=False), "user:1", "Bearer token")
         assert reply.status == "answered"
-        assert "Khoảng tham khảo khởi đầu" in reply.answer
-        assert "63,58" in reply.answer
-        assert "1270–1910 kcal/ngày" in reply.answer
+        assert "Harris–Benedict" in reply.answer
+        assert "2131 kcal/ngày" in reply.answer
+        assert not reply.citations
 
         user_profile["pregnant"] = True
         blocked = service.chat(ChatRequest(message="một ngày tôi nên nạp bao nhiêu calo", save_history=False), "user:1", "Bearer token")
@@ -310,7 +313,7 @@ def test_meal_context_with_java_unknown_scope_enriches_from_user_service(chat_se
         user_profile.update({"pregnant": False, "confirmed": False, "age": 0, "height": 168})
         unconfirmed = service.chat(ChatRequest(message="một ngày tôi nên nạp bao nhiêu calo", save_history=False), "user:1", "Bearer token")
         assert unconfirmed.status == "needs_clarification"
-        assert "chiều cao 168 cm" in unconfirmed.answer
-        assert "cân nặng 63 kg" in unconfirmed.answer
+        assert "típ 2 ổn định" in unconfirmed.answer
+        assert "2131" not in unconfirmed.answer
     finally:
         gateway.close()

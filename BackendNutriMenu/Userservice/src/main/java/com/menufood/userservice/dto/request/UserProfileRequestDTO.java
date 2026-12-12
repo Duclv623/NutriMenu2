@@ -3,6 +3,7 @@ package com.menufood.userservice.dto.request;
 import com.menufood.userservice.entity.ActivityLevel;
 import com.menufood.userservice.entity.Gender;
 import com.menufood.userservice.entity.WeightGoal;
+import com.menufood.userservice.entity.WeightPace;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,6 +39,7 @@ public class UserProfileRequestDTO {
 
     @NotNull(message = "Mục tiêu không được để trống")
     private WeightGoal goal;
+    private WeightPace weightPace;
 
     @DecimalMin(value = "0", inclusive = false, message = "Cân nặng mục tiêu phải lớn hơn 0 kg")
     @Digits(integer = 3, fraction = 2, message = "Cân nặng mục tiêu tối đa 3 chữ số nguyên và 2 chữ số thập phân")
@@ -46,6 +48,8 @@ public class UserProfileRequestDTO {
     private boolean confirmed;
     private boolean pregnant;
     private boolean specialDiet;
+
+    private boolean stableType2Only;
 
     @Min(0)
     private Long expectedVersion;

@@ -107,7 +107,8 @@ def test_only_a_new_allergy_stops_the_pending_meal_flow(integrated_chat):
     assert first.meal_result["generation"] == {"date": "2026-12-01", "days": 1}
     second = ask("Cho 7 ngày đi, bắt đầu từ thứ Hai tuần sau", selected=True, session=first.session_id)
     last = ask("Mục tiêu 1800 kcal/ngày", selected=True, session=second.session_id)
-    assert last.meal_result["generation"] == {"date": "2026-12-07", "days": 7, "target": 1800}
+    assert second.meal_result["generation"] == {"date": "2026-12-07", "days": 7}
+    assert "generation" not in last.meal_result and "hồ sơ" in last.answer
 
     declared = ask("Mình vừa phát hiện dị ứng đậu phộng", selected=True)
     assert declared.meal_edit_cancelled and service._meal_profile_blocks

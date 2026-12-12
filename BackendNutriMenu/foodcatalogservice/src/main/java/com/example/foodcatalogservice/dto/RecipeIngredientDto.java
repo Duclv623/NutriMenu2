@@ -12,6 +12,7 @@ public class RecipeIngredientDto {
     private String ingredientNameVi;
     private String sourceAmountText;
     private BigDecimal rawWeightG;
+    private BigDecimal recipeWeightG;
     private BigDecimal appliedYieldFactor;
     private BigDecimal cookedWeightG;
     private boolean isMainIngredient;

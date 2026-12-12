@@ -36,6 +36,10 @@ public class Dish {
 
     public boolean isTeamRecipe() { return "NHOM_RECIPE".equals(source); }
 
+    public boolean isPersonalRecipe() {
+        return createdByUserId != null && code != null && !code.startsWith("QA_");
+    }
+
     @Column(name = "source_record_id", updatable = false, length = 100)
     private String sourceRecordId;
 
@@ -200,6 +204,21 @@ public class Dish {
 
     @Column(name = "created_by_user_id")
     private Long createdByUserId;
+
+    @Column(name = "recipe_servings")
+    private Integer recipeServings;
+
+    public int servingCount() {
+        return recipeServings == null ? 1 : recipeServings;
+    }
+
+    @Builder.Default
+    @ElementCollection
+    @CollectionTable(name = "dish_preparation_steps", joinColumns = @JoinColumn(name = "dish_id"))
+    @OrderColumn(name = "step_index")
+    @Column(name = "instruction", nullable = false, columnDefinition = "text")
+    @org.hibernate.annotations.BatchSize(size = 64)
+    private List<String> recipeSteps = new ArrayList<>();
 
     @Builder.Default
     @ElementCollection(fetch = FetchType.EAGER)

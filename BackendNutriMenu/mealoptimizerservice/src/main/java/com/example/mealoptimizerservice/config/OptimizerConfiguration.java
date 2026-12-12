@@ -117,7 +117,7 @@ public class OptimizerConfiguration {
                                 .build(),
                         MealSlotTemplate.builder()
                                 .templateCode("STANDARD_4_MEALS")
-                                .mealSlot(MealSlot.AFTERNOON_SNACK)
+                                .mealSlot(MealSlot.SNACK)
                                 .calorieRatioPct(new BigDecimal("10.0"))
                                 .minNetCarbG(new BigDecimal("8.0"))
                                 .maxNetCarbG(new BigDecimal("25.0"))

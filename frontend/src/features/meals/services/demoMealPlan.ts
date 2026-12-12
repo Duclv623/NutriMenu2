@@ -1,56 +1,28 @@
-import type { GenerateInput, Plan, UserData } from "../../../types";
+import type { Plan, UserData } from "../../../types";
 import { allowedFood, assertEligible, uid } from "../../../utils";
-export function generateDemo(input: GenerateInput, state: UserData): Plan {
+import { estimateWeightEnergy } from "../../profile/services/weightManagement";
+
+export function generateDemo(date: string, state: UserData): Plan {
   assertEligible(state.profile);
-  if (
-    !Number.isFinite(input.target) ||
-    input.target < 1000 ||
-    input.target > 4000
-  )
-    throw new Error("Mục tiêu demo cần nằm trong khoảng 1.000–4.000 kcal.");
-  const meals = input.snacks
-    ? (["breakfast", "lunch", "dinner", "snack"] as const)
-    : (["breakfast", "lunch", "dinner"] as const);
-  const current = state.plans.find((p) => p.date === input.date);
+  const target = estimateWeightEnergy(state.profile)?.targetKcal;
+  if (!target || target > 3500)
+    throw new Error("Hãy kiểm tra số đo và mục tiêu trong hồ sơ dinh dưỡng.");
+  const meals = ["breakfast", "lunch", "dinner", "snack"] as const;
   const used = new Set<string>();
   const items = meals.map((meal) => {
-    const locked = current?.items.find((i) => i.meal === meal && i.locked);
-    if (locked) {
-      const food = state.foods.find((f) => f.id === locked.dishId);
-      if (!food || !allowedFood(food, state.profile))
-        throw new Error(
-          "Món đang giữ không còn phù hợp hồ sơ. Hãy bỏ giữ món rồi thử lại.",
-        );
-      used.add(locked.dishId);
-      return locked;
-    }
     const candidates = state.foods.filter(
       (f) =>
         f.meals.includes(meal) &&
         allowedFood(f, state.profile) &&
-        f.minutes !== null &&
-        f.minutes <= input.maxMinutes &&
-        (!input.excludeRepeat || !used.has(f.id)),
+        !used.has(f.id),
     );
     if (!candidates.length)
       throw new Error(
-        `Không có món cho ${meal === "breakfast" ? "bữa sáng" : meal === "lunch" ? "bữa trưa" : meal === "dinner" ? "bữa tối" : "bữa phụ"} đáp ứng bộ lọc. Hãy tăng thời gian nấu hoặc bổ sung danh mục; dị ứng luôn được giữ.`,
+        `Không có món cho ${meal === "breakfast" ? "bữa sáng" : meal === "lunch" ? "bữa trưa" : meal === "dinner" ? "bữa tối" : "bữa phụ"} phù hợp với hồ sơ đã lưu.`,
       );
     const food = candidates[Math.floor(Math.random() * candidates.length)];
     used.add(food.id);
-    const mealTarget = input.snacks
-      ? meal === "lunch"
-        ? input.target * 0.35
-        : meal === "breakfast"
-          ? input.target * 0.28
-          : meal === "dinner"
-            ? input.target * 0.27
-            : input.target * 0.1
-      : meal === "lunch"
-        ? input.target * 0.4
-        : meal === "breakfast"
-          ? input.target * 0.32
-          : input.target * 0.28;
+    const mealTarget = target * { breakfast: 0.3, lunch: 0.3, dinner: 0.3, snack: 0.1 }[meal];
     const rawServings =
       food.nutrition.energyKcal != null && Number.isFinite(food.nutrition.energyKcal) && food.nutrition.energyKcal > 0
         ? mealTarget / food.nutrition.energyKcal
@@ -63,16 +35,16 @@ export function generateDemo(input: GenerateInput, state: UserData): Plan {
   });
   return {
     id: uid(),
-    date: input.date,
+    date,
     profileVersion: state.profile.version,
     version: 1,
     items,
     solverStatus: "NOT_RUN",
     dataMode: "demo",
-    target: input.target,
+    target,
     createdAt: new Date().toISOString(),
     notes: [
-      "Các món mẫu được chọn theo bộ lọc. Khẩu phần chưa được tính theo mục tiêu năng lượng.",
+      "Thực đơn minh họa ước tính khẩu phần theo hồ sơ. Chế độ mẫu chưa kiểm tra GI và GL.",
     ],
   };
 }

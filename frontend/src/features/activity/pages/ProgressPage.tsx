@@ -1,4 +1,5 @@
 import { CheckInModal } from "../components/CheckInModal";
+import { estimateWeightEnergy } from "../../profile/services/weightManagement";
 import { API_MODE } from "../../../lib/config";
 import { activityService } from "../services/activityService";
 import { useState } from "react";
@@ -30,6 +31,7 @@ export function ProgressPage() {
     .sort((a, b) => a.date.localeCompare(b.date));
   const latest = entries.at(-1);
   const change = entries.length > 1 ? latest!.weight - entries[0].weight : null;
+  const energy = API_MODE === "api" ? w.profile.weightEnergy : estimateWeightEnergy(w.profile);
   async function deleteEntry() {
     if (!remove) return;
     if (API_MODE === "api") await activityService.deleteCheckIn(remove.id);
@@ -84,6 +86,7 @@ export function ProgressPage() {
             {number(w.profile.targetWeight, 1)}
             <small> kg</small>
           </strong>
+          {energy && <p>{number(energy.targetKcal)} kcal/ngày theo hồ sơ ({number(w.profile.weight, 1)} kg)</p>}
           <Link className="text-link" to="/ho-so">
             Điều chỉnh hồ sơ
             <ArrowRight size={14} />

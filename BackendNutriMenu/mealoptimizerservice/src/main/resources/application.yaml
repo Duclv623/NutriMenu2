@@ -3,6 +3,11 @@ spring:
     import: "optional:file:../.env[.properties]"
   application:
     name: meal-optimizer-service
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/merge-snack.sql
+      separator: ";;"
   datasource:
     url: ${MEAL_OPTIMIZER_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_meal_optimizer}}
     username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
@@ -47,7 +52,6 @@ app:
   services:
     user-url: ${USER_SERVICE_URL:${PATIENT_PROFILE_URL:http://127.0.0.1:8083}}
     food-catalog-url: ${FOOD_CATALOG_URL:http://localhost:8081}
-    patient-profile-url: ${PATIENT_PROFILE_URL:http://localhost:8083}
   cpsat:
     bulkhead:
       core-pool-size: ${CPSAT_CORE_POOL:4}

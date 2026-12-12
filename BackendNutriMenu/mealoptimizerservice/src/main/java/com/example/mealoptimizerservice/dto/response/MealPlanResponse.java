@@ -51,7 +51,7 @@ public class MealPlanResponse {
         Map<MealSlot, List<MealPlanItemResponse>> grouped = new EnumMap<>(MealSlot.class);
         for (MealPlanItem item : plan.getItems()) {
             MealPlanItemResponse row = MealPlanItemResponse.fromEntity(item);
-            if (plan.isGeneralReference()) row.setGlycemicLoad(null);
+            if (plan.isGeneralReference() && !plan.isCombinedType2()) row.setGlycemicLoad(null);
             grouped.computeIfAbsent(item.getMealSlot(), k -> new ArrayList<>())
                     .add(row);
         }
@@ -76,7 +76,7 @@ public class MealPlanResponse {
                 .actualProteinG(plan.getActualProteinG())
                 .targetFatG(plan.getTargetFatG())
                 .actualFatG(plan.getActualFatG())
-                .actualTotalGl(plan.isGeneralReference() ? null : plan.getActualTotalGl())
+                .actualTotalGl(plan.isGeneralReference() && !plan.isCombinedType2() ? null : plan.getActualTotalGl())
                 .actualSodiumMg(currentItems.stream().anyMatch(MealPlanItem::isSodiumUnavailable) ? null : plan.getActualSodiumMg())
                 .actualCholesterolMg(currentItems.stream().anyMatch(MealPlanItem::isCholesterolUnavailable) ? null : plan.getActualCholesterolMg())
                 .userRating(plan.getUserRating())

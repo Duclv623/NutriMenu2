@@ -7,7 +7,7 @@ import { createDemoData } from "../data/seed";
 import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
-import { canReplacePlanDish } from "../features/meals/services/planDishSelection";
+import { canIncludePlanDish, canReplacePlanDish } from "../features/meals/services/planDishSelection";
 import type { CookingIngredients, Food } from "../types";
 
 const state = createDemoData();
@@ -17,7 +17,10 @@ vi.mock("../store/UserDataProvider", () => ({ useApp: () => ({ userData: state, 
 const read = (file: string) => JSON.parse(readFileSync(resolve("../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog", file), "utf8"));
 const approved: { type2: string[]; lookup: string[] } = read("approved-dishes.json");
 const guides: Record<string, { ingredients: CookingIngredients; steps: string[] }> = read("cooking-guides.json");
-type RecordName = { code: string; nameVi?: string; name?: string; role: string; prep?: string; lines?: { code: string; grams: number }[] };
+type RecordName = {
+  code: string; nameVi?: string; name?: string; role: string; prep?: string; lines?: { code: string; grams: number }[];
+  type2ReferenceEligible?: boolean; availableExact?: string; giReference?: Food["type2GiReference"]; carbohydrateG?: number; gl?: number;
+};
 const team = read("team-recipes.json");
 const glycemicReviews: Record<string, NonNullable<Food["glycemicReview"]>> = read("glycemic-reviews.json");
 const teamNames = new Map<string, string>(team.ingredients.map((i: { code: string; name: string }) => [i.code, i.name]));
@@ -26,7 +29,13 @@ const dishes = records.map((row, index): Parameters<typeof toFood>[0] => ({
   id: index + 1, code: row.code, nameVi: (row.nameVi ?? row.name)!, role: row.role,
   catalogUse: approved.type2.includes(row.code) ? "type2" : approved.lookup.includes(row.code) ? "lookup" : "reserve",
   nutritionBasis: row.code.startsWith("NHOM_") ? "NHOM_RECIPE" : "NIN_SOURCE_PORTION",
-  nutritionQualityJson: JSON.stringify({ type2ReferenceEligible: approved.type2.includes(row.code) }),
+  nutritionQualityJson: JSON.stringify({
+    type2ReferenceEligible: row.type2ReferenceEligible ?? (!!row.giReference || Number(row.availableExact) <= 9),
+    glycemicEvidence: row.giReference && {
+      status: "COMPARABLE_PUBLISHED_GI", reference: row.giReference,
+      screeningGl: row.gl ?? row.giReference.gi * row.carbohydrateG! / 100,
+    },
+  }),
   householdUnitLabel: "phần theo nguồn", standardServingCookedG: null, mealSlots: ["LUNCH"],
   medicalTags: [], recipePreparation: row.prep,
   recipeBreakdown: (row.lines ?? []).map(line => ({ ingredientId: Number(line.code), ingredientNameVi: teamNames.get(line.code)!, rawWeightG: line.grams })),
@@ -206,10 +215,29 @@ it("keeps reserve variants out of favorites and restricts type 2 changes by cata
   expect(screen.queryByText("2 phiên bản")).toBeNull();
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };
   const allowed = foods.filter(food => canReplacePlanDish(food, "COMBINED_TYPE2", "lunch", profile));
-  expect(new Set(allowed.map(food => food.recipeSource))).toEqual(new Set(approved.type2));
+  expect(allowed).toHaveLength(0);
+  expect(allowed.every(food => approved.type2.includes(food.recipeSource!))).toBe(true);
   const allergy = { ...profile, allergies: ["Cá"] };
-  const recipe = { ...selected, ingredientsComplete: true };
+  const recipe = { ...selected, ingredientsComplete: true, type2PlanEligible: true };
   expect(canReplacePlanDish(recipe, "COMBINED_TYPE2", "lunch", allergy)).toBe(true);
   expect(canReplacePlanDish({ ...recipe, allergens: ["ALLERGEN_FISH"] }, "COMBINED_TYPE2", "lunch", allergy)).toBe(false);
   expect(canReplacePlanDish({ ...recipe, nutritionBasis: "NIN_SOURCE_PORTION" }, "COMBINED_TYPE2", "lunch", allergy)).toBe(false);
+});
+
+it("only offers dishes that pass the combined planner's catalog and GI filters", () => {
+  const profile = { ...state.profile, allergies: [], excludedFoods: [] };
+  const candidates = foods.filter(food => canIncludePlanDish(food, profile));
+  expect(candidates).toHaveLength(0);
+  for (const code of ["NIN_BULK_HAN_122025", "NIN_BULK_VPF_000398", "NIN_BULK_VPF_000001", "NHOM_4007_BOILED", "NHOM_5015_GI"]) {
+    const food = foods.find(row => row.recipeSource === code)!;
+    expect(isListedFood(food)).toBe(true);
+    expect(canIncludePlanDish(food, profile)).toBe(false);
+  }
+  const eligible = foods.map(food => ({ ...food, type2PlanEligible: true }));
+  expect(canIncludePlanDish(eligible[0], profile, [eligible[0].id])).toBe(false);
+  const withoutBeef = { ...profile, excludedFoods: ["thit bo"] };
+  const filtered = eligible.filter(food => canIncludePlanDish(food, withoutBeef));
+  expect(filtered.length).toBeGreaterThan(0);
+  expect(filtered.every(food => food.nutritionBasis === "NHOM_RECIPE")).toBe(true);
+  expect(filtered.some(food => food.ingredients.some(i => /thịt bò/i.test(i.name)))).toBe(false);
 });

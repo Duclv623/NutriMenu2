@@ -48,7 +48,7 @@ public class MealPlanController {
     }
 
     @PostMapping("/meal-plans/generate")
-    public PersonalMealPlanResponseDTO generate(@RequestHeader("Authorization") String token, @Valid @RequestBody GenerateMealPlanRequestDTO request) {
+    public List<PersonalMealPlanResponseDTO> generate(@RequestHeader("Authorization") String token, @Valid @RequestBody GenerateMealPlanRequestDTO request) {
         return meals.generate(token, request);
     }
 

@@ -55,39 +55,40 @@ public class PersonalMealPlanService {
                 .map(plan -> mapper.toResponse(account, MealPlanResponse.fromEntity(plan, null, List.of()))).getContent();
     }
 
-    public PersonalMealPlanResponseDTO generate(String token, GenerateMealPlanRequestDTO request) {
+    public List<PersonalMealPlanResponseDTO> generate(String token, GenerateMealPlanRequestDTO request) {
         var account = accountForUpdate(token);
         var profile = account.profile();
         eligible(profile, request.profileVersion());
-        if ("MEDICAL".equals(request.planningMode()) || Boolean.TRUE.equals(request.medicalRiskPresent()))
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Danh mục nguồn chưa có dữ liệu để tạo thực đơn theo chỉ định y tế.");
-        boolean teamRecipe = "TEAM_TYPE2_REFERENCE".equals(request.planningMode());
-        boolean type2Reference = teamRecipe || "TYPE2_REFERENCE".equals(request.planningMode());
-        if (type2Reference && (request.mainMealGlucidLimitG() == null || request.snackGlucidLimitG() == null))
-            throw new OptimizerBusinessException(BAD_REQUEST, "Cần nhập giới hạn glucid cho mỗi bữa chính và bữa phụ.");
-        requireGeneralReferenceProfile(profile, teamRecipe);
-        if (!request.snacks() || request.maxMinutes() != 0 || request.excludeRepeat())
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Hiện chỉ hỗ trợ bốn bữa và bộ lọc mặc định");
-        if (plans.existsByUserIdAndPlanDate(account.serviceUserId(), request.date()))
-            throw new OptimizerBusinessException(CONFLICT, "Đã có thực đơn ngày này");
-        double target = request.target();
-        var input = GenerateDailyMealRequest.builder().planDate(request.date()).sourceProfileVersion(profile.version())
-                .generalReference(true).teamRecipe(teamRecipe)
-                .patientContraindications(teamRecipe ? allergyTags(profile) : Set.of())
-                .mainMealGlucidLimitG(type2Reference ? request.mainMealGlucidLimitG() : null)
-                .snackGlucidLimitG(type2Reference ? request.snackGlucidLimitG() : null)
-                .targetCaloriesKcal(BigDecimal.valueOf(target)).targetNetCarbG(round(target * .55 / 4))
-                .targetProteinG(round(target * .175 / 4)).targetFatG(round(target * .275 / 9))
+        // Only the team recipes have complete ingredient lists for free-text exclusions.
+        boolean teamOnly = !profile.excludedFoods().isEmpty();
+
+        // User Service already applied activity, weight goal and pace to this estimate.
+        int kcal = profile.weightEnergy().targetKcal();
+        var tags = allergyTags(profile);
+        tags.add(MedicalTag.HIGH_GI);
+        tags.add(MedicalTag.HIGH_GL);
+        var daily = GenerateDailyMealRequest.builder()
+                .planDate(request.date()).sourceProfileVersion(profile.version())
+                .generalReference(true).combinedType2(true).teamRecipe(teamOnly)
+                .patientContraindications(tags).excludedDishIds(exclusions(token, profile))
+                .includeDishId(request.includeDishId())
+                .targetCaloriesKcal(BigDecimal.valueOf(kcal)).targetNetCarbG(round(kcal * .55 / 4))
+                .targetProteinG(round(kcal * .175 / 4)).targetFatG(round(kcal * .275 / 9))
                 .build();
-        var errors = validator.validate(input);
-        if (!errors.isEmpty()) throw new OptimizerBusinessException(BAD_REQUEST, errors.iterator().next().getMessage());
-        var result = optimizer.generateOptimalDailyMealPlan(account.serviceUserId(), input);
-        if (result.getSolverStatus() != SolverRunStatus.OPTIMAL && result.getSolverStatus() != SolverRunStatus.FEASIBLE)
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, type2Reference
-                    ? "Chưa tìm được thực đơn đáp ứng mục tiêu năng lượng và các giới hạn glucid đã nhập."
-                    : "Solver chưa tìm được thực đơn sử dụng được");
-        eligible(accounts.account(token).profile(), request.profileVersion());
-        return mapper.toResponse(account, result);
+        if (!validator.validate(daily).isEmpty())
+            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Mục tiêu trong hồ sơ nằm ngoài phạm vi hỗ trợ.");
+
+        long userId = account.serviceUserId();
+        for (int offset = 0; offset < request.days(); offset++) {
+            var day = request.date().plusDays(offset);
+            if (plans.existsByUserIdAndPlanDate(userId, day))
+                throw new OptimizerBusinessException(CONFLICT, "Ngày " + day + " đã có thực đơn.");
+        }
+        var results = request.days() == 7
+                ? optimizer.generateWeeklyMealPlans(userId, daily)
+                : List.of(optimizer.generateOptimalDailyMealPlan(userId, daily));
+        recheckProfile(token, profile);
+        return results.stream().map(plan -> mapper.toResponse(account, plan)).toList();
     }
 
     public PersonalMealPlanResponseDTO change(String token, long id, SwapMealRequestDTO request, boolean preview) {
@@ -95,8 +96,10 @@ public class PersonalMealPlanService {
         var plan = mapper.toResponse(account, optimizer.getMealPlanDetail(account.serviceUserId(), id));
         version(plan, request.baseVersion());
         eligible(account.profile(), request.profileVersion());
-        if (!"MEDICAL".equals(plan.planningMode())) requireGeneralReferenceProfile(account.profile(), Set.of("TEAM_TYPE2_REFERENCE", "COMBINED_TYPE2").contains(plan.planningMode()));
-        if (plan.profileVersion() != request.profileVersion())
+        if (!"COMBINED_TYPE2".equals(plan.planningMode()))
+            throw new OptimizerBusinessException(CONFLICT, "Thực đơn cũ chỉ hỗ trợ xem và ghi nhật ký. Hãy tạo thực đơn mới để đổi món.");
+        if (plan.profileVersion() != request.profileVersion() || plan.target() == null
+                || plan.target().compareTo(BigDecimal.valueOf(account.profile().weightEnergy().targetKcal())) != 0)
             throw new OptimizerBusinessException(CONFLICT, "Hồ sơ đã thay đổi từ lúc tạo thực đơn");
         double scaled = request.servingMultiplier() * 2;
         if (scaled != Math.rint(scaled)) throw new OptimizerBusinessException(BAD_REQUEST, "Khẩu phần phải theo bước nửa suất");
@@ -108,7 +111,7 @@ public class PersonalMealPlanService {
                 .previewSignature(request.previewSignature()).build();
         var result = preview ? changes.preview(account.serviceUserId(), id, input) : changes.apply(account.serviceUserId(), id, input);
         if (!result.isValidationPassed()) throw new OptimizerBusinessException(BAD_GATEWAY, "Thay đổi chưa được xác nhận");
-        eligible(accounts.account(token).profile(), request.profileVersion());
+        recheckProfile(token, account.profile());
         return mapper.toResponse(account, result);
     }
 
@@ -156,21 +159,19 @@ public class PersonalMealPlanService {
 
     void eligible(Profile profile, long version) {
         if (profile.version() != version) throw new OptimizerBusinessException(CONFLICT, "Hồ sơ đã thay đổi; hãy tải lại");
-        if (!profile.confirmed() || profile.age() < 18 || profile.pregnant() || profile.specialDiet())
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Cần hồ sơ đã xác nhận và thuộc phạm vi hỗ trợ");
+        if (!profile.confirmed() || !profile.stableType2Only() || profile.age() < 18 || profile.pregnant() || profile.specialDiet())
+            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Chỉ hỗ trợ người trưởng thành đã xác nhận đái tháo đường típ 2 ổn định, không có bệnh kèm, không mang thai và không cần chế độ ăn đặc biệt. Hãy hỏi bác sĩ nếu chưa rõ.");
+        var energy = profile.weightEnergy();
+        if (energy == null || energy.targetKcal() <= 1200 || energy.targetKcal() > 3500)
+            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT,
+                    "Chưa có mức năng lượng phù hợp để tạo thực đơn. Hãy kiểm tra số đo, mức vận động và mục tiêu trong hồ sơ hoặc hỏi chuyên gia dinh dưỡng.");
     }
 
-    void recheckProfile(String token, long version) {
-        eligible(accounts.account(token).profile(), version);
-    }
-
-    void requireGeneralReferenceProfile(Profile profile, boolean teamRecipe) {
-        if (!teamRecipe && !profile.allergies().isEmpty())
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT,
-                    "Chưa có món được xác minh cho nhóm dị ứng đã lưu · " + String.join(", ", profile.allergies()) + ".");
-        if (!profile.excludedFoods().isEmpty())
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT,
-                    "Danh mục chưa đủ thông tin thành phần để áp dụng các thực phẩm không ăn trong hồ sơ.");
+    private void recheckProfile(String token, Profile expected) {
+        var current = accounts.account(token).profile();
+        eligible(current, expected.version());
+        if (!current.weightEnergy().equals(expected.weightEnergy()))
+            throw new OptimizerBusinessException(CONFLICT, "Mục tiêu năng lượng đã thay đổi. Hãy tải lại hồ sơ.");
     }
 
     private void version(PersonalMealPlanResponseDTO plan, long expected) {
@@ -190,7 +191,10 @@ public class PersonalMealPlanService {
     Set<Long> exclusions(String token, Profile profile) {
         Set<Long> result = new LinkedHashSet<>();
         if (profile.excludedFoods().isEmpty()) return result;
-        var dishes = catalog.foods(token);
+        var dishes = catalog.foods(token).stream()
+                .filter(d -> "NHOM_RECIPE".equals(d.path("nutritionBasis").asText())
+                        && "type2".equals(d.path("catalogUse").asText()))
+                .toList();
         for (String restriction : profile.excludedFoods()) {
             boolean unaccented = restriction.chars().allMatch(c -> c < 128);
             Set<String> words = words(restriction, unaccented);

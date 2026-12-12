@@ -48,7 +48,7 @@ public class MealPlanItemResponse {
                 .fiberG(item.isFiberUnavailable() ? null : item.getSnapshotFiberG())
                 .proteinG(item.getSnapshotProteinG())
                 .fatG(item.getSnapshotFatG())
-                .glycemicLoad(item.getMealPlan() != null && item.getMealPlan().isGeneralReference() ? null : item.getSnapshotGl())
+                .glycemicLoad(item.getMealPlan() != null && item.getMealPlan().isGeneralReference() && !item.getMealPlan().isCombinedType2() ? null : item.getSnapshotGl())
                 .sodiumMg(item.isSodiumUnavailable() ? null : item.getSnapshotSodiumMg())
                 .cholesterolMg(item.isCholesterolUnavailable() ? null : item.getSnapshotCholesterolMg())
                 .status(item.getStatus())

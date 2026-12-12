@@ -1,0 +1,24 @@
+package com.example.mealoptimizerservice.client;
+
+import com.example.mealoptimizerservice.dto.DishSolverDto;
+import com.example.mealoptimizerservice.entity.enums.DishRole;
+import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
+import com.example.mealoptimizerservice.exception.GlobalExceptionHandler;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class Type2CandidateTest {
+    @Test void reportsAllMissingGroupsWithoutCountingDuplicateIds() {
+        var starch = DishSolverDto.builder().dishId(1L).role(DishRole.MAIN_STARCH).build();
+        var snack = DishSolverDto.builder().dishId(2L).role(DishRole.SNACK).build();
+        var protein = DishSolverDto.builder().dishId(3L).role(DishRole.PROTEIN_DISH).build();
+        var error = assertThrows(OptimizerBusinessException.class, () ->
+                FoodCatalogIntegrationClient.requireMealGroups(List.of(starch, snack, protein, protein, protein)));
+        var response = new GlobalExceptionHandler().handleBusiness(error);
+        assertEquals(422, response.getStatusCode().value());
+        String reason = response.getBody().getMessage();
+        assertTrue(reason.contains("món đạm") && reason.contains("món rau") && reason.contains("GI"));
+        assertFalse(reason.contains("tinh bột") || reason.contains("bữa phụ"));
+    }
+}

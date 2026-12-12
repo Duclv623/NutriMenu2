@@ -62,7 +62,7 @@ public class NinCatalogSeeder implements CommandLineRunner {
         DishRole role = row.role();
         Set<MealSlot> slots = role == null ? Set.of() : switch (role) {
             case COMPOSITE_DISH -> Set.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER);
-            case SNACK -> Set.of(MealSlot.MORNING_SNACK, MealSlot.AFTERNOON_SNACK);
+            case SNACK -> Set.of(MealSlot.SNACK);
             default -> Set.of(MealSlot.LUNCH, MealSlot.DINNER);
         };
         List<String> missing = new ArrayList<>();

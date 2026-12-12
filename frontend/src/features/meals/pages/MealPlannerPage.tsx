@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -14,10 +14,9 @@ import {
   UnlockKeyhole,
 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Food, GenerateInput, MealType, Plan, PlanItem } from "../../../types";
+import type { Food, MealType, PlanItem } from "../../../types";
 import {
   addDays,
-  assertEligible,
   dateLabel,
   downloadFile,
   localDate,
@@ -27,28 +26,22 @@ import {
 } from "../../../utils";
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
-import { generateDemo } from "../services/demoMealPlan";
 import { MEAL_PLANS, callService } from "../../../lib/serviceActions";
 import { MEALS } from "../../../data/seed";
 import {
   Alert,
   Badge,
   Button,
-  Checkbox,
   Empty,
   IconButton,
-  Modal,
   Nutrition,
   PageTitle,
 } from "../../../components/common/ui";
 import { FoodDetail } from "../../catalog/components/FoodDetail";
 import { FoodPhoto } from "../../catalog/components/FoodPhoto";
 import { MealChangeModal } from "../components/MealChangeModal";
-import {
-  OptimizerGenerateDialog,
-  PlanToolDialog,
-  type PlanTool,
-} from "../components/PlanTools";
+import { PlanToolDialog, type PlanTool } from "../components/PlanTools";
+import { OptimizerGenerateDialog } from "../components/OptimizerGenerateDialog";
 const solverLabels = {
   OPTIMAL: "Tối ưu",
   FEASIBLE: "Có phương án",
@@ -203,14 +196,6 @@ export function MealPlannerPage() {
               <Download size={16} />
               Xuất thực đơn
             </Button>
-            {API_MODE === "api" && plan?.planningMode === "MEDICAL" && (
-              <Button
-                variant="secondary"
-                onClick={() => setTool({ kind: "feasibility" })}
-              >
-                Kiểm tra khả năng tạo
-              </Button>
-            )}
             <Button onClick={() => setGenerateOpen(true)}>
               <Plus size={17} />
               Tạo thực đơn
@@ -429,6 +414,7 @@ export function MealPlannerPage() {
                                   !!stale ||
                                   !!busy ||
                                   !food ||
+                                  (API_MODE === "api" && plan.planningMode !== "COMBINED_TYPE2") ||
                                   hasSkipped ||
                                   item.locked ||
                                   w.completedMeals.includes(
@@ -473,24 +459,6 @@ export function MealPlannerPage() {
                               <details className="workflow-details planned-more">
                                 <summary>Tùy chọn món</summary>
                                 <div className="actions">
-                                  {!usesSourcePortions && (
-                                    <>
-                                      <Button
-                                        variant="secondary"
-                                        disabled={!!busy || !!stale || item.locked || completed || hasSkipped || !food}
-                                        onClick={() => setTool({ kind: "swap", item })}
-                                      >
-                                        Tự tìm món thay thế
-                                      </Button>
-                                      <Button
-                                        variant="secondary"
-                                        disabled={!!busy || !!stale || item.locked || completed || hasSkipped || !food}
-                                        onClick={() => setTool({ kind: "replace", item })}
-                                      >
-                                        Thay món trực tiếp
-                                      </Button>
-                                    </>
-                                  )}
                                   <Button
                                     variant="ghost"
                                     disabled={
@@ -558,15 +526,6 @@ export function MealPlannerPage() {
                     >
                       Chi tiết dinh dưỡng
                     </Button>
-                    {!usesSourcePortions && (
-                      <Button
-                        variant="secondary"
-                        disabled={!!stale || !!busy}
-                        onClick={() => setTool({ kind: "rebalance" })}
-                      >
-                        Cân bằng các bữa còn lại
-                      </Button>
-                    )}
                     <Button
                       variant="secondary"
                       onClick={() => setTool({ kind: "rate" })}
@@ -601,26 +560,13 @@ export function MealPlannerPage() {
           ))}
         </>
       )}
-      {generateOpen &&
-        (API_MODE === "api" ? (
-          <OptimizerGenerateDialog
-            date={date}
-            onClose={() => setGenerateOpen(false)}
-          />
-        ) : (
-          <GenerateModal
-            date={date}
-            onClose={() => setGenerateOpen(false)}
-            onGenerated={(next) =>
-              setParams({ date: next.date, plan: next.id })
-            }
-          />
-        ))}
+      {generateOpen && (
+        <OptimizerGenerateDialog date={date} onClose={() => setGenerateOpen(false)} />
+      )}
       {tool && (
         <PlanToolDialog
           tool={tool}
           plan={plan}
-          date={date}
           onClose={() => setTool(null)}
         />
       )}
@@ -633,127 +579,5 @@ export function MealPlannerPage() {
       )}
       {detail && <FoodDetail food={detail} onClose={() => setDetail(null)} />}
     </div>
-  );
-}
-function GenerateModal({
-  date,
-  onClose,
-  onGenerated,
-}: {
-  date: string;
-  onClose: () => void;
-  onGenerated: (plan: Plan) => void;
-}) {
-  const { userData: w, update, toast } = useApp();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [input, setInput] = useState<GenerateInput>({
-    date,
-    target: 1800,
-    snacks: true,
-    maxMinutes: 45,
-    excludeRepeat: true,
-  });
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      assertEligible(w.profile);
-      const next = generateDemo(input, w);
-      sumNutrition(next.items, w.foods);
-      update((s) => ({
-        ...s,
-        plans: [
-          next,
-          ...s.plans.filter((p) => p.id !== next.id && p.date !== next.date),
-        ],
-      }));
-      onGenerated(next);
-      toast("Đã tạo và lưu thực đơn minh họa.");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Modal title="Tạo thực đơn mới" onClose={onClose}>
-      <p>Thiết lập một ngày ăn uống theo hồ sơ đã lưu của bạn.</p>
-      <form onSubmit={submit} className="stack">
-        <div className="profile-mini">
-          <span className="avatar">{w.profile.name[0]}</span>
-          <div>
-            <strong>{w.profile.name}</strong>
-            <span>
-              Hồ sơ phiên bản {w.profile.version} ·{" "}
-              {w.profile.allergies.length
-                ? `Dị ứng: ${w.profile.allergies.join(", ")}`
-                : "Không khai báo dị ứng"}
-            </span>
-          </div>
-          <Link to="/ho-so" onClick={onClose}>
-            Sửa
-          </Link>
-        </div>
-        <label>
-          Ngày thực đơn
-          <input type="date" required value={input.date} readOnly />
-        </label>
-        <label>
-          Mục tiêu năng lượng tham khảo (kcal)
-          <input
-            type="number"
-            min={1000}
-            max={4000}
-            step={50}
-            required
-            value={input.target}
-            onChange={(e) =>
-              setInput({ ...input, target: Number(e.target.value) })
-            }
-          />
-          <small>
-            Thực đơn mẫu chưa tính khẩu phần theo mục tiêu này.
-          </small>
-        </label>
-        <label>
-          Thời gian nấu tối đa mỗi món
-          <select
-            value={input.maxMinutes}
-            onChange={(e) =>
-              setInput({ ...input, maxMinutes: Number(e.target.value) })
-            }
-          >
-            <option value={15}>15 phút</option>
-            <option value={30}>30 phút</option>
-            <option value={45}>45 phút</option>
-            <option value={60}>60 phút</option>
-          </select>
-        </label>
-        <Checkbox
-          checked={input.snacks}
-          onChange={(v) => setInput({ ...input, snacks: v })}
-        >
-          Thêm bữa phụ
-        </Checkbox>
-        <Checkbox
-          checked={input.excludeRepeat}
-          onChange={(v) => setInput({ ...input, excludeRepeat: v })}
-        >
-          Tránh lặp món trong ngày
-        </Checkbox>
-        {error && <Alert error>{error}</Alert>}
-        <div className="modal-actions">
-          <Button type="button" variant="secondary" onClick={onClose}>
-            Hủy
-          </Button>
-          <Button busy={busy} type="submit">
-            Tạo & lưu mẫu
-            <ArrowRight size={16} />
-          </Button>
-        </div>
-      </form>
-    </Modal>
   );
 }

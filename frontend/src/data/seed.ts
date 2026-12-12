@@ -343,6 +343,7 @@ export const initialProfile: Profile = {
   preferences: "",
   pregnant: false,
   specialDiet: false,
+  stableType2Only: true,
   confirmed: true,
   version: 1,
 };

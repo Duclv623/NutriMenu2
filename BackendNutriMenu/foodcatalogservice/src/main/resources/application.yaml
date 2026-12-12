@@ -3,6 +3,11 @@ spring:
     import: "optional:file:../.env[.properties]"
   application:
     name: food-catalog-service
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/merge-snack.sql
+      separator: ";;"
   datasource:
     url: ${FOOD_CATALOG_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_food_catalog}}
     username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}

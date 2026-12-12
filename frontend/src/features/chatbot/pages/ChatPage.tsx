@@ -1,4 +1,4 @@
-import { OptimizerGenerateDialog } from "../../meals/components/PlanTools";
+import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
 import { demoReply, loadConversation, rag, ragDocumentUrl, type MealReceipt } from "../services/chatService";
 import {
@@ -583,14 +583,16 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         setCreationErrors(current => ({ ...current, [message.id]: { text: `${failed} ${issue}`, profile: true } }));
         return;
       }
-      const days = await mealPlanService.generateFromChat(draft, profile.version);
-      if (!days.some(day => day.planId)) {
-        setCreationErrors(current => ({ ...current, [message.id]: {
-          text: `${failed} Chưa tìm được phương án phù hợp. Bạn có thể đổi ngày hoặc mục tiêu năng lượng.`,
-        } }));
-        return;
+      const created = await mealPlanService.generate(draft, profile.version);
+      const days = created.map(plan => ({ date: plan.date, planId: plan.id, version: plan.version }));
+      if (chatMealsReady) {
+        update(state => ({
+          ...state,
+          plans: [...created, ...state.plans.filter(plan => !created.some(row => row.id === plan.id))],
+        }));
+      } else {
+        await refreshPlans().catch(() => undefined);
       }
-      await refreshPlans().catch(() => undefined);
       generationSaved(message, days, source);
     } catch (e) {
       if (!active.current) return;
@@ -1373,11 +1375,6 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
       )}
       {generation && <OptimizerGenerateDialog
         date={localDate()}
-        onGenerated={compact ? days => {
-          if (days.some(day => day.planId)) void refreshPlans().catch(() => {
-            if (active.current) setMealLoadError("Đã tạo thực đơn. Chưa tải lại được danh sách thực đơn.");
-          });
-        } : undefined}
         onClose={() => setGeneration(false)}
       />}
       {deleteChat && (

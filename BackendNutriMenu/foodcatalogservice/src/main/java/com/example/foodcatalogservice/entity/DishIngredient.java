@@ -31,6 +31,17 @@ public class DishIngredient {
     @Column(name = "raw_weight_g", nullable = false, precision = 6, scale = 2)
     private BigDecimal rawWeightG;
 
+    // Keep the original amount independent of the rounded per-serving weight.
+    @Column(name = "recipe_weight_g", precision = 10, scale = 2)
+    private BigDecimal recipeWeightG;
+
+    private Integer recipePosition;
+
+    public BigDecimal servingWeightG() {
+        return recipeWeightG == null ? rawWeightG :
+                recipeWeightG.divide(BigDecimal.valueOf(dish.servingCount()), 6, java.math.RoundingMode.HALF_UP);
+    }
+
     @Column(name = "source_amount_text", length = 500, insertable = false, updatable = false)
     private String sourceAmountText;
 

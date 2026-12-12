@@ -1,0 +1,131 @@
+package com.example.mealoptimizerservice.service;
+
+import com.example.mealoptimizerservice.client.MealAccountClient;
+import com.example.mealoptimizerservice.client.MealAccountClient.*;
+import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
+import com.example.mealoptimizerservice.dto.request.*;
+import com.example.mealoptimizerservice.dto.response.MealPlanResponse;
+import com.example.mealoptimizerservice.entity.enums.MedicalTag;
+import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
+import com.example.mealoptimizerservice.mapper.MealPlanMapper;
+import jakarta.validation.Validation;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.http.HttpStatus.*;
+
+class ProfileEnergyRoutingTest {
+    private final MealAccountClient accounts = mock(MealAccountClient.class);
+    private final MealOptimizerService optimizer = mock(MealOptimizerService.class);
+    private final MealPlanRepository plans = mock(MealPlanRepository.class);
+    private final LocalDate date = LocalDate.of(2026, 12, 12);
+    private final PersonalMealPlanService service = new PersonalMealPlanService(
+            accounts, null, optimizer, null, plans, mock(MealPlanMapper.class), mock(JdbcTemplate.class),
+            Validation.buildDefaultValidatorFactory().getValidator());
+
+    private MealAccount account(WeightEnergy energy, long version) {
+        var profile = new Profile(40, "male", new BigDecimal("169"), new BigDecimal("70"), "light", "lose",
+                Set.of("Cá"), Set.of(), true, false, false, true, version, energy);
+        return new MealAccount(7L, profile, Map.of());
+    }
+
+    @Test void requiresExplicitStableType2ConfirmationForEveryEdit() {
+        for (int i=0; i<5; i++) {
+            var profile = new Profile(i==0 ? 17 : 40, "male", BigDecimal.valueOf(169), BigDecimal.valueOf(70),
+                    "light", "maintain", Set.of(), Set.of(), i!=1, i==2, i==3, i!=4, 1L, new WeightEnergy(1800));
+            var error = assertThrows(OptimizerBusinessException.class, () -> service.eligible(profile, 1L));
+            assertEquals(UNPROCESSABLE_CONTENT, error.getStatus());
+        }
+        verifyNoInteractions(optimizer);
+    }
+
+    @Test void dailyAndWeeklyUseTheSameSavedTargetAndType2Filters() {
+        when(accounts.account("token")).thenReturn(account(new WeightEnergy(1806), 3));
+        var result = new MealPlanResponse();
+        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any())).thenReturn(result);
+        when(optimizer.generateWeeklyMealPlans(eq(7L), any())).thenReturn(Collections.nCopies(7, result));
+        assertEquals(1, service.generate("token", new GenerateMealPlanRequestDTO(date, null, 3L, 42L)).size());
+        assertEquals(7, service.generate("token", new GenerateMealPlanRequestDTO(date, 7, 3L, null)).size());
+        var inputs = ArgumentCaptor.forClass(GenerateDailyMealRequest.class);
+        verify(optimizer).generateOptimalDailyMealPlan(eq(7L), inputs.capture());
+        verify(optimizer).generateWeeklyMealPlans(eq(7L), inputs.capture());
+        assertEquals(42L, inputs.getAllValues().getFirst().getIncludeDishId());
+        for (var input : inputs.getAllValues()) {
+            assertEquals(date, input.getPlanDate());
+            assertEquals(3L, input.getSourceProfileVersion());
+            assertTrue(input.isGeneralReference() && input.isCombinedType2());
+            assertEquals(1806, input.getTargetCaloriesKcal().intValueExact());
+            assertEquals(new BigDecimal("248.3"), input.getTargetNetCarbG());
+            assertEquals(new BigDecimal("79.0"), input.getTargetProteinG());
+            assertEquals(new BigDecimal("55.2"), input.getTargetFatG());
+            assertEquals(Set.of(MedicalTag.ALLERGEN_FISH, MedicalTag.HIGH_GI, MedicalTag.HIGH_GL),
+                    input.getPatientContraindications());
+        }
+        verify(accounts, times(4)).account("token");
+    }
+
+    @Test void rejectsConflictsAndMissingEstimatesBeforeSolving() {
+        var week = new GenerateMealPlanRequestDTO(date, 7, 3L, null);
+        when(accounts.account("token")).thenReturn(account(null, 3), account(new WeightEnergy(1806), 4),
+                account(new WeightEnergy(1806), 3));
+        when(plans.existsByUserIdAndPlanDate(7L, date.plusDays(6))).thenReturn(true);
+        for (var status : List.of(UNPROCESSABLE_CONTENT, CONFLICT, CONFLICT)) {
+            var error = assertThrows(OptimizerBusinessException.class, () -> service.generate("token", week));
+            assertEquals(status, error.getStatus());
+        }
+        verifyNoInteractions(optimizer);
+    }
+
+    @Test void rejectsProfileChangeDuringGeneration() {
+        when(accounts.account("token")).thenReturn(account(new WeightEnergy(1806), 3), account(new WeightEnergy(2206), 4));
+        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any())).thenReturn(new MealPlanResponse());
+        var error = assertThrows(OptimizerBusinessException.class,
+                () -> service.generate("token", new GenerateMealPlanRequestDTO(date, 1, 3L, null)));
+        assertEquals(CONFLICT, error.getStatus());
+    }
+
+    @Test void oldPlansRemainReadableWithoutEligibilityOrNewProfileFields() {
+        var legacy = com.example.mealoptimizerservice.entity.MealPlan.builder()
+                .id(19L).version(0L).userId(7L).planDate(date)
+                .solverStatus(com.example.mealoptimizerservice.entity.enums.SolverRunStatus.FEASIBLE)
+                .targetCaloriesKcal(BigDecimal.valueOf(1650)).generalReference(true).build();
+        when(accounts.account("token")).thenReturn(new MealAccount(7L, account(null, 3).profile(),
+                Map.of("19", new PlanMetadata(2L, "2026-12-01T05:00:00Z"))));
+        when(plans.findByUserIdOrderByPlanDateDesc(eq(7L), any()))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(legacy)));
+        var history = new PersonalMealPlanService(accounts, null, optimizer, null, plans,
+                new MealPlanMapper(JsonMapper.builder().build()), null, null).list("token");
+        var result = history.getFirst();
+        assertEquals("19", result.id());
+        assertEquals("GENERAL_REFERENCE", result.planningMode());
+        assertEquals(2, result.profileVersion());
+        assertEquals(1650, result.target().intValueExact());
+        verifyNoInteractions(optimizer);
+    }
+
+    @Test void onlyOneOrSevenDaysAndNoManualTargets() {
+        var mapper = JsonMapper.builder().build();
+        String json = "{\"date\":\"2026-12-12\",\"profileVersion\":3";
+        assertEquals(1, mapper.readValue(json + "}", GenerateMealPlanRequestDTO.class).days());
+        for (var field : List.of("target", "targetCaloriesKcal", "targetFatG", "planningMode")) {
+            assertThrows(JacksonException.class, () -> mapper.readValue(json + ",\"" + field + "\":1500}",
+                    GenerateMealPlanRequestDTO.class));
+        }
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            var validator = factory.getValidator();
+            for (int days : List.of(-1, 0, 1, 2, 6, 7, 8)) {
+                var input = new GenerateMealPlanRequestDTO(date, days, 3L, null);
+                assertEquals(days == 1 || days == 7, validator.validate(input).isEmpty());
+            }
+            assertFalse(validator.validate(new GenerateMealPlanRequestDTO(date, 1, null, null)).isEmpty());
+        }
+    }
+}

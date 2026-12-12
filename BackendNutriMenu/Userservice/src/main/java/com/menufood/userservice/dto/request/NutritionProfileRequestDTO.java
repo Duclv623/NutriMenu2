@@ -1,6 +1,7 @@
 package com.menufood.userservice.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.menufood.userservice.entity.WeightPace;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,7 +12,7 @@ import java.util.Set;
 
 @Getter
 @Setter
-@JsonIgnoreProperties({"name", "age"})
+@JsonIgnoreProperties({"name", "age", "weightEnergy"})
 public class NutritionProfileRequestDTO {
     private LocalDate dateOfBirth;
     private String gender;
@@ -20,11 +21,14 @@ public class NutritionProfileRequestDTO {
     private BigDecimal targetWeight;
     private String activityLevel;
     private String goal;
+    private WeightPace weightPace;
     private Set<String> allergies = new LinkedHashSet<>();
-    private Set<String> excludedFoods;
+    private Set<String> excludedFoods = new LinkedHashSet<>();
     private String preferences;
     private boolean confirmed;
     private boolean pregnant;
     private boolean specialDiet;
+
+    private boolean stableType2Only;
     private Long version;
 }

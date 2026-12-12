@@ -1,11 +1,29 @@
 package com.example.mealoptimizerservice.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
-public record GenerateMealPlanRequestDTO(@NotNull LocalDate date, @Min(1000) @Max(3500) double target,
-                           boolean snacks, @Min(0) int maxMinutes, boolean excludeRepeat, @Min(0) long profileVersion,
-                           @Pattern(regexp = "GENERAL_REFERENCE|TYPE2_REFERENCE|TEAM_TYPE2_REFERENCE|MEDICAL") String planningMode,
-                           Boolean medicalRiskPresent,
-                           @Positive @Max(500) Integer mainMealGlucidLimitG,
-                           @Positive @Max(500) Integer snackGlucidLimitG) {}
+public record GenerateMealPlanRequestDTO(
+        @NotNull LocalDate date,
+        Integer days,
+        @NotNull @PositiveOrZero Long profileVersion,
+        @Positive Long includeDishId) {
+
+    public GenerateMealPlanRequestDTO {
+        if (days == null) days = 1;
+    }
+
+    @JsonIgnore
+    @AssertTrue(message = "Chỉ hỗ trợ tạo thực đơn cho 1 hoặc 7 ngày.")
+    public boolean isValidDuration() {
+        return days == 1 || days == 7;
+    }
+
+    // Reject obsolete manual targets even when the application ignores unknown JSON fields.
+    @JsonAnySetter
+    public void rejectUnknownField(String field, Object value) {
+        throw new IllegalArgumentException("Thông số tạo thực đơn không được hỗ trợ.");
+    }
+}

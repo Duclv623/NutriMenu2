@@ -12,6 +12,8 @@ export type Ingredient = {
   id: string;
   name: string;
   grams: number | null;
+  recipeWeightG?: number | null;
+  mainIngredient?: boolean;
   sourceAmountText?: string | null;
 };
 export type CookingIngredientLine = { name: string; amount: string };
@@ -42,7 +44,10 @@ export type Food = {
   glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
   listed?: boolean;
-  catalogUse?: "type2" | "lookup" | "reserve";
+  catalogUse?: "type2" | "lookup" | "reserve" | "personal";
+  recipeServings?: number;
+  cookingMethod?: string;
+  mealSlots?: string[];
   id: string;
   name: string;
   category: string;
@@ -74,6 +79,7 @@ export type Food = {
   browseStudyReference?: boolean;
   solverEligible?: boolean | null;
   type2ReferenceEligible?: boolean;
+  type2PlanEligible?: boolean;
   type2GiReference?: {
     gi: number;
     food: string;
@@ -87,6 +93,8 @@ export type Food = {
   servingWeightBasis?: string | null;
   householdUnitLabel?: string | null;
 };
+export type WeightPace = "GRADUAL" | "MODERATE" | "STRONG";
+export type WeightEnergy = { bmrKcal: number; maintenanceKcal: number; targetKcal: number };
 export type Profile = {
   name: string;
   age: number;
@@ -97,11 +105,14 @@ export type Profile = {
   targetWeight: number;
   activityLevel: string;
   goal: string;
+  weightPace?: WeightPace;
+  weightEnergy?: WeightEnergy | null;
   allergies: string[];
   excludedFoods: string[];
   preferences: string;
   pregnant: boolean;
   specialDiet: boolean;
+  stableType2Only: boolean;
   confirmed: boolean;
   version: number;
 };
@@ -147,20 +158,6 @@ export type Plan = {
   createdAt: string;
   changeSignature?: string;
   validationPassed?: boolean;
-};
-export type GenerateInput = {
-  planningMode?: PlanningMode;
-  mainMealGlucidLimitG?: number;
-  snackGlucidLimitG?: number;
-  medicalRiskPresent?: boolean;
-  replacePlanId?: string;
-  baseVersion?: number;
-  replacementConfirmed?: boolean;
-  date: string;
-  target: number;
-  snacks: boolean;
-  maxMinutes: number;
-  excludeRepeat: boolean;
 };
 export type User = { role?: string; id: string; name: string; email: string; demo: boolean };
 export type Citation = {
@@ -230,8 +227,6 @@ export type UserData = {
 export type MealGeneration = {
   date: string;
   days: 1 | 7;
-  target?: number;
-  planningMode?: PlanningMode;
 };
 export type GeneratedMealDay = { date: string; planId?: string; version?: number };
 export type MealChangeIntent = {

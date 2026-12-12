@@ -429,7 +429,11 @@ class ChatService:
         if intent not in {'emergency', 'medication', 'special_population'} and self.meals.mode != 'disabled':
             selected_plan_id = request.meal_context.plan_id if request.meal_context else None
             try:
-                authoritative = self.meals.snapshot(owner, authorization, selected_plan_id).profile
+                if is_daily_energy_question(request.message) and hasattr(self.meals, 'profile_snapshot'):
+                    authoritative = self.meals.profile_snapshot(owner, authorization)
+                    authoritative_from_profile = authoritative is not None
+                else:
+                    authoritative = self.meals.snapshot(owner, authorization, selected_plan_id).profile
             except MealServiceError as error:
                 if error.code == 'NOT_FOUND' and not selected_plan_id and hasattr(self.meals, 'profile_snapshot'):
                     try:
@@ -517,13 +521,12 @@ class ChatService:
             return self.finish_response(response, request, owner, history, query, started)
         stored_day = self.meals.mode != 'disabled' and saved_day_nutrition(request.message)
         if request.meal_action is None and not stored_day and is_daily_energy_question(request.message):
-            energy = reference_reply(self.settings, self.retriever().chunks, authoritative, mock=self.meals.mode == 'mock')
+            energy = reference_reply(authoritative, mock=self.meals.mode == 'mock')
             response.intent = 'knowledge'
             response.answer = energy.answer
             response.status = energy.status
             response.response_strategy = 'safety' if energy.status == 'safety' else 'structured_lookup'
             response.clarification_question = energy.question
-            response.citations = make_citations(energy.hits)
             return self.finish_response(response, request, owner, history, query, started)
         if request.meal_action is None and intent in {"knowledge", "food_lookup"}:
             if label := label_calculation(raw_query, context_history,

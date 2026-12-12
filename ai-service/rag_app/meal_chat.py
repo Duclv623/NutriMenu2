@@ -477,12 +477,9 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
             start = date.fromisoformat(draft["date"]).strftime("%d/%m/%Y")
             if english:
                 days = "one day" if draft["days"] == 1 else "seven days"
-                target = f", {draft['target']} kcal a day" if draft.get("target") else ""
-                answer = f'To save a plan, say “Create a meal plan for {days} starting {start}{target}.”'
+                answer = f'To save a plan using your profile, say “Create a meal plan for {days} starting {start}.”'
             else:
-                target = f", {draft['target']} kcal" if draft.get("target") else ""
-                mode = "phổ thông" if draft["planningMode"] == "GENERAL_REFERENCE" else "tham khảo típ 2"
-                answer = f'Để tạo và lưu thực đơn, bạn có thể nhắn “Tạo thực đơn {draft["days"]} ngày từ {start}{target}, {mode}”.'
+                answer = f'Để tạo và lưu thực đơn theo hồ sơ, bạn có thể nhắn “Tạo thực đơn {draft["days"]} ngày từ {start}”.'
             return MealReply(answer, {"view": "generate", "generation": draft}, cancel_pending=True)
         if english:
             return MealReply(
@@ -490,9 +487,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                 {"view": "generate", "generation": draft}, cancel_pending=True,
             )
         start = date.fromisoformat(draft["date"]).strftime("%d/%m/%Y")
-        target = f", mục tiêu {draft['target']} kcal/ngày" if draft.get("target") else ""
-        mode = "phổ thông" if draft["planningMode"] == "GENERAL_REFERENCE" else "tham khảo típ 2"
-        return MealReply(f"Mình đã chuẩn bị yêu cầu cho {draft['days']} ngày từ {start}{target}, chế độ {mode}. "
+        return MealReply(f"Mình đã chuẩn bị yêu cầu tạo thực đơn theo hồ sơ cho {draft['days']} ngày từ {start}. "
                          "Bạn mở phần thiết lập bên dưới để kiểm tra và xác nhận tạo thực đơn.",
                          {"view": "generate", "generation": draft}, cancel_pending=True)
     previous_choices = last.get("meal_choices") or last_result.get("choices") or []

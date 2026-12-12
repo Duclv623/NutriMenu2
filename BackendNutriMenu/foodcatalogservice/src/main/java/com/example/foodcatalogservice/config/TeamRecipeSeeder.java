@@ -20,8 +20,6 @@ import java.util.*;
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix="app.catalog", name="seed-enabled", havingValue="true", matchIfMissing=true)
 public class TeamRecipeSeeder implements CommandLineRunner {
-    @org.springframework.beans.factory.annotation.Value("${app.catalog.recipe-max-carb-without-gi:9}")
-    private BigDecimal maxCarbWithoutGi;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final IngredientRepository ingredients;
@@ -67,7 +65,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             ing.setPurineMg(null);
             ing.setPotassiumMg(null);
             ing.setSaturatedFatG(null);
-            ing.setCholesterolMg(null);
+            ing.setCholesterolMg(num(row,"cholesterol"));
             ing.getAllergenTags().clear();
             row.path("tags").forEach(tag -> ing.getAllergenTags().add(MedicalTag.valueOf(tag.asText())));
             byCode.put(code,ingredients.save(ing));
@@ -92,14 +90,14 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dish.setCaloriesKcal(num(row,"energy")); dish.setTotalCarbG(num(row,"total"));
             dish.setNetCarbG(num(row,"available")); dish.setProteinG(num(row,"protein"));
             dish.setFatG(num(row,"fat")); dish.setFiberG(num(row,"fiber")); dish.setSodiumMg(num(row,"sodium"));
-            dish.setPotassiumMg(null); dish.setCholesterolMg(null); dish.setPurineMg(null); dish.setSaturatedFatG(null);
+            dish.setPotassiumMg(null); dish.setCholesterolMg(num(row,"cholesterol")); dish.setPurineMg(null); dish.setSaturatedFatG(null);
             dish.setEstimatedGi(num(row.path("giReference"),"gi")); dish.setGiLevel(GiLevel.fromValue(dish.getEstimatedGi()));
             dish.setGlycemicLoad(num(row,"gl"));
             dish.setStandardServingCookedG(null);
             dish.setMinServingScaledX2(1); dish.setMaxServingScaledX2(4); dish.setStepServingScaledX2(1);
             dish.getMealSlots().clear();
             dish.getMealSlots().addAll(dish.getDishRole()==DishRole.SNACK
-                    ? Set.of(MealSlot.MORNING_SNACK,MealSlot.AFTERNOON_SNACK)
+                    ? Set.of(MealSlot.SNACK)
                     : Set.of(MealSlot.BREAKFAST,MealSlot.LUNCH,MealSlot.DINNER));
             dish.getMedicalTags().clear();
             Map<String,DishIngredient> previous = new HashMap<>();
@@ -121,12 +119,8 @@ public class TeamRecipeSeeder implements CommandLineRunner {
                 evidence.put("status","COMPARABLE_PUBLISHED_GI").set("reference",row.path("giReference"));
                 evidence.put("screeningGl",dish.getGlycemicLoad());
             } else evidence.put("status","GI_UNKNOWN");
-            boolean belowLimit = new BigDecimal(row.path("availableExact").asText()).compareTo(maxCarbWithoutGi)<=0;
-            boolean proxy = belowLimit && dish.getDishRole()!=DishRole.MAIN_STARCH && dish.getDishRole()!=DishRole.SNACK;
-            quality.put("type2ReferenceEligible", dish.getEstimatedGi()!=null || proxy);
+            quality.put("type2ReferenceEligible", dish.getEstimatedGi()!=null && dish.getGlycemicLoad()!=null);
             quality.put("carbohydrateDefinition","AVAILABLE_CARB_ESTIMATE");
-            if (dish.getEstimatedGi()==null && proxy)
-                evidence.put("status","LOW_CARB_PROXY").put("label","GL thấp ước tính theo quy ước hệ thống");
             String metadata = json.writeValueAsString(quality);
             dish.setNutritionQualityJson(metadata);
             dishes.saveAndFlush(dish);

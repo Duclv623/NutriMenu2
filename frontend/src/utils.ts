@@ -136,7 +136,6 @@ export function sumNutrition(
   }, emptyNutrition() as CatalogNutrients);
 }
 export function allowedFood(food: Food, profile: Profile) {
-  const normalize = (s: string) => s.trim().toLocaleLowerCase("vi");
   const allergyCodes: Record<string, string> = {
     "Hải sản": "ALLERGEN_SEAFOOD",
     "Cá": "ALLERGEN_FISH", "Hạt": "ALLERGEN_NUT", "Lúa mì": "ALLERGEN_WHEAT",
@@ -163,31 +162,37 @@ export function allowedFood(food: Food, profile: Profile) {
   );
   return (
     !food.allergens.some((a) => excludedAllergens.has(a)) &&
-    !profile.excludedFoods.some((ex) =>
-      [food.name, ...food.ingredients.map((i) => i.name)].some((name) =>
-        normalize(name).includes(normalize(ex)),
-      ),
-    )
+    !profile.excludedFoods.some(ex => {
+      const unaccented = /^[\x00-\x7f]+$/.test(ex);
+      const words = (value: string) => {
+        const text = value.normalize("NFC").toLocaleLowerCase("vi");
+        const normalized = unaccented ? text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d") : text;
+        return normalized.match(/\p{L}+/gu) ?? [];
+      };
+      const excluded = words(ex);
+      return [food.name, ...food.ingredients.map(i => i.name)].some(name => {
+        const terms = new Set(words(name));
+        return excluded.every(term => terms.has(term));
+      });
+    })
   );
 }
 export function mealProfileIssue(profile: Profile) {
+  if (!profile.age)
+    return "Hãy hoàn tất hồ sơ dinh dưỡng trước khi tạo thực đơn.";
   if (profile.age < 18)
     return "Chức năng tạo thực đơn dành cho người từ đủ 18 tuổi.";
   if (profile.pregnant || profile.specialDiet)
-    return "Tình trạng đã chọn trong mục Phạm vi hỗ trợ nằm ngoài phạm vi tạo thực đơn của ứng dụng.";
+    return "Ứng dụng chưa hỗ trợ tạo thực đơn cho người mang thai hoặc có chế độ ăn đặc biệt.";
+  if (!profile.stableType2Only)
+    return "Chỉ hỗ trợ người mắc đái tháo đường típ 2 ổn định, đã xác nhận không có bệnh kèm trong hồ sơ. Nếu chưa rõ, hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.";
   if (!profile.confirmed)
-    return "Hồ sơ chưa được xác nhận. Trong mục Phạm vi hỗ trợ, hãy tích ô “Tôi đã kiểm tra thông tin sức khỏe, dị ứng và món không sử dụng” rồi bấm Lưu hồ sơ.";
+    return "Hãy kiểm tra thông tin sức khỏe, dị ứng và thực phẩm không ăn, sau đó xác nhận và lưu hồ sơ.";
   return "";
 }
 export function assertEligible(profile: Profile) {
-  if (profile.age < 18 || profile.pregnant || profile.specialDiet)
-    throw new Error(
-      "Hồ sơ ngoài phạm vi hỗ trợ. Vui lòng trao đổi trực tiếp với bác sĩ hoặc chuyên gia dinh dưỡng.",
-    );
-  if (!profile.confirmed)
-    throw new Error(
-      "Vui lòng xác nhận thông tin dị ứng và tình trạng sức khỏe trong hồ sơ.",
-    );
+  const issue = mealProfileIssue(profile);
+  if (issue) throw new Error(issue);
 }
 export function shoppingList(plan: Plan, foods: Food[]) {
   const summary = shoppingDetails(plan, foods);

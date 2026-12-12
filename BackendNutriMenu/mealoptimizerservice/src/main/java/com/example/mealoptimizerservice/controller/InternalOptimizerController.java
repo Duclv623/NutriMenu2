@@ -1,14 +1,11 @@
 package com.example.mealoptimizerservice.controller;
 
 import com.example.mealoptimizerservice.service.MealOptimizerService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 import java.util.Set;
-import com.example.mealoptimizerservice.dto.request.*;
-import com.example.mealoptimizerservice.dto.response.*;
 
 // --- FILE: InternalOptimizerController.java ---
 @RestController
@@ -28,11 +25,5 @@ public class InternalOptimizerController {
             @PathVariable Long userId,
             @RequestParam(defaultValue = "3") int days) {
         return ResponseEntity.ok(optimizerService.getRecentEatenDishIds(userId, days));
-    }
-
-    @PostMapping("/feasibility-check")
-    public ResponseEntity<InfeasibilityDiagnosisResponse> quickFeasibilityCheck(
-            @RequestBody @Valid GenerateDailyMealRequest req) {
-        return ResponseEntity.ok(optimizerService.explainInfeasibility(req));
     }
 }

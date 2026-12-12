@@ -41,7 +41,7 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
     try:
         first = service.chat(
             ChatRequest(
-                message="Tạo thực đơn 7 ngày từ ngày 2026-12-01, 1800 kcal, phổ thông",
+                message="Tạo thực đơn 7 ngày từ ngày 2026-12-01",
                 local_date="2026-11-27",
                 save_history=False,
             ),
@@ -53,14 +53,12 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
         assert generation == {
             "date": "2026-12-01",
             "days": 7,
-            "target": 1800,
-            "planningMode": "GENERAL_REFERENCE",
         }
         assert "kiểm tra và xác nhận" in first.answer
 
         follow = service.chat(
             ChatRequest(
-                message="2026-12-08, 1700 kcal",
+                message="2026-12-08",
                 session_id=first.session_id,
                 local_date="2026-11-27",
                 save_history=False,
@@ -71,8 +69,6 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
         assert follow.meal_result["generation"] == {
             "date": "2026-12-08",
             "days": 7,
-            "target": 1700,
-            "planningMode": "GENERAL_REFERENCE",
         }
         # Chat produces a prefilled handoff only; no generation/apply API is called.
         assert all(call.method == "GET" for call in calls)
@@ -87,6 +83,9 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
     ("Lên thực đơn ngày mai cho tôi", True),
     ("Gợi ý thực đơn ngày mai cho tôi", False),
     ("Tạo thực đơn ngày mai không ăn cá", False),
+    ("Tạo thực đơn 7 ngày, 1800 kcal", False),
+    ("Tạo thực đơn ngày mai 90 g đạm", False),
+    ("Tạo thực đơn ngày mai phổ thông", False),
 ])
 def test_inline_client_only_starts_clear_supported_creation_requests(tmp_path, message, auto_create):
     service, gateway, _ = service_for_missing_plan(tmp_path)
@@ -115,7 +114,7 @@ def test_chat_hands_off_type_2_generation_and_blocks_other_conditions(tmp_path):
             ChatRequest(message="Tạo thực đơn cho người đái tháo đường típ 2 ngày mai", save_history=False),
             "generation-owner", "Bearer fixture-token",
         )
-        assert supported.meal_result["generation"]["planningMode"] == "COMBINED_TYPE2"
+        assert set(supported.meal_result["generation"]) == {"date", "days"}
         outside = service.chat(
             ChatRequest(message="Tạo thực đơn cho người tiểu đường típ 2 kèm gout", save_history=False),
             "generation-owner", "Bearer fixture-token",
@@ -178,28 +177,25 @@ def test_generation_interprets_vietnamese_duration_and_interval(tmp_path, messag
 def test_correcting_duration_preserves_valid_settings(tmp_path):
     service, gateway, _ = service_for_missing_plan(tmp_path)
     try:
-        first = service.chat(ChatRequest(message="Tạo thực đơn ba ngày từ 05/12, 1700 kcal, phổ thông",
+        first = service.chat(ChatRequest(message="Tạo thực đơn ba ngày từ 05/12",
                                          local_date="2026-11-27"), "owner", "Bearer test")
         assert "generation" not in first.meal_result
         second = service.chat(ChatRequest(message="Vậy bảy ngày nhé", session_id=first.session_id,
                                           local_date="2026-11-27"), "owner", "Bearer test")
-        assert second.meal_result["generation"] == {"days": 7, "date": "2026-12-05",
-                                                    "target": 1700, "planningMode": "GENERAL_REFERENCE"}
+        assert second.meal_result["generation"] == {"days": 7, "date": "2026-12-05"}
     finally:
         gateway.close()
 
-def test_chat_refines_pending_weekday_and_planning_mode(tmp_path):
+def test_chat_refines_pending_weekday_using_saved_profile(tmp_path):
     service, gateway, calls = service_for_missing_plan(tmp_path)
     try:
-        messages = ["Tạo thực đơn 7 ngày, 1800 kcal", "Bắt đầu từ thứ Hai nhé",
-                    "Đổi sang chế độ phổ thông nhé"]
+        messages = ["Tạo thực đơn 7 ngày", "Bắt đầu từ thứ Hai nhé"]
         session = None
         for message in messages:
             reply = service.chat(ChatRequest(message=message, session_id=session, local_date="2026-11-27"),
                                  "owner", "Bearer test")
             session = reply.session_id
-        assert reply.meal_result["generation"] == {"days": 7, "date": "2026-11-30",
-                                                   "target": 1800, "planningMode": "GENERAL_REFERENCE"}
+        assert reply.meal_result["generation"] == {"days": 7, "date": "2026-11-30"}
         assert all(call.method == "GET" for call in calls)
     finally:
         gateway.close()

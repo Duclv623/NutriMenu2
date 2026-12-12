@@ -4,8 +4,8 @@ import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
 import { dishChoices, isListedFood } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
-import { OptimizerGenerateDialog } from "../../meals/components/PlanTools";
-import { canReplacePlanDish } from "../../meals/services/planDishSelection";
+import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
+import { canIncludePlanDish } from "../../meals/services/planDishSelection";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -30,7 +30,7 @@ import {
 } from "../../../components/common/ui";
 import { serviceAction, type Action } from "../../../lib/serviceActions";
 import type { ReactNode } from "react";
-import { ActionForm } from "../../../components/common/ServiceAction";
+import { ActionForm, serviceLabel } from "../../../components/common/ServiceAction";
 import {
   AlternativesResult,
   ComparisonResult,
@@ -79,7 +79,7 @@ function DishHeader({ food }: { food: Food }) {
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
   const [generate, setGenerate] = useState(false);
-  const canInclude = API_MODE === "api" && (["breakfast", "lunch", "snack"] as const).some(meal => canReplacePlanDish(food, "COMBINED_TYPE2", meal, userData.profile));
+  const canInclude = API_MODE === "api" && canIncludePlanDish(food, userData.profile, userData.disliked);
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -87,9 +87,11 @@ function DishHeader({ food }: { food: Food }) {
         <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
         <h2>{food.name}</h2>
-        {(food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
+        {food.catalogUse === "personal" ? (
+          <p>{food.cookingMethod && `${serviceLabel(food.cookingMethod)} · `}{food.recipeServings} khẩu phần · {food.householdUnitLabel} mỗi phần</p>
+        ) : (food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
         {food.minutes != null && <p><Clock3 size={15} /> {food.minutes} phút</p>}
-        <div className="actions">
+        {!(food.catalogUse === "personal" && food.isHistoricalOnly) && <div className="actions">
           <Button
             variant="secondary"
             onClick={() => void save(food, favorite ? null : "favorite")}
@@ -113,7 +115,7 @@ function DishHeader({ food }: { food: Food }) {
             </Button>
           )}
           {canInclude && <Button onClick={() => setGenerate(true)}><Plus size={17} />Thêm vào thực đơn</Button>}
-        </div>
+        </div>}
       </div>
       {generate && <OptimizerGenerateDialog date={localDate()} initialDishId={food.id} onClose={() => setGenerate(false)} />}
     </header>
@@ -176,9 +178,13 @@ function FoodDetailContent({
 }) {
   const { userData } = useApp();
   const [tab, setTab] = useState("ingredients");
+  const [wholeRecipe, setWholeRecipe] = useState(false);
   const cooking = food.cookingIngredients;
   const cookingItems = cooking?.items ?? food.ingredients.map(item => ({
-    name: item.name, amount: ingredientAmount(item),
+    name: item.name,
+    amount: item.recipeWeightG != null
+      ? `${number(wholeRecipe ? item.recipeWeightG : item.grams, 2)} g`
+      : ingredientAmount(item),
   }));
   let sourceAnnotations: string[] = [];
   const currentSource = food.nutritionBasis === "NIN_SOURCE_PORTION" ||
@@ -282,8 +288,8 @@ function FoodDetailContent({
     <>
       {food.description && food.description !== food.householdUnitLabel && <p>{food.description}</p>}
       {Object.values(food.nutrition).some(value => value != null) && <section className="dish-nutrition">
-        <h3>Dinh dưỡng mỗi khẩu phần</h3>
-        <Nutrition knownOnly value={food.nutrition} carbLabel={carbohydrateLabel([food.carbohydrateDefinition])} />
+        <h3>{food.catalogUse === "personal" ? "Dinh dưỡng ước tính mỗi khẩu phần" : "Dinh dưỡng mỗi khẩu phần"}</h3>
+        <Nutrition knownOnly value={food.nutrition} carbLabel={food.catalogUse === "personal" ? "Carbohydrate thuần" : carbohydrateLabel([food.carbohydrateDefinition])} />
       </section>}
       {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
         <details className="dish-evidence">
@@ -403,7 +409,7 @@ function FoodDetailContent({
         >
           Cách chuẩn bị
         </button>
-        {API_MODE === "api" &&
+        {API_MODE === "api" && !(food.catalogUse === "personal" && food.isHistoricalOnly) &&
           tools.map((entry) => (
             <button
               type="button"
@@ -429,6 +435,16 @@ function FoodDetailContent({
         />
       ) : tab === "ingredients" ? (
         <div className="ingredient-list">
+          {food.catalogUse === "personal" && (
+            <p className="fineprint">
+              Khối lượng sống cho {wholeRecipe ? `cả món (${food.recipeServings} khẩu phần)` : "một khẩu phần"}.{" "}
+              {(food.recipeServings ?? 1) > 1 && (
+                <button type="button" className="text-link" onClick={() => setWholeRecipe(!wholeRecipe)}>
+                  {wholeRecipe ? "Xem một phần" : "Xem cả món"}
+                </button>
+              )}
+            </p>
+          )}
           {cooking?.basis === "suggested" && (
             <p className="fineprint">Nguyên liệu và lượng gợi ý cho một phần nấu tại nhà. Ảnh của Viện chỉ minh họa món. Các chỉ số dinh dưỡng trên trang thuộc phần ăn của Viện.</p>
           )}
@@ -475,8 +491,8 @@ function FoodDetailContent({
             )}
           <ol className="recipe-steps" aria-label="Các bước chuẩn bị">
             {!food.steps.length && <li>Chưa có hướng dẫn nấu cho món này.</li>}
-            {food.steps.map((s) => (
-              <li key={s}>{s}</li>
+            {food.steps.map((s, index) => (
+              <li key={index}>{s}</li>
             ))}
           </ol>
         </div>

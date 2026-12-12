@@ -7,6 +7,8 @@ import com.menufood.userservice.dto.response.NutritionProfileResponseDTO;
 import com.menufood.userservice.entity.ActivityLevel;
 import com.menufood.userservice.entity.Gender;
 import com.menufood.userservice.entity.WeightGoal;
+import com.menufood.userservice.entity.WeightPace;
+import com.menufood.userservice.dto.response.WeightEnergy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,7 +29,9 @@ public class NutritionProfileMapper {
         profile.setHeight(input.getHeight());
         profile.setWeight(input.getWeight());
         profile.setTargetWeight(input.getTargetWeight());
+        profile.setWeightPace(input.getWeightPace());
         profile.setConfirmed(input.isConfirmed());
+        profile.setStableType2Only(input.isStableType2Only());
         profile.setPregnant(input.isPregnant());
         profile.setSpecialDiet(input.isSpecialDiet());
         profile.setAllergies(input.getAllergies());
@@ -62,7 +66,7 @@ public class NutritionProfileMapper {
     public NutritionProfileResponseDTO toResponse(String name, UserProfileResponseDTO profile) {
         if (profile == null) {
             return new NutritionProfileResponseDTO(name, "", 0, "", BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.ZERO, "", "", Set.of(), Set.of(), "", false, false, false, 0);
+                    BigDecimal.ZERO, "", "", Set.of(), Set.of(), "", false, false, false, false, 0, WeightPace.MODERATE, null);
         }
         String activity = switch (profile.getActivityLevel()) {
             case HIGH -> "active";
@@ -79,6 +83,7 @@ public class NutritionProfileMapper {
                 profile.getTargetWeight() == null ? profile.getWeight() : profile.getTargetWeight(),
                 activity, goal, profile.getAllergies(), profile.getRestrictedIngredients(),
                 String.join(", ", profile.getPreferences()), profile.isConfirmed(), profile.isPregnant(),
-                profile.isSpecialDiet(), profile.getVersion());
+                profile.isSpecialDiet(), profile.isStableType2Only(),
+                profile.getVersion(), profile.getWeightPace(), WeightEnergy.estimate(profile));
     }
 }

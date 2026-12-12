@@ -1,0 +1,2 @@
+ALTER TABLE user_profiles
+    ADD COLUMN stable_type2_only BOOLEAN NOT NULL DEFAULT FALSE;

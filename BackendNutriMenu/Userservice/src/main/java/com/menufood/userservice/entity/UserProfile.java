@@ -48,6 +48,10 @@ public class UserProfile {
     @Column(nullable = false, length = 20)
     private WeightGoal goal;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "weight_pace", nullable = false, length = 12)
+    private WeightPace weightPace = WeightPace.MODERATE;
+
     @Column(name = "target_weight", precision = 5, scale = 2)
     private BigDecimal targetWeight;
 
@@ -59,6 +63,9 @@ public class UserProfile {
 
     @Column(name = "special_diet", nullable = false)
     private boolean specialDiet;
+
+    @Column(name = "stable_type2_only", nullable = false)
+    private boolean stableType2Only;
 
     @Version
     @Column(nullable = false)

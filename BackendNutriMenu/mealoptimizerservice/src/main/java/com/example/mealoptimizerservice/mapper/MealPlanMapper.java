@@ -22,12 +22,7 @@ public class MealPlanMapper {
         List<Item> items = new ArrayList<>();
         List<Item> skipped = new ArrayList<>();
         raw.getMealsBySlot().forEach((slot, rows) -> {
-            String meal = switch (slot) {
-                case BREAKFAST -> "breakfast";
-                case LUNCH -> "lunch";
-                case DINNER -> "dinner";
-                case MORNING_SNACK, AFTERNOON_SNACK -> "snack";
-            };
+            String meal = slot.name().toLowerCase(Locale.ROOT);
             for (var row : rows) {
                 var destination = row.getStatus() == MealItemStatus.SKIPPED ? skipped : items;
                 var nutrition = new Nutrition(row.getCaloriesKcal(), row.getNetCarbG(), row.getProteinG(),
@@ -46,14 +41,14 @@ public class MealPlanMapper {
         List<String> notes = new ArrayList<>(raw.getMedicalWarnings());
         boolean type2Reference = raw.getMainMealGlucidLimitG() != null;
         if (raw.isCombinedType2()) {
-            notes.add("Đái tháo đường típ 2. Giới hạn glucid và ngân sách GL lấy theo từng bữa trong mẫu thực đơn. Món thiếu GI dùng glucid nguồn làm mức dự phòng khi ghép bữa.");
+            notes.add("Thực đơn tham khảo cho đái tháo đường típ 2. GI tham chiếu và GL ước tính theo khẩu phần không thay thế tư vấn của chuyên gia dinh dưỡng.");
             if (raw.getActualSodiumMg() == null || raw.getActualCholesterolMg() == null)
                 notes.add("Thiếu số liệu natri hoặc cholesterol. Hệ thống chỉ kiểm tra được phần có dữ liệu, chưa xác nhận tổng cả ngày.");
             if (raw.getActualFiberG() == null) notes.add("Chưa đủ số liệu để xác nhận tổng chất xơ.");
         } else if (raw.isTeamRecipe()) {
-            notes.add("Công thức nhóm, lọc theo thành phần khai báo. Kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo. GI tham chiếu theo mẫu công bố. Món thiếu GI dùng quy ước giới hạn carb khả dụng, chưa có GL đo được.");
+            notes.add("Thực đơn cũ theo công thức nhóm có thể thiếu GI hoặc GL. Kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo.");
         } else if (type2Reference) {
-            notes.add("Thực đơn đái tháo đường típ 2 dùng giới hạn glucid đã nhập. GI lấy từ mẫu tương tự, GL từng món được ước tính theo glucid nguồn. Chưa có GL của cả bữa hoặc kiểm định lâm sàng.");
+            notes.add("Thực đơn cũ dùng giới hạn glucid tại thời điểm tạo. Chưa xác nhận GL của cả bữa theo quy tắc V1.");
         } else if (raw.isGeneralReference()) {
             notes.add("Thực đơn dùng dữ liệu Viện Dinh dưỡng. GI/GL và thành phần nguyên liệu chưa được xác minh.");
         }

@@ -9,5 +9,6 @@ import java.util.Optional;
 @Repository
 public interface UserFoodPreferenceRepository extends JpaRepository<UserFoodPreference, Long> {
     List<UserFoodPreference> findByUserId(Long userId);
+    void deleteByDishId(Long dishId);
     Optional<UserFoodPreference> findByUserIdAndDishId(Long userId, Long dishId);
 }

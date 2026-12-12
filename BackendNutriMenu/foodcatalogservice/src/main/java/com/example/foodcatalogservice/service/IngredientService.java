@@ -38,6 +38,12 @@ public class IngredientService {
     private final YieldFactorRepository yieldFactorRepository;
     private final NutritionCalculationEngine calculationEngine;
 
+    @Transactional(readOnly = true)
+    public List<Ingredient> searchRecipeIngredients(String keyword) {
+        return ingredientRepository.searchRecipeIngredients(VietnameseTextUtils.removeAccents(keyword),
+                PageRequest.of(0, 30));
+    }
+
     @Transactional
     public Ingredient createIngredient(UpsertIngredientRequest req) {
         if (ingredientRepository.findByVfcCode(req.getVfcCode()).isPresent()) {

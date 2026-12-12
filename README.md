@@ -21,7 +21,7 @@ diabetes_meal_optimizer_db, nutriguide.
 
 For local Java services, copy `BackendNutriMenu/.env.example` to `BackendNutriMenu/.env` and set `DB_PASSWORD` to your PostgreSQL password. Start each service from its module directory.
 
-User Service uses Flyway V1-V3; V3 adds workspace account IDs and UI state.
+User Service uses Flyway V1–V8. V3 adds workspace account IDs and UI state. V8 adds the weight management pace and defaults existing profiles to `MODERATE`.
 Catalog and Optimizer initialize their tables/defaults. Do not point the integrated
 User Service at a database with the old, different V2 migration without a migration plan.
 
@@ -63,15 +63,15 @@ authenticated account from the User Service JWT. Existing numeric account IDs, s
 check-in data remain in the V3 table. New plans store the source profile version in Optimizer.
 Plans created on the earlier integration branch can still read their historical metadata from User Service.
 
-Meal Planner generates four-meal reference menus for one day or seven consecutive days. The reference planner uses energy, protein, fat and glucid from the National Institute of Nutrition (NIN). It requires a confirmed adult profile without declared allergies or food exclusions because the imported rows lack verified recipes. Existing plan dates are protected from overwrite.
+Meal Planner creates a four-meal type 2 diabetes reference menu for one day by default or seven consecutive days. The planner, catalog and chat use the same authenticated `POST /api/meal-plans/generate` endpoint. User Service estimates daily energy from the confirmed adult profile using Harris–Benedict, activity level, weight goal and pace. The optimizer calculates nutrient targets and applies the meal template. Existing dates are protected from overwrite. A missing estimate, an infeasible day or a changed profile prevents the entire request from being saved.
 
 Catalog startup imports the bundled NIN seed with `CATALOG_SEED_ENABLED=true` (the default). The library includes 1,023 source records and the general reference planner considers 950 after checking their nutrient values and assigning meal roles. The catalog shows the unit used for each serving. For 49 records, one catalog unit is one fifth of the pictured amount. The import scales energy and every available nutrient together. Unverified mass and missing nutrients display as unavailable. The reference planner rotates candidates by date. The source data can be rebuilt from the repository root with `python BackendNutriMenu/foodcatalogservice/scripts/build_nin_catalog.py`.
 
 ### Type 2 diabetes reference prototype
 
-The combined type 2 planner draws from 235 NIN records and 117 team recipes (326 public dish names). The one-day form accepts an optional dish. Generation succeeds only if the dish appears in a complete feasible day. Daily, weekly, profile-based generation and checked swaps apply the saved profile filters. An unresolved ingredient exclusion blocks generation. A declared allergy limits the pool to reviewed team recipes.
+The library lists 235 NIN records and 117 team recipes (326 public dish names). The combined type 2 planner screens these records for GI and carbohydrate data before applying account filters. An optional dish must appear on the first day. Both durations and checked swaps use the saved profile. Allergies and ingredient exclusions limit the pool to team recipes with ingredient lists. An unknown allergy or unmatched exclusion blocks generation.
 
-The meal constraints use the selected portions. For a comparable published GI, the planner checks the GI limit and estimates screening GL from the sample GI and the dish’s carbohydrate. When GI is unavailable, the combined planner reserves the full carbohydrate amount in the meal and daily screening budgets and leaves the dish’s GL unknown. A composite can be served with a side, and fruit or dairy can accompany a main meal. The separate NIN type 2 reference mode uses the main-meal and snack glucid ceilings entered by the user.
+The meal constraints use the selected portions. For a comparable published GI, the planner checks the GI limit and estimates screening GL from the sample GI and the dish’s carbohydrate. When GI is unavailable, the combined planner reserves the full carbohydrate amount in the meal and daily screening budgets and leaves the dish’s GL unknown. A composite can be served with a side, and fruit or dairy can accompany a main meal.
 
 The [portion reviews](BackendNutriMenu/foodcatalogservice/scripts/nin_portion_review.json) identify original fields, corrections, reported or estimated values, sources and serving-unit conversions. The [GI references](BackendNutriMenu/foodcatalogservice/scripts/nin_gi_references.json) identify the tested sample and matching limitations. The [allergen evidence](BackendNutriMenu/foodcatalogservice/scripts/nin_allergen_evidence.json) records positive findings from source titles and images.
 

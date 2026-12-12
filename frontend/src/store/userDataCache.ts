@@ -13,7 +13,7 @@ export type UserDataCache = {
 export const emptyUserData = (): UserData => ({
   profile: { name: "", dateOfBirth: "", age: 0, gender: "", height: 0, weight: 0, targetWeight: 0,
     activityLevel: "", goal: "", allergies: [], excludedFoods: [], preferences: "", pregnant: false,
-    specialDiet: false, confirmed: false, version: 0 },
+    specialDiet: false, stableType2Only: false, confirmed: false, version: 0 },
   foods: [], plans: [], favorites: [], disliked: [], checkedShopping: [], checkIns: [], conversations: [], completedMeals: [],
 });
 export function createUserDataCache(owner: string | null, data = emptyUserData()): UserDataCache {

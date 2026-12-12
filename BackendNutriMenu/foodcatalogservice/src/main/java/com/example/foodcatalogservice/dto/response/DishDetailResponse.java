@@ -26,6 +26,7 @@ public class DishDetailResponse {
     private String nutritionQualityJson;
     private String servingWeightBasis;
     private boolean solverEligible;
+    private boolean type2PlanEligible;
 
     private String nameVi;
     private String imageUrl;
@@ -53,6 +54,7 @@ public class DishDetailResponse {
     private Set<MealSlot> mealSlots;
     private Set<MedicalTag> medicalTags;
     private Long createdByUserId;
+    private Integer recipeServings;
     private List<RecipeIngredientDto> recipeBreakdown;
     private List<String> preparationSteps;
     private String preparationGuideKind;
@@ -62,11 +64,16 @@ public class DishDetailResponse {
 
     public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
         boolean reference = d.hasNinReferenceNutrition();
+        boolean personal = d.isPersonalRecipe();
+        boolean authored = personal && d.getRecipeServings() != null;
         List<RecipeIngredientDto> breakdown = includeBreakdown && d.getIngredients() != null
-                ? d.getIngredients().stream().map(di -> RecipeIngredientDto.builder()
+                ? d.getIngredients().stream()
+                .sorted(java.util.Comparator.comparing(di -> di.getRecipePosition() == null ? 0 : di.getRecipePosition()))
+                .map(di -> RecipeIngredientDto.builder()
                 .ingredientId(di.getIngredient().getId())
                 .ingredientNameVi(di.getIngredient().getNameVi())
-                .rawWeightG(di.getRawWeightG())
+                .rawWeightG(di.servingWeightG())
+                .recipeWeightG(di.getRecipeWeightG())
                 .sourceAmountText(di.getSourceAmountText())
                 .appliedYieldFactor(di.getAppliedYieldFactor())
                 .cookedWeightG(di.getCookedWeightG())
@@ -82,13 +89,15 @@ public class DishDetailResponse {
                 .nutritionBasis(d.getNutritionBasis())
                 .nutritionQualityJson(d.getNutritionQualityJson())
                 .servingWeightBasis(d.getServingWeightBasis())
-                .solverEligible(Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty())
+                .solverEligible(!personal && Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty())
+                .recipeServings(personal ? d.servingCount() : null)
 
                 .nameVi(d.getNameVi())
                 .imageUrl(d.getImageUrl())
                 .diabeticCookingTip(d.getDiabeticCookingTip())
-                .preparationSteps(includeBreakdown ? PreparationGuide.steps(d) : List.of())
-                .preparationGuideKind("method_based")
+                .preparationSteps(!includeBreakdown ? List.of() :
+                        authored ? List.copyOf(d.getRecipeSteps()) : PreparationGuide.steps(d))
+                .preparationGuideKind(authored ? "personal_recipe" : "method_based")
                 .minServingScaledX2(d.getMinServingScaledX2())
                 .maxServingScaledX2(d.getMaxServingScaledX2())
                 .stepServingScaledX2(d.getStepServingScaledX2())
@@ -111,7 +120,7 @@ public class DishDetailResponse {
                 .estimatedGi(reference ? null : d.getEstimatedGi())
                 .giLevel(reference ? null : d.getGiLevel())
                 .glycemicLoad(reference ? null : d.getGlycemicLoad())
-                .trafficLightBadge(reference || d.getEstimatedGi() == null || d.getGlycemicLoad() == null
+                .trafficLightBadge(reference || personal || d.getEstimatedGi() == null || d.getGlycemicLoad() == null
                         ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
                 .mealSlots(d.getMealSlots())
                 .medicalTags(d.getMedicalTags())

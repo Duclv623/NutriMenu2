@@ -20,7 +20,14 @@ class MealModel(BaseModel):
     )
 
 
+class WeightEnergy(MealModel):
+    bmr_kcal: int = Field(gt=0, strict=True)
+    maintenance_kcal: int = Field(gt=0, strict=True)
+    target_kcal: int = Field(gt=0, strict=True)
+
+
 class NutritionProfile(MealModel):
+    weight_energy: WeightEnergy | None = None
     profile_version: Annotated[int, Field(ge=1)]
     age: Annotated[int, Field(ge=1, le=120)] | None = None
     gender: Annotated[str, Field(max_length=50)] | None = None

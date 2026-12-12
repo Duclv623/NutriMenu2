@@ -13,6 +13,7 @@ import com.example.foodcatalogservice.dto.request.*;
 import com.example.foodcatalogservice.dto.response.*;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.service.IngredientService;
+import com.example.foodcatalogservice.service.PersonalRecipeService;
 import jakarta.validation.Valid;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 
@@ -24,11 +25,12 @@ public class FoodLibraryController {
     private final UserIdentityClient accounts;
 
     private final IngredientService ingredients;
+    private final PersonalRecipeService recipes;
     public record RecipeIngredient(Long id, String nameVi) {}
 
     @GetMapping("/foods/tools/ingredients")
     public Map<String, List<RecipeIngredient>> ingredients(@RequestParam(defaultValue = "") String keyword) {
-        var page = ingredients.searchIngredients(null, null, keyword, 0, 30);
+        var page = ingredients.searchRecipeIngredients(keyword);
         return Map.of("content", page.stream().map(i -> new RecipeIngredient(i.getId(), i.getNameVi())).toList());
     }
 
@@ -46,8 +48,25 @@ public class FoodLibraryController {
     }
 
     @PostMapping("/foods/tools/users/me/custom-dishes")
-    public DishDetailResponse custom(@RequestHeader("Authorization") String token, @Valid @RequestBody CreateDishRequest request) {
-        return catalog.createDish(request, accounts.identity(token).serviceUserId());
+    public DishDetailResponse custom(@RequestHeader("Authorization") String token, @Valid @RequestBody PersonalRecipeRequest request) {
+        return recipes.save(accounts.identity(token).serviceUserId(), null, request);
+    }
+
+    @PostMapping("/foods/tools/users/me/custom-dishes/preview")
+    public DishDetailResponse preview(@RequestHeader("Authorization") String token, @Valid @RequestBody PersonalRecipeRequest request) {
+        return recipes.preview(accounts.identity(token).serviceUserId(), request);
+    }
+
+    @PutMapping("/foods/tools/users/me/custom-dishes/{id}")
+    public DishDetailResponse edit(@RequestHeader("Authorization") String token, @PathVariable long id,
+                                   @Valid @RequestBody PersonalRecipeRequest request) {
+        return recipes.save(accounts.identity(token).serviceUserId(), id, request);
+    }
+
+    @DeleteMapping("/foods/tools/users/me/custom-dishes/{id}")
+    @ResponseStatus(NO_CONTENT)
+    public void delete(@RequestHeader("Authorization") String token, @PathVariable long id) {
+        recipes.delete(accounts.identity(token).serviceUserId(), id);
     }
 
     @GetMapping("/foods/tools/dishes/{id}/calculate-serving")
@@ -111,6 +130,11 @@ public class FoodLibraryController {
     @GetMapping("/foods/{id}")
     public DishDetailResponse food(@RequestHeader("Authorization") String token, @PathVariable long id) {
         return catalog.getVisibleDish(accounts.identity(token).serviceUserId(), id);
+    }
+
+    @GetMapping(value = "/foods/{id}", params = "historical=true")
+    public DishDetailResponse historicalFood(@RequestHeader("Authorization") String token, @PathVariable long id) {
+        return catalog.getHistoricalDish(accounts.identity(token).serviceUserId(), id);
     }
 
     @GetMapping("/me/favorites")

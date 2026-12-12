@@ -3,6 +3,7 @@ package com.menufood.userservice.dto.response;
 import com.menufood.userservice.entity.ActivityLevel;
 import com.menufood.userservice.entity.Gender;
 import com.menufood.userservice.entity.WeightGoal;
+import com.menufood.userservice.entity.WeightPace;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -23,10 +24,13 @@ public class UserProfileResponseDTO {
     private BigDecimal weight;
     private ActivityLevel activityLevel;
     private WeightGoal goal;
+    private WeightPace weightPace;
     private BigDecimal targetWeight;
     private boolean confirmed;
     private boolean pregnant;
     private boolean specialDiet;
+
+    private boolean stableType2Only;
     private Long version;
     private Set<String> allergies;
     private Set<String> restrictedIngredients;

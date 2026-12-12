@@ -4832,8 +4832,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -4861,8 +4860,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -4890,8 +4888,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -4919,8 +4916,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -4948,8 +4944,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -4977,8 +4972,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5006,8 +5000,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5035,8 +5028,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5064,8 +5056,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5098,8 +5089,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5127,8 +5117,7 @@
       "cookingMethod": "BOILED",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5156,8 +5145,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5185,8 +5173,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5214,8 +5201,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5451,8 +5437,7 @@
       "cookingMethod": "SOUP_SIMMERED",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5490,8 +5475,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,
@@ -5557,8 +5541,7 @@
       "cookingMethod": "RAW",
       "dishRole": "SNACK",
       "mealSlots": [
-        "MORNING_SNACK",
-        "AFTERNOON_SNACK"
+        "SNACK"
       ],
       "householdUnitLabel": "1 phần ăn phụ",
       "minServingScaledX2": 2,

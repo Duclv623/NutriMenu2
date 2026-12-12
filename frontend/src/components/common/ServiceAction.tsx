@@ -1,10 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "./ui";
 import {
   actionKey,
   findRecipeIngredients,
-  generationMacroTargets,
   isAdminAction,
   runServiceAction,
   type Action,
@@ -357,7 +355,7 @@ function CuratedField({
         position === index ? { ...row, ...patch } : row,
       ),
     );
-  const listed = foods.filter((food) => isListedFood(food) && food.catalogUse !== "lookup");
+  const listed = foods.filter((food) => isListedFood(food) && food.catalogUse !== "lookup" && food.catalogUse !== "personal");
   return (
     <div className="stack">
       {rows.map((row, index) => (
@@ -639,7 +637,7 @@ function inputField(
           value={text}
           onChange={(event) => update(event.target.value)}
         >
-          <option value="">{field.name === "includeDishId" ? "Để hệ thống chọn" : field.required ? "Chọn…" : "Tất cả"}</option>
+          <option value="">{field.required ? "Chọn…" : "Tất cả"}</option>
           {options.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -764,12 +762,6 @@ function serialize(action: Action, values: Values) {
   return { path, query, body, rootBody };
 }
 
-const isPlanEdit = (path: string) =>
-  /\/(manual-replace|swap-dish|rebalance-remaining|change-preview|change-apply)$/.test(
-    path,
-  );
-const isGeneration = (path: string) =>
-  /^users\/me\/meal-plans\/generate-/.test(path);
 const changesUserData = (action: Action) =>
   action.method !== "GET" &&
   (action.path.startsWith("users/me/") ||
@@ -784,8 +776,6 @@ type ActionFormProps = {
   advanced?: string[];
   choices?: Record<string, [string, string][]>;
   renderResult?: (value: unknown) => ReactNode;
-  onResult?: (value: unknown) => void;
-  onBusyChange?: (busy: boolean) => void;
   description?: ReactNode;
   submitLabel?: string;
 };
@@ -797,30 +787,17 @@ export function ActionForm({
   advanced = [],
   choices = {},
   renderResult,
-  onResult,
-  onBusyChange,
   description,
   submitLabel,
 }: ActionFormProps) {
   const { userData: workspace, reload } = useApp();
-  const [values, setValues] = useState(() => {
-    const values = { ...initialValues(action), ...initial, ...fixed };
-    if (isGeneration(action.path)) {
-      for (const [field, value] of Object.entries(initial)) {
-        if (field.endsWith("targetCaloriesKcal") && typeof value === "string" && value)
-          setGenerationMacros(values, field, Number(value));
-      }
-    }
-    return values;
-  });
+  const [values, setValues] = useState(() => ({ ...initialValues(action), ...initial, ...fixed }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
   const [result, setResult] = useState<{ data: unknown } | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const destructive =
-    action.method === "DELETE" ||
-    /\/(manual-replace|swap-dish|rebalance-remaining)$/.test(action.path);
+  const destructive = action.method === "DELETE";
   const fields = action.fields.filter((field) => !(field.name in fixed));
   const standard = fields.filter((field) => !advanced.includes(field.name));
   const extra = fields.filter((field) => advanced.includes(field.name));
@@ -837,14 +814,6 @@ export function ActionForm({
         ))
           next[candidate.name] = "";
       }
-      if (
-        isGeneration(action.path) &&
-        field.endsWith("targetCaloriesKcal") &&
-        typeof value === "string" &&
-        value
-      ) {
-        setGenerationMacros(next, field, Number(value));
-      }
       return next;
     });
     setConfirmed(false);
@@ -853,7 +822,6 @@ export function ActionForm({
   async function submit(pageOffset?: number) {
     if (busy || (destructive && !confirmed)) return;
     setBusy(true);
-    onBusyChange?.(true);
     setError("");
     setSyncError("");
     setResult(null);
@@ -867,16 +835,6 @@ export function ActionForm({
         query.get("dish1") === query.get("dish2")
       )
         throw new Error("Chọn hai món khác nhau để so sánh.");
-      if (isGeneration(path) || isPlanEdit(path) || path.endsWith("/feasibility-check"))
-        query.set("profileVersion", String(workspace.profile.version));
-      if (isPlanEdit(path)) {
-        const selected = workspace.plans.find(
-          (plan) => plan.id === submitted["{id}"],
-        );
-        if (!selected)
-          throw new Error("Chọn thực đơn trong tài khoản của bạn.");
-        query.set("baseVersion", String(selected.version));
-      }
       const response = await runServiceAction(
         action,
         path,
@@ -895,12 +853,10 @@ export function ActionForm({
           );
         }
       }
-      onResult?.(response);
     } catch (failure) {
       setError((failure as Error).message);
     } finally {
       setBusy(false);
-      onBusyChange?.(false);
     }
   }
 
@@ -924,12 +880,6 @@ export function ActionForm({
     <div className="stack">
       <form className="stack service-form" onSubmit={onSubmit}>
         {description}
-        {isGeneration(action.path) && (
-          <p className="fineprint">
-            Áp dụng dị ứng và danh sách không ăn từ{" "}
-            <Link to="/ho-so">hồ sơ dinh dưỡng</Link>.
-          </p>
-        )}
         {!!standard.length && (
           <div className="form-grid">{standard.map(drawField)}</div>
         )}
@@ -1001,12 +951,6 @@ export function ActionForm({
       )}
     </div>
   );
-}
-
-function setGenerationMacros(values: Values, field: string, kcal: number) {
-  const prefix = field.slice(0, -"targetCaloriesKcal".length);
-  for (const [key, value] of Object.entries(generationMacroTargets(kcal)))
-    values[prefix + key] = value.toFixed(1);
 }
 
 export function ServiceActionDialog({

@@ -43,7 +43,7 @@ public class GenerateDailyMealRequest {
     private BigDecimal maxDailySodiumMg = new BigDecimal("2400.0"); // Natri < 2400mg/ngày (6g muối)
 
     @Builder.Default
-    private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0"); // < 300mg (hoặc < 200mg nếu mỡ máu)
+    private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0"); // < 300 mg/ngày
 
     @Builder.Default
     private BigDecimal minDailyFiberG = new BigDecimal("20.0"); // Chất xơ 20-25g/ngày
@@ -61,6 +61,8 @@ public class GenerateDailyMealRequest {
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     private Long sourceProfileVersion;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private Long includeDishId;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     private boolean generalReference;
@@ -68,10 +70,6 @@ public class GenerateDailyMealRequest {
     private boolean teamRecipe;
     @com.fasterxml.jackson.annotation.JsonIgnore
     private boolean combinedType2;
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    private Integer mainMealGlucidLimitG;
-    @com.fasterxml.jackson.annotation.JsonIgnore
-    private Integer snackGlucidLimitG;
 
     private Long weightProfileId;
 

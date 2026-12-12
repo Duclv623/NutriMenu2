@@ -22,15 +22,38 @@ public class DishSolverDto {
     private Long sourceGlucidX100;
     private Long referenceGlX100;
     private BigDecimal referenceGi;
-    private long fiberX10;
-    private long proteinX10;
-    private long fatX10;
-    private long glX10;
+
+    public boolean fitsType2Slot(MealSlot slot) {
+        return (slot == MealSlot.SNACK) == (role == DishRole.SNACK) && validMealSlots.contains(slot);
+    }
+
+    // Set only after verifying all source nutrients for the same serving.
+    public boolean supportsType2(BigDecimal maxGi) {
+        return dishId != null && role != null && minServingX2 > 0 && maxServingX2 >= minServingX2
+                && stepServingX2 > 0 && validMealSlots != null && !validMealSlots.isEmpty()
+                && sourceGlucidX100 != null && sourceGlucidX100 >= 0
+                && referenceGi != null && referenceGi.signum() >= 0
+                && referenceGi.compareTo(maxGi.min(BigDecimal.valueOf(50))) <= 0
+                && referenceGlX100 != null && referenceGlX100 >= 0
+                && energyX100 != null && energyX100 > 0 && sodiumX100 != null && sodiumX100 >= 0
+                && cholesterolX100 != null && cholesterolX100 >= 0
+                && proteinX10 != null && proteinX10 >= 0 && fatX10 != null && fatX10 >= 0
+                && fiberX10 != null && fiberX10 >= 0 && !fiberUnavailable && !sodiumUnavailable && !cholesterolUnavailable;
+    }
+
+    private Long energyX100;
+    private Long sodiumX100;
+    private Long cholesterolX100;
+    private long fruitGramsX100;
+    private Long fiberX10;
+    private Long proteinX10;
+    private Long fatX10;
+    private Long glX10;
     private boolean fiberUnavailable;
     private boolean sodiumUnavailable;
     private boolean cholesterolUnavailable;
-    private long sodiumX10;
-    private long cholesterolX10;
+    private Long sodiumX10;
+    private Long cholesterolX10;
     private BigDecimal standardServingCookedG;
     private int minServingX2;
     private int maxServingX2;
