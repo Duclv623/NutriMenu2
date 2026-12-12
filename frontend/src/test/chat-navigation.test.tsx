@@ -60,7 +60,7 @@ it("finishes one in-flight reply across routes, preserving the draft, history an
   vi.mocked(rag.sessions).mockImplementationOnce(() => new Promise(resolve => { finishList = resolve; }));
   vi.mocked(rag.chat).mockImplementationOnce(() => new Promise(resolve => { finishReply = resolve; }));
   launch("/tro-ly?plan=");
-  expect(screen.getByLabelText("Lưu hội thoại")).toBeChecked();
+  expect(screen.queryByRole("checkbox", { name: "Lưu hội thoại" })).toBeNull();
   send("Thực đơn hôm nay có gì?");
   type("Bữa tối thì sao?");
   fireEvent.click(button("Danh mục đã lọc"));
@@ -93,23 +93,27 @@ it("finishes one in-flight reply across routes, preserving the draft, history an
   expect(screen.queryByRole("button", { name: "Mở trợ lý dinh dưỡng" })).toBeNull();
 });
 
-it("retains opted-out chat in both views, honors a plan link and clears it on account change", async () => {
-  vi.mocked(rag.chat).mockResolvedValue({ ...reply, history_saved: false });
+it("automatically saves in both views, honors a plan link and clears history on account change", async () => {
   launch("/mon-an");
   fireEvent.click(button("Mở trợ lý dinh dưỡng"));
-  fireEvent.click(screen.getByLabelText("Lưu hội thoại"));
-  send("Câu hỏi riêng");
+  expect(screen.queryByRole("checkbox", { name: "Lưu hội thoại" })).toBeNull();
+  send("Câu hỏi được lưu");
   await screen.findByText(reply.answer);
-  expect(vi.mocked(rag.chat).mock.calls[0][2]).toBe(false);
+  expect(vi.mocked(rag.chat).mock.calls[0][2]).toBe(true);
   fireEvent.click(button("Hỏi về ngày 13"));
   expect(screen.getByLabelText("Thực đơn muốn hỏi")).toHaveValue("13");
-  expect(within(screen.getByRole("log")).getByText("Câu hỏi riêng")).toBeVisible();
-  expect(screen.getByText("Chưa có hội thoại đã lưu.")).toBeInTheDocument();
-  expect(screen.getByLabelText("Lưu hội thoại")).not.toBeChecked();
+  expect(within(screen.getByRole("log")).getByText("Câu hỏi được lưu")).toBeVisible();
+  expect(screen.queryByText("Chưa có hội thoại đã lưu.")).toBeNull();
+  expect(screen.queryByRole("checkbox", { name: "Lưu hội thoại" })).toBeNull();
+  await screen.findByText(/Đang hỏi về thực đơn/);
+  send("Câu hỏi tiếp ở chat lớn");
+  await waitFor(() => expect(rag.chat).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(rag.chat).mock.calls[1].slice(1, 4)).toEqual(["session-1", true, "13"]);
+  await waitFor(() => expect(within(screen.getByRole("log")).getAllByText(reply.answer)).toHaveLength(2));
   fireEvent.click(button("Đổi tài khoản"));
-  await waitFor(() => expect(screen.getByLabelText("Lưu hội thoại")).toBeChecked());
-  expect(screen.queryByText("Câu hỏi riêng")).toBeNull();
-  expect(screen.queryByText(reply.answer)).toBeNull();
+  await waitFor(() => expect(screen.queryByText("Câu hỏi được lưu")).toBeNull());
+  expect(screen.queryAllByText(reply.answer)).toHaveLength(0);
+  expect(screen.queryByRole("checkbox", { name: "Lưu hội thoại" })).toBeNull();
 });
 
 it("reopens a server-saved conversation after a fresh mount through the compact history selector", async () => {
@@ -127,4 +131,14 @@ it("reopens a server-saved conversation after a fresh mount through the compact 
   fireEvent.change(select, { target: { value: reply.session_id } });
   expect(await within(screen.getByRole("log")).findByText(reply.answer)).toBeVisible();
   expect(rag.history).toHaveBeenCalledWith(reply.session_id);
+});
+
+it("shows a saving failure without claiming that the server retained the conversation", async () => {
+  vi.mocked(rag.chat).mockResolvedValue({ ...reply, history_saved: false });
+  launch("/tro-ly?plan=");
+  send("Câu hỏi cần lưu");
+  await screen.findByText("Chưa lưu được câu trả lời này vào lịch sử.");
+  expect(vi.mocked(rag.chat).mock.calls[0][2]).toBe(true);
+  expect(screen.getByText("Chưa có hội thoại đã lưu.")).toBeInTheDocument();
+  expect(within(screen.getByRole("log")).getByText(reply.answer)).toBeVisible();
 });

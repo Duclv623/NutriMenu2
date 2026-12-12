@@ -41,7 +41,7 @@ class Type2SolverTest {
 
     private static DishSolverDto dish(long id, DishRole role) {
         return DishSolverDto.builder().dishId(id).code("test-" + id).nameVi("Món " + id).role(role)
-                .validMealSlots(role == SNACK ? EnumSet.of(MealSlot.SNACK) : EnumSet.of(BREAKFAST, LUNCH, DINNER))
+                .validMealSlots(role == SNACK ? EnumSet.of(MealSlot.SNACK) : EnumSet.of(LUNCH, DINNER))
                 .caloriesX10(1600).energyX100(16000L).netCarbX10(220).sourceGlucidX100(2200L)
                 .proteinX10(70L).fatX10(49L).fiberX10(22L).referenceGi(BigDecimal.valueOf(50))
                 .referenceGlX100(800L).sodiumX100(0L).cholesterolX100(0L)
@@ -54,6 +54,11 @@ class Type2SolverTest {
         dishes.add(dish(2, SNACK));
         for (long id = 3; id < 6; id++) dishes.add(dish(id, VEGGIE_DISH));
         for (long id = 6; id < 16; id++) dishes.add(dish(id, PROTEIN_DISH));
+        for (long id = 16; id < 19; id++) dishes.add(DishSolverDto.builder().dishId(id).code("breakfast-" + id).nameVi("Bữa sáng " + id).role(COMPOSITE_DISH)
+                .minServingX2(2).maxServingX2(2).stepServingX2(1).sodiumX100(0L).cholesterolX100(0L).referenceGi(BigDecimal.valueOf(50))
+                .validMealSlots(EnumSet.of(BREAKFAST)).caloriesX10(4800).energyX100(48000L)
+                .referenceGlX100(2400L).netCarbX10(660).sourceGlucidX100(6600L)
+                .fiberX10(66L).proteinX10(210L).fatX10(147L).build());
         var slots = List.of(BREAKFAST, LUNCH, MealSlot.SNACK, DINNER).stream()
                 .map(slot -> MealSlotTemplate.builder().mealSlot(slot)
                         .calorieRatioPct(BigDecimal.valueOf(slot == MealSlot.SNACK ? 10 : 30)).build()).toList();
@@ -118,7 +123,7 @@ class Type2SolverTest {
         snack.setFiberX10(null);
         rejected();
         snack.setFiberX10(0L);
-        dishes.getFirst().setEnergyX100(11000L);
+        dishes.getFirst().setEnergyX100(8500L);
         snack.setEnergyX100(15000L);
         assertEquals(1440, optimizer.generateOptimalDailyMealPlan(7L, day).getActualCaloriesKcal().intValueExact());
         snack.setEnergyX100(14999L);
@@ -172,7 +177,7 @@ class Type2SolverTest {
     }
 
     @Test void noPlanWritesIfThirdDayLacksProtein() {
-        dishes.removeIf(d -> d.getDishId() > 11);
+        dishes.removeIf(d -> d.getRole() == PROTEIN_DISH && d.getDishId() > 9);
         var error = assertThrows(OptimizerBusinessException.class, () -> optimizer.generateWeeklyMealPlans(7L, day));
         assertEquals(422, error.getStatus().value());
         assertTrue(error.getMessage().contains("2030-01-03"));

@@ -258,9 +258,10 @@ it("asks for a profile update when the server has no eligible energy estimate", 
 it("loads occupied dates from the catalog and includes the selected dish on the first day", async () => {
   const data = createDemoData();
   const dish: Food = {
-    ...data.foods[0], id: "42", name: "Bí đỏ luộc", role: "VEGGIE_DISH", nutritionBasis: "NHOM_RECIPE",
+    ...data.foods[0], id: "42", name: "Bí đỏ luộc", meals: ["lunch", "dinner"], role: "VEGGIE_DISH", nutritionBasis: "NHOM_RECIPE",
     catalogUse: "type2", type2ReferenceEligible: true, type2PlanEligible: true,
   };
+  vi.spyOn(foodService, "search").mockResolvedValue({ content: [dish], total: 1, roles: ["VEGGIE_DISH"] });
   const { generate } = openApp(savedProfile, [data.plans[0]], "/mon-an", [dish, ...data.foods]);
   fireEvent.click(await screen.findByRole("button", { name: dish.name }));
   click("Thêm vào thực đơn");

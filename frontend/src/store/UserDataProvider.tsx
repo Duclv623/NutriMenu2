@@ -11,7 +11,9 @@ import type { User, UserData } from "../types";
 import { createDemoData } from "../data/seed";
 import { useLocation } from "react-router-dom";
 import { API_MODE } from "../lib/config";
-import { logoutAccount } from "../features/auth/services/authService";
+import { Alert, Button, Loading } from "../components/common/ui";
+import { clearLogin, hasSavedSession } from "../lib/api";
+import { logoutAccount, restoreAccount } from "../features/auth/services/authService";
 import { loadPageData } from "./loadPageData";
 import { createUserDataCache, emptyUserData, isPageDataReady, updateCachedUserData, type UserDataCache } from "./userDataCache";
 export { emptyUserData } from "./userDataCache";
@@ -24,9 +26,11 @@ type Context = {
   loadError: string;
   storageError: string;
   login: (user: User) => void;
-  logout: () => Promise<void>;
+  logout: (allDevices?: boolean) => Promise<void>;
+  clearSession: () => void;
   reload: (background?: boolean) => Promise<void>;
   loadChatMeals: (force?: boolean) => Promise<void>;
+  loadMealData: (force?: boolean) => Promise<void>;
   update: (fn: (state: UserData) => UserData) => void;
   toast: (message: string) => void;
   notice: string;
@@ -73,6 +77,9 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
   const page = API_MODE === "api" ? pathname.replace(/\/+$/, "") || "/" : "/";
   const [loadedPage, setLoadedPage] = useState("");
   const [user, setUser] = useState<User | null>(getUser);
+  const [restoreState, setRestoreState] = useState<"loading" | "failed" | "ready">(
+    () => API_MODE === "api" && !user && hasSavedSession() ? "loading" : "ready",
+  );
   const [userData, setUserData] = useState<UserData>(() =>
     API_MODE === "api" ? emptyUserData() : createDemoData(),
   );
@@ -131,7 +138,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       setUserData(next);
       ownerRef.current = user.id;
       // Warm the remaining small/shared datasets after the first screen has rendered.
-      if (API_MODE === "api" && page !== "/tro-ly" && warmedCache.current !== cache) {
+      if (API_MODE === "api" && !["/tro-ly", "/mon-an", "/yeu-thich"].includes(page) && warmedCache.current !== cache) {
         warmedCache.current = cache;
         clearTimeout(warmTimer.current);
         warmTimer.current = setTimeout(() => {
@@ -153,7 +160,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     }
   }, [user, page]);
   const reload = useCallback((background = false) => load(true, background), [load]);
-  const loadChatMeals = useCallback(async (force = false) => {
+  const loadMealData = useCallback(async (force = false) => {
     const cache = cacheRef.current;
     if (API_MODE !== "api" || !user || cache.owner !== user.id) return;
     await loadPageData("/tro-ly", cache, force);
@@ -184,7 +191,7 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       );
     }
   }, [userData, user, loading, loadError]);
-  const login = (next: User) => {
+  const login = useCallback((next: User) => {
     loadTicket.current++;
     ownerRef.current = null;
     clearTimeout(warmTimer.current);
@@ -195,24 +202,35 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     setLoadError("");
     sessionStorage.setItem("nutriguide.user", JSON.stringify(next));
     setUser(next);
-  };
-  const logout = useCallback(async () => {
-    try {
-      if (API_MODE === "api") await logoutAccount();
-    } catch (error) {
-      toast((error as Error).message);
-      throw error;
-    }
+  }, []);
+  useEffect(() => {
+    if (restoreState !== "loading") return;
+    let active = true;
+    void restoreAccount().then((account) => {
+      if (!active) return;
+      if (account) login(account);
+      setRestoreState("ready");
+    }).catch(() => {
+      if (active) setRestoreState("failed");
+    });
+    return () => { active = false; };
+  }, [restoreState, login]);
+  const clearSession = useCallback(() => {
     loadTicket.current++;
     ownerRef.current = null;
     clearTimeout(warmTimer.current);
     sessionStorage.removeItem("nutriguide.user");
-    sessionStorage.removeItem("nutriguide.token");
+    if (API_MODE === "api") clearLogin();
+    else sessionStorage.removeItem("nutriguide.token");
     setUser(null);
     const initial = API_MODE === "api" ? emptyUserData() : createDemoData();
     cacheRef.current = createUserDataCache(null, initial);
     setUserData(initial);
-  }, [toast]);
+  }, []);
+  const logout = useCallback(async (allDevices = false) => {
+    if (API_MODE === "api") await logoutAccount(allDevices);
+    clearSession();
+  }, [clearSession]);
   useEffect(() => {
     const unauthorized = () => {
       if (API_MODE === "demo") {
@@ -221,20 +239,25 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         );
         return;
       }
-      loadTicket.current++;
-      ownerRef.current = null;
-      clearTimeout(warmTimer.current);
-      cacheRef.current = createUserDataCache(null);
-      sessionStorage.removeItem("nutriguide.user");
-      sessionStorage.removeItem("nutriguide.token");
-      setUser(null);
-      setUserData(emptyUserData());
+      clearSession();
       toast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     };
     window.addEventListener("nutriguide:unauthorized", unauthorized);
     return () =>
       window.removeEventListener("nutriguide:unauthorized", unauthorized);
-  }, [toast]);
+  }, [clearSession, toast]);
+  if (restoreState === "loading") return <Loading />;
+  if (restoreState === "failed") {
+    return (
+      <main className="fatal">
+        <Alert error>Chưa thể khôi phục phiên đăng nhập. Vui lòng kiểm tra kết nối.</Alert>
+        <Button onClick={() => setRestoreState("loading")}>Thử lại</Button>
+        <Button variant="secondary" onClick={() => setRestoreState("ready")}>
+          Đăng nhập lại
+        </Button>
+      </main>
+    );
+  }
   const ready = !!user && cacheRef.current.owner === user.id &&
     (API_MODE === "api" ? (page === "/tro-ly" || isPageDataReady(page, cacheRef.current)) : ownerRef.current === user.id);
   return (
@@ -249,8 +272,10 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
         storageError,
         login,
         logout,
+        clearSession,
         reload,
-        loadChatMeals,
+        loadChatMeals: loadMealData,
+        loadMealData,
         update: (fn) => {
           const expectedOwner = user?.id;
           const cache = cacheRef.current;

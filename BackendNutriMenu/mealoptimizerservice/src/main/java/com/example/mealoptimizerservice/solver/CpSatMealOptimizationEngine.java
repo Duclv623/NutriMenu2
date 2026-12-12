@@ -165,9 +165,8 @@ public class CpSatMealOptimizationEngine {
             } else if (Boolean.TRUE.equals(slotTpl.getAllowCompositeDish())) {
                 // Bữa sáng: Chọn đúng 1 món COMPOSITE_DISH (Phở, Bún, Cháo, Miến)
                 List<Literal> compVars = filterVarsByRole(candidates, slotX, DishRole.COMPOSITE_DISH);
-                if (!compVars.isEmpty()) {
-                    model.addEquality(LinearExpr.sum(compVars.toArray(new Literal[0])), 1);
-                }
+                model.addEquality(LinearExpr.sum(compVars.toArray(new Literal[0])), 1);
+                model.addEquality(LinearExpr.sum(slotX.values().toArray(new Literal[0])), 1);
             } else {
                 // Bữa Trưa / Tối / Bữa Phụ: Ghép mâm theo đúng số lượng DishRole yêu cầu
                 enforceExactRoleCount(model, candidates, slotX, DishRole.MAIN_STARCH, slotTpl.getReqMainStarch());
@@ -468,6 +467,12 @@ public class CpSatMealOptimizationEngine {
     private void enforceType2ReferenceMeal(CpModel model, List<DishSolverDto> candidates, MealSlot slot,
                                            Map<Long, BoolVar> selected) {
         if (slot == MealSlot.SNACK) {
+            model.addEquality(LinearExpr.sum(selected.values().toArray(new Literal[0])), 1);
+            return;
+        }
+        if (slot == MealSlot.BREAKFAST) {
+            var breakfasts = filterVarsByRole(candidates, selected, DishRole.COMPOSITE_DISH);
+            model.addEquality(LinearExpr.sum(breakfasts.toArray(new Literal[0])), 1);
             model.addEquality(LinearExpr.sum(selected.values().toArray(new Literal[0])), 1);
             return;
         }

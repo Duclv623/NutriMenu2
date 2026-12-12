@@ -1,3 +1,4 @@
+import { allergenLabels, foodAllergenTag } from "./features/catalog/utils/foodLabels";
 import type {
   CatalogNutrients,
   Food,
@@ -136,19 +137,11 @@ export function sumNutrition(
   }, emptyNutrition() as CatalogNutrients);
 }
 export function allowedFood(food: Food, profile: Profile) {
-  const allergyCodes: Record<string, string> = {
-    "Hải sản": "ALLERGEN_SEAFOOD",
-    "Cá": "ALLERGEN_FISH", "Hạt": "ALLERGEN_NUT", "Lúa mì": "ALLERGEN_WHEAT",
-    Trứng: "ALLERGEN_EGG",
-    Sữa: "ALLERGEN_DAIRY",
-    "Đậu nành": "ALLERGEN_SOY",
-    "Đậu phộng": "ALLERGEN_PEANUT",
-  };
   // Unknown labels and missing recipes cannot be shown as a confirmed match.
   if (
     food.ingredientsComplete !== undefined &&
     profile.allergies.some(
-      (a) => !allergyCodes[a] && !Object.values(allergyCodes).includes(a),
+      (a) => !Object.hasOwn(allergenLabels, foodAllergenTag(a)),
     )
   )
     return false;
@@ -158,7 +151,7 @@ export function allowedFood(food: Food, profile: Profile) {
   )
     return false;
   const excludedAllergens = new Set(
-    profile.allergies.flatMap((a) => [a, allergyCodes[a] || a]),
+    profile.allergies.flatMap((a) => [a, foodAllergenTag(a)]),
   );
   return (
     !food.allergens.some((a) => excludedAllergens.has(a)) &&

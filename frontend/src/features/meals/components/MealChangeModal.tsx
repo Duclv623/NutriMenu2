@@ -7,21 +7,9 @@ import type { MealChangeIntent, Plan, PlanItem, MealResult } from "../../../type
 
 import { MEALS } from "../../../data/seed";
 import { assertEligible, number, sumNutrition } from "../../../utils";
-import { canReplacePlanDish } from "../services/planDishSelection";
+import { replacementFoods } from "../services/mealChangeOptions";
 import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { Alert, Button, FoodMark, Modal, Nutrition } from "../../../components/common/ui";
-function phrase(value: string, unaccented = false) {
-  let text = value.normalize("NFC").toLocaleLowerCase("vi");
-  if (unaccented)
-    text = text
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/g, "d");
-  return ` ${text
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()} `;
-}
 export function MealChangeModal({
   plan,
   item,
@@ -58,30 +46,7 @@ export function MealChangeModal({
   const [preview, setPreview] = useState(false);
   const [checkedPreview, setCheckedPreview] = useState<Plan | null>(null);
   const currentFood = w.foods.find((f) => f.id === item.dishId);
-  const options = w.foods.filter(
-    (f) =>
-      canReplacePlanDish(f, plan.planningMode, item.meal, w.profile) &&
-      (!editor?.keepDish || f.id === item.dishId) &&
-      (!editor?.replaceDish || f.id !== item.dishId) &&
-      (!currentFood?.role || f.role === currentFood.role) &&
-      (!editor?.preferredTerms?.length ||
-        editor.preferredTerms.every((term) =>
-          phrase(f.name, /^[\x00-\x7F]*$/.test(term)).includes(
-            phrase(term, /^[\x00-\x7F]*$/.test(term)),
-          ),
-        )) &&
-      !(
-        (editor?.excludedTerms?.length || 0) > 0 &&
-        f.ingredientsComplete === false
-      ) &&
-      !(editor?.excludedTerms || []).some((term) =>
-        [f.name, ...f.ingredients.map((i) => i.name)].some((name) =>
-          phrase(name, /^[\x00-\x7F]*$/.test(term)).includes(
-            phrase(term, /^[\x00-\x7F]*$/.test(term)),
-          ),
-        ),
-      ),
-  );
+  const options = replacementFoods(w.foods, w.profile, plan, item, intent);
   const food = options.find((f) => f.id === dishId);
   const rules = food?.servingRules || { min: 0.5, max: 3, step: 0.5 };
   const firstPortion = Math.ceil(rules.min / rules.step) * rules.step;

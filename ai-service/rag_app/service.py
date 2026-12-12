@@ -31,6 +31,7 @@ from rag_app.energy_reference import is_daily_energy_question, reference_reply
 from rag_app.food_data import food_hits, format_energy_comparison, get_catalog
 from rag_app.history_store import HistoryStoreError, record_meal_confirmation
 from rag_app.meal_chat import handle_meal_chat, meal_action, pending_meal, saved_day_nutrition
+from rag_app.meal_requests import catalog_discovery_terms, dish_search_terms
 from rag_app.meal_gateway import MealServiceError, create_meal_gateway
 from rag_app.meal_models import MealContext
 from rag_app.nutrition_reference import (
@@ -602,6 +603,18 @@ class ChatService:
                 response.response_strategy = 'structured_lookup'
                 response.status = 'answered'
                 return self.finish_response(response, request, owner, history, raw_query, started)
+        discovery = catalog_discovery_terms(raw_query)
+        if discovery and request.meal_action is None:
+            # The Java catalog is loaded by the client. Do not invent dish
+            # names or allergen assurances before its search results exist.
+            response.intent = 'food_lookup'
+            response.response_strategy = 'structured_lookup'
+            response.status = 'answered'
+            terms = ', '.join(discovery)
+            response.answer = (f'Mình tra món theo “{terms}” trong danh mục hệ thống. '
+                               'Kết quả nằm bên dưới; bạn có thể xem nguyên liệu hoặc chọn món để thay vào thực đơn.')
+            response.dish_query = {'terms': discovery}
+            return self.finish_response(response, request, owner, history, raw_query, started)
         meal_context = request.meal_context
         if meal_context is None and history and not topic_reset:
             last = history[-1].get('response', {})
@@ -1016,6 +1029,10 @@ class ChatService:
         return self.finish_response(response, request, owner, history, raw_query, started)
 
     def finish_response(self, response, request, owner, history, query, started):
+        if response.status == 'answered' and not response.meal_result and not response.scope_restriction:
+            terms = dish_search_terms(request.message)
+            if terms:
+                response.dish_query = {'terms': terms}
         if response.warnings and response.warnings[0] == ENGLISH_DISCLAIMER:
             response.warnings = [ENGLISH_WARNINGS.get(warning, warning) for warning in response.warnings]
         expected = getattr(response, '_backend_profile_version', None)
@@ -1036,6 +1053,7 @@ class ChatService:
                 response.response_strategy = 'policy'
                 response.citations = []
                 response.meal_result = None
+                response.dish_query = None
                 response.food_result = None
                 response.reference_result = None
                 response.answer_origin = 'static'

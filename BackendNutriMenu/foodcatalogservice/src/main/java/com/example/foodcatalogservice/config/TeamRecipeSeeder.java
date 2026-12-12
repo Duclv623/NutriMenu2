@@ -3,6 +3,7 @@ package com.example.foodcatalogservice.config;
 import com.example.foodcatalogservice.dao.repository.*;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.*;
+import com.example.foodcatalogservice.service.CatalogMealPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -24,6 +25,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
     private final ObjectMapper json;
     private final IngredientRepository ingredients;
     private final DishRepository dishes;
+    private final CatalogMealPolicy meals;
     private static final String SOURCE = "NHOM_RECIPE";
 
     @Override
@@ -46,6 +48,10 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             String code = row.path("code").asText();
             String key = "NHOM_" + row.path("source").asText() + "_" + code;
             Ingredient ing = ingredients.findByVfcCode(key).orElseGet(Ingredient::new);
+            if (ing.getId() != null) {
+                byCode.put(code, ing);
+                continue;
+            }
             ing.setVfcCode(key);
             ing.setSourceFoodCode(code);
             ing.setComponentSource(row.path("source").asText());
@@ -70,11 +76,12 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             row.path("tags").forEach(tag -> ing.getAllergenTags().add(MedicalTag.valueOf(tag.asText())));
             byCode.put(code,ingredients.save(ing));
         }
-        jdbc.update("UPDATE dishes SET is_active=false WHERE source=?", SOURCE);
+        // Seed missing recipes only. Status, portions and tags are managed in the database.
         for (var row : seed.path("dishes")) {
             String code = row.path("code").asText();
             Dish dish = dishes.findByCode(code).orElseGet(Dish::new);
             if (dish.getId()!=null && !SOURCE.equals(dish.getSource())) throw new IllegalStateException(code);
+            if (dish.getId() != null) continue;
             dish.setSource(SOURCE);
             dish.setNutritionBasis(SOURCE);
             dish.setSourceRecordId(code);
@@ -96,9 +103,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dish.setStandardServingCookedG(null);
             dish.setMinServingScaledX2(1); dish.setMaxServingScaledX2(4); dish.setStepServingScaledX2(1);
             dish.getMealSlots().clear();
-            dish.getMealSlots().addAll(dish.getDishRole()==DishRole.SNACK
-                    ? Set.of(MealSlot.SNACK)
-                    : Set.of(MealSlot.BREAKFAST,MealSlot.LUNCH,MealSlot.DINNER));
+            dish.getMealSlots().addAll(meals.forCatalog(dish.getNameVi(), dish.getDishRole()));
             dish.getMedicalTags().clear();
             Map<String,DishIngredient> previous = new HashMap<>();
             dish.getIngredients().forEach(link -> previous.put(link.getIngredient().getVfcCode(),link));

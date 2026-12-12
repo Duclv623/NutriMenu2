@@ -1,5 +1,7 @@
-import { expect, it, vi } from "vitest";
-import { readChatStream } from "../features/chatbot/services/chatService";
+import { afterEach, expect, it, vi } from "vitest";
+import { rag, readChatStream } from "../features/chatbot/services/chatService";
+
+afterEach(() => vi.unstubAllGlobals());
 
 const line = (event: unknown) =>
   new TextEncoder().encode(`${JSON.stringify(event)}\n`);
@@ -43,4 +45,22 @@ it("rejects an interrupted stream without treating its partial text as a saved r
   );
   await expect(answer).rejects.toMatchObject({ status: 502 });
   expect(delta).toHaveBeenCalledExactlyOnceWith("Một phần");
+});
+
+it("requests history saving by default for ordinary chat requests", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({ message_id: "saved", history_saved: true }));
+  vi.stubGlobal("fetch", fetch);
+  await rag.chat("Hôm nay nên ăn gì?");
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ save_history: true });
+});
+
+it("keeps saving enabled when streaming falls back to ordinary chat", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({}, { status: 404 }))
+    .mockResolvedValueOnce(Response.json({ message_id: "saved", history_saved: true }));
+  vi.stubGlobal("fetch", fetch);
+  await rag.chat("Hôm nay nên ăn gì?", undefined, undefined, undefined, undefined, undefined, undefined, vi.fn());
+  expect(fetch).toHaveBeenCalledTimes(2);
+  for (const [, options] of fetch.mock.calls)
+    expect(JSON.parse(options.body)).toMatchObject({ save_history: true });
 });

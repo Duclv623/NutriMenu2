@@ -52,9 +52,9 @@ class PersonalRecipeTest {
                 return new Identity("A".equals(token) ? 11 : 22);
             }
         };
-        var controller = new FoodLibraryController(catalog, accounts, search, recipes);
+        var controller = new FoodLibraryController(catalog, accounts, null, search, recipes);
         mvc = MockMvcBuilders.standaloneSetup(controller, new UserCatalogController(catalog, accounts, recipes),
-                        new AdminCatalogController(catalog, search), new InternalSolverCatalogController(catalog))
+                        new AdminCatalogController(catalog, null, search), new InternalSolverCatalogController(catalog))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
         chicken = ingredients.save(Ingredient.builder().nameVi("Ức gà").ingredientGroup(IngredientGroup.POULTRY)
                 .caloriesPer100g(new BigDecimal("120")).proteinG(new BigDecimal("23")).build()).getId();

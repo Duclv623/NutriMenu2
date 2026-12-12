@@ -53,6 +53,62 @@ def plain_name(item):
     return fold(item.name.split("(")[0].strip())
 
 
+def ingredient_term(value):
+    """Keep accents, but remove conversational suffixes and meat prefixes."""
+    value = re.split(r"\s+(?:cho|giúp|giup|nhé|nhe|nha|thôi|thoi|thay|đổi|doi)\b|[,;.!?]", value, maxsplit=1, flags=re.I)[0]
+    value = re.sub(r"^(?:món|mon)\s+", "", value.strip(), flags=re.I)
+    if fold(value).startswith('thit ') and fold(value).split(' ', 1)[1] in {'ga', 'vit', 'bo', 'lon', 'heo'}:
+        value = value.split(' ', 1)[1]
+    return value.strip()
+
+
+def replacement_preference(message):
+    match = re.fullmatch(
+        r"(?:(?:tôi|minh|mình|toi|em)\s+)?(?:muốn ăn|muon an|muốn đổi sang|muon doi sang|đổi sang|doi sang|chọn|chon)\s+(.+?)[.!?\s]*",
+        message.strip(), re.I,
+    )
+    return ingredient_term(match[1]) if match else None
+
+
+def dish_search_terms(message):
+    """Search hints only. Dish IDs and nutrition come from the live app catalog."""
+    message = re.sub(r"\s+", " ", unicodedata.normalize('NFC', message)).strip()
+    match = re.search(
+        r"(?:món|mon)\s+(?:(?:ăn|an)\s+)?(?:nào|nao|gì|gi)\s+(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|chế biến từ|che bien tu|từ|tu|có|co)\s+(.+)",
+        message, re.I,
+    )
+    if not match:
+        match = re.search(r"(?:gợi ý|goi y|đề xuất|de xuat|tìm|tim|liệt kê|liet ke)\s+(?:(?:vài|vai|các|cac|những|nhung)\s+)?(?:món|mon)\s+(?:(?:ăn|an)\s+)?(.+)", message, re.I)
+    if not match:
+        match = re.search(r"^(.+?)\s+(?:làm|lam|nấu|nau)\s+(?:được\s+)?(?:món|mon)\s+(?:gì|gi|nào|nao)", message, re.I)
+    value = match[1] if match else replacement_preference(message)
+    if value:
+        # Recommendation wording can capture "làm từ thịt gà" instead of
+        # just the ingredient. Remove the connector before normalizing meat.
+        value = re.sub(r"^(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|làm bằng|lam bang|chế biến từ|che bien tu|có nguyên liệu|co nguyen lieu|sử dụng|su dung|từ|tu|có|co)\s+", "", value, flags=re.I)
+    term = ingredient_term(value) if value else None
+    if term:
+        term = ingredient_term(re.sub(r"\s+(?:không|khong|được không|duoc khong|trong hệ thống|trong he thong)\s*$", "", term, flags=re.I).strip())
+    return [term] if term and len(term) <= 80 else []
+
+
+def catalog_discovery_terms(message):
+    """Only plain dish discovery skips generative advice, never health questions."""
+    text = fold(message)
+    # A saved-plan reference has a different scope from exploring the catalog.
+    # Bare replacement preferences are resolved by the pending meal editor.
+    if re.search(r"\b(?:thuc don|ke hoach|mon nay|mon do|phan nay|phan do|dang xem|dang chon|trong bua|cua bua)\b", text):
+        return []
+    if not re.search(r"\bmon (?:nao|gi)\b|\b(?:goi y|de xuat|tim|liet ke)\b.*\bmon\b", text):
+        return []
+    if re.search(r"\b(?:di ung|benh|nen|an toan|phu hop|vi sao|tai sao|cach|cong thuc|bao nhieu|kcal|calo|carb|duong huyet|duoc khong|it|giam|tang)\b|\bkhong\s+\w", text):
+        return []
+    terms = dish_search_terms(message)
+    if any(re.search(r"\b(?:bua|nhanh|de nau|don gian|ngon|re tien|mang|an sang|an trua|an toi|nao|gi)\b", fold(term)) for term in terms):
+        return []
+    return terms
+
+
 @dataclass(frozen=True)
 class SwapReference:
     source: str
@@ -168,9 +224,15 @@ def parse_meal_change(message):
     # Amounts of nutrients and arbitrary ingredient constraints are not quantities
     # of a serving. Suppress suggestions that would only partially obey them.
     numeric_nutrient = bool(re.search(r"\d+(?:[.,]\d+)?\s*(?:kcal|calo)\b", text) or nutrient_fields(text) and (amount_match and not amount or relative and relative_amount is None))
+    constraint_text = text
+    reference = swap_reference(message)
+    if reference:
+        constraint_text = constraint_text.replace(reference.source, '')
+    if dish:
+        constraint_text = constraint_text.replace(dish, '')
     exclusion = bool(re.search(
         r"\b(?:khong (?:an|co|dung|chua|lay|cay|dau|them)|tranh|loai bo|bo nguyen lieu|"
-        r"it dau|giam dau|chay|re hon|de nau|mang (?:di|theo)|luoc|chien|nuong)\b", text
+        r"it dau|giam dau|chay|re hon|de nau|mang (?:di|theo)|luoc|chien|nuong)\b", constraint_text
     ))
     keep_recipe = portion and not dish and not re.search(r"\b(?:doi|thay)\s+(?:mon|bua)\b.*\b(?:khac|moi)\b", text)
     return MealChange(dish, tuple(nutrient_directions), whole_day, keep_recipe, amount_direction, amount,

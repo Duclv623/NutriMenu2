@@ -28,6 +28,7 @@ public class PersonalRecipeService {
     private final IngredientRepository ingredients;
     private final UserFoodPreferenceRepository preferences;
     private final NutritionCalculationEngine nutrition;
+    private final CatalogMealPolicy meals;
 
     @Transactional(readOnly = true)
     public DishDetailResponse preview(long userId, PersonalRecipeRequest request) {
@@ -54,7 +55,7 @@ public class PersonalRecipeService {
     }
 
     private Dish newRecipe(long userId) {
-        return Dish.builder().createdByUserId(userId).code("PERSONAL_" + UUID.randomUUID()).build();
+        return Dish.builder().catalogUse("personal").createdByUserId(userId).code("PERSONAL_" + UUID.randomUUID()).build();
     }
 
     private DishDetailResponse detail(Dish dish) {
@@ -83,7 +84,7 @@ public class PersonalRecipeService {
         dish.setCookingMethod(request.getCookingMethod());
         dish.setRecipeServings(request.getRecipeServings().intValueExact());
         dish.getMealSlots().clear();
-        dish.getMealSlots().addAll(request.getMealSlots());
+        dish.getMealSlots().addAll(meals.validate(request.getMealSlots()));
         dish.getRecipeSteps().clear();
         request.getPreparationSteps().forEach(step -> dish.getRecipeSteps().add(step.trim()));
 

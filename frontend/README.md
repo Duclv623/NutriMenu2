@@ -23,7 +23,10 @@ lives in src/lib and routing in src/routes. Each page loads its required domain 
 Chatbot requests use /api/chatbot through the same gateway.
 
 Registration/login use User Service CSRF + JWT. Account and token are held in
-sessionStorage. An HttpOnly JWT cookie is used for opening cited documents.
+sessionStorage. Only the session ID is persisted in localStorage for authentication.
+On a new browser session the app restores the account using this ID, a CSRF
+token and the HttpOnly refresh cookie before routing. The default lifetime is
+seven days from login. An HttpOnly JWT cookie is used for opening cited documents.
 Backend APIs derive identity from JWT; the frontend does not supply X-User-Id.
 No API failure silently falls back to demo data.
 

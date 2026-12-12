@@ -4,6 +4,7 @@ import com.example.foodcatalogservice.client.UserIdentityClient;
 import com.example.foodcatalogservice.dto.response.DishDetailResponse;
 import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import com.example.foodcatalogservice.service.FoodCatalogService;
+import com.example.foodcatalogservice.service.CatalogSearch;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -24,6 +25,7 @@ public class FoodLibraryController {
     private final FoodCatalogService catalog;
     private final UserIdentityClient accounts;
 
+    private final CatalogSearch search;
     private final IngredientService ingredients;
     private final PersonalRecipeService recipes;
     public record RecipeIngredient(Long id, String nameVi) {}
@@ -79,9 +81,7 @@ public class FoodLibraryController {
     public SafetyCheckResponse safety(@RequestHeader("Authorization") String token, @PathVariable long id, @Valid @RequestBody SafetyCheckRequest request) {
         var dish = food(token, id);
         var profile = accounts.profile(token);
-        var labels = Map.of("Cá", "ALLERGEN_FISH", "Hải sản", "ALLERGEN_SEAFOOD",
-                "Trứng", "ALLERGEN_EGG", "Sữa", "ALLERGEN_DAIRY", "Đậu nành", "ALLERGEN_SOY",
-                "Hạt", "ALLERGEN_NUT", "Đậu phộng", "ALLERGEN_PEANUT", "Lúa mì", "ALLERGEN_WHEAT");
+        var labels = CatalogSearch.ALLERGENS;
         var tags = java.util.EnumSet.noneOf(com.example.foodcatalogservice.entity.enums.MedicalTag.class);
         if (request.getPatientContraindications() != null) tags.addAll(request.getPatientContraindications());
         boolean unknown = false;
@@ -120,6 +120,22 @@ public class FoodLibraryController {
         catalog.getVisibleDish(user, dish1);
         catalog.getVisibleDish(user, dish2);
         return catalog.compareTwoDishes(dish1, dish2);
+    }
+
+    @GetMapping("/foods/search")
+    public CatalogSearch.Results search(@RequestHeader("Authorization") String token,
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "all") String role,
+            @RequestParam(defaultValue = "all") String meal,
+            @RequestParam(defaultValue = "all") String gi,
+            @RequestParam(defaultValue = "all") String preference,
+            @RequestParam(defaultValue = "false") boolean compatible,
+            @RequestParam(defaultValue = "name") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size) {
+        return search.search(accounts.identity(token).serviceUserId(),
+                new CatalogSearch.Filters(keyword, role, meal, gi, preference, sort, page, size),
+                compatible ? accounts.profile(token) : null);
     }
 
     @GetMapping("/foods")

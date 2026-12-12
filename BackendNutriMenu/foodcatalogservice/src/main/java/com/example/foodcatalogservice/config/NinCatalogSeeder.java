@@ -3,6 +3,7 @@ package com.example.foodcatalogservice.config;
 import com.example.foodcatalogservice.dao.repository.DishRepository;
 import com.example.foodcatalogservice.entity.Dish;
 import com.example.foodcatalogservice.entity.enums.*;
+import com.example.foodcatalogservice.service.CatalogMealPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -32,6 +33,7 @@ public class NinCatalogSeeder implements CommandLineRunner {
     private final DishRepository dishes;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
+    private final CatalogMealPolicy meals;
 
     @Override
     @Transactional
@@ -60,11 +62,7 @@ public class NinCatalogSeeder implements CommandLineRunner {
 
     private Dish mapDish(NinDish row) {
         DishRole role = row.role();
-        Set<MealSlot> slots = role == null ? Set.of() : switch (role) {
-            case COMPOSITE_DISH -> Set.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER);
-            case SNACK -> Set.of(MealSlot.SNACK);
-            default -> Set.of(MealSlot.LUNCH, MealSlot.DINNER);
-        };
+        Set<MealSlot> slots = meals.forCatalog(row.nameVi(), role);
         List<String> missing = new ArrayList<>();
         var quality = json.createObjectNode();
         quality.put("carbohydrateDefinition", "UNSPECIFIED_SOURCE_GLUCID");

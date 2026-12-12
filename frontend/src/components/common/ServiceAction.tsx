@@ -29,11 +29,11 @@ const enumLabels: Record<string, string> = {
   VEGGIE_DISH: "Món rau",
   SOUP: "Canh",
   COMPOSITE_DISH: "Món hỗn hợp",
-  SNACK: "Món phụ",
+  SNACK: "Bữa phụ",
   BREAKFAST: "Bữa sáng",
   MORNING_SNACK: "Bữa phụ sáng",
   LUNCH: "Bữa trưa",
-  AFTERNOON_SNACK: "Bữa phụ chiều",
+  AFTERNOON_SNACK: "Bữa phụ",
   DINNER: "Bữa tối",
   PLANNED: "Dự kiến",
   COMPLETED: "Đã ăn",
@@ -555,13 +555,17 @@ function inputField(
                 <input
                   type="checkbox"
                   checked={selected.includes(option)}
-                  onChange={(event) =>
-                    update(
-                      event.target.checked
-                        ? [...selected, option]
-                        : selected.filter((entry) => entry !== option),
-                    )
-                  }
+                  onChange={(event) => {
+                    if (!event.target.checked) {
+                      update(selected.filter((entry) => entry !== option));
+                    } else if (field.name === "mealSlots") {
+                      update(option === "LUNCH" || option === "DINNER"
+                        ? [...selected.filter(entry => entry === "LUNCH" || entry === "DINNER"), option]
+                        : [option]);
+                    } else {
+                      update([...selected, option]);
+                    }
+                  }}
                 />
                 {scalar(option)}
               </label>

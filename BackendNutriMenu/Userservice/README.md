@@ -26,7 +26,35 @@ Flyway chạy migration `src/main/resources/db/migration/V1__create_users_and_pr
 | GET | `/api/users/me/profile` | Xem hồ sơ; trả 404 nếu chưa tạo |
 | PUT | `/api/users/me/profile` | Tạo hoặc thay thế toàn bộ hồ sơ |
 
-Gateway xác thực JWT trước khi chuyển request đến User Service. HTTP Basic vẫn được hỗ trợ khi gọi trực tiếp User Service. `POST /api/auth/login` nhận `email`, `password`, trả `accessToken`, `tokenType`, `expiresAt`, `user`. Gửi `Authorization: Bearer <accessToken>` cho API tài khoản/hồ sơ. Gateway đọc khóa công khai từ `GET /api/auth/jwks` để kiểm tra chữ ký RS256. Đặt `JWT_ISSUER` và `JWT_AUDIENCE` giống nhau ở hai service. User Service tự tạo khóa khi khởi động ở development. Ở các môi trường khác, cấu hình `JWT_PRIVATE_KEY_PATH` và `JWT_PUBLIC_KEY_PATH`. `JWT_TTL_SECONDS` điều khiển thời hạn token.
+Gateway xác thực JWT trước khi chuyển request đến User Service. HTTP Basic vẫn được hỗ trợ khi gọi trực tiếp User Service. `POST /api/auth/login` nhận `email`, `password`, trả `accessToken`, `tokenType`, `expiresAt`, `user`. Gửi `Authorization: Bearer <accessToken>` cho API tài khoản/hồ sơ. Gateway đọc khóa công khai từ `GET /api/auth/jwks` để kiểm tra chữ ký RS256. Đặt `JWT_ISSUER` và `JWT_AUDIENCE` giống nhau ở hai service. User Service tự tạo khóa khi khởi động ở development. Ở các môi trường khác, cấu hình `JWT_PRIVATE_KEY_PATH` và `JWT_PUBLIC_KEY_PATH`. `JWT_TTL_SECONDS` mặc định là 900 giây.
+
+### Gia hạn phiên
+
+- Gateway và User Service dùng cùng Redis (`REDIS_DB=1` theo mặc định). Từ thư mục BackendNutriMenu, chạy `docker compose -f compose.redis.yml up -d redis`.
+- Khi đăng nhập, trình duyệt nhận cookie `nutriguide_refresh` với HttpOnly, SameSite=Strict và đường dẫn `/api/auth/refresh`. Bật `AUTH_SECURE_COOKIE=true` khi triển khai qua HTTPS.
+- Sau lỗi 401, frontend lấy CSRF qua `GET /api/auth/csrf`, gửi `POST /api/auth/refresh` kèm cookie, header CSRF và `X-Session-Id` lấy từ claim `sid` của JWT. Yêu cầu gia hạn không gửi Bearer token. Frontend thử lại yêu cầu ban đầu một lần.
+- Mỗi lần gia hạn thay cả hai token. Hạn phiên cố định từ lúc đăng nhập (`JWT_REFRESH_TTL_SECONDS=604800`, tương ứng 7 ngày). Frontend lưu Access Token và thông tin tài khoản trong `sessionStorage` theo tab. Chỉ mã phiên `nutriguide.sid` được lưu vào `localStorage`. Khi mở lại trình duyệt, ứng dụng dùng mã này cùng cookie HttpOnly và CSRF để khôi phục tài khoản trước khi chuyển trang. Khi phiên hết hạn hoặc bị thu hồi, người dùng cần đăng nhập lại.
+- Đăng xuất thu hồi phiên hiện tại. Đăng xuất mọi thiết bị, đổi mật khẩu và đặt lại mật khẩu thu hồi toàn bộ phiên. Sau khi nâng cấp từ JWT chưa có sid, đăng nhập lại để nhận cookie.
+- Với các phiên tạo trước khi cập nhật frontend, hãy đăng nhập lại một lần để lưu mã phiên.
+
+### Cache hồ sơ dinh dưỡng
+
+Hai API `GET /api/users/me/profile` và `GET /api/me/profile` dùng chung khóa Redis `nutrimenu:profile:<userId>` với thời hạn 10 phút. User Service đối chiếu phiên bản với PostgreSQL trước khi dùng bản lưu. Nếu thiếu cache hoặc phiên bản đã thay đổi, dịch vụ đọc hồ sơ và các danh sách thực phẩm từ PostgreSQL. Sau khi giao dịch lưu hồ sơ thành công, dịch vụ xóa cache của tài khoản đó.
+
+### Kiểm thử với Redis cục bộ
+
+Chạy các lệnh sau trong thư mục `BackendNutriMenu`. Dùng cổng của Redis thử nghiệm riêng trên localhost, không yêu cầu mật khẩu. Ví dụ dưới đây dùng cổng mặc định của `compose.redis.yml`.
+
+```powershell
+$env:TEST_REDIS_PORT = '6379'
+.\Userservice\mvnw.cmd -f .\Userservice\pom.xml test
+.\gateway\mvnw.cmd -f .\gateway\pom.xml test
+Remove-Item Env:TEST_REDIS_PORT
+```
+
+Các bài tích hợp sử dụng Redis DB 0 với mã tài khoản ngẫu nhiên và dọn các khóa thử nghiệm sau khi chạy. Nếu thiếu `TEST_REDIS_PORT`, Maven bỏ qua các bài cần Redis thật. Bộ kiểm thử bao gồm OTP, cache hồ sơ, xoay token, thu hồi phiên và việc Gateway từ chối JWT đã thu hồi.
+
+### CSRF
 
 CSRF được bật cho đăng ký, đăng nhập và HTTP Basic. Trước POST/PUT, gọi `GET /api/auth/csrf`, giữ cookie `JSESSIONID`, rồi gửi token trong header được chỉ ra bởi `headerName` (mặc định `X-CSRF-TOKEN`). Request có Bearer token được miễn CSRF.
 
@@ -46,9 +74,9 @@ Ví dụ đăng ký:
 
 Email được chuẩn hóa thành chữ thường. Mật khẩu dài 8–64 ký tự và tối đa 72 byte UTF-8 do giới hạn BCrypt. API không trả mật khẩu hoặc giá trị băm. Người đăng ký luôn có vai trò `USER`.
 
-Tài khoản mới phải xác thực email trước khi đăng nhập. Sau đăng ký, nhập OTP 6 số gửi qua email, sau đó đăng nhập bằng email và mật khẩu. Có thể gửi lại mã cách nhau ít nhất 60 giây. OTP hết hạn sau 2 phút, tối đa 5 lần thử cho mỗi mã và chỉ dùng một lần. OTP đăng ký được lưu băm riêng với OTP quên mật khẩu; yêu cầu ở luồng này không ghi đè luồng kia. OTP quên mật khẩu cũng có hạn 2 phút; token đặt mật khẩu sau khi xác minh vẫn có hạn 10 phút.
+Tài khoản mới phải xác thực email trước khi đăng nhập. Sau đăng ký, nhập OTP 6 số gửi qua email, sau đó đăng nhập bằng email và mật khẩu. Có thể gửi lại mã cách nhau ít nhất 60 giây. OTP hết hạn sau 2 phút, tối đa 5 lần thử cho mỗi mã và chỉ dùng một lần. Redis lưu bản băm BCrypt và số lần thử tại `nutrimenu:registration:<userId>`, tách riêng khỏi OTP quên mật khẩu. Khi xác thực thành công hoặc gửi email thất bại, dịch vụ xóa mã tương ứng. OTP quên mật khẩu cũng có hạn 2 phút; token đặt mật khẩu sau khi xác minh vẫn có hạn 10 phút.
 
-Điền cấu hình `spring.mail.*` và `app.mail.from` trong `../.env` theo mẫu `../.env.example`, hoặc dùng biến môi trường chuẩn `SPRING_MAIL_*`. Không có SMTP thì đăng ký sẽ báo dịch vụ email chưa sẵn sàng. Khởi động lại User Service và gateway sau khi cập nhật; Flyway V7 bổ sung các cột xác thực, giữ tài khoản đã tồn tại ở trạng thái đã xác thực để không chặn người dùng cũ.
+Điền cấu hình `spring.mail.*` và `app.mail.from` trong `../.env` theo mẫu `../.env.example`, hoặc dùng biến môi trường chuẩn `SPRING_MAIL_*`. Không có SMTP thì đăng ký sẽ báo dịch vụ email chưa sẵn sàng. Khi nâng cấp, dừng các bản User Service cũ trước khi chạy bản mới. Sau khi nâng cấp đến V10, hệ thống đã bỏ bốn cột OTP đăng ký tạm trong PostgreSQL và giữ nguyên `email_verified`. Tài khoản đang chờ xác thực bằng mã từ bản cũ cần yêu cầu gửi lại OTP.
 
 Ví dụ PUT hồ sơ:
 
@@ -100,7 +128,11 @@ Thu hồi JWT trước khi hết hạn, đổi mật khẩu khi đang đăng nh�
 
 ## Ước tính năng lượng cho thực đơn V1
 
-Flyway V8 lưu `weightPace`. V9 thêm `user_profiles.stable_type2_only` với giá trị mặc định `false` cho cả hồ sơ cũ. Người dùng xác nhận qua `PUT /api/me/profile` bằng `stableType2Only: true` khi mắc đái tháo đường típ 2 ổn định và không có bệnh kèm. Để nhận ước tính, hồ sơ cần `confirmed: true`, đủ 18 tuổi, không mang thai và không cần chế độ ăn đặc biệt.
+Trước lần chạy đầu sau khi gộp nhánh, chạy ./mvnw.cmd clean package trong thư mục Userservice để bỏ bản V8 cũ khỏi target. Flyway chọn đúng tệp V8 theo lịch sử đã chạy (quản lý cân nặng hoặc chuyển OTP sang Redis) và kiểm tra checksum như bình thường. Cơ sở dữ liệu mới dùng V8 quản lý cân nặng. V10 bổ sung thay đổi còn thiếu và giữ nguyên tốc độ điều chỉnh cân nặng đã chọn. Hồ sơ chưa có tốc độ dùng MODERATE. Không sửa bảng lịch sử Flyway.
+
+Để kiểm thử cả hai hướng nâng cấp và khởi tạo mới, đặt USER_TEST_DB_URL thành URL JDBC PostgreSQL thử nghiệm, cùng DB_USERNAME và DB_PASSWORD. Chạy ./mvnw.cmd test trong Userservice. ProfileMigrationTest tạo và dọn schema riêng cho từng trường hợp.
+
+V9 thêm `user_profiles.stable_type2_only` với giá trị mặc định `false` cho cả hồ sơ cũ. Người dùng xác nhận qua `PUT /api/me/profile` bằng `stableType2Only: true` khi mắc đái tháo đường típ 2 ổn định và không có bệnh kèm. Để nhận ước tính, hồ sơ cần `confirmed: true`, đủ 18 tuổi, không mang thai và không cần chế độ ăn đặc biệt.
 
 `GET /api/me/profile` và `GET /api/internal/meal-account` dùng chung `weightEnergy`. Các trường năng lượng do máy chủ tính theo kcal/ngày. User Service bỏ qua ước tính do client gửi lên.
 

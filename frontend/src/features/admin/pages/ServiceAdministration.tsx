@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CatalogReview } from "../components/CatalogReview";
 import { Carrot, ChevronRight, ListChecks, Search, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import { ActionForm, asObject, ResultValue } from "../../../components/common/ServiceAction";
@@ -138,11 +139,12 @@ export function ServiceAdministration() {
         </section>
         {action && <section className="panel workflow-panel stack admin-editor" aria-labelledby="admin-action-title">
           <h2 id="admin-action-title">{action.label}</h2>
+          {action.path === "admin/dishes" && action.method === "GET" ? <CatalogReview /> :
           <ActionForm key={actionKey(action)} action={action}
             advanced={action.method === "GET" ? ["?page", "?size"] : []}
             renderResult={action.method === "GET" && action.path === "admin/ingredients"
               ? (value) => <IngredientResults value={value} /> : undefined}
-            submitLabel={action.label} />
+            submitLabel={action.label} />}
         </section>}
       </div>
     </div>

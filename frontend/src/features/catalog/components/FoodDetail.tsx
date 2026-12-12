@@ -6,6 +6,7 @@ import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
 import { canIncludePlanDish } from "../../meals/services/planDishSelection";
+import { chatDishAllowed, chatDishRestrictionReasons } from "../../meals/services/mealChangeOptions";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
@@ -73,13 +74,15 @@ export function FoodDetail({
 }
 
 function DishHeader({ food }: { food: Food }) {
-  const { userData } = useApp();
+  const { userData, loadMealData, toast } = useApp();
   const favorite = userData.favorites.includes(food.id);
   const disliked = userData.disliked?.includes(food.id);
   const { pending, save } = useFoodPreference();
   const busy = pending.includes(food.id);
   const [generate, setGenerate] = useState(false);
-  const canInclude = API_MODE === "api" && canIncludePlanDish(food, userData.profile, userData.disliked);
+  const restrictions = chatDishRestrictionReasons(food, userData.profile);
+  const canInclude = API_MODE === "api" && chatDishAllowed(food, userData.profile)
+    && canIncludePlanDish(food, userData.profile, userData.disliked);
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -87,6 +90,7 @@ function DishHeader({ food }: { food: Food }) {
         <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
         <h2>{food.name}</h2>
+        {!!restrictions.length && <Alert>Chỉ tra cứu; chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
         {food.catalogUse === "personal" ? (
           <p>{food.cookingMethod && `${serviceLabel(food.cookingMethod)} · `}{food.recipeServings} khẩu phần · {food.householdUnitLabel} mỗi phần</p>
         ) : (food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
@@ -114,7 +118,7 @@ function DishHeader({ food }: { food: Food }) {
               {disliked ? "Đã đánh dấu không thích" : "Không thích"}
             </Button>
           )}
-          {canInclude && <Button onClick={() => setGenerate(true)}><Plus size={17} />Thêm vào thực đơn</Button>}
+          {canInclude && <Button onClick={() => void loadMealData().then(() => setGenerate(true)).catch((e: Error) => toast(e.message))}><Plus size={17} />Thêm vào thực đơn</Button>}
         </div>}
       </div>
       {generate && <OptimizerGenerateDialog date={localDate()} initialDishId={food.id} onClose={() => setGenerate(false)} />}
@@ -176,7 +180,7 @@ function FoodDetailContent({
   food: Food;
   onSelect: (id: string) => void;
 }) {
-  const { userData } = useApp();
+  const { userData, loadMealData, toast } = useApp();
   const [tab, setTab] = useState("ingredients");
   const [wholeRecipe, setWholeRecipe] = useState(false);
   const cooking = food.cookingIngredients;
@@ -416,7 +420,11 @@ function FoodDetailContent({
               key={entry.id}
               className={tab === entry.id ? "active" : ""}
               aria-pressed={tab === entry.id}
-              onClick={() => setTab(entry.id)}
+              onClick={() => {
+                if (entry.id === "compare" || entry.id === "similar") {
+                  void loadMealData().then(() => setTab(entry.id)).catch((e: Error) => toast(e.message));
+                } else setTab(entry.id);
+              }}
             >
               {entry.title}
             </button>

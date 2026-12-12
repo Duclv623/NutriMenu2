@@ -30,7 +30,7 @@ type Dish = {
 };
 
 const slots: Record<string, MealType> = {
-  BREAKFAST: "breakfast", LUNCH: "lunch", DINNER: "dinner", AFTERNOON_SNACK: "snack", MORNING_SNACK: "snack",
+  BREAKFAST: "breakfast", LUNCH: "lunch", DINNER: "dinner", SNACK: "snack", AFTERNOON_SNACK: "snack", MORNING_SNACK: "snack",
 };
 
 export function toFood(dish: Dish): Food {
@@ -87,7 +87,7 @@ export function toFood(dish: Dish): Food {
       recipeServings: dish.recipeServings ?? 1, cookingMethod: dish.cookingMethod, mealSlots: dish.mealSlots,
     }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
-    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: dish.mealSlots.map(s => slots[s]).filter(Boolean),
+    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals: [...new Set(dish.mealSlots.map(s => slots[s]).filter(Boolean))],
     allergenEvidence: quality.perAllergenEvidence,
     allergens: dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")), ingredients, nutrition,
     cookingIngredients: dish.cookingIngredients ?? guide?.ingredients,
@@ -112,6 +112,8 @@ export function toFood(dish: Dish): Food {
   };
 }
 
+export type CatalogPage = { content: Food[]; total: number; roles: string[] };
+
 export type PersonalRecipe = {
   nameVi: string;
   imageUrl?: string;
@@ -135,6 +137,12 @@ export const foodService = {
   },
   deleteRecipe: (id: string) =>
     request<void>(recipePath + "/" + encodeURIComponent(id), { method: "DELETE" }),
+  search: async (query: string, signal: AbortSignal): Promise<CatalogPage> => {
+    const page = await request<{ content: Dish[]; total: number; roles: string[] }>(
+      "/foods/search?" + query, { signal },
+    );
+    return { ...page, content: page.content.map(toFood) };
+  },
   list: async () => (await request<Dish[]>("/foods")).map(toFood),
   get: async (id: string, historical = false) =>
     toFood(await request<Dish>("/foods/" + encodeURIComponent(id) + (historical ? "?historical=true" : ""))),

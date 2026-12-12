@@ -183,6 +183,7 @@ export type Message = {
   remoteId?: string;
   historySaved?: boolean;
   mealResult?: MealResult;
+  dishQuery?: { terms: string[] };
 };
 export type Conversation = {
   id: string;

@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.*;
 
 class Type2PortionTest {
-    private final FoodCatalogService service = new FoodCatalogService(null, null, null, null, null, JsonMapper.builder().build());
+    private final FoodCatalogService service = new FoodCatalogService(null, null, null, null, null, null, JsonMapper.builder().build());
     private static final String QUALITY = """
             {"type2ReferenceEligible":true,"missingFields":[],"glycemicEvidence":{
             "status":"COMPARABLE_PUBLISHED_GI","reference":{"gi":50},"screeningGl":0}}

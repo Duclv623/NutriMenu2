@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 @Service
 @RequiredArgsConstructor
 public class PasswordRecoveryService {
+    private final com.menufood.userservice.service.AccessSessions sessions;
     private final com.menufood.userservice.dao.repository.RecoveryAliasRepository aliases;
     private final UserRepository users;
     private final RedisOtpStore otpStore;
@@ -99,6 +100,7 @@ public class PasswordRecoveryService {
         recoveryJwt.validate(token, RecoveryJwtService.Purpose.RESET_PASSWORD);
         User user = lookupDigest(digest(token));
         if (user.isRedisOtpPending() || user.getOtpHash() != null) throw invalid();
+        sessions.revokeAll(user.getId());
         user.setPasswordHash(encoder.encode(password));
         user.setRecoveryDigest(null);
         user.setRecoveryExpires(null);

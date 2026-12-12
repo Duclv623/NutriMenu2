@@ -3,13 +3,11 @@ import { createPortal } from "react-dom";
 import {
   AlertCircle,
   Check,
-  ChevronRight,
   CookingPot,
   Leaf,
   LoaderCircle,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import type { CatalogNutrients, Food } from "../../types";
 import { number } from "../../utils";
 import { foodImageSources, recipePhoto } from "../../foodImages";
@@ -77,33 +75,6 @@ export function PageTitle({
         {description && <p>{description}</p>}
       </div>
       <div className="actions">{actions}</div>
-    </div>
-  );
-}
-export function SectionTitle({
-  title,
-  subtitle,
-  to,
-  action,
-}: {
-  title: string;
-  subtitle?: string;
-  to?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="section-title">
-      <div>
-        <h2>{title}</h2>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-      {to ? (
-        <Link className="text-link" to={to}>
-          Xem tất cả <ChevronRight size={15} />
-        </Link>
-      ) : (
-        action
-      )}
     </div>
   );
 }

@@ -17,6 +17,7 @@ export type ChatResponse = {
   history_saved?: boolean;
   meal_edit_cancelled?: boolean;
   meal_result?: MealResult | null;
+  dish_query?: { terms: string[] } | null;
 };
 const ragBase = import.meta.env.VITE_RAG_BASE_URL || "/api/chatbot";
 
@@ -86,7 +87,7 @@ export const rag = {
   chat: async (
     message: string,
     sessionId?: string,
-    saveHistory = false,
+    saveHistory = true,
     planId?: string,
     planVersion?: number,
     action?: { itemId: string; action: string },
@@ -218,6 +219,7 @@ export async function loadConversation(id: string): Promise<Conversation> {
         remoteId: turn.id,
         role: "assistant" as const,
         text: turn.response.answer,
+        dishQuery: turn.response.dish_query || undefined,
         citations: turn.response.citations,
         warnings: turn.response.warnings,
         clarificationQuestion: turn.response.clarification_question,

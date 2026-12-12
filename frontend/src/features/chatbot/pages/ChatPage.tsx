@@ -46,8 +46,9 @@ import { mealPlanService } from "../../meals/services/mealPlanService";
 import { FoodDetail } from "../../catalog/components/FoodDetail";
 import { profileService } from "../../profile/services/profileService";
 import { ChatMealDishes, ChatMealPlan, mealPlanIntroduction } from "../components/ChatMealPlan";
+import { ChatDishSuggestions } from "../components/ChatDishSuggestions";
+import { ProgressiveResponse } from "../components/ProgressiveResponse";
 import { ApiError } from "../../../lib/api";
-import { MEALS } from "../../../data/seed";
 
 import {
   dateLabel,
@@ -63,7 +64,6 @@ import {
   Alert,
   Badge,
   Button,
-  Checkbox,
   Confirm,
   IconButton,
   Modal,
@@ -120,7 +120,6 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const [historyError, setHistoryError] = useState("");
   const [contextNote, setContextNote] = useState("");
   const [contextValid, setContextValid] = useState(false);
-  const [saveHistory, setSaveHistory] = useState(true);
   const [citation, setCitation] = useState<Citation | null>(null);
   const [deleteChat, setDeleteChat] = useState<Conversation | null>(null);
   const [applying, setApplying] = useState("");
@@ -130,7 +129,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const [creationErrors, setCreationErrors] = useState<Record<string, {
     text: string; retry?: boolean; profile?: boolean; existing?: GeneratedMealDay[];
   }>>({});
-  const [foodDetail, setFoodDetail] = useState<{ food: Food; item: PlanItem } | null>(null);
+  const [foodDetail, setFoodDetail] = useState<{ food: Food; item?: PlanItem } | null>(null);
   const [pendingReceipts, setPendingReceipts] = useState<Record<string, {
     session: string; message: string; receipt: MealReceipt;
   }>>({});
@@ -143,6 +142,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const [retryAt, setRetryAt] = useState(0);
   const [clock, setClock] = useState(Date.now());
   const [liveText, setLiveText] = useState("");
+  const [replyId, setReplyId] = useState("");
   const messagesRef = useRef<HTMLDivElement>(null);
   const followLatest = useRef(true);
   const mealIntroAnchor = useRef<string | null>(null);
@@ -354,6 +354,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   }
   async function open(saved: Conversation) {
     setBusy(true);
+    setReplyId("");
     setLiveText("");
     followLatest.current = true;
     setError("");
@@ -363,7 +364,6 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           : saved;
       keep(next, true);
       reflectPlan(next.planId);
-      setSaveHistory(true);
       setInput("");
     } catch (e) {
       setError((e as Error).message);
@@ -372,6 +372,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     }
   }
   function newChat(planId?: string) {
+    setReplyId("");
     setLiveText("");
     followLatest.current = true;
     setChat(fresh(planId));
@@ -412,6 +413,8 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     }
     setBusy(true);
     setLiveText("");
+    const responseId = uid();
+    setReplyId(responseId);
     mealIntroAnchor.current = null;
     followLatest.current = true;
     setError("");
@@ -436,7 +439,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         ? await rag.chat(
             message,
             next.sessionId,
-            saveHistory,
+            true,
             next.planId,
             selectedPlan?.version,
             choice,
@@ -447,9 +450,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           )
         : demoReply(message, next);
       if (!active.current || ticket !== requestNumber.current) return;
-      const saved = RAG_ENABLED ? result.history_saved === true : saveHistory;
+      const saved = RAG_ENABLED ? result.history_saved === true : true;
       const assistant: Message = {
-        id: uid(),
+        id: responseId,
         remoteId: RAG_ENABLED ? result.message_id : undefined,
         role: "assistant",
         text: result.answer,
@@ -458,6 +461,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         clarificationQuestion: result.clarification_question,
         historySaved: saved,
         mealResult: result.meal_result || undefined,
+        dishQuery: result.dish_query || undefined,
       };
       const meal = assistant.mealResult;
       const answeredPlanId = meal?.dataMode === "http" && meal.plan ? meal.context?.plan_id : undefined;
@@ -520,6 +524,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     beforeRequest.current = null;
     setBusy(false);
     setLiveText("");
+    setReplyId("");
     setError("");
     setInput((current) => current || sentText.current);
     toast("Đã dừng chờ. Bạn có thể chỉnh câu hỏi hoặc gửi tiếp.");
@@ -629,6 +634,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     }
   }
   function finishMeal(message: Message, answer: string, receipt: MealReceipt, days?: GeneratedMealDay[], source = chat) {
+    setReplyId(message.id);
     keep({
       ...source,
       planId: receipt.planId,
@@ -636,6 +642,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         if (m.id === message.id) return {
           ...m,
           text: answer,
+          dishQuery: undefined,
           mealResult: {
             view: "applied", generatedPlans: days,
             context: { plan_id: receipt.planId, plan_version: receipt.version, item_id: receipt.itemId },
@@ -677,7 +684,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
             m.id === message.id ? { ...m, feedback: rating } : m,
           ),
         },
-        RAG_ENABLED ? message.historySaved === true : saveHistory,
+        RAG_ENABLED ? message.historySaved === true : true,
       );
       toast("Đã ghi nhận phản hồi.");
     } catch (e) {
@@ -700,7 +707,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
               : m,
           ),
         },
-        RAG_ENABLED ? chat.messages.some(m => m.historySaved) : saveHistory,
+        RAG_ENABLED ? chat.messages.some(m => m.historySaved) : true,
       );
       await loadChatMeals(true);
       toast("Đã áp dụng thay đổi. Thực đơn đã được tải lại.");
@@ -955,7 +962,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
             }}
           >
             {chat.messages.length ? (
-              chat.messages.map((m) => {
+              [...chat.messages, ...(liveText && replyId && !chat.messages.some(m => m.id === replyId)
+                ? [{ id: replyId, role: "assistant" as const, text: liveText }]
+                : [])].map((m: Message) => {
                 if (creating === m.id) return null;
                 const issue = creationErrors[m.id];
                 const result = m.mealResult;
@@ -974,7 +983,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 }
                 if (m.clarificationQuestion && !text.includes(m.clarificationQuestion)) text += `\n\n${m.clarificationQuestion}`;
                 return (
-                <article className={`chat-message ${m.role}`} key={m.id} data-message-id={m.id}>
+                <article className={`chat-message ${m.role}${m.role === "assistant" && m.id === replyId ? " response-progressive" : ""}`} key={m.id} data-message-id={m.id}>
                   <span className="message-avatar">
                     {m.role === "assistant" ? (
                       <Leaf size={18} />
@@ -986,8 +995,11 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                     <small>
                       {m.role === "assistant" ? "NutriGuide" : "Bạn"}
                     </small>
-                    <div className="message-text">{text}</div>
-                    {RAG_ENABLED && saveHistory && m.role === "assistant" && m.historySaved === false &&
+                    <ProgressiveResponse text={text}
+                      animate={m.role === "assistant" && m.id === replyId && mode !== "hidden"}
+                      streaming={m.id === replyId && !chat.messages.some(message => message.id === replyId)}
+                      onProgress={scrollToLatest}>
+                    {RAG_ENABLED && m.role === "assistant" && m.historySaved === false &&
                       <small>Chưa lưu được câu trả lời này vào lịch sử.</small>}
                     {!!days?.length && (
                       <ChatMealPlan days={days} plans={w.plans} foods={w.foods}
@@ -1032,70 +1044,24 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                         Đồng bộ lại biên nhận
                       </Button>
                     )}
-                    {m.mealResult?.editor?.planId === chat.planId && m.mealResult?.editor && (
-                      <div className="chat-edit-card">
-                        <div>
-                          <RefreshCw size={17} />
-                          <strong>Chọn món muốn thay đổi</strong>
-                          <Badge tone="neutral">Chưa lưu thay đổi</Badge>
-                        </div>
-                        <p>
-                          Chọn món → chọn phương án → xem trước → áp dụng. Các
-                          món khác được giữ nguyên.
-                        </p>
-                        <div className="chat-edit-options">
-                          {m.mealResult.editor.itemIds.map((id) => {
-                            const item = selectedPlan?.items.find(
-                              (i) => i.id === id,
-                            );
-                            if (!item) return null;
-                            const food = w.foods.find(
-                              (f) => f.id === item.dishId,
-                            );
-                            const unavailable =
-                              item.locked ||
-                              w.completedMeals.includes(
-                                `${selectedPlan!.id}:${id}`,
-                              );
-                            return (
-                              <Button
-                                key={id}
-                                variant="secondary"
-                                disabled={
-                                  busy ||
-                                  !!applying ||
-                                  unavailable ||
-                                  w.capabilities?.swap === false ||
-                                  m.mealResult!.editor!.baseVersion !==
-                                    selectedPlan!.version
-                                }
-                                onClick={() =>
-                                  openEditor(id, m.mealResult!.editor!, m)
-                                }
-                              >
-                                <span>
-                                  <small>
-                                    {MEALS[item.meal].name}
-                                    {item.locked
-                                      ? " · đang giữ món"
-                                      : unavailable
-                                        ? " · đã ăn"
-                                        : ""}
-                                  </small>
-                                  {food?.name || "Món trong thực đơn"}
-                                </span>
-                                <ChevronRight size={16} />
-                              </Button>
-                            );
-                          })}
-                        </div>
-                        {w.capabilities?.swap === false && (
-                          <p>
-                            Chức năng đổi món trên máy chủ chưa sẵn sàng. Bạn
-                            vẫn có thể hỏi thông tin thực đơn.
-                          </p>
-                        )}
-                      </div>
+                    {((m.mealResult?.editor?.planId === chat.planId && m.mealResult?.editor) || m.dishQuery) && (
+                      <ChatDishSuggestions
+                        key={`${m.id}:${w.profile.version}:${m.mealResult?.editor?.baseVersion ?? "catalog"}`}
+                        plan={selectedPlan} editor={m.mealResult?.editor} query={m.dishQuery}
+                        busy={busy || !!applying && applying !== m.id || API_MODE === "api" && !!chat.planId && !contextValid}
+                        onFood={food => setFoodDetail({ food })} onSelectPlan={selectPlan}
+                        onBusy={working => setApplying(working ? m.id : "")}
+                        onEditor={itemId => openEditor(itemId, m.mealResult!.editor!, m)}
+                        onPrepare={(item, food) => void send(undefined,
+                          `Đổi ${item.name || w.foods.find(row => row.id === item.dishId)?.name} sang ${food.name}`,
+                          { itemId: item.id, action: "swap" })}
+                        onSaved={(next, itemId) => {
+                          const changed = next.items.find(item => item.id === itemId)!;
+                          const name = changed.name || w.foods.find(food => food.id === changed.dishId)?.name || "món đã chọn";
+                          finishMeal(m, `Đã lưu ${name}, ${number(changed.servingMultiplier, 2)} suất.`,
+                            { planId: next.id, version: next.version, itemId });
+                        }}
+                      />
                     )}
                     {m.mealResult?.view === "shopping_location" && m.mealResult.context?.plan_id && (
                       <Link
@@ -1150,6 +1116,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                         </IconButton>
                       </div>
                     )}
+                    </ProgressiveResponse>
                   </div>
                 </article>
                 );
@@ -1185,10 +1152,6 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 </div>
               </div>
             )}
-            {liveText && <article className="chat-message assistant" aria-hidden="true">
-              <span className="message-avatar"><Leaf size={18} /></span>
-              <div><small>NutriGuide</small><div className="message-text message-revealing">{liveText}</div></div>
-            </article>}
             {busy && !liveText && (
               <div className="typing">
                 <span />
@@ -1269,22 +1232,11 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
               )}
             </form>
             <div className="composer-bottom">
-              <Checkbox
-                checked={saveHistory}
-                disabled={busy || (RAG_ENABLED && chat.messages.length > 0)}
-                onChange={(value) => {
-                  setSaveHistory(value);
-                  if (!RAG_ENABLED && value && chat.messages.length)
-                    keep(chat, true);
-                }}
-              >
-                Lưu hội thoại
-              </Checkbox>
+              <span>Hội thoại được tự động lưu</span>
               <span>{input.length}/2000 · Enter để gửi</span>
             </div>
             <p className="fineprint">
-              Chọn lưu trước câu hỏi đầu tiên. Thông tin tham khảo không thay
-              thế tư vấn bác sĩ.
+              Thông tin tham khảo không thay thế tư vấn bác sĩ.
             </p>
           </div>
         </section>

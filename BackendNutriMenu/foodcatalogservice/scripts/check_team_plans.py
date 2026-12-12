@@ -201,7 +201,7 @@ def run():
         for index in (0, 1):
             start(index)
 
-        def ready(index, previous_time=None):
+        def ready(index):
             for _ in range(120):
                 if processes[index].poll() is not None:
                     raise RuntimeError("Service exited; see " + str(logs))
@@ -215,19 +215,13 @@ def run():
                         with psycopg.connect(
                             **admin, dbname=databases[0], autocommit=True
                         ) as db:
-                            stamp = db.execute(
-                                "select max(updated_at) from dishes where source='NHOM_RECIPE'"
-                            ).fetchone()[0]
-                            nin, qa = (
-                                db.execute("""select count(*) filter(where nutrition_basis='NIN_SOURCE_PORTION'),
-                                count(*) filter(where code like 'QA_%') from dishes""").fetchone()
-                            )
-                            if (
-                                nin == 1023
-                                and qa >= 99
-                                and stamp
-                                and (previous_time is None or stamp > previous_time)
-                            ):
+                            nin, qa, team, pending = db.execute("""
+                                select count(*) filter(where nutrition_basis='NIN_SOURCE_PORTION'),
+                                       count(*) filter(where code like 'QA_%'),
+                                       count(*) filter(where source='NHOM_RECIPE'),
+                                       count(*) filter(where catalog_use is null)
+                                from dishes""").fetchone()
+                            if nin == 1023 and qa >= 99 and team > 0 and pending == 0:
                                 return
                 except (requests.RequestException, psycopg.Error):
                     pass
@@ -267,9 +261,9 @@ def run():
                     (select count(*) from ingredient_allergens a join ingredients i on a.ingredient_id=i.id where i.component_source is not null)""").fetchone()
             )
             before = counts()
-            stamp = db.execute(
-                "select max(updated_at) from dishes where source='NHOM_RECIPE'"
-            ).fetchone()[0]
+            # The importer preserves previously saved rows. Wait for classification on restart
+            # by marking a single test record as unclassified in the disposable database.
+            db.execute("UPDATE dishes SET catalog_use=NULL WHERE id=%s", (next(iter(identities)),))
             for proc in processes:
                 proc.terminate()
                 proc.wait(timeout=20)
@@ -283,7 +277,7 @@ def run():
                 legacy_optimizer_data(meal_db)
             processes[0] = start(0)
             processes[1] = start(1)
-            ready(0, stamp)
+            ready(0)
             ready(1)
             assert db.execute("SELECT dish_id FROM dish_meal_slots WHERE meal_slot='SNACK' ORDER BY dish_id").fetchall() == snack_ids
             check_snacks(ports)
@@ -373,8 +367,10 @@ def check_profile_plans(post, ports, query, nin, team):
         pool = rows if avoid else rows + nin
         counts = Counter(row["role"] for row in pool)
         missing = [label for role, minimum, label in (
-            ("MAIN_STARCH", 1, "tinh bột"), ("PROTEIN_DISH", 3, "món đạm"),
-            ("VEGGIE_DISH", 3, "món rau"), ("SNACK", 1, "bữa phụ")) if counts[role] < minimum]
+            ("MAIN_STARCH", 1, "tinh bột"), ("PROTEIN_DISH", 2, "món đạm"),
+            ("VEGGIE_DISH", 2, "món rau"), ("SNACK", 1, "bữa phụ")) if counts[role] < minimum]
+        if not any(row["role"] == "COMPOSITE_DISH" and "BREAKFAST" in row["validMealSlots"] for row in pool):
+            missing.append("món bữa sáng")
         auth = {"Authorization": f"Bearer {index}"}
         for days in (1, 7):
             request = body if days == 1 else dict(body, days=7, date="2032-06-03")

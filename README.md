@@ -15,13 +15,13 @@ No Eureka is required. Gateway does not run Python or store application state.
 
 ## Setup
 
-Use Java 21, Maven (or included wrappers), Node 22.12+, Python 3.12 and PostgreSQL.
+Use Java 21, Maven (or included wrappers), Node 22.12+, Python 3.12, PostgreSQL and Redis. Gateway and User Service must share Redis. Run `docker compose -f BackendNutriMenu/compose.redis.yml up -d redis` from the repository root.
 Create databases: menufood_users, diabetes_food_catalog_db,
 diabetes_meal_optimizer_db, nutriguide.
 
 For local Java services, copy `BackendNutriMenu/.env.example` to `BackendNutriMenu/.env` and set `DB_PASSWORD` to your PostgreSQL password. Start each service from its module directory.
 
-User Service uses Flyway V1–V8. V3 adds workspace account IDs and UI state. V8 adds the weight management pace and defaults existing profiles to `MODERATE`.
+User Service uses Flyway V1–V10. Clean the previous build before upgrading to remove stale V8 files from the classpath. The service checks the original V8 script against the installed history. V9 adds the stable type 2 confirmation, initially false. V10 brings both V8 histories to the same schema. Existing weight settings and email verification status are preserved. Pending registration codes from the database need to be requested again.
 Catalog and Optimizer initialize their tables/defaults. Do not point the integrated
 User Service at a database with the old, different V2 migration without a migration plan.
 
@@ -55,6 +55,17 @@ Open http://127.0.0.1:5173. Use one hostname consistently for JWT document cooki
 Configure JWT_PRIVATE_KEY_PATH/JWT_PUBLIC_KEY_PATH for persistent signing keys;
 development-generated JWTs expire when User Service restarts.
 
+## Catalog search and publication
+
+Open **Quản trị dinh dưỡng → Danh mục món ăn → Duyệt và hiển thị món ăn** to search shared dishes by name or code, change classification, and toggle availability. New shared dishes start as lookup-only. Personal recipes stay with their owner.
+
+Food Catalog adds the nullable `dishes.catalog_use` column through its existing schema update on startup. After seeding, it imports `approved-dishes.json` only for rows without a classification. Existing classifications and team recipe activation settings survive restarts. A team recipe already in PostgreSQL requires an explicit data update to pick up later edits to the seed file.
+
+- `reserve` hides a shared dish from the library. `lookup` lists it for browsing. `type2` admits a reviewed dish to the type 2 candidate filter, subject to the existing solver rules. Inactive dishes are excluded from search.
+- `GET /api/foods/search` accepts `keyword`, `role`, `meal`, `gi`, `preference`, `compatible`, `sort`, zero-based `page`, and `size` (1–100). The response includes `content`, grouped `total`, and available `roles`. Matching ignores Vietnamese accents. Filters apply before grouping. The personal preference selects only recipes owned by the current user.
+- Planning, comparisons and shopping can still use the complete collection from `GET /api/foods`. Historical lookups remain available by ID.
+- To run the catalog integration tests, set `CATALOG_TEST_DB_URL` to an empty, disposable PostgreSQL JDBC database and provide `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`. Run `..\Userservice\mvnw.cmd test` from `BackendNutriMenu/foodcatalogservice`. The tests start the catalog seeders.
+
 ## Flow and limits
 
 Frontend features call their own APIs through the gateway. Profile and activity go to User Service,
@@ -65,13 +76,15 @@ Plans created on the earlier integration branch can still read their historical 
 
 Meal Planner creates a four-meal type 2 diabetes reference menu for one day by default or seven consecutive days. The planner, catalog and chat use the same authenticated `POST /api/meal-plans/generate` endpoint. User Service estimates daily energy from the confirmed adult profile using Harris–Benedict, activity level, weight goal and pace. The optimizer calculates nutrient targets and applies the meal template. Existing dates are protected from overwrite. A missing estimate, an infeasible day or a changed profile prevents the entire request from being saved.
 
-Catalog startup imports the bundled NIN seed with `CATALOG_SEED_ENABLED=true` (the default). The library includes 1,023 source records and the general reference planner considers 950 after checking their nutrient values and assigning meal roles. The catalog shows the unit used for each serving. For 49 records, one catalog unit is one fifth of the pictured amount. The import scales energy and every available nutrient together. Unverified mass and missing nutrients display as unavailable. The reference planner rotates candidates by date. The source data can be rebuilt from the repository root with `python BackendNutriMenu/foodcatalogservice/scripts/build_nin_catalog.py`.
+Catalog startup imports the bundled NIN seed with `CATALOG_SEED_ENABLED=true` (the default). The library includes 1,023 source records and the general reference planner considers 950 after checking their nutrient values and assigning meal roles. The catalog shows the unit used for each serving. For 49 records, one catalog unit is one fifth of the pictured amount. The import scales energy and every available nutrient together. Unverified mass and missing nutrients display as unavailable. The source data can be rebuilt from the repository root with `python BackendNutriMenu/foodcatalogservice/scripts/build_nin_catalog.py`.
 
 ### Type 2 diabetes reference prototype
 
-The library lists 235 NIN records and 117 team recipes (326 public dish names). The combined type 2 planner screens these records for GI and carbohydrate data before applying account filters. An optional dish must appear on the first day. Both durations and checked swaps use the saved profile. Allergies and ingredient exclusions limit the pool to team recipes with ingredient lists. An unknown allergy or unmatched exclusion blocks generation.
+The library lists 235 NIN records and 117 team recipes (326 public dish names). The combined type 2 planner screens these records for complete serving data before applying account filters. An optional dish must appear on the first day. Both durations and checked swaps use the saved profile. Allergies and ingredient exclusions limit the pool to team recipes with ingredient lists. An unknown allergy or unmatched exclusion blocks generation.
 
-The meal constraints use the selected portions. For a comparable published GI, the planner checks the GI limit and estimates screening GL from the sample GI and the dish’s carbohydrate. When GI is unavailable, the combined planner reserves the full carbohydrate amount in the meal and daily screening budgets and leaves the dish’s GL unknown. A composite can be served with a side, and fruit or dairy can accompany a main meal.
+V1 requires confirmed stable type 2 diabetes without other conditions, pregnancy or a special diet. Every candidate needs serving-level energy, glucid, protein, fat, fiber, sodium, cholesterol, GI and GL. The planner checks GI ≤ 50, daily GL ≤ 80, sodium < 2,400 mg, cholesterol < 300 mg and energy within 10% of the profile target. Missing values remain unknown. These prototype rules require clinical review. Only two of the 352 bundled records pass the filter, one starch and one snack. Breakfast, protein and vegetable dishes still need qualifying data. Generation returns HTTP 422 with missing groups and saves no days.
+
+The catalog assigns meals using [meal-assignments.json](BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/meal-assignments.json). Breakfast uses one composite dish. Lunch and dinner use their assigned components. A single SNACK accounts for 10% of the daily energy target and each main meal for 30%. Only lunch and dinner may be combined in recipe assignments. Restart Catalog and Optimizer after changing these rules. Startup updates catalog assignments after imports and retains historical plan items.
 
 The [portion reviews](BackendNutriMenu/foodcatalogservice/scripts/nin_portion_review.json) identify original fields, corrections, reported or estimated values, sources and serving-unit conversions. The [GI references](BackendNutriMenu/foodcatalogservice/scripts/nin_gi_references.json) identify the tested sample and matching limitations. The [allergen evidence](BackendNutriMenu/foodcatalogservice/scripts/nin_allergen_evidence.json) records positive findings from source titles and images.
 
@@ -82,8 +95,10 @@ Recipe ingredients can establish a documented match with a declared allergy. The
 The synthetic check produced four meals in all seven cases using 1,500 to 1,800 kcal targets and the supplied total-carbohydrate limits. It used 13 distinct entries and made no database writes. The existing NIN integration check passed separately with the saved-allergy guard enabled.
 
 Catalog includes custom recipes and dish comparison. Shopping and history read per-account optimizer reports. The gateway restricts administration routes to JWTs with the ADMIN role.
-Swap preview/apply uses Optimizer validation and signatures. Chat edits open the frontend
-meal editor; direct autonomous chat swaps are not enabled without full policy evidence.
+Swap preview/apply uses Optimizer validation and signatures. Chat edits offer catalog
+dishes and a checked before/after preview inline; the existing meal editor remains
+available for custom selection. Ingredient questions can show live catalog matches
+with details and an explicit replacement flow. Changes still require user confirmation.
 Knowledge answers require configured provider keys and an indexed corpus.
 
 See [gateway](BackendNutriMenu/gateway/README.md), [User Service](BackendNutriMenu/Userservice/README.md),

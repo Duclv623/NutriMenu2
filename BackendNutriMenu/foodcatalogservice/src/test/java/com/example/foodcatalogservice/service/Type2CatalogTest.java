@@ -30,12 +30,17 @@ class Type2CatalogTest {
 
     @Test void libraryAndSolverUseTheSameServingEvidence() throws Exception {
         var json = JsonMapper.builder().build();
-        var selection = new CatalogSelection(json);
+        var selection = new CatalogSelection(null, json);
+        var meals = new CatalogMealPolicy(json);
+        Set<String> approved = new HashSet<>();
+        try (var stream = getClass().getResourceAsStream("/catalog/approved-dishes.json")) {
+            json.readTree(stream).path("type2").forEach(item -> approved.add(item.asText()));
+        }
         var repository = mock(DishRepository.class);
         var ingredients = mock(IngredientRepository.class);
         var jdbc = mock(JdbcTemplate.class);
         var preferences = mock(UserFoodPreferenceRepository.class);
-        var service = new FoodCatalogService(repository, selection, ingredients, preferences, null, json);
+        var service = new FoodCatalogService(repository, selection, meals, ingredients, preferences, null, json);
         var team = new ArrayList<Dish>();
         var nin = new ArrayList<Dish>();
         when(ingredients.save(any())).thenAnswer(call -> call.getArgument(0));
@@ -49,8 +54,8 @@ class Type2CatalogTest {
             nin.addAll(dishes);
             return dishes;
         });
-        new NinCatalogSeeder(repository, jdbc, json).run();
-        new TeamRecipeSeeder(jdbc, json, ingredients, repository).run();
+        new NinCatalogSeeder(repository, jdbc, json, meals).run();
+        new TeamRecipeSeeder(jdbc, json, ingredients, repository, meals).run();
         when(repository.findBySourceAndIsActiveTrue("NHOM_RECIPE")).thenReturn(team);
         when(repository.findNinCandidates(anySet(), eq(false), anySet())).thenReturn(nin);
         var library = new ArrayList<>(nin);
@@ -59,6 +64,7 @@ class Type2CatalogTest {
         long id = 0;
         for (var dish : library) {
             dish.setId(++id);
+            if (approved.contains(dish.getCode())) dish.setCatalogUse("type2");
             dish.syncScaledValuesForCpSat();
             if (dish.getDishRole() == DishRole.SNACK)
                 assertEquals(Set.of(MealSlot.SNACK), dish.getMealSlots(), dish.getCode());

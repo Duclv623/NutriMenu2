@@ -14,7 +14,7 @@ class RecoveryJwtServiceTest {
         var key = config.signingKey("", "", "development");
         String issuer = "https://nutrimenu.test";
         var service = new RecoveryJwtService(config.jwtEncoder(key), key, issuer, "nutrimenu");
-        var accessDecoder = config.jwtDecoder(key, issuer, "nutrimenu");
+        var accessDecoder = config.jwtDecoder(key, issuer, "nutrimenu", org.mockito.Mockito.mock(AccessSessions.class));
         var verify = service.issue(VERIFY_OTP);
         var reset = service.issue(RESET_PASSWORD);
         var otpClaims = com.nimbusds.jwt.SignedJWT.parse(verify).getJWTClaimsSet();

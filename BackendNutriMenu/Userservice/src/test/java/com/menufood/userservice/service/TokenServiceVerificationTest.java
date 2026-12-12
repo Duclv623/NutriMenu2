@@ -20,13 +20,14 @@ class TokenServiceVerificationTest {
         var user = new User();
         user.setEmail("test@example.com");
         user.setPasswordHash("hashed-password");
-        when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(users.findLockedByEmail(user.getEmail())).thenReturn(Optional.of(user));
         when(passwords.matches("password123", user.getPasswordHash())).thenReturn(true);
-        var service = new TokenService(users, mock(UserService.class), passwords, jwt);
+        var service = new TokenService(users, mock(UserService.class), passwords, jwt, mock(AccessSessions.class));
         var error = assertThrows(ResponseStatusException.class,
                 () -> service.login(new LoginRequestDTO(user.getEmail(), "password123")));
         assertEquals(403, error.getStatusCode().value());
         verifyNoInteractions(jwt);
+        when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
         var basic = new com.menufood.userservice.config.DatabaseUserDetailsService(users);
         assertFalse(basic.loadUserByUsername(user.getEmail()).isEnabled());
         user.setEmailVerified(true);

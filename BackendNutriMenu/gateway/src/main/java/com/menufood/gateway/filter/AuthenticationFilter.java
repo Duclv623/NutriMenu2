@@ -28,11 +28,14 @@ import java.util.concurrent.TimeoutException;
 @Component
 @Order(-100)
 public class AuthenticationFilter implements GlobalFilter {
+    private final org.springframework.data.redis.core.ReactiveStringRedisTemplate redis;
     private final ReactiveJwtDecoder decoder;
     private final RouteValidator routes;
     private final ObjectMapper json;
 
-    public AuthenticationFilter(ReactiveJwtDecoder decoder, ObjectMapper json, RouteValidator routes) {
+    public AuthenticationFilter(ReactiveJwtDecoder decoder, ObjectMapper json, RouteValidator routes,
+            org.springframework.data.redis.core.ReactiveStringRedisTemplate redis) {
+        this.redis = redis;
         this.routes = routes;
         this.decoder = decoder;
         this.json = json;
@@ -51,8 +54,15 @@ public class AuthenticationFilter implements GlobalFilter {
 
         return Mono.defer(() -> decoder.decode(token))
                 .timeout(Duration.ofSeconds(5))
-                .map(jwt -> admin && !(jwt.getClaims().get("roles") instanceof List<?> roles && roles.contains("ADMIN"))
-                        ? HttpStatus.FORBIDDEN : HttpStatus.OK)
+                .flatMap(jwt -> {
+                    if (jwt.getId() == null) return Mono.just(HttpStatus.UNAUTHORIZED);
+                    return redis.opsForZSet().score("nutrimenu:sessions:" + jwt.getSubject(), jwt.getId())
+                            .filter(expiry -> expiry > Instant.now().getEpochSecond())
+                            .map(expiry -> admin && !(jwt.getClaims().get("roles") instanceof List<?> roles
+                                    && roles.contains("ADMIN")) ? HttpStatus.FORBIDDEN : HttpStatus.OK)
+                            .defaultIfEmpty(HttpStatus.UNAUTHORIZED)
+                            .onErrorReturn(org.springframework.dao.DataAccessException.class, HttpStatus.SERVICE_UNAVAILABLE);
+                })
                 .onErrorReturn(AuthenticationFilter::keyServiceUnavailable, HttpStatus.SERVICE_UNAVAILABLE)
                 .onErrorReturn(JwtException.class, HttpStatus.UNAUTHORIZED)
                 .flatMap(status -> {

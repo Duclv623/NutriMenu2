@@ -90,17 +90,23 @@ public class FoodCatalogIntegrationClient {
     }
 
     static void requireMealGroups(List<DishSolverDto> dishes) {
-        var counts = dishes.stream().collect(java.util.stream.Collectors.groupingBy(
-                DishSolverDto::getRole, java.util.stream.Collectors.mapping(DishSolverDto::getDishId,
-                        java.util.stream.Collectors.toSet())));
         var missing = new java.util.ArrayList<String>();
-        if (counts.getOrDefault(DishRole.MAIN_STARCH, Set.of()).size() < 1) missing.add("tinh bột");
-        if (counts.getOrDefault(DishRole.PROTEIN_DISH, Set.of()).size() < 3) missing.add("món đạm (cần 3 món khác nhau)");
-        if (counts.getOrDefault(DishRole.VEGGIE_DISH, Set.of()).size() < 3) missing.add("món rau (cần 3 món khác nhau)");
-        if (counts.getOrDefault(DishRole.SNACK, Set.of()).size() < 1) missing.add("bữa phụ");
+        if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.BREAKFAST))) missing.add("món bữa sáng");
+        if (!coversMainMeals(dishes, DishRole.MAIN_STARCH)) missing.add("tinh bột");
+        if (!coversMainMeals(dishes, DishRole.PROTEIN_DISH)) missing.add("món đạm (cần 2 món khác nhau)");
+        if (!coversMainMeals(dishes, DishRole.VEGGIE_DISH)) missing.add("món rau (cần 2 món khác nhau)");
+        if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.SNACK))) missing.add("bữa phụ");
         if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                 "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 50 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
                 + String.join(", ", missing) + ".");
+    }
+
+    private static boolean coversMainMeals(List<DishSolverDto> dishes, DishRole role) {
+        var mains = dishes.stream().filter(d -> d.getRole() == role)
+                .filter(d -> d.fitsType2Slot(MealSlot.LUNCH) || d.fitsType2Slot(MealSlot.DINNER)).toList();
+        return mains.stream().anyMatch(d -> d.fitsType2Slot(MealSlot.LUNCH))
+                && mains.stream().anyMatch(d -> d.fitsType2Slot(MealSlot.DINNER))
+                && (role == DishRole.MAIN_STARCH || mains.stream().map(DishSolverDto::getDishId).distinct().count() >= 2);
     }
 
     public Optional<DishSolverDto> findDishById(Long dishId, Long userId, boolean activeOnly) {

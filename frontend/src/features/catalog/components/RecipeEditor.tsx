@@ -132,7 +132,12 @@ export function RecipeEditor({ food, onClose, onSaved }: {
               <div className="recipe-slots">
                 {mealSlots.map(slot => (
                   <Checkbox key={slot} checked={slots.includes(slot)}
-                    onChange={checked => setSlots(checked ? [...slots, slot] : slots.filter(value => value !== slot))}>
+                    onChange={checked => setSlots(current => {
+                      if (!checked) return current.filter(value => value !== slot);
+                      return slot === "LUNCH" || slot === "DINNER"
+                        ? [...current.filter(value => value === "LUNCH" || value === "DINNER"), slot]
+                        : [slot];
+                    })}>
                     {serviceLabel(slot)}
                   </Checkbox>
                 ))}

@@ -6,11 +6,13 @@ import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import { allowedFood, number } from "../../../utils";
 import type { Food } from "../../../types";
+import { foodService, type CatalogPage } from "../services/foodService";
 import {
   Button,
   Checkbox,
   Confirm,
   Empty,
+  Alert,
   IconButton,
   PageTitle,
 } from "../../../components/common/ui";
@@ -18,13 +20,14 @@ import { useFoodPreference } from "../components/CatalogTools";
 import { FoodDetail } from "../components/FoodDetail";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { RecipeEditor } from "../components/RecipeEditor";
-import { foodService } from "../services/foodService";
 import { MEALS } from "../../../data/seed";
 const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
 function libraryGi(food: Food) {
-  return food.glycemicReview ? food.glycemicReview.gi : food.type2GiReference?.gi ?? food.estimatedGi;
+  return food.glycemicReview
+    ? food.glycemicReview.gi
+    : (food.type2GiReference?.gi ?? food.estimatedGi);
 }
 
 function libraryGiLevel(food: Food) {
@@ -39,6 +42,21 @@ export function FoodLibraryPage({
 }: {
   favoritesOnly?: boolean;
 }) {
+  return (
+    <FoodLibraryView
+      favoritesOnly={favoritesOnly}
+      fetchPage={API_MODE === "api" ? foodService.search : undefined}
+    />
+  );
+}
+
+export function FoodLibraryView({
+  favoritesOnly = false,
+  fetchPage,
+}: {
+  favoritesOnly?: boolean;
+  fetchPage?: typeof foodService.search;
+}) {
   const { userData: w, update, toast } = useApp();
   const { pending, save } = useFoodPreference();
   const [search, setSearch] = useState("");
@@ -51,14 +69,23 @@ export function FoodLibraryPage({
   const [editor, setEditor] = useState<Food | "new" | null>(null);
   const [deleting, setDeleting] = useState<Food | null>(null);
   const [sort, setSort] = useState("name");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedFood, setSelectedFood] = useState<Food | null>(null);
   const [pageSize, setPageSize] = useState(MIN_PAGE_SIZE);
   const [pageAnchor, setPageAnchor] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
-  const listed = useMemo(() => w.foods.filter(food =>
-    isListedFood(food) && (!personal || food.catalogUse === "personal")), [w.foods, personal]);
-  const categories = ["Tất cả", ...new Set(listed.map((f) => f.category))];
-  const groups = useMemo(() => {
+  const [remote, setRemote] = useState<CatalogPage>();
+  const [loading, setLoading] = useState(!!fetchPage);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const listed = useMemo(
+    () => (fetchPage ? [] : w.foods.filter(food => isListedFood(food) && (!personal || food.catalogUse === "personal"))),
+    [w.foods, fetchPage, personal],
+  );
+  const categories = [
+    "Tất cả",
+    ...new Set(fetchPage ? remote?.roles : listed.map((f) => f.category)),
+  ];
+  const localGroups = useMemo(() => {
     const normalize = (s: string) =>
       s
         .normalize("NFD")
@@ -80,10 +107,12 @@ export function FoodLibraryPage({
       )
       .sort((a, b) =>
         sort === "energyKcal"
-          ? (a.nutrition.energyKcal ?? Infinity) - (b.nutrition.energyKcal ?? Infinity)
+          ? (a.nutrition.energyKcal ?? Infinity) -
+            (b.nutrition.energyKcal ?? Infinity)
           : sort === "time"
             ? (a.minutes ?? Infinity) - (b.minutes ?? Infinity)
-            : a.name.localeCompare(b.name, "vi") || (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
+            : a.name.localeCompare(b.name, "vi") ||
+              (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
       );
     return groupCatalogFoods(filtered);
   }, [
@@ -99,13 +128,16 @@ export function FoodLibraryPage({
     preference,
     personal,
   ]);
-  const hasResults = groups.length > 0;
+  const total = fetchPage ? (remote?.total ?? 0) : localGroups.length;
+  const hasResults = total > 0;
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
 
     const measure = () => {
-      const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length;
+      const columns = getComputedStyle(grid)
+        .gridTemplateColumns.trim()
+        .split(/\s+/).length;
       setPageSize(Math.max(MIN_PAGE_SIZE, columns * DESKTOP_ROWS));
     };
     measure();
@@ -119,20 +151,63 @@ export function FoodLibraryPage({
     return () => observer.disconnect();
   }, [hasResults]);
 
-  const lastResultIndex = Math.max(0, groups.length - 1);
+  const lastResultIndex = Math.max(0, total - 1);
   useEffect(() => {
     setPageAnchor((anchor) => Math.min(anchor, lastResultIndex));
   }, [lastResultIndex]);
-  const pageCount = Math.ceil(groups.length / pageSize);
+  const pageCount = Math.ceil(total / pageSize);
   // Keep the previously visible result on the page when the column count changes.
-  const pageIndex = Math.floor(Math.min(pageAnchor, lastResultIndex) / pageSize);
+  const pageIndex = Math.floor(
+    Math.min(pageAnchor, lastResultIndex) / pageSize,
+  );
   const pageStart = pageIndex * pageSize;
+  const query = new URLSearchParams({
+    keyword: search.trim(),
+    meal,
+    role: category === "Tất cả" ? "all" : category,
+    preference: favoritesOnly ? preference : "all",
+    gi: giLevel,
+    compatible: String(compatible),
+    sort,
+    page: String(pageIndex),
+    size: String(pageSize),
+  }).toString();
+  const favorites = favoritesOnly ? w.favorites : null;
+  const disliked = favoritesOnly ? w.disliked : null;
+  const profileVersion = compatible ? w.profile.version : null;
+  useEffect(() => {
+    if (!fetchPage) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    const timer = setTimeout(
+      () => {
+        fetchPage(query, controller.signal)
+          .then((result) => {
+            if (!controller.signal.aborted) setRemote(result);
+          })
+          .catch((failure: Error) => {
+            if (!controller.signal.aborted) setError(failure.message);
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) setLoading(false);
+          });
+      },
+      search.trim() ? 250 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchPage, query, search, favorites, disliked, profileVersion, retry]);
+  const visible = fetchPage
+    ? (remote?.content ?? [])
+    : localGroups.slice(pageStart, pageStart + pageSize).map(([food]) => food);
   const filter = (fn: () => void) => {
     fn();
     setPageAnchor(0);
   };
   const hasCookingTimes = listed.some((food) => food.minutes !== null);
-  const selectedFood = groups.find(([food]) => food.id === selectedId)?.[0];
   function resetFilters() {
     setSearch("");
     setMeal("all");
@@ -146,27 +221,32 @@ export function FoodLibraryPage({
     if (next === preference) return;
     if (personal || next === "personal") resetFilters();
     setPageAnchor(0);
+    setRemote(undefined);
+    setLoading(!!fetchPage);
     setPreference(next);
   }
   function onSaved(saved: Food) {
     update(state => ({
       ...state,
-      foods: [...state.foods.filter(food => food.id !== saved.id), saved],
+      foods: state.foods.length || !fetchPage
+        ? [...state.foods.filter(food => food.id !== saved.id), saved] : state.foods,
     }));
     resetFilters();
     setEditor(null);
-    setSelectedId(saved.id);
+    setSelectedFood(saved);
+    setRetry(value => value + 1);
     toast("Đã lưu công thức.");
   }
   async function removeRecipe(food: Food) {
     await foodService.deleteRecipe(food.id);
     update(state => ({
       ...state,
-      foods: state.foods.filter(item => item.id !== food.id),
+      foods: state.foods.length ? state.foods.filter(item => item.id !== food.id) : state.foods,
       favorites: state.favorites.filter(id => id !== food.id),
       disliked: state.disliked?.filter(id => id !== food.id),
     }));
     resetFilters();
+    setRetry(value => value + 1);
     toast("Đã xóa công thức.");
   }
   const createButton = <Button onClick={() => setEditor("new")}><Plus size={17} /> Nhập công thức</Button>;
@@ -206,7 +286,7 @@ export function FoodLibraryPage({
           </Button>
         </div>
       )}
-      {personal && listed.length === 0 ? (
+      {personal && !loading && !error && !hasResults && !search && meal === "all" && category === "Tất cả" && !compatible ? (
         <Empty title="Hãy tạo công thức đầu tiên của bạn" action={createButton}>
           Lưu nguyên liệu và cách nấu để xem dinh dưỡng ước tính cho từng khẩu phần.
         </Empty>
@@ -216,6 +296,7 @@ export function FoodLibraryPage({
           <Search size={18} />
           <input
             aria-label={personal ? "Tìm công thức" : "Tìm tên món ăn"}
+            maxLength={200}
             value={search}
             onChange={(e) => filter(() => setSearch(e.target.value))}
             placeholder={personal ? "Tìm công thức…" : "Bạn muốn tìm món gì?"}
@@ -280,17 +361,37 @@ export function FoodLibraryPage({
       <div className="result-meta">
         <span>
           <SlidersHorizontal size={15} />
-          {groups.length} kết quả
+          {loading
+            ? "Đang tìm món…"
+            : error
+              ? "Không tải được danh mục"
+              : `${total} kết quả`}
         </span>
         {API_MODE === "demo" && (
           <span>Danh mục minh họa · Chưa xác minh dinh dưỡng</span>
         )}
       </div>
-      {hasResults ? (
+      {error ? (
+        <Alert error>
+          {error}{" "}
+          <Button onClick={() => setRetry((r) => r + 1)}>Thử lại</Button>
+        </Alert>
+      ) : hasResults ? (
         <>
-          <div className={personal ? "food-grid recipe-cards" : "food-grid"} ref={gridRef}>
-            {groups.slice(pageStart, pageStart + pageSize).map(([food]) => {
+          <div
+            className={personal ? "food-grid recipe-cards" : "food-grid"}
+            ref={gridRef}
+            aria-busy={loading}
+            inert={loading}
+          >
+            {visible.map((food) => {
               const favorite = w.favorites.includes(food.id);
+              const { energyKcal, netCarbG, proteinG } = food.nutrition;
+              const nutrient = (value: number | null, unit: string, digits = 1) => (
+                value != null && Number.isFinite(value)
+                  ? <><strong>{number(value, digits)}</strong> {unit}</>
+                  : <span className="food-nutrient-missing">Chưa có</span>
+              );
               return (
                 <article className="food-card panel" key={food.id}>
                   <div className="food-card-media">
@@ -298,36 +399,59 @@ export function FoodLibraryPage({
                     <IconButton
                       type="button"
                       className="food-card-favorite"
-                      label={favorite ? `Bỏ yêu thích ${food.name}` : `Yêu thích ${food.name}`}
+                      label={
+                        favorite
+                          ? `Bỏ yêu thích ${food.name}`
+                          : `Yêu thích ${food.name}`
+                      }
                       aria-pressed={favorite}
                       disabled={pending.includes(food.id)}
-                      onClick={() => void save(food, favorite ? null : "favorite")}
+                      onClick={() =>
+                        void save(food, favorite ? null : "favorite")
+                      }
                     >
-                      <Heart size={20} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
+                      <Heart
+                        size={20}
+                        fill={favorite ? "currentColor" : "none"}
+                        aria-hidden="true"
+                      />
                     </IconButton>
                   </div>
                   <div className="food-card-content">
-                    <span className="dish-category">{foodCategoryLabel(food.category)}</span>
+                    <span className="dish-category">
+                      {foodCategoryLabel(food.category)}
+                    </span>
+                    <div className="food-card-tags">
+                      {[...new Set(food.meals)].map(slot => (
+                        <span className="food-card-tag" key={slot}>{MEALS[slot].name}</span>
+                      ))}
+                    </div>
                     <h2>
                       <button
                         type="button"
                         className="food-name"
-                        onClick={() => setSelectedId(food.id)}
+                        onClick={() => setSelectedFood(food)}
                       >
                         {food.name}
                       </button>
                     </h2>
-                    {personal && <>
+                    {personal ? <>
                       <p className="recipe-meta">
                         {number(food.nutrition.energyKcal, 1)} kcal/phần · {food.ingredients.length} nguyên liệu
                       </p>
                       <div className="recipe-actions">
-                        <Button variant="secondary" onClick={() => setSelectedId(food.id)}>Xem</Button>
+                        <Button variant="secondary" onClick={() => setSelectedFood(food)}>Xem</Button>
                         <Button variant="ghost" onClick={() => setEditor(food)}>Sửa</Button>
                         <IconButton label={`Xóa công thức ${food.name}`} disabled={pending.includes(food.id)}
                           onClick={() => setDeleting(food)}><Trash2 size={17} /></IconButton>
                       </div>
-                    </>}
+                    </> : (
+                      <p className="food-card-nutrition" aria-label="Dinh dưỡng mỗi khẩu phần">
+                        <span>{nutrient(energyKcal, "kcal", 0)}</span>
+                        <span>Carb {nutrient(netCarbG, "g")}</span>
+                        <span>Đạm {nutrient(proteinG, "g")}</span>
+                      </p>
+                    )}
                   </div>
                 </article>
               );
@@ -335,7 +459,7 @@ export function FoodLibraryPage({
           </div>
           <div className="pagination">
             <button
-              disabled={pageIndex === 0}
+              disabled={loading || pageIndex === 0}
               onClick={() => setPageAnchor(pageStart - pageSize)}
             >
               Trang trước
@@ -344,14 +468,14 @@ export function FoodLibraryPage({
               Trang {pageIndex + 1} / {pageCount}
             </span>
             <button
-              disabled={pageIndex + 1 >= pageCount}
+              disabled={loading || pageIndex + 1 >= pageCount}
               onClick={() => setPageAnchor(pageStart + pageSize)}
             >
               Trang sau
             </button>
           </div>
         </>
-      ) : (
+      ) : loading ? null : (
         <Empty
           title={
             personal ? "Chưa tìm thấy công thức phù hợp" : favoritesOnly
@@ -369,7 +493,7 @@ export function FoodLibraryPage({
         description={`“${deleting.name}” sẽ được gỡ khỏi công thức của bạn và danh sách sở thích.`}
         onClose={() => setDeleting(null)} onConfirm={() => removeRecipe(deleting)} />}
       {selectedFood && (
-        <FoodDetail food={selectedFood} onClose={() => setSelectedId(null)} />
+        <FoodDetail food={selectedFood} onClose={() => setSelectedFood(null)} />
       )}
     </div>
   );

@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { createDemoData } from "../data/seed";
-import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
+import { FoodLibraryView } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
 import { canIncludePlanDish, canReplacePlanDish } from "../features/meals/services/planDishSelection";
@@ -46,7 +46,7 @@ const dishes = records.map((row, index): Parameters<typeof toFood>[0] => ({
   energyKcal: index + 1, netCarbG: null, proteinG: null, fatG: null, fiberG: null, sodiumMg: null,
 }));
 const foods = dishes.map(toFood);
-const library = () => render(<MemoryRouter><FoodLibraryPage /></MemoryRouter>);
+const library = () => render(<MemoryRouter><FoodLibraryView /></MemoryRouter>);
 
 it("covers every public version lacking a GI reference with portion-specific, sourced evidence", () => {
   const rows: { code: string; giReference?: unknown }[] = [...read("nin-dishes.json"), ...team.dishes];
@@ -178,13 +178,19 @@ it("shows one detail view for a shared name and opens the recipe matching the me
   }
 });
 
-it("shows only the photo, name and category on cards and zooms photos from both views", () => {
+it("shows meal tags and nutrition below the photo and zooms photos from both views", () => {
   const food = foods.find(f => f.recipeSource === "NHOM_4030_PEANUT")!;
-  state.foods = [{ ...food, nutrition: { ...food.nutrition, fatG: 0, sodiumMg: null } }];
+  state.foods = [{ ...food, meals: ["breakfast"], nutrition: {
+    ...food.nutrition, energyKcal: 137, netCarbG: 0.4, proteinG: 22.8, fatG: 0, sodiumMg: null,
+  } }];
   library();
   const card = within(screen.getByRole("article"));
-  expect(card.getByText(food.category)).toBeVisible();
-  expect(card.queryByText(/kcal|khẩu phần|Chất đạm|Năng lượng|Chưa có/i)).toBeNull();
+  expect(card.queryByText(/Carb (thấp|trung bình|cao)/)).toBeNull();
+  expect(card.getByText("Bữa sáng")).toBeVisible();
+  const summary = card.getByLabelText("Dinh dưỡng mỗi khẩu phần");
+  expect(summary).toHaveTextContent("137 kcal");
+  expect(summary).toHaveTextContent("Carb 0,4 g");
+  expect(summary).toHaveTextContent("Đạm 22,8 g");
   const zoom = `Phóng to ảnh ${food.name}`;
   fireEvent.click(card.getByRole("button", { name: zoom }));
   expect(within(screen.getByRole("dialog")).getByRole("img")).toHaveAttribute("src", card.getByRole("img").getAttribute("src"));
@@ -210,7 +216,7 @@ it("keeps reserve variants out of favorites and restricts type 2 changes by cata
   const reserved = foods.find(food => food.recipeSource === "NIN_BULK_VPF_000063")!;
   state.foods = [reserved, selected];
   state.favorites = [reserved.id, selected.id];
-  render(<MemoryRouter><FoodLibraryPage favoritesOnly /></MemoryRouter>);
+  render(<MemoryRouter><FoodLibraryView favoritesOnly /></MemoryRouter>);
   expect(screen.getByText("1 kết quả")).toBeVisible();
   expect(screen.queryByText("2 phiên bản")).toBeNull();
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };
@@ -240,4 +246,30 @@ it("only offers dishes that pass the combined planner's catalog and GI filters",
   expect(filtered.length).toBeGreaterThan(0);
   expect(filtered.every(food => food.nutritionBasis === "NHOM_RECIPE")).toBe(true);
   expect(filtered.some(food => food.ingredients.some(i => /thịt bò/i.test(i.name)))).toBe(false);
+});
+
+it("uses backend meal groups for filters and replacements and shows one legacy snack label", () => {
+  const base = { ...dishes.find(dish => dish.code === "NHOM_4003_BOILED")!, type2PlanEligible: true };
+  const breakfast = toFood({ ...base, id: 9001, role: "COMPOSITE_DISH", nameVi: "Món sáng kiểm thử", mealSlots: ["BREAKFAST"] });
+  const main = toFood({ ...base, id: 9002, nameVi: "Món trưa tối kiểm thử", mealSlots: ["LUNCH", "DINNER"] });
+  const snack = toFood({ ...base, id: 9003, role: "SNACK", nameVi: "Món phụ kiểm thử", mealSlots: ["MORNING_SNACK", "AFTERNOON_SNACK"] });
+  expect(snack.meals).toEqual(["snack"]);
+  expect(toFood({ ...base, mealSlots: ["SNACK"] }).meals).toEqual(["snack"]);
+  const profile = { ...state.profile, allergies: [], excludedFoods: [] };
+  expect(canReplacePlanDish(snack, "COMBINED_TYPE2", "snack", profile)).toBe(true);
+  expect(canReplacePlanDish(breakfast, "COMBINED_TYPE2", "breakfast", profile)).toBe(true);
+  expect(canReplacePlanDish({ ...main, nutritionBasis: "NIN_SOURCE_PORTION" }, "COMBINED_TYPE2", "breakfast", profile)).toBe(false);
+  for (const mode of ["COMBINED_TYPE2", "TYPE2_REFERENCE", "TEAM_TYPE2_REFERENCE"] as const) {
+    expect(canReplacePlanDish(main, mode, "breakfast", profile)).toBe(false);
+    expect(canReplacePlanDish(snack, mode, "lunch", profile)).toBe(false);
+    expect(canReplacePlanDish(breakfast, mode, "dinner", profile)).toBe(false);
+  }
+  state.foods = [breakfast, main, snack];
+  library();
+  for (const [meal, name] of [["breakfast", breakfast.name], ["lunch", main.name], ["dinner", main.name], ["snack", snack.name]]) {
+    fireEvent.change(screen.getByLabelText("Lọc theo bữa"), { target: { value: meal } });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(within(screen.getByRole("article")).getByRole("button", { name })).toBeVisible();
+  }
+  expect(within(screen.getByRole("article")).getAllByText("Bữa phụ")).toHaveLength(1);
 });

@@ -26,11 +26,25 @@ const recipe = {
 
 async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
   const data = createDemoData();
+  const favorites = new Set<number>();
   const writes: { path: string; method: string; data?: PersonalRecipe }[] = [];
   sessionStorage.setItem("nutriguide.user", JSON.stringify({ id: "2", name: "An" }));
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
     if (url === "/api/me/profile") return Response.json(data.profile);
     if (url === "/api/foods") return Response.json(foods);
+    if (url.startsWith("/api/foods/search?")) {
+      const params = new URL(url, "http://localhost").searchParams;
+      const preference = params.get("preference");
+      const meal = params.get("meal");
+      const role = params.get("role");
+      const content = foods.filter(food =>
+        (preference === "personal" ? food.catalogUse === "personal" :
+          preference === "favorite" && favorites.has(food.id)) &&
+        (meal === "all" || food.mealSlots.includes(meal!.toUpperCase())) &&
+        (role === "all" || food.role === role));
+      if (params.get("sort") === "energyKcal") content.sort((a, b) => a.energyKcal! - b.energyKcal!);
+      return Response.json({ content, total: content.length, roles: [...new Set(foods.map(f => f.role))] });
+    }
     if (url === "/api/foods/preferences") return Response.json({ favorites: [], disliked: [] });
     if (url.startsWith("/api/foods/tools/ingredients?")) {
       return Response.json({ content: [{ id: 7, nameVi: "Ức gà" }] });
@@ -38,16 +52,25 @@ async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
     if (url.startsWith(path)) {
       const body = options.body ? JSON.parse(String(options.body)) : undefined;
       writes.push({ path: url, method: options.method!, data: body });
-      if (options.method === "DELETE") return new Response(null, { status: 204 });
-      return Response.json({ ...recipe, nameVi: body.nameVi, preparationSteps: body.preparationSteps });
+      if (options.method === "DELETE") {
+        foods = foods.filter(food => food.id !== recipe.id);
+        return new Response(null, { status: 204 });
+      }
+      const saved = { ...recipe, nameVi: body.nameVi, preparationSteps: body.preparationSteps };
+      if (!url.endsWith("/preview")) foods = [...foods.filter(food => food.id !== saved.id), saved];
+      return Response.json(saved);
     }
-    if (url.includes("/dishes/31/favorite")) return new Response(null, { status: 204 });
+    if (url.includes("/dishes/31/favorite")) {
+      favorites.add(31);
+      return new Response(null, { status: 204 });
+    }
     return Response.json([]);
   });
   render(<MemoryRouter initialEntries={["/yeu-thich"]}>
     <UserDataProvider><FoodLibraryPage favoritesOnly /></UserDataProvider>
   </MemoryRouter>);
   click("Công thức của tôi");
+  await screen.findByRole("button", { name: "Nhập công thức" });
   return writes;
 }
 
@@ -56,14 +79,16 @@ const enter = (label: string, value: string) => fireEvent.change(screen.getByLab
 
 it("creates a private recipe with ordered steps and refreshes its per-serving preview", async () => {
   const writes = await openLibrary();
-  expect(screen.getByText("Hãy tạo công thức đầu tiên của bạn")).toBeVisible();
+  expect(await screen.findByText("Hãy tạo công thức đầu tiên của bạn")).toBeVisible();
   click("Nhập công thức");
   enter("Tên món", "Ức gà hấp");
   enter("Nhóm món", "PROTEIN_DISH");
   enter("Cách chế biến", "STEAMED");
   enter("Số khẩu phần", "2");
   enter("Đơn vị khẩu phần", "1 đĩa");
+  fireEvent.click(screen.getByLabelText("Bữa phụ"));
   fireEvent.click(screen.getByLabelText("Bữa trưa"));
+  expect(screen.getByLabelText("Bữa phụ")).not.toBeChecked();
   enter("Nguyên liệu 1", "uc ga");
   fireEvent.click(await screen.findByRole("option", { name: "Ức gà" }));
   enter("Khối lượng nguyên liệu 1 (g)", "300");
@@ -92,7 +117,7 @@ it("creates a private recipe with ordered steps and refreshes its per-serving pr
   click("Cách chuẩn bị");
   expect(within(detail).getByText("Hấp chín")).toBeVisible();
   click("Đóng");
-  expect(screen.getByText("180 kcal/phần · 1 nguyên liệu")).toBeVisible();
+  expect(await screen.findByText("180 kcal/phần · 1 nguyên liệu")).toBeVisible();
 });
 
 it("loads only personal dishes, keeps original weights, edits, favorites and confirms deletion", async () => {
@@ -101,8 +126,9 @@ it("loads only personal dishes, keeps original weights, edits, favorites and con
   expect(screen.queryByText("Món chung")).toBeNull();
   enter("Tìm công thức", "uc ga");
   enter("Lọc theo bữa", "dinner");
-  expect(screen.queryByText(recipe.nameVi)).toBeNull();
+  await waitFor(() => expect(screen.queryByText(recipe.nameVi)).toBeNull());
   enter("Lọc theo bữa", "lunch");
+  await screen.findByText(recipe.nameVi);
   click("Sửa");
   expect(screen.getByLabelText("Khối lượng nguyên liệu 1 (g)")).toHaveValue(300);
   expect(screen.getByLabelText("Nguyên liệu chính")).toBeChecked();
@@ -113,14 +139,14 @@ it("loads only personal dishes, keeps original weights, edits, favorites and con
   await screen.findByRole("dialog", { name: "Chi tiết món ăn" });
   expect(writes[0]).toMatchObject({ method: "PUT", path: path + "/31", data: { preparationSteps: ["Rửa sạch"] } });
   click("Đóng");
-  click("Yêu thích Gà hấp gừng");
+  fireEvent.click(await screen.findByRole("button", { name: "Yêu thích Gà hấp gừng" }));
   await screen.findByRole("button", { name: "Bỏ yêu thích Gà hấp gừng" });
   click("Yêu thích");
-  expect(screen.getByText("Gà hấp gừng")).toBeVisible();
+  expect(await screen.findByText("Gà hấp gừng")).toBeVisible();
   click("Không thích");
   expect(screen.queryByText("Gà hấp gừng")).toBeNull();
   click("Công thức của tôi");
-  click("Xóa công thức Gà hấp gừng");
+  fireEvent.click(await screen.findByRole("button", { name: "Xóa công thức Gà hấp gừng" }));
   click("Hủy");
   expect(writes).toHaveLength(1);
   click("Xóa công thức Gà hấp gừng");
@@ -173,10 +199,10 @@ it("sorts by calories and filters the recipe list by category", async () => {
   ]);
   await screen.findByText("Canh bí đỏ");
   enter("Sắp xếp món", "energyKcal");
-  expect(screen.getAllByRole("heading", { level: 2 }).map(h => h.textContent))
-    .toEqual(["Canh bí đỏ", recipe.nameVi, "Bò kho"]);
+  await waitFor(() => expect(screen.getAllByRole("heading", { level: 2 }).map(h => h.textContent))
+    .toEqual(["Canh bí đỏ", recipe.nameVi, "Bò kho"]));
   click("Canh, súp");
-  expect(screen.getAllByRole("article")).toHaveLength(1);
+  await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(1));
   expect(screen.getByText("120,4 kcal/phần · 1 nguyên liệu")).toBeVisible();
   enter("Tìm công thức", "bi do");
   expect(screen.getByText("Canh bí đỏ")).toBeVisible();

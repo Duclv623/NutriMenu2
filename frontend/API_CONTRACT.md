@@ -32,6 +32,7 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 
 - API mặc định `/api`, proxy dev tới gateway 8080. Frontend không gọi thẳng RAG 8000 hoặc Java.
 - JSON UTF-8, camelCase; enum theo `src/types.ts`.
+- Các nhóm hợp lệ của `mealSlots` là [BREAKFAST], [SNACK], [LUNCH], [DINNER] và [LUNCH, DINNER]. Backend nhận MORNING_SNACK và AFTERNOON_SNACK từ yêu cầu cũ, trả SNACK và giao diện chỉ hiển thị một “Bữa phụ”. Bộ lọc, tạo thực đơn và đổi món cùng dùng phân bữa đã lưu ở Catalog.
 - Xác thực qua cookie HttpOnly hoặc bearer JWT do backend cấp. Không dùng danh tính demo để xác thực server.
 - Đơn vị dinh dưỡng: `energyKcal` kcal, `netCarbG/proteinG/fatG/fiberG` g, `sodiumMg` mg. `Food.nutrition` cho **một khẩu phần công thức**. Không trộn số liệu trên 100g với số liệu mỗi phần.
 - `Food.ingredients[].grams` là gram cho một khẩu phần. `PlanItem.servingMultiplier` là hệ số phần; gram và dinh dưỡng nhân cùng hệ số này. Phải chuẩn hóa trạng thái sống/chín trên backend. Schema UI hiện chỉ dùng dữ liệu đã đủ, không thay giá trị thiếu bằng 0.
@@ -47,6 +48,7 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/auth/register` | `{name,email,password}` → `{user,accessToken?}` |
 | POST | `/auth/logout` | Hủy phiên server, 204 |
 | GET | `/me/profile` | Profile |
+| GET | `/foods/search` | Tìm theo trang. Tham số preference nhận all, favorite, dislike hoặc personal cho công thức của chính tài khoản. |
 | GET | `/foods`, `/foods/:id` | Catalog dishes with recipe and nutritional details |
 | GET | `/foods/:id?historical=true` | Đọc món trong lịch sử thực đơn, kể cả công thức đã xóa mềm của chính tài khoản |
 | GET | `/foods/tools/ingredients?keyword=...` | Up to 30 ingredients supported by the recipe calculator, with `id` and `nameVi` |
@@ -114,16 +116,24 @@ Prefix RAG của frontend là `/api/chatbot`, qua gateway tới FastAPI `http://
 |---|---|---|
 | GET | `/status` | Kiểm tra chỉ mục, provider và kết nối thực đơn |
 | GET | `/meal-context` | Hồ sơ/thực đơn theo danh tính backend |
-| POST | `/chat` | `{message,session_id?,save_history,meal_context?:{plan_id}}` |
+| POST | `/chat` | `{message,session_id?,save_history:true,meal_context?:{plan_id}}` |
 | POST | `/feedback` | `{message_id,rating:"helpful"\|"not_helpful"}` |
 | DELETE | `/sessions/:id` | Xóa hội thoại theo owner |
 | GET | `/sessions` | Danh sách hội thoại đã lưu thuộc owner |
 | GET | `/sessions/:id` | Các lượt `{id,question,response,created_at}` của hội thoại |
 | GET | `/documents/:id/...` | Xem tài liệu qua URL trả trong citation |
 
+Chat lớn và chat nhỏ tự động yêu cầu lưu mọi lượt hỏi đáp, bao gồm khi streaming chuyển sang `/chat`. Giao diện chỉ đưa lượt trả lời vào lịch sử đã lưu sau khi server xác nhận `history_saved: true`; nếu server báo chưa lưu được, cảnh báo vẫn hiển thị.
+
 Response chat giữ snake_case như chatbot hiện tại: `session_id,message_id,answer,citations,warnings`. Adapter ánh xạ về kiểu UI, giữ session để hỏi tiếp. Chỉ gửi plan_id từ backend thật; không gửi id fixture. Citation được render bằng text React, không chèn HTML tùy ý; chỉ mở URL http/https. Khi lưu chat bật, server còn áp dụng retention và owner của riêng chatbot.
 
-Không triển khai refresh-token hoặc thay đổi mật khẩu trong frontend này vì nhóm chưa thống nhất hợp đồng tương ứng. Khi backend trả 401, UI đưa người dùng về đăng nhập. Backend production vẫn phải xác minh JWT và phân quyền độc lập.
+## Khôi phục và gia hạn phiên
+
+Sau đăng nhập, frontend lưu Access Token và tài khoản trong `sessionStorage`, chỉ lưu `nutriguide.sid` trong `localStorage`. Trình duyệt giữ Refresh Token trong cookie HttpOnly giới hạn ở `/api/auth/refresh`.
+
+Khi mở lại trình duyệt có mã phiên hoặc khi một yêu cầu có JWT trả 401, frontend gọi `GET /api/auth/csrf` rồi gửi `POST /api/auth/refresh` với cookie, header CSRF và `X-Session-Id`. Phản hồi thành công chứa `data.accessToken` và `data.user`, đồng thời thay cookie. Hạn phiên mặc định là 7 ngày tính từ lúc đăng nhập. Frontend chỉ thử lại yêu cầu gốc một lần.
+
+Khi khôi phục gặp lỗi mạng, người dùng có thể thử lại. Nếu phiên bị từ chối, ứng dụng xóa mã phiên tương ứng và hiển thị trang đăng nhập. Đăng xuất và đổi mật khẩu cũng xóa thông tin phiên trên trình duyệt.
 
 ## Chi tiết hợp đồng hiện đang dùng cho đổi món và chatbot
 

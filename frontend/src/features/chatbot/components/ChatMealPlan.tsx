@@ -7,6 +7,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Button, FoodMark, Nutrition } from "../../../components/common/ui";
+import { RevealSequence } from "./ProgressiveResponse";
 import { MEALS } from "../../../data/seed";
 import type {
   Food,
@@ -172,51 +173,60 @@ export function ChatMealDishes({
             : "Các món trong thực đơn"}
         </h3>
       </header>
-      {groups.map(({ meal, items }) => (
-        <section className="chat-meal-dish-group" key={meal}>
-          {groups.length > 1 && <h4>{MEALS[meal].name}</h4>}
-          <ul className="chat-dish-results">
-            {items.map((snapshot) => {
-              const {
-                id,
-                recipeId,
-                name,
-                amount,
-                unit,
-                nutrients,
-                carbohydrateDefinition,
-              } = snapshot;
-              const portionLabel =
-                unit === "serving" ? undefined : `${number(amount, 2)} ${unit}`;
-              const item: PlanItem = {
-                id,
-                dishId: recipeId,
-                name,
-                meal,
-                locked: false,
-                servingMultiplier: unit === "serving" ? amount : 1,
-                householdUnitDisplay: portionLabel,
-                carbohydrateDefinition,
-                nutrition: { ...nutrients, netCarbG: nutrients.carbohydrateG },
-              };
-              return (
-                <li key={id}>
-                  <DishPreview
-                    onFood={onFood}
-                    portionLabel={portionLabel}
-                    dish={{
-                      item,
-                      food: catalog.get(recipeId),
-                      name,
-                      energy: nutrients.energyKcal,
-                    }}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      <RevealSequence>
+        {groups.map(({ meal, items }) => (
+          <section className="chat-meal-dish-group" key={meal}>
+            {groups.length > 1 && <h4>{MEALS[meal].name}</h4>}
+            <ul className="chat-dish-results">
+              <RevealSequence>
+                {items.map((snapshot) => {
+                  const {
+                    id,
+                    recipeId,
+                    name,
+                    amount,
+                    unit,
+                    nutrients,
+                    carbohydrateDefinition,
+                  } = snapshot;
+                  const portionLabel =
+                    unit === "serving"
+                      ? undefined
+                      : `${number(amount, 2)} ${unit}`;
+                  const item: PlanItem = {
+                    id,
+                    dishId: recipeId,
+                    name,
+                    meal,
+                    locked: false,
+                    servingMultiplier: unit === "serving" ? amount : 1,
+                    householdUnitDisplay: portionLabel,
+                    carbohydrateDefinition,
+                    nutrition: {
+                      ...nutrients,
+                      netCarbG: nutrients.carbohydrateG,
+                    },
+                  };
+                  return (
+                    <li key={id}>
+                      <DishPreview
+                        onFood={onFood}
+                        portionLabel={portionLabel}
+                        dish={{
+                          item,
+                          food: catalog.get(recipeId),
+                          name,
+                          energy: nutrients.energyKcal,
+                        }}
+                      />
+                    </li>
+                  );
+                })}
+              </RevealSequence>
+            </ul>
+          </section>
+        ))}
+      </RevealSequence>
     </section>
   );
 }
@@ -291,74 +301,80 @@ export function ChatMealPlan({
       {!day.planId && <p>Chưa có phương án cho ngày này.</p>}
       {plan && (
         <>
-          {mealGroups(plan, foods).map(({ meal, featured, others }) => {
-            const label = MEALS[meal].name;
-            const open = expanded.includes(meal);
-            const listId = `${id}-${meal}`;
-            return (
-              <section className="chat-meal-group" key={meal}>
-                <div className="chat-meal-group-heading">
-                  <h4>{label}</h4>
+          <RevealSequence>
+            {mealGroups(plan, foods).map(({ meal, featured, others }) => {
+              const label = MEALS[meal].name;
+              const open = expanded.includes(meal);
+              const listId = `${id}-${meal}`;
+              return (
+                <section className="chat-meal-group" key={meal}>
+                  <div className="chat-meal-group-heading">
+                    <h4>{label}</h4>
+                    {!!others.length && (
+                      <button
+                        type="button"
+                        className="chat-more-dishes"
+                        aria-expanded={open}
+                        aria-controls={listId}
+                        aria-label={
+                          open
+                            ? `Thu gọn ${label.toLocaleLowerCase("vi")}`
+                            : `Xem thêm ${others.length} món ${label.toLocaleLowerCase("vi")}`
+                        }
+                        onClick={() =>
+                          setExpanded((current) =>
+                            current.includes(meal)
+                              ? current.filter((entry) => entry !== meal)
+                              : [...current, meal],
+                          )
+                        }
+                      >
+                        {open ? (
+                          <Minus size={13} aria-hidden="true" />
+                        ) : (
+                          <Plus size={13} aria-hidden="true" />
+                        )}
+                        {open ? "Thu gọn" : `${others.length} món`}
+                      </button>
+                    )}
+                  </div>
+                  <DishPreview dish={featured} onFood={onFood} />
                   {!!others.length && (
-                    <button
-                      type="button"
-                      className="chat-more-dishes"
-                      aria-expanded={open}
-                      aria-controls={listId}
-                      aria-label={
-                        open
-                          ? `Thu gọn ${label.toLocaleLowerCase("vi")}`
-                          : `Xem thêm ${others.length} món ${label.toLocaleLowerCase("vi")}`
-                      }
-                      onClick={() =>
-                        setExpanded((current) =>
-                          current.includes(meal)
-                            ? current.filter((entry) => entry !== meal)
-                            : [...current, meal],
-                        )
-                      }
+                    <ul
+                      id={listId}
+                      className="chat-extra-dishes"
+                      hidden={!open}
                     >
-                      {open ? (
-                        <Minus size={13} aria-hidden="true" />
-                      ) : (
-                        <Plus size={13} aria-hidden="true" />
-                      )}
-                      {open ? "Thu gọn" : `${others.length} món`}
-                    </button>
+                      {open &&
+                        others.map((dish) => (
+                          <li key={dish.item.id}>
+                            <DishPreview dish={dish} onFood={onFood} />
+                          </li>
+                        ))}
+                    </ul>
                   )}
-                </div>
-                <DishPreview dish={featured} onFood={onFood} />
-                {!!others.length && (
-                  <ul id={listId} className="chat-extra-dishes" hidden={!open}>
-                    {open &&
-                      others.map((dish) => (
-                        <li key={dish.item.id}>
-                          <DishPreview dish={dish} onFood={onFood} />
-                        </li>
-                      ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
-          {totals && (
-            <details className="chat-meal-nutrition">
-              <summary>Xem tổng dinh dưỡng</summary>
-              <Nutrition
-                value={totals}
-                carbLabel={carbohydrateLabel(carbBasis)}
-              />
-            </details>
-          )}
-          {plan.id !== activePlanId && (
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => onSelect(plan.id)}
-            >
-              Hỏi về thực đơn ngày này
-            </Button>
-          )}
+                </section>
+              );
+            })}
+            {totals && (
+              <details className="chat-meal-nutrition">
+                <summary>Xem tổng dinh dưỡng</summary>
+                <Nutrition
+                  value={totals}
+                  carbLabel={carbohydrateLabel(carbBasis)}
+                />
+              </details>
+            )}
+            {plan.id !== activePlanId && (
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => onSelect(plan.id)}
+              >
+                Hỏi về thực đơn ngày này
+              </Button>
+            )}
+          </RevealSequence>
         </>
       )}
     </section>

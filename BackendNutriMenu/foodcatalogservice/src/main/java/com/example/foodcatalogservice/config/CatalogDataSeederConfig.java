@@ -130,7 +130,7 @@ public class CatalogDataSeederConfig {
                         .build())
                 .toList();
 
-        Long id = catalogService.createDish(CreateDishRequest.builder()
+        Long id = catalogService.seedDish(CreateDishRequest.builder()
                 .code(dish.code())
                 .nameVi(dish.nameVi())
                 .cookingMethod(dish.cookingMethod())

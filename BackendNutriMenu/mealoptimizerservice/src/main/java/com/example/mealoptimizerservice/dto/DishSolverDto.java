@@ -24,7 +24,13 @@ public class DishSolverDto {
     private BigDecimal referenceGi;
 
     public boolean fitsType2Slot(MealSlot slot) {
-        return (slot == MealSlot.SNACK) == (role == DishRole.SNACK) && validMealSlots.contains(slot);
+        if (validMealSlots == null || !validMealSlots.contains(slot)) return false;
+        return switch (slot) {
+            case BREAKFAST -> role == DishRole.COMPOSITE_DISH;
+            case SNACK -> role == DishRole.SNACK;
+            case LUNCH, DINNER -> role == DishRole.MAIN_STARCH || role == DishRole.PROTEIN_DISH
+                    || role == DishRole.VEGGIE_DISH || role == DishRole.SOUP;
+        };
     }
 
     // Set only after verifying all source nutrients for the same serving.
