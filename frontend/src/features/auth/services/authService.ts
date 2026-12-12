@@ -1,7 +1,7 @@
 import type { User } from "../../../types";
 import { uid } from "../../../utils";
 import { API_MODE } from "../../../lib/config";
-import { json, request } from "../../../lib/api";
+import { json, rememberLogin, request, restoreLogin, type LoginData } from "../../../lib/api";
 
 type Account = { user: User; salt: string; hash: string };
 async function hashPassword(password: string, salt: string) {
@@ -37,19 +37,14 @@ export async function authenticate(
       throw new Error(
         "Vui lòng đăng ký và xác thực email trước khi đăng nhập.",
       );
-    const result = await loginAccount(email, password);
-    if (
-      !result.user?.id ||
-      result.user.demo ||
-      result.accessToken === "nutriguide-session-jwt-token"
-    )
-      throw new Error(
-        "Máy chủ chưa cung cấp phiên đăng nhập thật. Hãy kiểm tra cấu hình kết nối.",
-      );
-    sessionStorage.removeItem("nutriguide.token");
-    if (result.accessToken)
-      sessionStorage.setItem("nutriguide.token", result.accessToken);
-    return result.user;
+    const { data } = await authRequest<{ data: LoginData }>("/auth/login", {
+      email,
+      password,
+    });
+    if (!data.user?.id || !data.accessToken)
+      throw new Error("Máy chủ chưa cung cấp phiên đăng nhập hợp lệ.");
+    rememberLogin(data.accessToken);
+    return toUser(data.user);
   }
   const accounts: Account[] = JSON.parse(
     localStorage.getItem("nutriguide.demo.accounts") || "[]",
@@ -96,23 +91,19 @@ async function authRequest<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
-async function loginAccount(email: string, password: string) {
-  const result = await authRequest<{
-    data: {
-      accessToken: string;
-      user: { id: string; fullName: string; email: string; role?: string };
-    };
-  }>("/auth/login", { email, password });
+function toUser(user: LoginData["user"]): User {
   return {
-    accessToken: result.data.accessToken,
-    user: {
-      id: result.data.user.id,
-      role: result.data.user.role,
-      name: result.data.user.fullName,
-      email: result.data.user.email,
-      demo: false,
-    },
+    id: user.id,
+    role: user.role,
+    name: user.fullName,
+    email: user.email,
+    demo: false,
   };
+}
+
+export async function restoreAccount(): Promise<User | null> {
+  const data = await restoreLogin();
+  return data ? toUser(data.user) : null;
 }
 
 export async function logoutAccount(allDevices = false) {

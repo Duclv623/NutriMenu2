@@ -104,7 +104,13 @@ Chat lớn và chat nhỏ tự động yêu cầu lưu mọi lượt hỏi đáp
 
 Response chat giữ snake_case như chatbot hiện tại: `session_id,message_id,answer,citations,warnings`. Adapter ánh xạ về kiểu UI, giữ session để hỏi tiếp. Chỉ gửi plan_id từ backend thật; không gửi id fixture. Citation được render bằng text React, không chèn HTML tùy ý; chỉ mở URL http/https. Khi lưu chat bật, server còn áp dụng retention và owner của riêng chatbot.
 
-Không triển khai refresh-token hoặc thay đổi mật khẩu trong frontend này vì nhóm chưa thống nhất hợp đồng tương ứng. Khi backend trả 401, UI đưa người dùng về đăng nhập. Backend production vẫn phải xác minh JWT và phân quyền độc lập.
+## Khôi phục và gia hạn phiên
+
+Sau đăng nhập, frontend lưu Access Token và tài khoản trong `sessionStorage`, chỉ lưu `nutriguide.sid` trong `localStorage`. Trình duyệt giữ Refresh Token trong cookie HttpOnly giới hạn ở `/api/auth/refresh`.
+
+Khi mở lại trình duyệt có mã phiên hoặc khi một yêu cầu có JWT trả 401, frontend gọi `GET /api/auth/csrf` rồi gửi `POST /api/auth/refresh` với cookie, header CSRF và `X-Session-Id`. Phản hồi thành công chứa `data.accessToken` và `data.user`, đồng thời thay cookie. Hạn phiên mặc định là 7 ngày tính từ lúc đăng nhập. Frontend chỉ thử lại yêu cầu gốc một lần.
+
+Khi khôi phục gặp lỗi mạng, người dùng có thể thử lại. Nếu phiên bị từ chối, ứng dụng xóa mã phiên tương ứng và hiển thị trang đăng nhập. Đăng xuất và đổi mật khẩu cũng xóa thông tin phiên trên trình duyệt.
 
 ## Chi tiết hợp đồng hiện đang dùng cho đổi món và chatbot
 

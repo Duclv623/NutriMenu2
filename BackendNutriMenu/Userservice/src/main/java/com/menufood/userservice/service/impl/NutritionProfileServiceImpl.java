@@ -7,7 +7,6 @@ import com.menufood.userservice.service.UserService;
 import com.menufood.userservice.dto.request.NutritionProfileRequestDTO;
 import com.menufood.userservice.dto.response.NutritionProfileResponseDTO;
 import com.menufood.userservice.mapper.NutritionProfileMapper;
-import com.menufood.userservice.dao.repository.UserProfileRepository;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,14 +20,14 @@ import static org.springframework.http.HttpStatus.BAD_REQUEST;
 public class NutritionProfileServiceImpl implements NutritionProfileService {
     private final UserService users;
     private final UserProfileService profiles;
-    private final UserProfileRepository profileRepository;
     private final NutritionProfileMapper profileMapper;
     private final Validator validator;
 
+    @Transactional(readOnly = true)
     @Override
     public NutritionProfileResponseDTO profile(String email) {
         var user = users.getCurrentUser(email);
-        return profileMapper.toResponse(user.getFullName(), profileRepository.existsById(user.getId()) ? profiles.getProfile(email) : null);
+        return profileMapper.toResponse(user.getFullName(), profiles.findProfile(user.getId()).orElse(null));
     }
 
     @Override
