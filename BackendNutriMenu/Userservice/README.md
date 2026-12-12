@@ -26,7 +26,16 @@ Flyway chạy migration `src/main/resources/db/migration/V1__create_users_and_pr
 | GET | `/api/users/me/profile` | Xem hồ sơ; trả 404 nếu chưa tạo |
 | PUT | `/api/users/me/profile` | Tạo hoặc thay thế toàn bộ hồ sơ |
 
-Gateway xác thực JWT trước khi chuyển request đến User Service. HTTP Basic vẫn được hỗ trợ khi gọi trực tiếp User Service. `POST /api/auth/login` nhận `email`, `password`, trả `accessToken`, `tokenType`, `expiresAt`, `user`. Gửi `Authorization: Bearer <accessToken>` cho API tài khoản/hồ sơ. Gateway đọc khóa công khai từ `GET /api/auth/jwks` để kiểm tra chữ ký RS256. Đặt `JWT_ISSUER` và `JWT_AUDIENCE` giống nhau ở hai service. User Service tự tạo khóa khi khởi động ở development. Ở các môi trường khác, cấu hình `JWT_PRIVATE_KEY_PATH` và `JWT_PUBLIC_KEY_PATH`. `JWT_TTL_SECONDS` điều khiển thời hạn token.
+Gateway xác thực JWT trước khi chuyển request đến User Service. HTTP Basic vẫn được hỗ trợ khi gọi trực tiếp User Service. `POST /api/auth/login` nhận `email`, `password`, trả `accessToken`, `tokenType`, `expiresAt`, `user`. Gửi `Authorization: Bearer <accessToken>` cho API tài khoản/hồ sơ. Gateway đọc khóa công khai từ `GET /api/auth/jwks` để kiểm tra chữ ký RS256. Đặt `JWT_ISSUER` và `JWT_AUDIENCE` giống nhau ở hai service. User Service tự tạo khóa khi khởi động ở development. Ở các môi trường khác, cấu hình `JWT_PRIVATE_KEY_PATH` và `JWT_PUBLIC_KEY_PATH`. `JWT_TTL_SECONDS` mặc định là 900 giây.
+
+### Gia hạn phiên
+
+- Gateway và User Service dùng cùng Redis (`REDIS_DB=1` theo mặc định). Từ thư mục BackendNutriMenu, chạy `docker compose -f compose.redis.yml up -d redis`.
+- Khi đăng nhập, trình duyệt nhận cookie `nutriguide_refresh` với HttpOnly, SameSite=Strict và đường dẫn `/api/auth/refresh`. Bật `AUTH_SECURE_COOKIE=true` khi triển khai qua HTTPS.
+- Sau lỗi 401, frontend lấy CSRF qua `GET /api/auth/csrf`, gửi `POST /api/auth/refresh` kèm cookie, header CSRF và `X-Session-Id` lấy từ claim `sid` của JWT. Yêu cầu gia hạn không gửi Bearer token. Frontend thử lại yêu cầu ban đầu một lần.
+- Mỗi lần gia hạn thay cả hai token. Hạn phiên cố định từ lúc đăng nhập (`JWT_REFRESH_TTL_SECONDS=604800`, tương ứng 7 ngày). Frontend vẫn giữ thông tin phiên trong sessionStorage theo tab.
+- Đăng xuất thu hồi phiên hiện tại. Đăng xuất mọi thiết bị, đổi mật khẩu và đặt lại mật khẩu thu hồi toàn bộ phiên. Sau khi nâng cấp từ JWT chưa có sid, đăng nhập lại để nhận cookie.
+- Đặt `TEST_REDIS_PORT` trỏ đến cổng Redis kiểm thử trên localhost trước khi chạy `./mvnw test` để bật kiểm thử tích hợp vòng đời phiên.
 
 CSRF được bật cho đăng ký, đăng nhập và HTTP Basic. Trước POST/PUT, gọi `GET /api/auth/csrf`, giữ cookie `JSESSIONID`, rồi gửi token trong header được chỉ ra bởi `headerName` (mặc định `X-CSRF-TOKEN`). Request có Bearer token được miễn CSRF.
 

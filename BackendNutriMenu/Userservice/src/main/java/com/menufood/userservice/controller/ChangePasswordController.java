@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequiredArgsConstructor
 public class ChangePasswordController {
+    private final com.menufood.userservice.service.AccessSessions sessions;
     private final UserRepository users;
     private final CurrentUserService currentUser;
     private final PasswordEncoder encoder;
@@ -40,6 +41,7 @@ public class ChangePasswordController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu hiện tại chưa đúng.");
         if (request.currentPassword().equals(request.newPassword()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mật khẩu mới phải khác mật khẩu hiện tại.");
+        sessions.revokeAll(user.getId());
         user.setPasswordHash(encoder.encode(request.newPassword()));
         user.setRecoveryDigest(null);
         user.setRecoveryExpires(null);

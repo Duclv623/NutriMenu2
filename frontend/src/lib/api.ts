@@ -8,6 +8,65 @@ export class ApiError extends Error {
     super(message);
   }
 }
+// The server validates the credential. The session ID only prevents switching
+// accounts when another tab has replaced the shared HttpOnly cookie.
+function sessionId(token: string | null): string | undefined {
+  if (!token) return;
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload)).sid;
+  } catch {
+    return;
+  }
+}
+
+const tokenKey = "nutriguide.token";
+const pending = new Map<string, Promise<string | null>>();
+
+async function renew(token: string, sid: string): Promise<string | null> {
+  const current = sessionStorage.getItem(tokenKey);
+  if (current !== token) return sessionId(current) === sid ? current : null;
+  const base = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
+  const options: RequestInit = {
+    credentials: "include",
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  };
+  const csrf = await fetch(base + "/auth/csrf", options);
+  if (!csrf.ok) throw new ApiError("Không lấy được mã CSRF.", csrf.status);
+  const { headerName, token: csrfToken } = await csrf.json();
+  const response = await fetch(base + "/auth/refresh", {
+    ...options,
+    method: "POST",
+    headers: { [headerName]: csrfToken, "X-Session-Id": sid },
+  });
+  if (response.status === 401) return null;
+  if (!response.ok)
+    throw new ApiError(
+      "Không thể gia hạn phiên. Vui lòng thử lại.",
+      response.status,
+    );
+  const next = (await response.json()).data?.accessToken;
+  if (sessionId(next) !== sid || sessionStorage.getItem(tokenKey) !== token)
+    return null;
+  sessionStorage.setItem(tokenKey, next);
+  return next;
+}
+
+function refreshOnce(token: string, sid: string) {
+  const running = pending.get(token);
+  if (running) return running;
+  const run = () => renew(token, sid);
+  const locked = async (): Promise<string | null> => {
+    if (navigator.locks)
+      return await navigator.locks.request("nutriguide.refresh", run);
+    return run();
+  };
+  const task = locked().finally(() => pending.delete(token));
+  pending.set(token, task);
+  return task;
+}
+
 export async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -19,25 +78,36 @@ export async function request<T>(
     () => controller.abort(),
     /chat|meal-plans\/tools|^\/admin\//.test(path) ? 90000 : 30000,
   );
-  const token = sessionStorage.getItem("nutriguide.token");
+  const token = sessionStorage.getItem(tokenKey);
   const cancel = () => controller.abort();
   options.signal?.addEventListener("abort", cancel, { once: true });
   if (options.signal?.aborted) controller.abort();
   try {
-    const response = await fetch(base.replace(/\/$/, "") + path, {
-      ...options,
-      credentials: "include",
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...options.headers,
-      },
-    });
+    const send = (credential: string | null) =>
+      fetch(base.replace(/\/$/, "") + path, {
+        ...options,
+        credentials: "include",
+        signal: controller.signal,
+        headers: {
+          Accept: "application/json",
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
+          ...options.headers,
+        },
+      });
+    let used = token;
+    let response = await send(used);
+    if (response.status === 401 && token && !controller.signal.aborted) {
+      const sid = sessionId(token);
+      const renewed = sid && (await refreshOnce(token, sid));
+      if (renewed) {
+        used = renewed;
+        response = await send(used);
+      }
+    }
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      if (response.status === 401)
+      if (response.status === 401 && used === sessionStorage.getItem(tokenKey))
         window.dispatchEvent(new Event("nutriguide:unauthorized"));
       throw new ApiError(
         typeof body.detail === "string"

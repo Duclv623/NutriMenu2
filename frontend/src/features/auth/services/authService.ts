@@ -115,8 +115,8 @@ async function loginAccount(email: string, password: string) {
   };
 }
 
-export async function logoutAccount() {
-  await request<void>("/auth/logout", { method: "POST" });
+export async function logoutAccount(allDevices = false) {
+  await request<void>(allDevices ? "/auth/logout-all" : "/auth/logout", { method: "POST" });
 }
 
 export async function registerAccount(

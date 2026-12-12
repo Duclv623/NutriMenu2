@@ -6,6 +6,7 @@ gateway:
         - /api/auth/jwks
       "[POST]":
         - /api/auth/login
+        - /api/auth/refresh
         - /api/auth/register
         - /api/auth/register/verify
         - /api/auth/register/resend
@@ -24,6 +25,18 @@ app:
     jwk-set-uri: ${USER_SERVICE_URL:http://127.0.0.1:8083}/api/auth/jwks
 
 spring:
+  config:
+    import: "optional:file:../.env[.properties]"
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DB:1}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
   application:
     name: api-gateway
   cloud:

@@ -60,7 +60,8 @@ public class JwtConfiguration {
 
     @Bean
     public JwtDecoder jwtDecoder(RSAKey key, @Value("${app.jwt.issuer}") String issuer,
-                                 @Value("${app.jwt.audience}") String audience) throws Exception {
+                                 @Value("${app.jwt.audience}") String audience,
+                                 com.menufood.userservice.service.AccessSessions sessions) throws Exception {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(key.toRSAPublicKey()).build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(issuer),
@@ -71,6 +72,10 @@ public class JwtConfiguration {
                     try { java.util.UUID.fromString(value); return true; }
                     catch (Exception error) { return false; }
                 })));
-        return decoder;
+        return token -> {
+            Jwt jwt = decoder.decode(token);
+            if (!sessions.active(jwt)) throw new BadJwtException("Inactive session");
+            return jwt;
+        };
     }
 }

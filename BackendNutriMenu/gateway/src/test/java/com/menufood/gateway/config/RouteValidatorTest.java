@@ -18,7 +18,7 @@ class RouteValidatorTest {
         yaml.forEach(source -> environment.getPropertySources().addFirst(source));
         var routes = new RouteValidator(Binder.get(environment)
                 .bind("gateway.security", RouteValidator.PublicRoutes.class).get());
-        for (String path : List.of("/api/auth/forgot-password", "/api/auth/reset-password/verify", "/api/auth/reset-password",
+        for (String path : List.of("/api/auth/refresh", "/api/auth/forgot-password", "/api/auth/reset-password/verify", "/api/auth/reset-password",
                 "/api/auth/register/verify", "/api/auth/register/resend")) {
             assertTrue(routes.isPublic(HttpMethod.POST, path));
             assertFalse(routes.isPublic(HttpMethod.GET, path));
