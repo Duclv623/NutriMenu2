@@ -175,3 +175,39 @@ it("respects reduced motion for both text and dish cards", () => {
   expect(screen.getByText("Bữa tối")).toBeVisible();
   expect(frames.size).toBe(0);
 });
+
+it("displays comparison points with their numbers and citations, including while streaming", () => {
+  const first = "Theo lượng bạn nêu:\n- Món A: 37,6 kcal [C1]";
+  const content = (text: string, streaming: boolean, assistant = true) => (
+    <ProgressiveResponse text={text} assistant={assistant} animate={false} streaming={streaming} onProgress={progress}>
+      {null}
+    </ProgressiveResponse>
+  );
+  const view = render(content(first, true));
+  expect(screen.getByRole("listitem")).toHaveTextContent("Món A: 37,6 kcal [C1]");
+  const reply = first + "\n\n- Món B: 41 kcal [C2]\n\nBạn muốn xem thêm món nào?";
+  view.rerender(content(reply, false));
+  expect(screen.getAllByRole("list")).toHaveLength(1);
+  expect(screen.getAllByRole("listitem")[1]).toHaveTextContent("Món B: 41 kcal [C2]");
+  expect(screen.getByText("Bạn muốn xem thêm món nào?").tagName).toBe("P");
+  view.rerender(content(reply, false, false));
+  expect(screen.queryByRole("list")).toBeNull();
+});
+
+it("breaks up long saved prose but leaves a short reply and a cited passage intact", () => {
+  const content = (text: string) => (
+    <ProgressiveResponse text={text} assistant animate={false} onProgress={progress}>{null}</ProgressiveResponse>
+  );
+  const intro = "Bạn có thể đối chiếu hai lựa chọn theo cách chuẩn bị và lượng thực phẩm mà bạn định dùng.";
+  const points = [
+    "Với lựa chọn thứ nhất, hãy xem số liệu được ghi theo cả phần hay theo một lượng tham chiếu.",
+    "Với lựa chọn thứ hai, hãy giữ cùng đơn vị khi so sánh để dễ đọc kết quả của từng món.",
+  ];
+  const prose = [intro, ...points].join(" ");
+  const view = render(content(prose));
+  expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(points);
+  view.rerender(content(prose + " [C1]"));
+  expect(screen.queryByRole("list")).toBeNull();
+  view.rerender(content("Chào bạn!"));
+  expect(screen.queryByRole("list")).toBeNull();
+});

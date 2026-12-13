@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { AssistantText } from "./AssistantText";
 
 const RevealContext = createContext({ animate: false, onProgress: () => {} });
 
@@ -94,12 +95,14 @@ export function RevealSequence({ children }: { children: ReactNode }) {
 export function ProgressiveResponse({
   text,
   animate,
+  assistant = false,
   streaming = false,
   onProgress,
   children,
 }: {
   text: string;
   animate: boolean;
+  assistant?: boolean;
   streaming?: boolean;
   onProgress: () => void;
   children: ReactNode;
@@ -112,7 +115,7 @@ export function ProgressiveResponse({
   return (
     <RevealContext.Provider value={{ animate: enabled, onProgress }}>
       <div className={`message-text${typing ? " message-revealing" : ""}`}>
-        {visible}
+        {assistant ? <AssistantText text={visible} complete={!typing} /> : visible}
       </div>
       {!typing && <RevealSequence key={text}>{children}</RevealSequence>}
     </RevealContext.Provider>

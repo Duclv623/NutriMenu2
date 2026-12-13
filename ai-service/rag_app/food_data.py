@@ -585,10 +585,10 @@ def format_energy_comparison(result, question, *, example=False):
             name = f'{grams} g {name}'
         details.append((name, energy[0]))
     (portion_a, energy_a), (portion_b, energy_b) = details
-    basis = 'Tính trên 100 g phần ăn được, ' if items[0]['requested_amount'] is None else 'Theo lượng bạn nêu, '
+    basis = 'Tính trên 100 g phần ăn được:' if items[0]['requested_amount'] is None else 'Theo lượng bạn nêu:'
     if example:
         conclusion = 'Còn tùy phần thịt và lượng mỡ.'
-        basis = 'Ví dụ, trên cùng 100 g phần ăn được khi còn sống, '
+        basis = 'Ví dụ, trên cùng 100 g phần ăn được khi còn sống:'
     elif energy_a == energy_b:
         conclusion = 'Hai phần có cùng lượng calo.'
     else:
@@ -597,8 +597,9 @@ def format_energy_comparison(result, question, *, example=False):
         direction = 'ít' if less else 'nhiều'
         conclusion = f'{chosen[0].upper() + chosen[1:]} {direction} calo hơn.'
     numbers = [f'{value:.6f}'.rstrip('0').rstrip('.').replace('.', ',') for _, value in details]
-    return (f'{conclusion} {basis}{portion_a} có {numbers[0]} kcal [C1], '
-            f'còn {portion_b} có {numbers[1]} kcal [C2].')
+    return (f'{conclusion} {basis}\n'
+            f'- {portion_a} có {numbers[0]} kcal [C1]\n'
+            f'- {portion_b} có {numbers[1]} kcal [C2]')
 
 
 def food_hits(result):

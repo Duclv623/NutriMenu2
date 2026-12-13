@@ -81,7 +81,9 @@ def test_energy_comparison_uses_the_specified_gram_amounts_and_preparation():
         '80 g cà rốt luộc hay 100 g bắp cải luộc, loại nào ít kcal hơn?'
     )
     assert answer.startswith('80 g cà rốt (củ đỏ, vàng) luộc ít calo hơn.')
-    assert '80 g' in answer and '37,6 kcal [C1]' in answer and '41 kcal [C2]' in answer
+    _, first, second = answer.splitlines()
+    assert first.startswith('- 80 g') and first.endswith('37,6 kcal [C1]')
+    assert second.startswith('- 100 g') and second.endswith('41 kcal [C2]')
     assert [i['id'] for i in result['items']] == ['nin_foods:4007002', 'nin_foods:4010002']
     answer, _ = get_catalog().simple_energy_comparison('cà rốt sống hay cải bắp sống nhiều năng lượng hơn?')
     assert answer.startswith('Củ cà rốt tươi nhiều calo hơn.')

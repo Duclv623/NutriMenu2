@@ -760,7 +760,7 @@ class ChatService:
                         n = item['payload']['nutrients']
                         energy = f"{n['energy_kcal']:g}".replace('.', ',')
                         carb = f"{n['carbohydrate_g']:g}".replace('.', ',')
-                        lines.append(f"{item['name']}: {energy} kcal và {carb} g carbohydrate trên 100 g. [{citation.id}]")
+                        lines.append(f"- {item['name']}: {energy} kcal và {carb} g carbohydrate trên 100 g. [{citation.id}]")
                     first, second = [item['payload']['nutrients'] for item in example['items']]
                     comparison = ('Ở cặp nhãn này, loại không đường có ít carbohydrate và năng lượng hơn. '
                                   if all(first[key] < second[key] for key in ('carbohydrate_g', 'energy_kcal')) else '')
@@ -768,7 +768,7 @@ class ChatService:
                         'Mình không thể khuyên ăn không giới hạn chỉ vì tên gọi “không đường” hay “ít đường” nhé. '
                         'Cần xem cả tổng carbohydrate và lượng bạn ăn.\n\n'
                         'Để dễ hình dung, đây là hai nhãn Mộc Châu đã có trong dữ liệu, cùng cơ sở 100 g:\n\n'
-                        + '\n\n'.join(lines)
+                        + '\n'.join(lines)
                         + '\n\n' + comparison
                         + 'Tên gọi chưa đủ để kết luận không có carbohydrate. Đây chỉ là ví dụ của đúng hai sản phẩm, không áp cho mọi hãng. '
                         'Với đường tổng, mình không coi ô thiếu số liệu là 0 '

@@ -1037,6 +1037,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                       {m.role === "assistant" ? "NutriGuide" : "Bạn"}
                     </small>
                     <ProgressiveResponse text={text}
+                      assistant={m.role === "assistant"}
                       animate={m.role === "assistant" && m.id === replyId && mode !== "hidden"}
                       streaming={m.id === replyId && !chat.messages.some(message => message.id === replyId)}
                       onProgress={scrollToLatest}>

@@ -4238,6 +4238,18 @@ td > div > a {
 .chat-page .assistant .message-text {
   max-width: 68ch;
 }
+.assistant .message-text > p,
+.assistant .message-text > ul {
+  margin: 0;
+}
+.assistant .message-text > ul {
+  list-style: disc outside;
+  padding-inline-start: 1.4em;
+}
+.assistant .message-text > :is(p, ul) + :is(p, ul),
+.assistant .message-text li + li {
+  margin-block-start: 0.35em;
+}
 .message-revealing::after {
   content: "";
   display: inline-block;
