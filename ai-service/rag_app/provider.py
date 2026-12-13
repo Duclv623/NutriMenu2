@@ -23,6 +23,7 @@ from rag_app.routing import (
     direct_text_is_allowed,
 )
 from rag_app.safety import (
+    is_carb_per_meal_question,
     is_elliptical_intake_followup,
     is_intake_advice,
     is_intake_quantity_request,
@@ -120,6 +121,14 @@ def apply_grounding_review(answer: GeneratedAnswer, review: GroundingReview, exc
             sources[span.citation_id][i] for span in item.evidence for i in span.line_ids
         )
         block_folded = fold(answer.blocks[item.block_index].text)
+        if (question and is_carb_per_meal_question(question)
+                and not (re.search(r"\d+\s*(?:g|gam|gram)\s*(?:glucid|carb\w*)\b", fold(question))
+                         and re.search(r"\bchia deu\b|\d+(?:[.,]\d+)?\s*%", fold(question)))
+                and re.search(r"\b(?:moi|mot|tung) bua\b[^.!?;]{0,100}\d\s*(?:g|gam|gram)\b(?!\s*(?:/ngay|moi ngay))"
+                              r"|\d\s*(?:g|gam|gram)\b(?:\s+(?:glucid|carb\w*))?\s*(?:/\s*bua|(?:cho )?(?:moi|mot|tung) bua)\b",
+                              block_folded)):
+            rejections.append("Chưa có cách phân bổ bữa. Bỏ lượng glucid tính theo bữa, giữ nguyên tắc theo ngày và hỏi cách chia bữa.")
+            continue
         if (re.search(r'\bsua\b(?! chua)|\b(?:do uong|nuoc uong)\b', fold(current_question))
                 and re.search(r'\bsua\b(?! chua)|\b(?:do uong|nuoc uong)\b', block_folded)
                 and re.search(r'\b(?:dien tich dia|chiem.*dia)\b', block_folded)
@@ -508,10 +517,12 @@ class OpenAIProvider:
             raise safe_provider_failure(error, 'Chưa phân loại được câu hỏi; hãy thử lại.') from error
 
     def generate_direct(self, question: str, plan: ResponsePlan, history: list[dict]):
+        from rag_app.cooking_reference import cooking_exclusions
         current = question.rsplit('\nCâu hỏi tiếp: ', 1)[-1]
         payload = {'USER_PROFILE': backend_profile_payload(question), 'QUESTION': redact(current),
                    'RESOLVED_QUESTION': redact(question), 'RESPONSE_GOAL': plan.model_dump(),
                    'USER_CONTEXT': [redact(t['question']) for t in history[-3:]]}
+        payload['EXCLUDED_INGREDIENTS'] = cooking_exclusions(current, history)
         previous_suggestions = []
         for turn in history[-3:]:
             prior = turn.get('response', {})
@@ -530,7 +541,9 @@ class OpenAIProvider:
                 draft_payload = {**payload, 'REQUIRED_CORRECTION': revision} if revision else payload
                 draft_call = self.client.responses.parse(
                     model=self.settings.openai_model,
-                    input=[{'role': 'system', 'content': DIRECT_PROMPT + language_instruction(current, history)},
+                    input=[{'role': 'system', 'content': DIRECT_PROMPT + language_instruction(current, history)
+                            + '\nEXCLUDED_INGREDIENTS là các nguyên liệu người dùng đã loại trong cuộc hiện tại. '
+                              'Không dùng chúng trong tên món hay các bước, kể cả khi tóm tắt gợi ý cũ có chứa chúng.'},
                            {'role': 'user', 'content': json.dumps(draft_payload, ensure_ascii=False)}],
                     text_format=DirectDraft, max_output_tokens=900, store=False)
                 calls.append(draft_call)

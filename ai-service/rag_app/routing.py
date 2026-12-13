@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from rag_app.answer_style import ANSWER_STYLE_GUIDANCE
-from rag_app.retrieval import fold
+from rag_app.retrieval import fold, is_noodle_meal_advice
 from rag_app.safety import is_carb_per_meal_question
 
 
@@ -35,7 +35,9 @@ def culinary_request(question: str) -> bool:
         r'xep do the nao|cach nao|de nau|an ngay|mang di|nau nhanh|'
         r'thay .* bang gi|khong can .*duong|khoi .*ham)\b', q
     )
-    return bool(taste_request(question) or preparation)
+    ordering = re.search(r"\b(?:dan (?:co|chu|nguoi|quan|hang)|goi (?:mon )?(?:sao|the nao)|nhan quan|lay bao nhieu cho vua)\b", q)
+    shared = re.search(r"\b(?:lam chung|nau chung|mon chung|cho ca nha)\b", q)
+    return bool(taste_request(question) or preparation or ordering or shared)
 
 
 def label_reading_request(question: str) -> bool:
@@ -94,7 +96,10 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     )
     shopping = re.search(r'\b(?:di cho|mua)\b', q) and re.search(
         r'\b(?:rau|rau cu|trai cay|hoa qua|do chin|bao quan|nau)\b', q)
-    if source_request or nutrition_explanation or exact and (not budget_math or clinical) or label_reading_request(question):
+    portions_at_event = re.search(r"\b(?:an cuoi|tiec|buffet|tung dot)\b", q) and re.search(r"\b(?:lay|gap|chia)\b", q)
+    if portions_at_event and not (clinical or source_request or re.search(r"\b(?:gam|gram|kcal|calo|dinh duong)\b", q)):
+        plan = plan.model_copy(update={'strategy': 'direct_llm'})
+    elif source_request or nutrition_explanation or exact and (not budget_math or clinical) or label_reading_request(question):
         plan = plan.model_copy(update={'strategy': 'evidence_rag'})
     elif clinical or not culinary and nutrition_decision_requires_sources(question):
         if plan.strategy == 'direct_llm':
@@ -110,6 +115,10 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
                 r'thoai mai|an toan|nhu the nao|the nao)\b', q))):
         plan = plan.model_copy(update={'strategy': 'practical_rag'})
     clarification = plan.clarification_question.strip()
+    if (is_noodle_meal_advice(question)
+            and re.search(r'\b(?:gio (?:di lam|ngu)|ca lam|lich (?:lam|sinh hoat))\b', fold(clarification))
+            and not re.search(r'\b(?:gio|lich|ca (?:lam|sang|chieu|dem)|di lam|ngu|thoi diem|luc nao|khi nao)\b', q)):
+        plan = plan.model_copy(update={'clarification_question': '', 'goal': 'decision'})
     if clarification and (not clarification.endswith('?') or re.search(r'https?://|\[[CP]\d+\]', clarification)):
         plan = plan.model_copy(update={'clarification_question': ''})
     if not plan.clarification_question and is_carb_per_meal_question(question):
@@ -168,6 +177,9 @@ Xưng mình/bạn, thân thiện và rõ ý; tránh giọng quảng cáo, lời 
 Nếu yêu cầu diễn đạt lại, giữ đúng nghĩa, diễn đạt ngắn hoặc dễ hiểu hơn và không mở rộng khuyến cáo. Tránh tuyệt đối hóa đặc điểm của cả nhóm chất khi dùng ví dụ hoặc ẩn dụ.
 Trong lượt nối tiếp, chỉ dùng PREVIOUS_ASSISTANT_SUGGESTIONS để nhận biết phương án, món, bước hoặc lựa chọn đang nói đến. Danh sách đi theo thứ tự từ cũ đến mới. Thông tin người dùng vừa nêu, nhất là nguyên liệu cần bỏ, thiết bị thiếu, giá mới và thay đổi lựa chọn, được ưu tiên hơn phương án cũ. Khi tóm tắt, giữ các điều kiện và lựa chọn mới nhất. Gợi ý trước không chứng minh dữ kiện dinh dưỡng hay y khoa. Chỉ tính tiền từ giá và ngân sách người dùng đã cung cấp. Khi một giá chưa rõ, hỏi giá hoặc nêu điều kiện. Nếu người dùng nêu ngân sách, nêu rõ ngân sách trong câu dặn quán hoặc điều kiện chọn món.
 Với bản tóm tắt công thức, viết mỗi bước đúng thứ tự. Nếu món có phần dùng chung và phần riêng, hoàn thành phần dùng chung trước khi chia. Nói rõ nguyên liệu nào thêm cho cả món, nguyên liệu nào chỉ thêm sau khi tách và cho phần nào. Giữ nguyên liệu cần tránh ngoài phần ăn tương ứng và nói rõ phần có trứng/thịt phải nấu chín. Với đồ mang theo, nếu người dùng hỏi bánh có bị mềm không, trả lời nhanh có/không và gợi ý để phần ướt riêng, ghép khi ăn. Nếu hỏi làm từ tối trước hay sáng hôm sau, chia bước theo đúng hai mốc và giữ yêu cầu bảo quản lạnh.
+Nếu cả nhà cần đúng một món chung, loại nguyên liệu bị từ chối khỏi toàn bộ món và cả bản tóm tắt. Không làm thêm phần riêng. Kế thừa thời gian và nguyên liệu từ USER_CONTEXT.
+Khi dặn quán, viết nguyên câu nói, giữ cỡ phần khách đã chọn. Với tiệc nhiều lượt, gợi ý lấy ít ở lượt đầu, tính cả những gì đã ăn và để dành chỗ cho món sau.
+Giữ tên món khớp thao tác (ốp la giữ nguyên trứng, trứng đánh là trứng chiên). Nếu nấu một nồi với thịt, dùng thịt đã nấu chín kỹ. Nếu chọn thứ tự nấu, ưu tiên rau lá dễ héo khi các củ quả còn nguyên, nói rõ trường hợp đã cắt và độ tươi. Kiểm tra thứ tự khớp lý do.
 Trả đúng QUESTION và RESPONSE_GOAL: giải thích khái niệm dễ hiểu hoặc đưa 2–4 việc làm cụ thể cho thói quen/chuẩn bị đồ ăn. Ngắn gọn, tự nhiên, không lặp câu hỏi hoặc kết bằng chuyển chuyên gia cho việc thông thường.
 Khi hỏi món gì, nêu tên món phù hợp với nguyên liệu, đồ dùng và thời gian đã cho ngay câu đầu, rồi nói ngắn cách làm. Với mốc vài phút, ưu tiên cách ráp món từ đồ ăn liền hoặc đã chuẩn bị và tính cả thao tác cần làm; không hứa chắc cảm giác no hoặc nấu xong nguyên liệu sống trong thời gian đó. Khi hỏi gọi món hoặc dặn quán thế nào, cho một câu có thể nói ngay. Khi muốn thêm rau vào suất ăn, ưu tiên một phần rau tươi hoặc rau nấu nếu quán có, không chỉ dựa vào vài lát trang trí hoặc đồ chua. Với ngân sách mà chưa có bảng giá, đặt lựa chọn theo điều kiện 'nếu vừa giá trên bảng' hoặc đưa câu hỏi cho người bán. Không suy rằng món thường có giá trong ngân sách hay canh, nước và món phụ được miễn phí. Khi hỏi vị, mô tả cảm giác vị hoặc độ ngấy và điều kiện chế biến làm khác đi; đừng chuyển thành bảng dinh dưỡng. Câu đơn giản có thể chỉ cần 1–3 câu, không cần đề mục hoặc câu hỏi cuối như một thói quen.
 Với danh sách đi chợ, giữ đúng số lượng và nhóm cần mua. Nếu người dùng chỉ cần một loại rau củ, chọn đúng một loại và không thêm thịt hay món có sẵn vào danh sách mua. Nếu hỏi thứ tự dùng qua các bữa, viết rõ món nào dùng trước, món nào dùng sau. Khi so thứ tự cất hai loại rau củ mà chưa biết đã cắt chưa, đưa điều kiện theo phần đã cắt và phần còn nguyên, không đoán rau đang ở trạng thái nào. Khi tóm tắt việc mua và thứ tự nấu, tách đồ cần mua khỏi nguyên liệu đã có.

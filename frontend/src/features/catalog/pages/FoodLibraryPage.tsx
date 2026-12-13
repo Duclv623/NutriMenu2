@@ -1,5 +1,5 @@
 import { foodCategoryLabel } from "../utils/foodLabels";
-import { groupCatalogFoods, isListedFood } from "../utils/catalogSelection";
+import { dishGi, groupCatalogFoods, isListedFood } from "../utils/catalogSelection";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Heart, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
@@ -24,15 +24,9 @@ import { MEALS } from "../../../data/seed";
 const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
-function libraryGi(food: Food) {
-  return food.glycemicReview
-    ? food.glycemicReview.gi
-    : (food.type2GiReference?.gi ?? food.estimatedGi);
-}
-
 function libraryGiLevel(food: Food) {
-  if (food.glycemicReview?.status === "NOT_APPLICABLE") return "NA";
-  const gi = libraryGi(food);
+  if (food.giLevel === "NA" || food.glycemicReview?.status === "NOT_APPLICABLE") return "NA";
+  const gi = dishGi(food);
   if (gi == null) return "NONE";
   return gi <= 55 ? "LOW" : gi < 70 ? "MEDIUM" : "HIGH";
 }
@@ -330,7 +324,7 @@ export function FoodLibraryView({
             onChange={(event) => filter(() => setGiLevel(event.target.value))}
           >
             <option value="all">Tất cả mức GI</option>
-            <option value="NONE">Chưa đủ căn cứ tính GI</option>
+            <option value="NONE">Chưa có GI</option>
             <option value="NA">GI không áp dụng</option>
             <option value="LOW">GI thấp</option>
             <option value="MEDIUM">GI trung bình</option>

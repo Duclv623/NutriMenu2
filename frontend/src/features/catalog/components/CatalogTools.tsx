@@ -1,5 +1,5 @@
 import { foodService } from "../services/foodService";
-import { isListedFood } from "../utils/catalogSelection";
+import { formatDishGi, isListedFood } from "../utils/catalogSelection";
 import { useState } from "react";
 import type { Food } from "../../../types";
 import { API_MODE } from "../../../lib/config";
@@ -53,7 +53,6 @@ const nutritionFields = [
   ["fatG", "Chất béo", "g"],
   ["fiberG", "Chất xơ", "g"],
   ["sodiumMg", "Natri", "mg"],
-  ["estimatedGi", "GI", ""],
 ] as const;
 
 export function ServingResult({ value }: { value: unknown }) {
@@ -70,7 +69,7 @@ export function ServingResult({ value }: { value: unknown }) {
       <dl className="service-result-fields">
         {[
           ...nutritionFields,
-          ["adjustedGlycemicLoad", "Tải lượng đường huyết", ""] as const,
+          ["adjustedGlycemicLoad", "GL", ""] as const,
         ].map(([key, label, unit]) => (
           <div key={key}>
             <dt>{label}</dt>
@@ -166,11 +165,14 @@ export function ComparisonResult({ value }: { value: unknown }) {
             <dl className="service-result-fields">
               {[
                 ...nutritionFields,
-                ["glycemicLoad", "Tải lượng đường huyết", ""] as const,
+                ["estimatedGi", "GI", ""] as const,
+                ["glycemicLoad", "GL", ""] as const,
               ].map(([key, label, unit]) => (
                 <div key={key}>
                   <dt>{label}</dt>
-                  <dd>{formatted(dish[key], unit)}</dd>
+                  <dd>{key === "estimatedGi"
+                    ? formatDishGi(dish[key], dish.giModeled === true)
+                    : formatted(dish[key], unit)}</dd>
                 </div>
               ))}
             </dl>

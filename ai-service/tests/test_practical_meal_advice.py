@@ -12,16 +12,10 @@ from rag_app.retrieval import Retriever, is_noodle_meal_advice
     'Ăn hủ tiếu nên chọn như thế nào?',
     'Sáng ăn phở được không?\nCâu hỏi tiếp: Nên ăn như thế nào?',
 ])
-@pytest.mark.parametrize('mode', ['lexical', 'hybrid'])
-def test_noodle_advice_has_component_choices_and_lean_protein(system, question, mode):
-    options = {'mode': mode}
-    if mode == 'hybrid':
-        chunks, _, _ = system.store.load_index()
-        # Even when dense matches are uninformative, retain the practical
-        # source and its explicitly linked lean-protein qualification.
-        system.store.replace_index(chunks, {'mode': 'hybrid'}, [[1, 0, 0] for _ in chunks])
-        options['query_vector'] = [1, 0, 0]
-    hits = Retriever(system.store).search(question, **options)
+def test_noodle_advice_has_component_choices_and_lean_protein(system, question):
+    chunks, _, _ = system.store.load_index()
+    system.store.replace_index(chunks, {'mode': 'dense'}, [[1, 0, 0] for _ in chunks])
+    hits = Retriever(system.store).search(question, query_vector=[1, 0, 0])
     practical = [h.chunk for h in hits if h.chunk.source_id == 'singhealth-noodle-choices']
     assert practical and 'Ask for less noodles and more vegetables.' in practical[0].text
     assert 'oily soup' in practical[0].text
@@ -41,7 +35,7 @@ def test_practical_noodle_rule_does_not_replace_other_questions(question):
 
 
 def test_named_source_is_not_overridden_by_noodle_companion(system):
-    hits = Retriever(system.store).search('Theo Bộ Y tế, nên ăn phở như thế nào?', mode='lexical')
+    hits = Retriever(system.store).search('Theo Bộ Y tế, nên ăn phở như thế nào?', query_vector=[1, .5, .1])
     assert hits and all(h.chunk.source_id == 'byt5481-nutrition' for h in hits)
 
 

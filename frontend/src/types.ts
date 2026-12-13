@@ -44,8 +44,9 @@ export type Food = {
     }[] | null;
   } | null;
   estimatedGi?: number | null;
+  giModeled?: boolean;
   glycemicLoad?: number | null;
-  giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+  giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN" | "NONE" | "NA";
   listed?: boolean;
   catalogUse?: "type2" | "lookup" | "reserve" | "personal";
   recipeServings?: number;
@@ -62,6 +63,12 @@ export type Food = {
   grams: number | null;
   meals: MealType[];
   allergens: string[];
+  allergenScreening?: {
+    basis: "image" | "suggested" | "recipe" | "unavailable";
+    detected: string[];
+    unresolved: string[];
+    unclearIngredients: string[];
+  };
   allergenEvidence?: Record<string, { status: string; method?: string; evidence?: string; sourceUrl?: string }>;
   ingredients: Ingredient[];
   cookingIngredients?: CookingIngredients | null;
@@ -197,6 +204,7 @@ export type Message = {
   historySaved?: boolean;
   mealResult?: MealResult;
   dishQuery?: { terms: string[] };
+  lookupChoices?: { id: string; name: string }[];
 };
 export type Conversation = {
   id: string;
@@ -205,6 +213,8 @@ export type Conversation = {
   sessionId?: string;
   updatedAt: string;
   loaded?: boolean;
+  beforeTurn?: string;
+  olderEditsCancelled?: boolean;
   planId?: string;
 };
 export type CheckIn = {
@@ -259,6 +269,7 @@ export type MealChangeIntent = {
 
 export type MealResult = {
   view?: string;
+  itemStates?: ("locked" | "completed")[];
   showDishes?: boolean;
   selectedItemIds?: string[];
   plan?: { items: {
@@ -274,6 +285,7 @@ export type MealResult = {
     planId: string;
     baseVersion: number;
     itemIds: string[];
+    targetMeal?: MealType;
     instruction: string;
   };
   dataMode?: string;

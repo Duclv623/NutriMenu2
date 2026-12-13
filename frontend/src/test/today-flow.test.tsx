@@ -35,6 +35,7 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
     Response.json(Array.from({ length: body.days }, (_, i) => ({
       ...data.plans[0], date: addDays(body.date, i), id: String(i + 1),
       solverStatus: "FEASIBLE", dataMode: "api", planningMode: "COMBINED_TYPE2",
+      summary: { planned: data.foods[0].nutrition, recorded: null, byMeal: {}, itemCount: data.plans[0].items.length, recordedCount: 0 },
       profileVersion: profile.version, target: profile.weightEnergy?.targetKcal,
     }))));
   const shopping = vi.fn((url: string) => {

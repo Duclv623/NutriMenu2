@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, RefreshCw } from "lucide-react";
-import { Alert, Badge, Button, FoodMark } from "../../../components/common/ui";
+import { Alert, Badge, Button, FoodMark, Modal } from "../../../components/common/ui";
 import { MEALS } from "../../../data/seed";
 import { useReplacementOptions } from "../../meals/services/useReplacementOptions";
 import { API_MODE } from "../../../lib/config";
+import { ApiError } from "../../../lib/api";
 import { useApp } from "../../../store/UserDataProvider";
 import type {
   Food,
@@ -15,19 +16,21 @@ import type {
 } from "../../../types";
 import {
   assertEligible,
-  dateLabel,
+  planOptionLabel,
   number,
   servingLabel,
   planNutrition,
   mealProfileIssue,
 } from "../../../utils";
-import { isListedFood } from "../../catalog/utils/catalogSelection";
+import { groupCatalogFoods, isListedFood } from "../../catalog/utils/catalogSelection";
 import { mealPlanService } from "../../meals/services/mealPlanService";
+import { matchesMealChange } from "../../meals/services/mealChangeValidation";
 import { RevealSequence } from "./ProgressiveResponse";
 import {
   chatDishAllowed,
   chatDishRestrictionReasons,
   matchesDishTerm,
+  matchesRequestedIngredients,
   rankedReplacements,
   replacementFoods,
   replacementPortions,
@@ -40,6 +43,7 @@ export function ChatDishSuggestions({
   editor,
   query,
   busy,
+  visible = true,
   onFood,
   onSelectPlan,
   onBusy,
@@ -51,24 +55,36 @@ export function ChatDishSuggestions({
   editor?: NonNullable<MealResult["editor"]>;
   query?: { terms: string[] };
   busy: boolean;
-  onFood: (food: Food) => void;
+  visible?: boolean;
+  onFood: (food: Food, referenceOnly?: boolean) => void;
   onSelectPlan: (id: string) => void;
   onBusy: (busy: boolean) => void;
   onSaved: (plan: Plan, itemId: string) => void;
   onEditor: (itemId: string) => void;
   onPrepare: (item: PlanItem, food: Food) => void;
 }) {
-  const { userData: w, update, toast } = useApp();
+  const { userData: w, update, toast, loadChatMeals } = useApp();
   const [itemId, setItemId] = useState(
     editor?.itemIds.length === 1 ? editor.itemIds[0] : "",
   );
   const [limit, setLimit] = useState(3);
   const [selected, setSelected] = useState<Selection | null>(null);
   const [choosing, setChoosing] = useState<Food | null>(null);
+  useEffect(() => {
+    if (!visible) setChoosing(null);
+  }, [visible]);
   const [checked, setChecked] = useState<Plan | null>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!checked || !previewRef.current) return;
+    const panel = previewRef.current;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView?.({ block: "nearest" });
+  }, [checked]);
   useEffect(() => {
     setSelected(null);
     setChecked(null);
@@ -88,28 +104,46 @@ export function ChatDishSuggestions({
         wholeDay: editor.wholeDay,
       }
     : { replaceDish: true };
-  const unavailable = (item: PlanItem) =>
-    item.locked ||
+  const recordedAsEaten = (item: PlanItem) =>
     item.completed ||
     w.completedMeals.includes(`${plan?.id}:${item.id}`);
+  const unavailable = (item: PlanItem) => item.locked || recordedAsEaten(item);
   const stale =
     !!editor &&
     (!plan || editor.planId !== plan.id || editor.baseVersion !== plan.version);
-  const disabled = busy || working || stale || w.capabilities?.swap === false;
-  const targets =
-    plan?.items.filter(
-      (item) =>
-        !unavailable(item) && (!editor || editor.itemIds.includes(item.id)),
-    ) || [];
-  const optionsPlan = !stale && (query || (source && !unavailable(source))) ? plan : undefined;
-  const remote = useReplacementOptions(optionsPlan, query ? undefined : source?.id, intent);
+  const skipped = !!plan?.skippedItems?.length;
+  const disabled = busy || working || stale || skipped || w.capabilities?.swap === false;
+  const targetMeal = editor?.targetMeal;
+  const scopedItems = plan?.items.filter(item => !editor || (editor.itemIds.includes(item.id)
+    && (!targetMeal || item.meal === targetMeal))) || [];
+  const targets = scopedItems.filter(item => !unavailable(item));
+  const blockedItems = source
+    ? (unavailable(source) ? [source] : [])
+    : (targets.length === 0 ? scopedItems : []);
+  const suggestionTargets = targetMeal ? targets : targets.filter(item => item.id === source?.id);
+  const optionsPlan = !skipped && !stale && (query || suggestionTargets.length > 0) ? plan : undefined;
+  const remote = useReplacementOptions(optionsPlan, query || suggestionTargets.length !== 1 ? undefined : suggestionTargets[0].id, intent);
+  const sourceFood = w.foods.find(food => food.id === source?.dishId);
+  const showReferences = !query && !targetMeal && !!source && !!sourceFood?.role && !!optionsPlan
+    && plan?.profileVersion === w.profile.version && !mealProfileIssue(w.profile)
+    && intent.replaceDish && !intent.keepDish && intent.requestedServings == null
+    && !intent.servingDirection && intent.servingFactor == null && !Object.keys(intent.nutrientDirections || {}).length
+    && remote.data?.length === 0;
+  const referenceFoods = showReferences ? groupCatalogFoods(w.foods.filter(food =>
+    food.id !== source.dishId && food.name !== sourceFood.name && food.role === sourceFood.role
+    && isListedFood(food) && food.meals.includes(source.meal) && !w.disliked?.includes(food.id)
+    && chatDishAllowed(food, w.profile) && matchesRequestedIngredients(food, intent),
+  )).slice(0, 3).map(group => group[0]) : [];
+  const scopedOptions = (remote.data ?? []).filter(option => suggestionTargets.some(item => item.id === option.itemId));
   const suggestions = API_MODE === "api"
-    ? (remote.data ?? []).flatMap(option => {
+    ? scopedOptions.flatMap(option => {
         const food = w.foods.find(row => row.id === option.dishId);
-        return food ? [{ food, amount: option.amount, nutrition: option.nutrition }] : [];
+        const item = suggestionTargets.find(target => target.id === option.itemId);
+        return food && item ? [{ food, item, amount: option.amount, nutrition: option.nutrition }] : [];
       })
-    : plan && source && !unavailable(source)
-      ? rankedReplacements(w.foods, w.profile, plan, source, intent, false)
+    : plan
+      ? suggestionTargets.flatMap(item => rankedReplacements(w.foods, w.profile, plan, item, intent, false)
+          .map(option => ({ ...option, item })))
       : [];
   const catalogMatches = query
     ? w.foods.filter(
@@ -144,10 +178,14 @@ export function ChatDishSuggestions({
       reasons.push(
         "Món này thuộc danh mục chỉ tra cứu, chưa hỗ trợ đưa vào thực đơn.",
       );
-    if (!reasons.length && plan && (API_MODE === "demo" || remote.data) && !candidateTargets(food).length)
-      reasons.push(
-        "Chưa có món cùng nhóm có thể thay trong thực đơn này, hoặc món chưa được hỗ trợ ở chế độ thực đơn đang chọn.",
-      );
+    else if (API_MODE === "api" && food.type2PlanEligible === false)
+      reasons.push("Danh mục chưa duyệt món này để lập thực đơn típ 2.");
+    if (!reasons.length && plan && (API_MODE === "demo" || remote.data) && !candidateTargets(food).length) {
+      if (food.role && !targets.some(item => w.foods.find(row => row.id === item.dishId)?.role === food.role))
+        reasons.push("Thực đơn này chưa có món cùng nhóm còn có thể đổi.");
+      else
+        reasons.push("Chưa có khẩu phần thay thế được xác nhận cho món này trong ngày đã chọn. Bạn có thể xem công thức hoặc chọn ngày khác.");
+    }
     return reasons;
   };
 
@@ -164,7 +202,7 @@ export function ChatDishSuggestions({
     try {
       assertEligible(w.profile);
       const valid = suggestions.some(row =>
-        row.food.id === selection.food.id && row.amount === selection.amount);
+        row.item.id === selection.item.id && row.food.id === selection.food.id && row.amount === selection.amount);
       if (!valid)
         throw new Error(
           "Món hoặc khẩu phần không còn phù hợp. Hãy chọn lại phương án.",
@@ -177,14 +215,9 @@ export function ChatDishSuggestions({
           selection.amount,
           intent,
         );
-        if (
-          !next.summary?.planned ||
-          !next.validationPassed ||
-          !next.changeSignature ||
-          !["OPTIMAL", "FEASIBLE"].includes(next.solverStatus)
-        )
+        if (!matchesMealChange(plan, next, selection.item.id, selection.food.id, selection.amount, "preview"))
           throw new Error(
-            next.notes.join(" ") || "Chưa có phương án đổi món hợp lệ.",
+            "Bản xem trước chưa khớp với thực đơn, món hoặc khẩu phần đã chọn. Hãy tải lại thực đơn.",
           );
         setChecked(next);
       } else {
@@ -207,6 +240,27 @@ export function ChatDishSuggestions({
       }
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      inFlight.current = false;
+      setWorking(false);
+      onBusy(false);
+    }
+  }
+
+  async function reloadPlan() {
+    if (inFlight.current || busy) return;
+    inFlight.current = true;
+    setWorking(true);
+    onBusy(true);
+    setChecked(null);
+    setSelected(null);
+    try {
+      await loadChatMeals(true);
+      remote.retry();
+      setError("");
+      toast("Đã tải lại thực đơn. Hãy kiểm tra món và xem trước lại.");
+    } catch {
+      setError("Chưa tải được thực đơn. Kiểm tra kết nối và thử lại.");
     } finally {
       inFlight.current = false;
       setWorking(false);
@@ -248,12 +302,10 @@ export function ChatDishSuggestions({
           : { ...checked, version: plan.version + 1 };
       if (
         API_MODE === "api" &&
-        (!next.validationPassed ||
-          next.profileVersion !== w.profile.version ||
-          !["OPTIMAL", "FEASIBLE"].includes(next.solverStatus))
+        !matchesMealChange(plan, next, selected.item.id, selected.food.id, selected.amount, "saved")
       )
         throw new Error(
-          "Máy chủ chưa xác nhận thay đổi hợp lệ. Hãy tải lại thực đơn để kiểm tra.",
+          "Máy chủ chưa xác nhận đúng thay đổi đã chọn.",
         );
       update((state) => ({
         ...state,
@@ -261,7 +313,11 @@ export function ChatDishSuggestions({
       }));
       saved = next;
     } catch (e) {
-      setError((e as Error).message);
+      setChecked(null);
+      setSelected(null);
+      setError(e instanceof ApiError && e.status === 409
+        ? "Thực đơn đã thay đổi. Tải lại để xem phiên bản mới trước khi đổi món."
+        : (e as Error).message + " Hãy tải lại thực đơn để kiểm tra trước khi xem trước lại.");
     } finally {
       inFlight.current = false;
       setWorking(false);
@@ -273,15 +329,18 @@ export function ChatDishSuggestions({
     }
   }
 
+  const applicableIds = new Set(remote.data?.map(option => option.dishId));
   const rows = query
     ? [
-        ...catalog,
+        ...catalog.filter(food => applicableIds.has(food.id)),
+        ...catalog.filter(food => !applicableIds.has(food.id)),
         ...catalogMatches.filter((food) => !chatDishAllowed(food, w.profile)),
       ]
         .slice(0, limit)
-        .map((food) => ({ food, amount: 1, nutrition: food.nutrition }))
+        .map((food) => ({ food, item: undefined, amount: 1, nutrition: food.nutrition }))
     : suggestions.slice(0, limit);
   const total = query ? catalogMatches.length : suggestions.length;
+  const preferred = editor?.preferredTerms?.join(", ");
   const fishNeedsClarification =
     w.profile.allergies.some((label) =>
       ["Hải sản", "ALLERGEN_SEAFOOD"].includes(label),
@@ -291,6 +350,15 @@ export function ChatDishSuggestions({
     );
   const before = plan && checked && planNutrition(plan, w.foods);
   const after = checked && planNutrition(checked, w.foods);
+  const choosingReasons = choosing ? applicationReasons(choosing) : [];
+  const optionsStatus = <>
+    {skipped && plan && <Alert>
+      Mở <Link to={`/thuc-don?date=${plan.date}&plan=${plan.id}`} onClick={() => setChoosing(null)}>Xem thực đơn</Link>, chọn Khôi phục trong mục Món đã bỏ qua trước khi đổi món.
+    </Alert>}
+    {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
+    {API_MODE === "api" && optionsPlan && !remote.data && !remote.error &&
+      <p role="status">Đang kiểm tra món thay thế…</p>}
+  </>;
   return (
     <section
       className="chat-edit-card chat-suggestions"
@@ -304,8 +372,11 @@ export function ChatDishSuggestions({
       {query ? (
         <p>
           {catalogMatches.length
-            ? `${catalogMatches.length} món khớp với “${query.terms.join(", ")}”. Bạn có thể xem nguyên liệu; món chưa đủ điều kiện áp dụng có ghi lý do bên dưới.`
+            ? `${catalogMatches.length} món khớp với “${query.terms.join(", ")}”. Món chưa thể áp dụng có ghi lý do bên dưới.`
             : `Kết quả tìm món theo “${query.terms.join(", ")}” trong danh mục hiện tại.`}
+          {catalogMatches.length > 0 && w.profile.allergies.length > 0 && (
+            <> Đã lọc theo thành phần được ghi. Hãy kiểm tra nhãn sản phẩm và nguy cơ tiếp xúc chéo trước khi dùng.</>
+          )}
         </p>
       ) : (
         <>
@@ -315,7 +386,7 @@ export function ChatDishSuggestions({
             </Alert>
           ) : (
             <>
-              {source ? (
+              {source && !targetMeal ? (
                 <p>
                   Thay{" "}
                   <strong>
@@ -325,9 +396,10 @@ export function ChatDishSuggestions({
                   · {MEALS[source.meal].name.toLocaleLowerCase("vi")} ·{" "}
                   {number(source.servingMultiplier, 2)} suất.
                 </p>
-              ) : (
+              ) : null}
+              {!targetMeal && targets.some(item => item.id !== source?.id) && (
                 <label>
-                  Món muốn thay
+                  {source ? "Chọn lại món muốn thay" : "Món muốn thay"}
                   <select
                     value={itemId}
                     disabled={disabled}
@@ -350,18 +422,23 @@ export function ChatDishSuggestions({
                   </select>
                 </label>
               )}
-              {source && unavailable(source) && (
+              {plan && blockedItems.length > 0 && (
                 <Alert>
-                  Món này đã ăn hoặc đang khóa. Hãy chọn món khác để thay.
+                  {blockedItems.map(item => (
+                    <p key={item.id}>
+                      <strong>{item.name || w.foods.find(food => food.id === item.dishId)?.name} · {MEALS[item.meal].name}.</strong>{" "}
+                      {item.locked && "Món đang được giữ. Chọn “Bỏ giữ” nếu bạn muốn đổi món. "}
+                      {recordedAsEaten(item) && "Món đã được ghi nhận là đã ăn. Nếu ghi nhầm, nhấn lại “Đã ăn” để bỏ ghi nhận."}
+                    </p>
+                  ))}
+                  <Link to={`/thuc-don?${new URLSearchParams({ date: plan.date, plan: plan.id })}`}>Mở thực đơn ngày này</Link>
                 </Alert>
               )}
             </>
           )}
         </>
       )}
-      {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
-      {API_MODE === "api" && optionsPlan && !remote.data && !remote.error &&
-        <p role="status">Đang kiểm tra món thay thế…</p>}
+      {!choosing && optionsStatus}
       {fishNeedsClarification && (
         <Alert>
           Hồ sơ đang ghi dị ứng hải sản, chưa rõ có bao gồm cá hay không. Cần
@@ -369,26 +446,31 @@ export function ChatDishSuggestions({
           <Link to="/ho-so">Xem hồ sơ</Link>
         </Alert>
       )}
-      {(!editor || source) && !stale && (
+      {(!editor || source || targetMeal) && !stale && (
         <div className="chat-suggestion-list">
           <RevealSequence>
-            {rows.map(({ food, amount, nutrition }) => {
+            {rows.map(({ food, item, amount, nutrition }) => {
               const restrictions = query ? applicationReasons(food) : [];
               return (
-                <article className="chat-suggestion-dish" key={food.id}>
+                <article className="chat-suggestion-dish" key={JSON.stringify([item?.id, food.id])}>
                   <FoodMark food={food} small />
                   <div>
                     <strong>{food.name}</strong>
+                    {targetMeal && item && <small>Thay {item.name || w.foods.find(row => row.id === item.dishId)?.name} · {MEALS[item.meal].name}</small>}
+                    {w.foods.some(other => other.id !== food.id && other.name === food.name) && (
+                      <small>{food.category} · {food.recipeSource || food.id}
+                        {food.sourceRecordId && ` · Bản ghi ${food.sourceRecordId}`}</small>
+                    )}
                     <small>
                       {servingLabel(food, amount)} ·{" "}
-                      {number(nutrition.energyKcal)} kcal ·{" "}
-                      {number(nutrition.proteinG)} g đạm
+                      {number(nutrition.energyKcal, 1)} kcal ·{" "}
+                      {number(nutrition.proteinG, 1)} g đạm
                     </small>
                   </div>
                   {!!restrictions.length && (
                     <div className="chat-dish-restrictions">
                       <Badge tone="neutral">
-                        Chỉ tra cứu · Chưa thể áp dụng
+                        {food.catalogUse === "lookup" ? "Chỉ tra cứu" : "Chưa thể áp dụng"}
                       </Badge>
                       <ul aria-label={`Lý do chưa thể áp dụng ${food.name}`}>
                         {restrictions.map((reason) => (
@@ -425,10 +507,11 @@ export function ChatDishSuggestions({
                       </Button>
                     ) : (
                       <Button
-                        disabled={disabled || !source || unavailable(source)}
-                        onClick={() =>
-                          void preview({ food, amount, item: source! })
-                        }
+                        disabled={disabled || !item || unavailable(item)}
+                        onClick={event => {
+                          triggerRef.current = event.currentTarget;
+                          if (item) void preview({ food, amount, item });
+                        }}
                         aria-label={`Xem trước ${food.name}`}
                       >
                         Chọn món này
@@ -441,12 +524,40 @@ export function ChatDishSuggestions({
           </RevealSequence>
         </div>
       )}
-      {!rows.length && (!editor || source) && !stale && (query || API_MODE === "demo" || remote.data) && (
-        <p>
+      {!rows.length && (!editor || suggestionTargets.length > 0) && !stale && (query || API_MODE === "demo" || remote.data) && (
+        <p role="status">
           {query
             ? "Danh mục hiện tại chưa có món khớp với từ khóa này. Bạn có thể thử tên nguyên liệu hoặc tên món khác."
-            : "Chưa có món thay thế phù hợp với yêu cầu, nhóm món và hồ sơ. Bạn có thể điều chỉnh yêu cầu."}
+            : scopedOptions.length
+              ? "Danh mục hiện tại chưa tải được món gợi ý. Hãy tải lại trang để cập nhật."
+              : preferred && !editor?.keepDish
+                ? targetMeal
+                  ? `Chưa có món nào khớp với “${preferred}” có thể đổi vào ${MEALS[targetMeal].name.toLocaleLowerCase("vi")} của thực đơn này.`
+                  : `Chưa có phương án đổi được xác nhận cho ${source?.name || "món đã chọn"} với nguyên liệu “${preferred}”. Bạn có thể chọn nguyên liệu khác.`
+              : editor?.keepDish
+                ? "Không có khẩu phần của món này đáp ứng đồng thời yêu cầu, mức suất được hỗ trợ và giới hạn của cả ngày. Bạn có thể thử số suất khác."
+                : "Chưa có phương án đổi được xác nhận cho món này trong thực đơn đã chọn."}
         </p>
+      )}
+      {referenceFoods.length > 0 && (
+        <section aria-label="Món cùng nhóm để tham khảo">
+          <h4>Món cùng nhóm để tham khảo</h4>
+          <div className="chat-suggestion-list">
+            {referenceFoods.map(food => (
+              <article className="chat-suggestion-dish" key={food.id}>
+                <FoodMark food={food} small />
+                <div><strong>{food.name}</strong><small>{servingLabel(food)}</small></div>
+                <div className="chat-suggestion-actions">
+                  <Button variant="secondary" disabled={busy || working} onClick={() => onFood(food, true)}
+                    aria-label={`Xem món ${food.name}`}>Xem món</Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+      {editor && !stale && !scopedItems.length && (
+        <Alert>Thực đơn hiện tại chưa có món khớp với yêu cầu này. Hãy chọn lại món hoặc bữa ăn.</Alert>
       )}
       {total > limit && (
         <Button
@@ -457,7 +568,7 @@ export function ChatDishSuggestions({
           Xem thêm món ({total - limit})
         </Button>
       )}
-      {editor && source && !stale && (
+      {editor && source && !stale && suggestions.length > 0 && (
         <Button
           variant="secondary"
           disabled={disabled}
@@ -466,56 +577,55 @@ export function ChatDishSuggestions({
           Tự chọn món / khẩu phần
         </Button>
       )}
-      {choosing && (
-        <div className="chat-dish-target">
-          <strong>Đưa {choosing.name} vào thực đơn</strong>
-          <label>
-            Ngày áp dụng
-            <select
-              value={plan?.id || ""}
-              disabled={disabled}
-              onChange={(e) => onSelectPlan(e.target.value)}
-            >
-              <option value="">Chọn thực đơn đã lưu</option>
-              {w.plans.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {dateLabel(row.date)}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!w.plans.length && (
-            <Link to="/thuc-don">Tạo thực đơn để chọn món cần thay</Link>
-          )}
-          {plan && (
-            <>
-              <p>Chọn món sẽ được thay bằng {choosing.name}:</p>
-              {candidateTargets(choosing).map((item) => (
-                <Button
-                  variant="secondary"
-                  disabled={disabled}
-                  key={item.id}
-                  onClick={() => {
-                    onPrepare(item, choosing);
-                  }}
-                >
-                  {MEALS[item.meal].name} ·{" "}
-                  {item.name ||
-                    w.foods.find((food) => food.id === item.dishId)?.name}
-                </Button>
-              ))}
-              {!candidateTargets(choosing).length && (
-                <p>
-                  Không có món cùng nhóm có thể thay trong thực đơn này. Bạn có
-                  thể chọn ngày khác.
-                </p>
-              )}
-            </>
-          )}
-        </div>
+      {visible && choosing && (
+        <Modal title={`Đưa ${choosing.name} vào thực đơn`} onClose={() => setChoosing(null)}>
+          <div className="stack">
+            <label>
+              Ngày áp dụng
+              <select
+                value={plan?.id || ""}
+                disabled={busy || working}
+                onChange={(e) => onSelectPlan(e.target.value)}
+              >
+                <option value="">Chọn thực đơn đã lưu</option>
+                {w.plans.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {planOptionLabel(row, w.plans)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!w.plans.length && (
+              <Link to="/thuc-don" onClick={() => setChoosing(null)}>Tạo thực đơn để chọn món cần thay</Link>
+            )}
+            {optionsStatus}
+            {plan && !skipped && (API_MODE !== "api" || remote.data) && (choosingReasons.length ? (
+              <Alert>{choosingReasons.join(" ")}</Alert>
+            ) : (
+              <>
+                <p>Chọn món bạn muốn thay bằng {choosing.name}.</p>
+                {candidateTargets(choosing).map((item) => (
+                  <Button
+                    variant="secondary"
+                    disabled={disabled}
+                    key={item.id}
+                    onClick={() => {
+                      setChoosing(null);
+                      onPrepare(item, choosing);
+                    }}
+                  >
+                    {MEALS[item.meal].name} ·{" "}
+                    {item.name ||
+                      w.foods.find((food) => food.id === item.dishId)?.name}
+                  </Button>
+                ))}
+              </>
+            ))}
+          </div>
+        </Modal>
       )}
-      {selected && checked && before && after && (
-        <div className="chat-swap-preview" aria-label="Xem trước đổi món">
+      {selected && checked && before && after && !stale && !skipped && targets.some(item => item.id === selected.item.id) && (
+        <div ref={previewRef} tabIndex={-1} role="group" className="chat-swap-preview" aria-label="Xem trước đổi món">
           <div className="chat-suggestions-heading">
             <strong>Đề xuất đổi món · {MEALS[selected.item.meal].name}</strong>
             <Badge tone="neutral">Chưa áp dụng</Badge>
@@ -541,6 +651,7 @@ export function ChatDishSuggestions({
             {(
               [
                 ["fatG", "Chất béo cả ngày", "g"],
+                ["proteinG", "Chất đạm cả ngày", "g"],
                 ["netCarbG", "Carbohydrate (theo nguồn) cả ngày", "g"],
                 ["energyKcal", "Năng lượng cả ngày", "kcal"],
               ] as const
@@ -548,7 +659,7 @@ export function ChatDishSuggestions({
               <div key={key}>
                 <dt>{label}</dt>
                 <dd>
-                  {number(before[key])} → {number(after[key])} {unit}
+                  {number(before[key], 1)} → {number(after[key], 1)} {unit}
                 </dd>
               </div>
             ))}
@@ -573,9 +684,18 @@ export function ChatDishSuggestions({
                 setChecked(null);
                 setSelected(null);
                 setLimit(limit + 3);
+                triggerRef.current?.focus();
               }}
             >
               Xem phương án khác
+            </Button>
+            <Button variant="ghost" disabled={disabled} onClick={() => {
+              setChecked(null);
+              setSelected(null);
+              triggerRef.current?.focus();
+              toast("Đã hủy xem trước. Thực đơn vẫn giữ nguyên.");
+            }}>
+              Hủy xem trước
             </Button>
           </div>
         </div>
@@ -585,7 +705,10 @@ export function ChatDishSuggestions({
           {checked ? "Đang lưu thay đổi…" : "Đang kiểm tra phương án…"}
         </p>
       )}
-      {error && <Alert error>{error}</Alert>}
+      {error && <Alert error>{error} {plan && <>
+        {API_MODE === "api" && <Button variant="secondary" disabled={busy || working} onClick={() => void reloadPlan()}>Tải lại thực đơn</Button>}
+        <Link to={`/thuc-don?date=${plan.date}&plan=${plan.id}`}>Xem thực đơn</Link>
+      </>}</Alert>}
     </section>
   );
 }

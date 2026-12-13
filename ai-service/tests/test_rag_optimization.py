@@ -21,7 +21,7 @@ def chunk(id, section, *, source='byt5481-nutrition', related=(), size=100, loca
 def retriever(chunks, primary_count=1):
     vectors = np.asarray([[1., 0.] if i < primary_count else [0., 1.]
                           for i in range(len(chunks))])
-    return Retriever(SimpleNamespace(load_index=lambda: (chunks, vectors, {'mode': 'hybrid'})))
+    return Retriever(SimpleNamespace(load_index=lambda: (chunks, vectors, {'mode': 'dense'})))
 
 
 def search(engine, query='calo', top_k=1):
@@ -35,11 +35,11 @@ def test_chroma_dense_search_respects_existing_source_filter(tmp_path):
               chunk('c', 'Chất xơ')]
     store = Store(tmp_path)
     vectors = [[.8, .6], [1., 0.], [.2, .98]]
-    store.replace_index(chunks, {'mode': 'hybrid', 'embedding_identity': 'test-vector'}, vectors)
+    store.replace_index(chunks, {'mode': 'dense', 'embedding_identity': 'test-vector'}, vectors)
     question = 'Theo Bộ Y tế, năng lượng được trình bày ở đâu?'
-    before = Retriever(store).search(question, top_k=2, query_vector=[1., 0.], mode='hybrid')
+    before = Retriever(store).search(question, top_k=2, query_vector=[1., 0.], mode='dense')
     engine = Retriever(store, chroma_path=tmp_path / 'chroma')
-    after = engine.search(question, top_k=2, query_vector=[1., 0.], mode='hybrid')
+    after = engine.search(question, top_k=2, query_vector=[1., 0.], mode='dense')
     assert engine.vectors is None
     assert [hit.chunk.id for hit in after] == [hit.chunk.id for hit in before]
     assert 'a' in [hit.chunk.id for hit in after] and 'b' not in [hit.chunk.id for hit in after]

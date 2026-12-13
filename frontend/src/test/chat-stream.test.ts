@@ -1,10 +1,52 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { rag, readChatStream } from "../features/chatbot/services/chatService";
+import { loadConversation, rag, readChatStream } from "../features/chatbot/services/chatService";
 
 afterEach(() => vi.unstubAllGlobals());
 
 const line = (event: unknown) =>
   new TextEncoder().encode(`${JSON.stringify(event)}\n`);
+
+it("keeps old meal actions cancelled after reopening history and allows a new editor", async () => {
+  const reply = { session_id: "session", answer: "Xem trước", citations: [], warnings: [] };
+  const editor = { planId: "plan", baseVersion: 1, itemIds: ["item"], instruction: "Đổi món" };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([
+    { id: "old", question: "Đổi món", created_at: "2030-01-01", response: {
+      ...reply, message_id: "old", dish_query: { terms: ["gà"] }, meal_result: { editor },
+    } },
+    { id: "urgent", question: "Tình huống khẩn", created_at: "2030-01-02", response: {
+      ...reply, message_id: "urgent", answer: "Gọi 115", meal_edit_cancelled: true,
+    } },
+    { id: "new", question: "Yêu cầu mới", created_at: "2030-01-03", response: {
+      ...reply, message_id: "new", meal_result: { editor },
+    } },
+  ])));
+  const chat = await loadConversation("session");
+  expect(chat.messages[1].mealResult?.editor).toBeUndefined();
+  expect(chat.messages[1].dishQuery).toBeUndefined();
+  expect(chat.messages[3].text).toBe("Gọi 115");
+  expect(chat.messages[5].mealResult?.editor).toEqual(editor);
+});
+
+it("prepends earlier turns under the original title and keeps cancelled proposals disabled", async () => {
+  const response = { session_id: "s", message_id: "m", answer: "Đã đọc", warnings: [], citations: [] };
+  const turns = Array.from({ length: 50 }, (_, i) => ({ id: String(i + 2), question: String(i + 2),
+    created_at: "2026-12-13", response: { ...response, meal_edit_cancelled: i === 1 } }));
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(turns)).mockResolvedValueOnce(Response.json([
+    { id: "1", question: "Mở đầu", created_at: "2026-12-01", response: { ...response,
+      meal_result: { editor: { planId: "old" } }, dish_query: { terms: ["gà"] } } },
+  ]));
+  vi.stubGlobal("fetch", fetch);
+  const recent = await loadConversation("s", { id: "s", title: "Mở đầu", updatedAt: "", messages: [] });
+  expect(recent.beforeTurn).toBe("2");
+  expect(recent.title).toBe("Mở đầu");
+  const all = await loadConversation("s", recent);
+  expect(String(fetch.mock.calls[1][0])).toContain("?before=2");
+  expect(all.messages).toHaveLength(102);
+  expect(all.messages[0].text).toBe("Mở đầu");
+  expect(all.messages[1].mealResult?.editor).toBeUndefined();
+  expect(all.messages[1].dishQuery).toBeUndefined();
+  expect(all.beforeTurn).toBeUndefined();
+});
 
 it("delivers text across UTF-8 and line boundaries before the final event", async () => {
   let stream!: ReadableStreamDefaultController<Uint8Array>;

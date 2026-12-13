@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Button, FoodMark, Nutrition } from "../../../components/common/ui";
 import { RevealSequence } from "./ProgressiveResponse";
-import { MEALS } from "../../../data/seed";
+import { MEALS, MEAL_ORDER } from "../../../data/seed";
 import type {
   Food,
   GeneratedMealDay,
@@ -25,9 +25,28 @@ import {
   planNutrition,
 } from "../../../utils";
 
+export function ChatItemStatus({ result, plans, completed, foods }: {
+  result: MealResult; plans: Plan[]; completed: string[]; foods: Food[];
+}) {
+  const plan = plans.find(p => p.id === result.context?.plan_id && p.version === result.context.plan_version);
+  if (!plan) return <p>Không còn bản lịch này trên trang. Chọn lại ngày và hỏi lại để xem trạng thái mới.</p>;
+  return <section aria-label="Trạng thái món ăn">
+    {result.itemStates?.map(state => {
+      const matches = plan.items.filter(item => state === "locked" ? item.locked :
+        item.completed || completed.includes(`${plan.id}:${item.id}`));
+      return <div key={state}>
+        <strong>{state === "locked" ? "Đang khóa" : "Đã ăn"}</strong>
+        {matches.length ? <ul>{matches.map(item => <li key={item.id}>
+          {MEALS[item.meal].name} · {item.name || foods.find(f => f.id === item.dishId)?.name || "Món chưa có tên"}
+        </li>)}</ul> : <p>Chưa có món nào.</p>}
+      </div>;
+    })}
+  </section>;
+}
+
 function mealGroups(plan: Plan, foods: Food[]) {
   const catalog = new Map(foods.map((food) => [food.id, food]));
-  return (Object.keys(MEALS) as MealType[]).flatMap((meal) => {
+  return MEAL_ORDER.flatMap((meal) => {
     const dishes = plan.items
       .filter((item) => item.meal === meal)
       .map((item) => {
@@ -35,7 +54,7 @@ function mealGroups(plan: Plan, foods: Food[]) {
         return {
           item,
           food,
-          name: food?.name || item.name || "Món trong thực đơn",
+          name: item.name?.trim() || food?.name || "Món trong thực đơn",
           energy: itemNutrition(item, food)?.energyKcal ?? null,
         };
       });
@@ -93,7 +112,7 @@ export function mealPlanIntroduction(
     : "";
   const energy = planTotals(plan, foods)?.energyKcal;
   const total =
-    energy == null ? "" : `Tổng cả ngày khoảng ${number(energy)} kcal.`;
+    energy == null ? "" : `Tổng cả ngày khoảng ${number(energy, 1)} kcal.`;
   return [opening, example, total].filter(Boolean).join(" ");
 }
 
@@ -120,7 +139,7 @@ function DishPreview({
         <strong>{name}</strong>
         <small>
           {portionLabel ?? `${number(item.servingMultiplier, 2)} suất`}
-          {energy != null && ` · ${number(energy)} kcal`}
+          {energy != null && ` · ${number(energy, 1)} kcal`}
         </small>
       </span>
     </>
@@ -153,7 +172,7 @@ export function ChatMealDishes({
   const id = useId();
   const selected = new Set(result.selectedItemIds);
   const catalog = new Map(foods.map((food) => [food.id, food]));
-  const groups = (Object.keys(MEALS) as MealType[]).flatMap((meal) => {
+  const groups = MEAL_ORDER.flatMap((meal) => {
     const items = result.plan?.items.filter(
       (item) => item.mealType === meal.toUpperCase() && selected.has(item.id),
     );
@@ -234,6 +253,7 @@ export function ChatMealPlan({
   foods,
   activePlanId,
   busy,
+  onCreate,
   onSelect,
   onFood,
 }: {
@@ -242,6 +262,7 @@ export function ChatMealPlan({
   foods: Food[];
   activePlanId?: string;
   busy: boolean;
+  onCreate?: (date: string) => void;
   onSelect: (id: string) => void;
   onFood: (food: Food, item: PlanItem) => void;
 }) {
@@ -253,6 +274,7 @@ export function ChatMealPlan({
     days.find((entry) => entry.planId) ??
     days[0];
   if (!day) return null;
+  const emptyDay = day.planId ? days.find(entry => !entry.planId) : day;
   const plan = plans.find((entry) => entry.id === day.planId);
   const totals = plan ? planTotals(plan, foods) : null;
   const carbBasis =
@@ -290,12 +312,18 @@ export function ChatMealPlan({
                 day: "numeric",
                 month: "numeric",
               })}
+              {!entry.planId && " · Chưa có lịch"}
             </Button>
           ))}
         </div>
       )}
       {day.planId && !plan && <p>Chưa tải được chi tiết thực đơn này.</p>}
       {!day.planId && <p>Chưa có phương án cho ngày này.</p>}
+      {onCreate && emptyDay && (
+        <Button variant="secondary" disabled={busy} onClick={() => onCreate(emptyDay.date)}>
+          Chọn ngày trống để tạo
+        </Button>
+      )}
       {plan && (
         <>
           <RevealSequence>

@@ -27,6 +27,12 @@ export function dateLabel(
     new Date(date + "T12:00:00"),
   );
 }
+export function planOptionLabel(plan: Plan, plans: Plan[]) {
+  const date = dateLabel(plan.date, { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+  return plans.some(other => other.id !== plan.id && other.date === plan.date)
+    ? `${date} · Mã ${plan.id} · Bản ${plan.version}`
+    : date;
+}
 export function addDays(date: string, count: number) {
   const d = new Date(date + "T12:00:00");
   d.setDate(d.getDate() + count);
@@ -151,25 +157,43 @@ export function itemNutrition(item: PlanItem, food?: Food) {
   return sumNutrition([item], [food]);
 }
 
+export function hasFishIngredient(food: Food) {
+  return food.allergens.some(tag => foodAllergenTag(tag) === "ALLERGEN_FISH") ||
+    [food.name, ...food.ingredients.map(i => i.name)].some(name =>
+      /(?:^|[^\p{L}\p{N}])cá(?:$|[^\p{L}\p{N}])/iu.test(name.normalize("NFC")),
+    );
+}
+
+export function allergyScreeningIssue(food: Food, profile: Profile): string {
+  if (!profile.allergies.length) return "";
+  const requested = profile.allergies.map(foodAllergenTag);
+  if (requested.some(tag => !Object.hasOwn(allergenLabels, tag)))
+    return "Chưa đối chiếu được đầy đủ thông tin dị ứng trong hồ sơ.";
+  const check = food.allergenScreening;
+  if (check?.basis === "suggested")
+    return "Danh sách nguyên liệu chỉ là gợi ý, chưa đủ để kiểm tra dị ứng.";
+  if (check?.basis === "unavailable" ||
+      (food.nutritionBasis === "NIN_SOURCE_PORTION" && check?.basis !== "image"))
+    return "Chưa có dữ liệu thành phần từ nguồn để kiểm tra dị ứng.";
+  if (check?.basis !== "image" && food.ingredientsComplete === false)
+    return "Dữ liệu thành phần chưa đầy đủ để kiểm tra dị ứng và nguyên liệu cần tránh.";
+  if (requested.includes("ALLERGEN_SEAFOOD")) requested.push("ALLERGEN_FISH");
+  const uncertain = requested.filter(tag => check?.unresolved.includes(tag));
+  if (!uncertain.length) return "";
+  const names = check?.unclearIngredients.join(", ");
+  return names
+    ? `Chưa đủ thông tin về thành phần của ${names} để kiểm tra dị ứng.`
+    : "Dữ liệu thành phần chưa đầy đủ để kiểm tra dị ứng.";
+}
+
 export function allowedFood(food: Food, profile: Profile) {
-  // Unknown labels and missing recipes cannot be shown as a confirmed match.
-  if (
-    food.ingredientsComplete !== undefined &&
-    profile.allergies.some(
-      (a) => !Object.hasOwn(allergenLabels, foodAllergenTag(a)),
-    )
-  )
-    return false;
-  if (
-    food.ingredientsComplete === false &&
-    (profile.allergies.length || profile.excludedFoods.length)
-  )
-    return false;
-  const excludedAllergens = new Set(
-    profile.allergies.flatMap((a) => [a, foodAllergenTag(a)]),
-  );
+  if (allergyScreeningIssue(food, profile)) return false;
+  if (food.ingredientsComplete === false && profile.excludedFoods.length) return false;
+  const excludedAllergens = new Set(profile.allergies.map(foodAllergenTag));
+  if ((excludedAllergens.has("ALLERGEN_SEAFOOD") || excludedAllergens.has("ALLERGEN_FISH"))
+      && hasFishIngredient(food)) return false;
   return (
-    !food.allergens.some((a) => excludedAllergens.has(a)) &&
+    !food.allergens.some((a) => excludedAllergens.has(foodAllergenTag(a))) &&
     !profile.excludedFoods.some(ex => {
       const unaccented = /^[\x00-\x7f]+$/.test(ex);
       const words = (value: string) => {

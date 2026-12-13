@@ -17,7 +17,7 @@ from rag_app.store import Store
     os.environ.get("RUN_LIVE_TESTS") != "1",
     reason="Explicit RUN_LIVE_TESTS=1 required: real paid API",
 )
-def test_real_openai_hybrid_and_grounded_answer(tmp_path):
+def test_real_openai_dense_and_grounded_answer(tmp_path):
     cfg = Settings(storage_dir=tmp_path, answer_mode="openai")
     assert cfg.has_key, "Set a NEW key in .env; never paste it in chat"
     chunks, _ = build_chunks(cfg)
@@ -26,7 +26,7 @@ def test_real_openai_hybrid_and_grounded_answer(tmp_path):
     try:
         vectors = embed_chunks(provider, store, chunks, cfg.embedding_model)
         store.replace_index(
-            chunks, {"mode": "hybrid", "embedding_model": cfg.embedding_model}, vectors
+            chunks, {"mode": "dense", "embedding_model": cfg.embedding_model}, vectors
         )
         service = ChatService(cfg, store, provider)
         response = service.chat(

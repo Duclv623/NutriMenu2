@@ -4,8 +4,10 @@ from rag_app.config import Settings
 from rag_app.evaluate import evaluate
 
 
-def test_lexical_evaluation_metrics_are_bounded(shared_corpus):
-    cfg = Settings(storage_dir=shared_corpus.directory, _env_file=None)
+def test_dense_evaluation_metrics_are_bounded(shared_corpus, monkeypatch):
+    from conftest import FakeProvider
+    monkeypatch.setattr("rag_app.evaluate.create_provider", lambda _: FakeProvider())
+    cfg = Settings(storage_dir=shared_corpus.directory, embedding_mode="openai", _env_file=None)
     report = evaluate(cfg)
     assert report["knowledge_cases"] == 20 and len(report["routing"]) == 40
     for key in ("hit_at_1", "hit_at_3", "hit_at_5", "mrr_at_5", "router_accuracy"):

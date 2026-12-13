@@ -48,7 +48,7 @@ public class FoodCatalogIntegrationClient {
                 false, false, false);
     }
 
-    private List<DishSolverDto> fetchCandidatesForSolver(Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
+    List<DishSolverDto> fetchCandidatesForSolver(Long userId, BigDecimal maxGi, Set<MedicalTag> contraindications,
             Set<Long> excludedDishIds, Set<MealSlot> requiredMealSlots, boolean generalReference,
             boolean type2Reference, boolean teamRecipe) {
         try {
@@ -70,6 +70,8 @@ public class FoodCatalogIntegrationClient {
 
     public List<DishSolverDto> combinedType2Candidates(Long userId, BigDecimal maxGi, Set<MedicalTag> tags,
             Set<Long> excludedIds, Set<MealSlot> slots, boolean teamOnly) {
+        if (maxGi == null)
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT, "Thiếu ngưỡng GI của thực đơn típ 2.");
         Set<MedicalTag> allergies = java.util.EnumSet.noneOf(MedicalTag.class);
         for (MedicalTag tag : tags) {
             if (tag.name().startsWith("ALLERGEN_")) allergies.add(tag);

@@ -3,7 +3,6 @@ import unicodedata
 from pathlib import Path
 
 import numpy as np
-from rank_bm25 import BM25Okapi
 
 from rag_app.chroma_index import ChromaIndexError, ChromaVectorIndex
 from rag_app.domain import Hit
@@ -97,14 +96,9 @@ class Retriever:
             store.load_index() if chroma_path is None else store.load_index(include_vectors=False)
         )
         self.chroma = None
-        if chroma_path is not None and self.chunks and self.metadata.get('mode') == 'hybrid':
+        if chroma_path is not None and self.chunks and self.metadata.get('mode') == 'dense':
             self.chroma = ChromaVectorIndex(chroma_path, self.metadata, len(self.chunks), client=store.client)
             self.chunk_positions = {chunk.id: position for position, chunk in enumerate(self.chunks)}
-        self.bm25 = (
-            BM25Okapi([tokens(c.section + "\n" + c.text) for c in self.chunks])
-            if self.chunks
-            else None
-        )
 
     def search(
         self,
@@ -112,15 +106,12 @@ class Retriever:
         top_k: int = 5,
         query_vector=None,
         min_dense: float = 0.3,
-        mode: str = "hybrid",
+        mode: str = "dense",
     ) -> list[Hit]:
-        if not self.chunks or not tokens(query):
+        if mode != "dense":
+            raise ValueError("Chỉ hỗ trợ truy xuất véc-tơ.")
+        if query_vector is None or not self.chunks or not tokens(query):
             return []
-        lexical_query = fold(expand_query(query))
-        # Source names constrain the source, but should not outrank the actual
-        # topic through repeated boilerplate words such as 'dinh dưỡng'.
-        lexical_query = re.sub(r"\b(?:benh vien noi tiet(?: trung uong)?|vien dinh duong|bo y te|niddk|qd 5481|5481)\b", " ", lexical_query)
-        lexical = np.asarray(self.bm25.get_scores(tokens(lexical_query)), dtype=float)
         named = []
         query_folded = fold(query)
         for source, aliases in {
@@ -188,54 +179,51 @@ class Retriever:
             matching = {i for i in allowed if aliases.get(label, label) in fold(self.chunks[i].section)}
             if matching:
                 allowed = matching
-        dense = None
-        if query_vector is not None and self.chroma is not None and mode != 'lexical':
+        noodle_advice = is_noodle_meal_advice(query)
+        # Fetch portion and ordering guidance as distinct evidence for mixed dishes.
+        # Score each candidate with the same query vector and similarity threshold.
+        guidance = []
+        if noodle_advice:
+            for source, section in (("singhealth-noodle-choices", None),
+                                    ("niddk-healthy-living", "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.")):
+                guidance.append([i for i in sorted(allowed) if self.chunks[i].source_id == source
+                                 and (section is None or self.chunks[i].section == section)])
+        if self.chroma is not None:
             dense = np.full(len(self.chunks), np.nan)
             ids = [self.chunks[i].id for i in sorted(allowed)]
-            for chunk_id, score in self.chroma.search(query_vector, ids, limit=30).items():
+            results = self.chroma.search(query_vector, ids, limit=30)
+            for group in guidance:
+                group_ids = [self.chunks[i].id for i in group]
+                if group_ids and not any(chunk_id in results for chunk_id in group_ids):
+                    results.update(self.chroma.search(query_vector, group_ids, limit=1))
+            for chunk_id, score in results.items():
                 position = self.chunk_positions.get(chunk_id)
                 if position not in allowed or not np.isfinite(score):
                     raise ChromaIndexError("Kết quả ChromaDB không khớp các đoạn nguồn đang tìm.")
                 dense[position] = score
-        elif query_vector is not None and self.vectors is not None:
+        elif self.vectors is not None:
             q = np.asarray(query_vector, dtype=np.float32)
             if q.ndim != 1 or len(q) != self.vectors.shape[1] or not np.isfinite(q).all():
                 raise ValueError("Embedding model/dimension mismatch; cần index lại")
             norms = np.maximum(np.linalg.norm(self.vectors, axis=1) * np.linalg.norm(q), 1e-10)
             dense = (self.vectors @ q) / norms
-        ranks = []
-        if mode != "dense":
-            ranks.append([int(i) for i in np.argsort(-lexical) if i in allowed and lexical[i] > 0])
-        if dense is not None and mode != "lexical":
-            ranks.append([int(i) for i in np.argsort(-dense) if i in allowed and dense[i] >= min_dense])
-        scores: dict[int, float] = {}
-        for ranked in ranks:
-            for rank, i in enumerate(ranked[:30], start=1):
-                scores[i] = scores.get(i, 0) + 1 / (60 + rank)
+        else:
+            return []
+        scores = {i: float(dense[i]) for i in sorted(allowed) if dense[i] >= min_dense}
         selected = sorted(scores, key=lambda i: (-scores[i], self.chunks[i].id))[:top_k]
         if len(named) > 1:
             representatives = []
             for source in named:
-                candidates = [i for i in allowed if self.chunks[i].source_id == source and lexical[i] > 0]
+                candidates = [i for i in scores if self.chunks[i].source_id == source]
                 if candidates:
-                    representative = max(candidates, key=lambda i: scores.get(i, 0) + lexical[i] * 0.000001)
+                    representative = max(candidates, key=scores.__getitem__)
                     representatives.append(representative)
             selected = list(dict.fromkeys(representatives + selected))[:top_k]
-        # RRF can crowd out the strongest keyword match when broad dense matches
-        # also have modest lexical scores. Keep one slot for that direct evidence.
-        if mode == "hybrid" and dense is not None and ranks and ranks[0]:
-            best_lexical = ranks[0][0]
-            if best_lexical not in selected:
-                selected = selected[: max(0, top_k - 1)] + [best_lexical]
-        # Preserve component-level ordering advice alongside generic portion
-        # evidence. Vietnamese wording can otherwise crowd out the English
-        # noodle-specific excerpt in both lexical and hybrid retrieval.
-        if is_noodle_meal_advice(query):
-            practical = [i for i in allowed if self.chunks[i].source_id == 'singhealth-noodle-choices']
-            if practical:
-                representative = max(practical, key=lambda i: lexical[i])
-                if representative not in selected:
-                    selected = selected[:max(0, top_k - 1)] + [representative]
+        if guidance and top_k >= 2:
+            required = [max(matches, key=scores.__getitem__) for group in guidance
+                        if (matches := [i for i in group if i in scores])]
+            selected = list(dict.fromkeys(required + selected))[:top_k]
+            selected.sort(key=lambda i: (-scores[i], self.chunks[i].id))
         # Keep a source's explicitly linked qualification with its definition.
         # Example: "no added sugar" needs the same handout's moderation caveat.
         # Never use arbitrary neighbouring chunks or cross-source assumptions.
@@ -260,7 +248,6 @@ class Retriever:
             Hit(
                 chunk=self.chunks[i],
                 score=scores.get(i, 0),
-                lexical_score=float(lexical[i]),
                 dense_score=None if dense is None or not np.isfinite(dense[i]) else float(dense[i]),
             )
             for i in selected

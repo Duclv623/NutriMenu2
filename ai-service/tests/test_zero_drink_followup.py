@@ -48,7 +48,11 @@ def test_zero_followup_rejects_real_but_irrelevant_alcohol_evidence():
 def test_zero_followup_service_keeps_topic_without_reasking_drink(system, saved):
     first = system.client.post('/api/chat', json={'message': TOPIC, 'save_history': saved}).json()
     result = system.client.post('/api/chat', json={'message': 'ngày uống mấy lon được', 'session_id': first['session_id'], 'save_history': saved}).json()
-    assert system.provider.generate_calls[-1][0] == TOPIC + '\nCâu hỏi tiếp: ngày uống mấy lon được'
+    assert result['status'] == 'answered' and result['answer_origin'] == 'static'
+    assert 'zero' in result['answer'] and 'số lon tối đa' in result['answer']
+    assert 'không có căn cứ' in result['answer']
+    assert result['citations'] and all(c['source_id'] != 'byt5481-alcohol' for c in result['citations'])
+    assert not system.provider.generate_calls
     assert result['clarification_question'] is None
 
 

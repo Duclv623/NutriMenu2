@@ -32,7 +32,7 @@ def test_diacritic_gi_and_ordinary_theo_do_not_force_source_lookup():
 
 def test_direct_answer_skips_index_retrieval_and_embedding(system):
     system.provider.response_plan = plan()
-    system.store.replace_index([], {'mode': 'lexical'})
+    system.store.replace_index([], {'mode': 'dense'})
     result = system.client.post('/api/chat', json={'message': 'Tôi hay quên chuẩn bị đồ ăn mang đi.'}).json()
     assert result['status'] == 'answered' and result['response_strategy'] == 'direct_llm'
     assert not result['citations'] and '[C' not in result['answer']
@@ -54,7 +54,7 @@ def test_direct_rephrasing_uses_transient_answer_without_saving_history(system):
 def test_practical_source_prompts_receive_the_expected_user_outcome(system):
     from rag_app.provider import GroundingReview
     from rag_app.retrieval import Retriever
-    hits = Retriever(system.store).search('Ăn phở ngoài quán nên chọn thế nào?')
+    hits = Retriever(system.store).search('Ăn phở ngoài quán nên chọn thế nào?', query_vector=[1, .5, .1])
     answer = GeneratedAnswer(supported=True, blocks=[AnswerBlock(
         text='Chọn nước dùng trong, bớt sợi và thêm rau.', citation_ids=['C1'])], uncertainty='')
     review = GroundingReview.model_validate({'accepted_blocks': [

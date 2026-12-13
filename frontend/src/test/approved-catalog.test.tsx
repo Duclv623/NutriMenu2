@@ -8,6 +8,7 @@ import { FoodLibraryView } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
 import { canIncludePlanDish, canReplacePlanDish } from "../features/meals/services/planDishSelection";
+import { chatDishRestrictionReasons } from "../features/meals/services/mealChangeOptions";
 import type { CookingIngredients, Food } from "../types";
 
 const state = createDemoData();
@@ -87,31 +88,59 @@ it("calculates a source-photo serving once and keeps partial ingredient contribu
   state.foods = foods.filter(f => f.recipeSource === recipe);
   library();
   fireEvent.click(screen.getByRole("button", { name: "Đậu đũa trộn lạc rang" }));
-  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
-  fireEvent.click(screen.getByText("Định lượng và phép tính theo nguyên liệu"));
-  expect(screen.getByText(/có GI tham chiếu đóng góp khoảng 1,654 GL/)).toBeVisible();
-  expect(screen.getByText("Chưa đủ căn cứ tính GI và GL")).toBeVisible();
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText("GI").nextElementSibling).toHaveTextContent("—");
+  expect(dialog.queryByText(/\bGL\b/)).toBeNull();
   expect(glycemicReviews[recipe].ingredients?.map(i => [i.gi, i.availableCarbG])).toEqual([
     [23, 7.191], [null, 1.395], [null, 0],
   ]);
 });
 
-it("shows estimates, sources and zero-carb cases in the corresponding GI filters", () => {
+it("shows a single GI field only in dish details and keeps GI filters working", () => {
   state.foods = foods.filter(f => ["NHOM_4003_BOILED", "NIN_BULK_VPF_000098", "NIN_BULK_VPF_000287"].includes(f.recipeSource!));
   library();
   const filter = screen.getByLabelText("Lọc theo mức GI");
   fireEvent.change(filter, { target: { value: "MEDIUM" } });
+  expect(screen.queryByText("GI")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Bí đỏ luộc" }));
-  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
-  expect(screen.getByText(/GL ước tính 4,85 mỗi khẩu phần/)).toBeVisible();
-  expect(screen.getByRole("link", { name: /Bahado-Singh/ })).toHaveAttribute("href", "https://doi.org/10.1079/BJN20061792");
+  const detail = within(screen.getByRole("dialog"));
+  expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^66$/);
+  expect(detail.queryByText(/\bGL\b|GI (ước tính|giả định|tham chiếu)/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
   fireEvent.change(filter, { target: { value: "NA" } });
   expect(screen.getByRole("button", { name: "Thịt vịt luộc" })).toBeVisible();
   fireEvent.change(filter, { target: { value: "NONE" } });
   fireEvent.click(screen.getByRole("button", { name: "Bánh bao nhân thịt" }));
-  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
-  expect(screen.getByText(/Mẫu Char Siew Pau/)).toBeVisible();
+  expect(within(screen.getByRole("dialog")).getByText("GI").nextElementSibling).toHaveTextContent("—");
+});
+
+it("shows only the modeled GI in the existing detail field for all six tofu dishes", () => {
+  const models = read("glycemic-models.json");
+  state.foods = dishes.filter(d => d.catalogUse === "type2" && d.nameVi.startsWith("Đậu phụ"))
+    .map(d => toFood({ ...d, glycemicReview: undefined, estimatedGi: models[d.code].gi, giModeled: true }));
+  expect(state.foods).toHaveLength(6);
+  library();
+  fireEvent.change(screen.getByLabelText("Lọc theo mức GI"), { target: { value: "LOW" } });
+  for (const food of state.foods) {
+    expect(screen.queryByText(/≈/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: food.name }));
+    const detail = within(screen.getByRole("dialog"));
+    const value = detail.getByText("GI").nextElementSibling;
+    expect(value).toHaveTextContent(food.name === "Đậu phụ kho nấm" ? /^≈ 54,3$/ : /^≈ \d/);
+    expect(detail.queryByText(/\bGL\b|GI (ước tính|tham chiếu|giả định)/)).toBeNull();
+    fireEvent.click(detail.getByRole("button", { name: "Đóng" }));
+  }
+});
+
+it("uses the catalog GI field and keeps it out of the portion calculator", () => {
+  const source = dishes.find(d => d.code === "NHOM_4003_BOILED")!;
+  state.foods = [toFood({ ...source, estimatedGi: 66, glycemicReview: undefined })];
+  library();
+  fireEvent.click(screen.getByRole("button", { name: "Bí đỏ luộc" }));
+  const detail = within(screen.getByRole("dialog"));
+  expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^66$/);
+  fireEvent.click(detail.getByRole("button", { name: "Khẩu phần" }));
+  expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^66$/);
 });
 
 it("provides usable ingredient quantities and distinct ordered steps for every public version", () => {
@@ -238,6 +267,50 @@ it("keeps reserve variants out of favorites and restricts type 2 changes by cata
   expect(canReplacePlanDish(recipe, "COMBINED_TYPE2", "lunch", allergy)).toBe(true);
   expect(canReplacePlanDish({ ...recipe, allergens: ["ALLERGEN_FISH"] }, "COMBINED_TYPE2", "lunch", allergy)).toBe(false);
   expect(canReplacePlanDish({ ...recipe, nutritionBasis: "NIN_SOURCE_PORTION" }, "COMBINED_TYPE2", "lunch", allergy)).toBe(false);
+});
+
+it("uses source screening for allergies without certifying the whole recipe for arbitrary exclusions", () => {
+  const profile = { ...state.profile, allergies: ["Trứng", "Hải sản"], excludedFoods: [] };
+  const original = dishes.find(d => d.code === "NIN_BULK_VPF_000072")!;
+  const tofu = toFood({ ...original, allergenScreening: {
+    basis: "image", detected: ["ALLERGEN_SOY"], unresolved: [], unclearIngredients: [],
+  } });
+  expect(tofu.ingredientsComplete).toBe(false);
+  expect(chatDishRestrictionReasons(tofu, profile)).toEqual([]);
+  for (const mode of ["COMBINED_TYPE2", "TYPE2_REFERENCE"] as const) {
+    // Image screening supports browsing. The new planner requires a complete recipe here.
+    expect(canReplacePlanDish(tofu, mode, "lunch", profile)).toBe(false);
+    expect(canReplacePlanDish(toFood(original), mode, "lunch", profile)).toBe(false);
+    expect(canReplacePlanDish(tofu, mode, "lunch", { ...profile, allergies: ["Đậu nành"] })).toBe(false);
+    expect(canReplacePlanDish(tofu, mode, "lunch", { ...profile, allergies: ["Không rõ"] })).toBe(false);
+    expect(canReplacePlanDish(tofu, mode, "lunch", { ...profile, excludedFoods: ["hành"] })).toBe(false);
+  }
+  expect(canReplacePlanDish(tofu, "TEAM_TYPE2_REFERENCE", "lunch", profile)).toBe(false);
+  expect(canReplacePlanDish(tofu, "GENERAL_REFERENCE", "lunch", profile)).toBe(false);
+  const sauce = toFood({ ...original, allergenScreening: {
+    basis: "image", detected: ["ALLERGEN_FISH"], unresolved: [], unclearIngredients: [],
+  } });
+  expect(canReplacePlanDish(sauce, "COMBINED_TYPE2", "lunch", profile)).toBe(false);
+  const suggested = toFood({ ...original, allergenScreening: {
+    basis: "suggested", detected: [], unresolved: [], unclearIngredients: [],
+  } });
+  expect(chatDishRestrictionReasons(suggested, profile).join(" ")).toContain("chỉ là gợi ý");
+});
+
+it("uses the same fish and missing-source safeguards for the planner and chat", () => {
+  const recipe = foods.find(food => food.recipeSource === "NHOM_4003_BOILED")!;
+  const profile = { ...state.profile, allergies: ["Hải sản"], excludedFoods: [] };
+  const base = { ...recipe, type2PlanEligible: true, allergens: [], ingredientsComplete: true };
+  const fish = { ...base, name: "Cá hấp" };
+  const tomato = { ...base, name: "Cà chua" };
+  expect(canReplacePlanDish(tomato, "COMBINED_TYPE2", "lunch", profile)).toBe(true);
+  expect(canReplacePlanDish(fish, "COMBINED_TYPE2", "lunch", profile)).toBe(false);
+  expect(chatDishRestrictionReasons(fish, profile).join(" ")).toContain("bao gồm cá");
+  const unmatched = { ...base, allergenScreening: {
+    basis: "unavailable" as const, detected: [], unresolved: [], unclearIngredients: [],
+  } };
+  expect(canReplacePlanDish(unmatched, "COMBINED_TYPE2", "lunch", profile)).toBe(false);
+  expect(chatDishRestrictionReasons(unmatched, profile)).not.toHaveLength(0);
 });
 
 it("only offers dishes that pass the combined planner's catalog and GI filters", () => {

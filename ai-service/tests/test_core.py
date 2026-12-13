@@ -120,7 +120,7 @@ def test_ingestion_fail_closed(tmp_path, change):
 def test_store_atomic_index_and_cache(tmp_path, corpus):
     store = Store(tmp_path)
     vectors = [[1.0, 0.5] for _ in corpus]
-    store.replace_index(corpus, {"mode": "hybrid"}, vectors)
+    store.replace_index(corpus, {"mode": "dense"}, vectors)
     chunks, matrix, metadata = store.load_index()
     assert len(chunks) == len(corpus) and matrix.shape == (len(corpus), 2)
     revision = metadata["revision"]
@@ -144,19 +144,23 @@ def test_embedding_cache_reuse(system, corpus):
     assert len(system.provider.embed_calls) > calls
 
 
-def test_hybrid_dimension_and_rrf(tmp_path, corpus):
+def test_dense_dimension_and_cosine_scores(tmp_path, corpus):
     store = Store(tmp_path)
-    store.replace_index(corpus, {"mode": "hybrid"}, [[1.0, 0.0] for _ in corpus])
+    store.replace_index(corpus, {"mode": "dense"}, [[1.0, 0.0] for _ in corpus])
     retriever = Retriever(store)
+    dense_hits = retriever.search("trái cây nước ép", mode="dense", query_vector=[1, 0])
+    # A primary hit may bring an explicitly linked companion after the top five.
+    assert len(dense_hits) >= 5
+    assert all(hit.score == hit.dense_score for hit in dense_hits[:5])
+    assert retriever.search("trái cây", mode="dense") == []
     hits = retriever.search("trái cây nước ép", query_vector=[1.0, 0], top_k=5)
-    assert len(hits) == 5 and all(h.dense_score == 1 for h in hits)
+    assert len(hits) >= 5 and all(h.dense_score == 1 for h in hits)
     assert retriever.search("", query_vector=[1, 0]) == []
     with pytest.raises(ValueError):
         retriever.search("trái cây", query_vector=[1, 2, 3])
     with pytest.raises(ValueError):
         retriever.search("trái cây", query_vector=[np.nan, 0])
     assert len(retriever.search("trái cây", mode="dense", query_vector=[1, 0])) > 0
-    assert all(h.lexical_score > 0 for h in retriever.search("trái cây", mode="lexical"))
 
 
 def test_normalization():
@@ -178,7 +182,7 @@ def test_normalization():
     ],
 )
 def test_answer_validation(system, variant):
-    hits = Retriever(system.store).search("trái cây")
+    hits = Retriever(system.store).search("trái cây", query_vector=[1, .5, .1])
     citations = make_citations(hits)
     block = AnswerBlock(text="Theo tài liệu đã duyệt.", citation_ids=["C1"])
     answer = GeneratedAnswer(supported=True, blocks=[block], uncertainty="")
@@ -202,7 +206,7 @@ def test_answer_validation(system, variant):
 
 
 def test_answer_valid_uses_only_referenced_sources(system):
-    citations = make_citations(Retriever(system.store).search("trái cây"))
+    citations = make_citations(Retriever(system.store).search("trái cây", query_vector=[1, .5, .1]))
     answer = GeneratedAnswer(
         supported=True,
         blocks=[AnswerBlock(text="Theo tài liệu.", citation_ids=["C1", "C1"])],
@@ -260,14 +264,13 @@ def test_history_ownership_and_purge(system):
     assert store.sessions("a") == []
 
 
-def test_hybrid_keeps_strongest_lexical_evidence(system, corpus, monkeypatch):
+def test_dense_rejects_opposite_vector(system, corpus):
     ordered = sorted(corpus, key=lambda chunk: chunk.id)
     vectors = [[-1.0, 0.0]] + [[1.0, 0.0] for _ in ordered[1:]]
-    system.store.replace_index(ordered, {"mode": "hybrid"}, vectors)
+    system.store.replace_index(ordered, {"mode": "dense"}, vectors)
     retriever = Retriever(system.store)
-    monkeypatch.setattr(retriever.bm25, "get_scores", lambda _: np.arange(len(corpus), 0, -1))
     hits = retriever.search("nguyên tắc dinh dưỡng", top_k=3, query_vector=[1.0, 0.0])
-    assert len(hits) == 3 and any(h.chunk.id == ordered[0].id for h in hits)
+    assert len(hits) >= 3 and all(h.chunk.id != ordered[0].id for h in hits)
     assert all(h.chunk.id != ordered[0].id for h in retriever.search(
         "bữa phụ năng lượng", top_k=3, query_vector=[1.0, 0.0], mode="dense"
     ))

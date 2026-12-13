@@ -41,7 +41,6 @@ class Chunk(BaseModel):
 class Hit(BaseModel):
     chunk: Chunk
     score: float
-    lexical_score: float = 0
     dense_score: float | None = None
 
 

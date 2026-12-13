@@ -13,7 +13,9 @@ from rag_app.safety import classify
 def test_declared_diabetes_does_not_turn_food_question_into_diagnosis(system):
     question = 'Tôi bị tiểu đường type 2, có phải bỏ hẳn cơm trắng không?'
     response = system.client.post('/api/chat', json={'message': question}).json()
-    assert response['status'] == 'answered' and system.provider.generate_calls
+    assert response['status'] == 'answered' and response['intent'] == 'knowledge'
+    assert response['answer_origin'] == 'static' and response['citations']
+    assert 'không nhất thiết phải bỏ hẳn cơm trắng' in response['answer']
     assert not system.provider.policy_calls
 
 

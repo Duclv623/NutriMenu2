@@ -33,10 +33,15 @@ def test_nutrition_decisions_require_sources(question):
     plan = ResponsePlan(strategy='direct_llm', goal='explanation', focus='Trả lời')
     assert constrain_plan(plan, question).strategy != 'direct_llm'
 
-@pytest.mark.parametrize('question', ['Chuẩn bị hộp đồ ăn mang đi cần chú ý gì?', 'Làm sao ghi danh sách đồ cần mang từ tối hôm trước?', 'Carbohydrate là gì?'])
+@pytest.mark.parametrize('question', ['Chuẩn bị hộp đồ ăn mang đi cần chú ý gì?', 'Làm sao ghi danh sách đồ cần mang từ tối hôm trước?'])
 def test_ordinary_logistics_and_limited_concepts_remain_direct(question):
     plan = ResponsePlan(strategy='direct_llm', goal='explanation', focus='Trả lời')
     assert constrain_plan(plan, question).strategy == 'direct_llm'
+
+
+def test_carbohydrate_definition_keeps_the_source_requirement():
+    plan = ResponsePlan(strategy='direct_llm', goal='explanation', focus='Trả lời')
+    assert constrain_plan(plan, 'Carbohydrate là gì?').strategy == 'evidence_rag'
 
 
 def test_profile_activity_comparison_is_not_intercepted_as_quantity_request():

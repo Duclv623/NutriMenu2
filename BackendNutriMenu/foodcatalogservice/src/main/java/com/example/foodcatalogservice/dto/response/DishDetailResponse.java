@@ -1,6 +1,7 @@
 package com.example.foodcatalogservice.dto.response;
 import com.example.foodcatalogservice.dto.RecipeIngredientDto;
 import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.service.CatalogAllergens;
 import com.example.foodcatalogservice.service.PreparationGuide;
 import com.example.foodcatalogservice.entity.enums.*;
 import lombok.*;
@@ -48,11 +49,13 @@ public class DishDetailResponse {
     private BigDecimal potassiumMg;
     private BigDecimal purineMg;
     private BigDecimal estimatedGi;
+    private boolean giModeled;
     private GiLevel giLevel;
     private BigDecimal glycemicLoad;
     private TrafficLightBadge trafficLightBadge;
     private Set<MealSlot> mealSlots;
     private Set<MedicalTag> medicalTags;
+    private CatalogAllergens.Screening allergenScreening;
     private Long createdByUserId;
     private Integer recipeServings;
     private List<RecipeIngredientDto> recipeBreakdown;

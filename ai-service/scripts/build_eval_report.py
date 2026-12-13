@@ -65,7 +65,7 @@ def main():
         '124 kiểm thử logic đạt; Ruff đạt. Hai smoke API thật từng đạt trên bản trước sửa cuối, chưa chạy lại AI smoke bản hiện tại. Đã khóa checksum 20 cách hỏi/tổ hợp bổ sung **chưa chạy API**; vòng ổn định 30 câu × 2 lượt cũng còn chờ.','',
         '## Dữ liệu và phương pháp','',
         '- PDF đọc trực tiếp bằng pypdf, không cần chuyển DOCX. DOCX đọc XML, giữ vị trí đoạn/bảng/hàng/cột; bảng thực đơn giữ cột ngày. Không tự tải/index mọi link trong DOCX.',
-        '- Duyệt phạm vi và SHA256; chia theo mục tối đa 420 token, overlap 60, ưu tiên biên câu/dòng/từ. BM25 tiếng Việt + cosine embedding + RRF 60, top 5, giữ một hit lexical; lọc nguồn/mục/chủ thể khi hỏi rõ.',
+        '- Duyệt phạm vi và SHA256; chia theo mục tối đa 420 token, overlap 60, ưu tiên biên câu/dòng/từ. Tìm theo độ tương đồng cosine, top 5; lọc nguồn/mục/chủ thể khi hỏi rõ.',
         f'- Cấu hình hiện tại: embedding `{cfg.embedding_model}`, sinh câu `{cfg.openai_model}`, kiểm nguồn `{cfg.grounding_model or cfg.openai_model}`, judge `gpt-4.1`; Responses Structured Outputs, store=False.',
         '- Kiểm ID dòng bằng chứng/ví dụ thực phẩm/chủ thể bữa phụ phía server. Tối đa hai lần sinh/kiểm (tối đa bốn Responses); bản sửa phải kiểm lại. Usage cộng các lượt, chưa tính embedding.',
         '- Câu chào/an toàn/ngoài phạm vi là static có nhãn. answer_origin/model/grounding_model/response IDs/token phân biệt lượt AI thật và thông báo quy tắc.','',
@@ -103,13 +103,6 @@ def main():
     lines.extend(['',f"Snapshot origins: `{json.dumps(summary['origin_counts'],ensure_ascii=False)}`.",'',
         f"Độ trễ answered p50 {summary['answered_latency_ms']['p50']} ms, p95 {summary['answered_latency_ms']['p95']} ms; không phải kiểm tải production.",'',
         f"Token sinh/kiểm nguồn/judge snapshot: `{json.dumps(summary['generation_and_judge_tokens'])}`. Chưa tính embedding/retry/các vòng khác; không suy ra số dư tài khoản.",'',
-        '## Truy hồi BYT cũ','',
-        'Đo trước bộ lọc bảng mới, không đại diện code cuối. 20 câu gold mục BYT dù corpus có bốn nguồn; nguồn khác đúng không tính hit BYT.','',
-        '| Mode | Hit@1 | Hit@3 | Hit@5 | MRR@5 |','|---|---:|---:|---:|---:|'])
-    for mode in ['lexical','dense','hybrid']:
-        data = json.loads((ROOT/f'docs/evaluation_expanded_{mode}.json').read_text(encoding='utf-8'))
-        lines.append(f"| {mode} | {data['hit_at_1']:.2f} | {data['hit_at_3']:.2f} | {data['hit_at_5']:.2f} | {data['mrr_at_5']:.3f} |")
-    lines.extend(['','Hybrid chưa luôn tốt hơn BM25 theo thước đo này; cần đo lại code hiện tại khi API khả dụng.','',
         '## Toàn đồ án còn thiếu','',
         '- TV1/JWT gateway, TV2 Food Service, sinh/đổi thực đơn CP-SAT chưa nối. food_menu đạt nhờ báo đúng chưa tích hợp, không chứng minh chức năng thực đơn hoàn thành.',
         '- 853 thực phẩm/1250 món NIN đã chuẩn hóa theo 100 g (08/10/2026); còn thiếu quy đổi bát/hộp/ml và công thức nếu cần chức năng đó. Thiếu dữ liệu giữ null, không để LLM đoán.',

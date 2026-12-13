@@ -176,11 +176,114 @@ LABEL_ROW = re.compile(
 )
 
 
+# The package size may follow the rate. Carry a single explicit nutrient
+# across adjacent declarations, never across independent conversations.
+RATE_FIRST = re.compile(
+    rf"\b(?P<package>chai|hop|goi|hu) (?P<name>[a-z]) (?:ghi|co|la)\s+"
+    rf"(?P<rate>{LABEL_AMOUNT})\s*(?P<measure>mg|g|gam|gram)\b"
+    rf"(?:\s+(?P<field>{LABEL_FIELD_PATTERN}))?\s*(?:tren|moi|/)\s*100\s*(?P<basis>g|gam|gram|ml)\b"
+    rf"[ ,;]+(?:(?:moi |ca )?(?P=package) )?(?:nang |chua |co )?(?P<size>{LABEL_AMOUNT})\s*(?P<unit>g|gam|gram|ml)\b"
+)
+SERVING = re.compile(rf"\b({LABEL_AMOUNT})\s*({PORTION_UNIT})\b")
+CORRECTION = re.compile(r"\b(?:nham|sua lai|thuc ra|chi (?:an|uong|dung)|doi thanh|tinh lai)\b")
+
+
+def normalize_packages(text):
+    rows = list(RATE_FIRST.finditer(text))
+    if not rows:
+        return text
+    field = None
+    for row in rows:
+        field = row["field"] or field
+        if not field:
+            return text
+        declaration = (f"{row['package']} {row['name']} {row['size']} {row['unit']} "
+                       f"ghi {row['rate']} {row['measure']} {field}/100 {row['basis']}")
+        text = text.replace(row[0], declaration, 1)
+    return text
+
+
+def serving_followup(text, history):
+    remainder = bool(re.search(r"\b(?:con lai|phan du|con du)\b", text))
+    if not (remainder or CORRECTION.search(text)) or EXPLICIT_LABEL.search(text):
+        return None
+    # Stop at the first unrelated turn, even if a label occurs further back.
+    changed = None
+    for turn in reversed(history):
+        prior = fold(turn['question'])
+        if not EXPLICIT_LABEL.search(prior):
+            portions = SERVING.findall(prior)
+            if not CORRECTION.search(prior) or len(portions) != 1:
+                return None
+            changed = changed or portions[0]
+            continue
+        rates = list(PORTION_RATE.finditer(prior))
+        if len(rates) != 1 or not stated_label_portion(prior, "vi"):
+            return None
+        rate = rates[0]
+        field = PORTION_FIELDS.get(rate["field"], "năng lượng" if rate["measure"] == "kcal" else None)
+        targets = {PORTION_FIELDS[t] for t in re.findall(rf"\b({PORTION_FIELD})\b", text)}
+        if not field or targets - {field} or re.search(r"\b(?:nhan khac|loai khac|duong huyet|di ung)\b", text):
+            return None
+        amounts = SERVING.findall(text)
+        if len(amounts) != 1 or PORTION_RATE.search(text):
+            return None
+        used, unit = changed or SERVING.findall(prior[rate.end():])[0]
+        amount, new_unit = amounts[0]
+        if (unit == "ml") != (new_unit == "ml") or (new_unit == "ml") != (rate["unit"] == "ml"):
+            return "Mình chưa thể đổi giữa gam và ml từ tỷ lệ này.", "Bạn cho lượng cùng đơn vị với nhãn nhé?"
+        size = Decimal(amount.replace(",", "."))
+        if remainder and re.search(r"\b(?:ban dau|luc dau|ca (?:goi|hop|chai|hu)|tong (?:khoi luong|dung tich))\b", text):
+            size -= Decimal(used.replace(",", "."))
+            if size < 0:
+                return "Lượng đã dùng lớn hơn lượng ban đầu.", "Bạn kiểm tra lại hai lượng nhé?"
+        elif remainder and not re.search(r"\b(?:con lai|phan du|con du)\s+\d", text):
+            return None
+        result = stated_label_portion(f"nhan ghi {rate[0]}. {size:f} {new_unit} bao nhieu?", "vi")
+        if result and remainder:
+            return result[0].replace("phần ", "phần còn lại ", 1), result[1]
+        return result
+    return None
+
+
+def divide_daily_target(text, history):
+    if not re.search(r"\b(?:chia|phan) deu\b", text):
+        return None
+    targets = re.findall(rf"\b({LABEL_AMOUNT})\s*(?:g|gam|gram)\s+(glucid|carbs?|carbohydrates?|chat bot duong|protein|dam)\b", text)
+    if len(targets) != 1 or not re.search(r"\b(?:ngay|muc tieu)\b", text):
+        return None
+    meals = r"\b(\d+)\s*bua\b"
+    description = text if re.search(meals, text) else fold(history[-1]["question"]) if history else ""
+    counts = re.findall(meals, description)
+    if len(counts) != 1 or not 1 <= int(counts[0]) <= 24 or re.search(
+        r"\b(?:co|them|va) (?:mot |hai |ba )?bua phu\b", description.replace("khong co bua phu", "")
+    ):
+        return "Mình cần số bữa sẽ chia đều trong ví dụ này.", "Bạn muốn chia cho mấy bữa, tính cả bữa phụ nếu có?"
+    amount, nutrient = targets[0]
+    value = Decimal(amount.replace(",", ".")) / int(counts[0])
+    label = {"dam": "đạm", "chat bot duong": "chất bột đường"}.get(nutrient, nutrient)
+    formatted = f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    symbol = "=" if value == round(value, 2) else "≈"
+    return (f"Nếu chia đều theo giả định của bạn, {amount} ÷ {counts[0]} {symbol} {formatted} g {label} mỗi bữa. "
+            "Đây chỉ là phép chia lượng chất dinh dưỡng, không phải khối lượng món ăn hay chỉ định cá nhân.", None)
+
+
 def label_calculation(message, history, *, previous_turn=None, language="vi"):
     """Calculate only the requested label field on an explicitly matching basis."""
     if portion := stated_label_portion(message, language):
         return portion
     text = fold(message)
+    if language == "vi":
+        from rag_app.safety import is_carb_per_meal_question
+        if (history and any(is_carb_per_meal_question(turn['question']) for turn in history)
+                and re.fullmatch(r'(?:(?:minh|toi|em) )?an \d+ bua chinh(?:,? khong co bua phu)?[.!? ]*', text)
+                and not any(re.search(r'\d+\s*(?:kcal|calo|g(?:am|ram)?\s+(?:glucid|carb))\b|'
+                                      r'\b(?:chua|khong) co muc tieu\b', fold(turn['question'])) for turn in history)):
+            return ('Mình đã ghi nhận cách chia bữa bạn vừa nêu; riêng số bữa chưa đủ để xác định lượng glucid phù hợp.',
+                    'Bạn đã có mục tiêu glucid/ngày hoặc năng lượng/ngày được hướng dẫn chưa?')
+        if result := divide_daily_target(text, history) or serving_followup(text, history):
+            return result
+        text = normalize_packages(text)
     if previous_turn and previous_turn.get('response', {}).get('clarification_question'):
         previous = fold(previous_turn['question'])
         rows = list(LABEL_ROW.finditer(previous))
@@ -192,7 +295,7 @@ def label_calculation(message, history, *, previous_turn=None, language="vi"):
             # requested nutrient against the new declaration below as usual.
             text = (f"{row['package']} {row['name']} {row['size']} {row['unit']} co "
                     f"{rate[1]} {rate[2]} {rate[3]}/100 {rate[4]}. " + LABEL_ROW.sub(" ", previous))
-    if not re.search(r"\b(?:an het|uong het|nua|nguyen|ca) (?:hop|hu|goi|chai)\b", text):
+    if not re.search(r"\b(?:(?:an het|uong het|nua|nguyen|ca) (?:hop|hu|goi|chai)|(?:an|uong) het (?:thi|ca hai))\b", text):
         return None
     if re.search(r"\b(?:di ung|tieu duong|dai thao duong|duong huyet|moi ngay|phu hop|an toan)\b", text):
         return None
@@ -254,11 +357,135 @@ def label_calculation(message, history, *, previous_turn=None, language="vi"):
     if a == b:
         return f"Theo số bạn ghi, {first} và {second} có cùng lượng {target}, mỗi phần {a_text} {unit}.", None
     return (f"Theo số bạn ghi, {first} có nhiều {target} hơn {second}. "
-            f"{first[0].upper() + first[1:]} có {a_text} {unit} {target}, còn {second} có {b_text} {unit}.", None)
+            f"{first[0].upper() + first[1:]} có {a_text} {unit} {target}, còn {second} có {b_text} {unit}. "
+            f"Chênh lệch {format((a - b).normalize(), 'f').replace('.', ',')} {unit}.", None)
+
+
+def everyday_topic(message, history):
+    """Resolve concept questions before a package name or time becomes a lookup."""
+    q = fold(message)
+    if re.search(r"\b(?:di ung|thuoc|lieu dung|chan doan|trich nguyen van|tai khoan khac)\b", q):
+        return None
+    if (re.search(r"\bGI\b", message) or re.search(r"\b(?:chi so gi|glycemic index|chi so duong huyet cua (?:mon|thuc pham))\b", q)) and re.search(
+            r"\b(?:phep thu|phuong phap do|do (?:nhu )?the nao|xac dinh bang|cach (?:do|xac dinh))\b", q):
+        return "gi_method"
+    if re.search(r"\bGI\b", message) and "gap doi" in q and "khau phan" in q:
+        return "gi_gl"
+    if re.search(r"\bgi\b.*\bgl\b|\bgl\b.*\bgi\b", q) and re.search(r"\b(?:khac nhau|phan biet|khac gi)\b", q):
+        return "gi_gl"
+    if (re.search(r"\bglucid\b", q) and re.search(r"\b(?:carbs?|carbohydrate)\b", q)
+            and re.search(r"\b(?:ten goi|chu|khac nhau|giong nhau|co phai|dong nghia|nghia la)\b", q)):
+        return "carb_terms"
+    if (re.search(r"\b(?:chi so gi|glycemic index|chi so duong huyet)\b", q) or "GI" in message.split()) and re.search(
+            r"\b(?:la gi|giai thich|nghia la gi)\b", q) and not re.search(r"\b(?:gl|kcal|bao nhieu|thuc don|nhan)\b|≈", q):
+        return "gi_definition"
+    if re.search(r"\b(?:dai thao duong|tieu duong)\b", q):
+        if re.search(r"\b(?:bo|kieng|cat|tranh|dung an) (?:han |het |luon )?com(?: trang)?\b", q):
+            return "rice_portions"
+        if re.search(r"\b(?:trai cay|hoa qua)\b", q) and re.search(r"\b(?:ne|kieng|bo het|tranh)\b", q):
+            return "fruit_choices"
+        if "bo y te" in q and re.search(r"\b(?:vitamin|vi chat|khoang chat)\b", q) and not re.search(r"\bvitamin [a-z]\d?\b", q):
+            return "micronutrients"
+    if re.search(r"\b(?:nuoc loc|nuoc trang)\b", q) and re.search(r"\b(?:tinh|do|dem)\b.*\b(?:lon|chai|coc|ly)\b", q):
+        return "water_volume"
+    last = fold(history[-1]["question"]) if history else ""
+    juice = r"\bnuoc ep (tao|cam|buoi|oi|dua hau|trai cay|hoa qua)\b"
+    followup = bool(re.search(r"\b(?:dau co|khong) (?:cho |bo )?them duong\b", q)
+                    and not re.search(r"\b(?:nhan|sua|banh|ca phe|tra|bao nhieu)\b", q))
+    match = re.search(juice, last if followup and "nuoc ep" not in q else q)
+    if match and (followup or re.search(r"\b(?:luu y|chu y|nen uong the nao)\b", q)):
+        fruits = {"tao": "táo", "cam": "cam", "buoi": "bưởi", "oi": "ổi", "dua hau": "dưa hấu",
+                  "trai cay": "trái cây", "hoa qua": "hoa quả"}
+        return ("fruit_juice", fruits[match[1]], followup)
+    zero = r"\b(?:nuoc ngot|soda|cola|nuoc co ga)\b.*\bzero\b"
+    if (re.search(zero, q) and re.search(r"\b(?:thoai mai|khong gioi han|may lon|bao nhieu lon)\b", q)
+            or re.search(zero, last) and re.search(r"\b(?:may|bao nhieu) (?:lon|chai|ly)\b", q)
+            and not re.search(r"\b(?:bia|sua|ca phe|tra|nuoc ep)\b", q)):
+        return "drink_limit"
+    return None
+
+
+def noodle_order_summary(message, history, profile, manifest, store):
+    if not re.search(r"\b(?:goi|dan) (?:mon |quan )?(?:the nao|sao|nhu the nao)\b", fold(message)):
+        return None
+    # Use only user-supplied dishes and bowl sizes in the active conversation.
+    prior = " ".join(turn["question"] for turn in history)
+    dishes = list(dict.fromkeys(re.findall(r"\b(?:phở|bún|miến|hủ tiếu)(?: (?:bò|gà|cá))?\b", prior.lower())))
+    if len(dishes) != 1:
+        return None
+    portions = re.findall(r"\b(?:tô|bát) (?:nhỏ|vừa|lớn)\b", prior.lower())
+    hits = nutrition_reference_hits("singhealth-noodle-choices", "When having noodle dishes — eating out choices",
+                                    manifest, store, required_excerpt="less noodles")
+    if not hits:
+        return None
+    bowl = portions[-1] if portions else "một tô"
+    dish = dishes[0]
+    noodle = "bánh phở" if dish.startswith("phở") else "sợi"
+    answer = f'Bạn có thể dặn quán “Cho mình {dish}, {bowl}, bớt {noodle}, thêm rau, nước dùng trong”. [C1]'
+    if profile and profile.allergies:
+        answer += " Nhắc quán về dị ứng trong hồ sơ của bạn và hỏi thành phần nước dùng trước khi gọi."
+    return answer, hits
+
+
+def everyday_reference(topic, manifest, store):
+    # Use only enabled sections from the current, checksum-matched corpus.
+    fruit = None
+    if isinstance(topic, tuple):
+        topic, fruit, followup = topic
+    portions = ("niddk-healthy-living", "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.")
+    section = "5.2.3. Nguồn cung cấp năng lượng: / "
+    refs = {
+        "carb_terms": [CDC_REFERENCES["carbohydrate"][:2], SUGAR_LABEL_SECTION],
+        "gi_method": [("sydney-about-gi", "Phương pháp đo GI — carbohydrate khả dụng")],
+        "gi_definition": [("sydney-about-gi", "Phương pháp đo GI — carbohydrate khả dụng")],
+        "gi_gl": [("sydney-about-gi", "Phương pháp đo GI — carbohydrate khả dụng")],
+        "rice_portions": [portions, CDC_REFERENCES["plate"][:2]],
+        "fruit_choices": [("byt5481-nutrition", section + "Trái cây")],
+        "fruit_juice": [("byt5481-nutrition", section + "Trái cây")],
+        "micronutrients": [("byt5481-nutrition", section + "d) Vi chất dinh dưỡng: Bao gồm: vitamin và muối khoáng")],
+        "drink_limit": [SUGAR_LABEL_SECTION],
+        "water_volume": [WHOLE_FRUIT_SECTION],
+    }
+    hits = []
+    for source, title in refs[topic]:
+        required = {"water_volume": "Water is the best drink", "fruit_choices": "xoài", "fruit_juice": "ép",
+                    "micronutrients": "trong tự nhiên", "rice_portions": "yêu thích" if source == portions[0] else None}
+        found = nutrition_reference_hits(source, title, manifest, store, required_excerpt=required.get(topic))
+        if not found:
+            return "Mình chưa tìm được đủ đoạn nguồn đã duyệt để trả lời câu này.", []
+        hits.extend(found)
+    answers = {
+        "gi_gl": "GI so sánh đáp ứng đường huyết ở cùng lượng carbohydrate khả dụng với glucose làm mốc. [C1] "
+                 "GL tính theo phần ăn, bằng GI × số gam carbohydrate khả dụng trong phần đó ÷ 100. "
+                 "Nếu tăng gấp đôi cùng phần ăn thì GL tính toán tăng gấp đôi, GI giữ nguyên. Cần có đủ dữ liệu GI và carbohydrate phù hợp để tính.",
+        "carb_terms": "Glucid và carb (viết tắt của carbohydrate) đều chỉ nhóm chất bột đường. Đường là một phần của nhóm này, bên cạnh tinh bột và chất xơ. [C1] Không lấy số glucid làm số gam đường tổng. Hãy xem dòng đường tổng riêng và so trên cùng khẩu phần. [C2]",
+        "gi_method": ("Theo Đại học Sydney, ít nhất 10 người khỏe mạnh ăn một phần thực phẩm chứa 50 g carbohydrate "
+                      "khả dụng. Vào buổi khác, cùng những người đó dùng lượng carbohydrate tương đương từ glucose. "
+                      "Sau mỗi lần, người nghiên cứu theo dõi đường huyết trong 2 giờ, so diện tích dưới đường cong "
+                      "của hai lần thử ở từng người rồi lấy trung bình các tỷ lệ phần trăm để xác định GI. [C1]"),
+        "gi_definition": "GI cho biết một món chứa carbohydrate làm đường huyết tăng ở mức nào so với glucose khi so cùng lượng carbohydrate tiêu hóa được. [C1] Ví dụ, xới thêm cơm từ cùng một nồi không đổi GI của cơm, nhưng làm tăng lượng cơm và carbohydrate bạn ăn. GI không cho biết bạn đã ăn bao nhiêu.",
+        "rice_portions": "Bạn không nhất thiết phải bỏ hẳn cơm trắng chỉ vì mắc đái tháo đường. Hãy chú ý lượng cơm trong bữa và điều chỉnh theo kế hoạch ăn của bạn. [C1] Có thể hình dung cơm nằm trong phần tư đĩa dành cho thực phẩm chứa carb, phần tư khác là đạm nạc và nửa còn lại là rau ít tinh bột. Đây là cách ước lượng, chưa ấn định số bát cho riêng bạn. [C2]",
+        "fruit_choices": "Không cần kiêng hết trái cây ngọt. Bộ Y tế nêu ổi trong nhóm có thể ưu tiên và xoài trong nhóm nên hạn chế. Nếu chọn giữa ổi và xoài chín, bạn có thể ưu tiên ổi. Dù chọn loại nào, vẫn cần tính phần ăn, nên ăn nguyên miếng thay vì ép nước. Tài liệu không ấn định số quả riêng cho bạn. [C1]",
+        "micronutrients": "Đoạn hướng dẫn này không yêu cầu mọi người bệnh uống viên vitamin hằng ngày. Bộ Y tế nêu nhu cầu vi chất như người bình thường và ưu tiên nguồn tự nhiên, chẳng hạn rau và trái cây. [C1] Đoạn này chưa đủ để quyết định bạn có cần bổ sung riêng hay không. Bạn có thể mở nguồn C1 ở mục d) Vi chất dinh dưỡng để xem đoạn gốc.",
+        "drink_limit": "Mình không có căn cứ để nói có thể uống nước ngọt zero tùy ý hoặc đặt số lon tối đa mỗi ngày. Chữ “zero” chưa cho biết toàn bộ thành phần. Hãy xem năng lượng, carbohydrate, đường tổng và dung tích thực tế trên nhãn. [C1] Bạn đang uống loại nào và mỗi lon bao nhiêu ml?",
+        "water_volume": "Nước lọc không cần tính theo số lon nước ngọt. Bạn có thể dùng ml hoặc lít để ghi lượng nước, còn ly, chai hay lon chỉ là vật chứa. Nước lọc không cung cấp carbohydrate hay năng lượng. [C1] Đơn vị đo không quyết định nhu cầu nước riêng của bạn.",
+    }
+    if fruit:
+        if followup:
+            return (f"Dù bạn không cho thêm đường, nước ép {fruit} vẫn có đường tự nhiên từ quả. "
+                    "Vì vậy, vẫn cần để ý lượng uống mỗi lần. [C1]", hits)
+        return (f"Khi uống nước ép {fruit}, hãy để ý lượng rót vào ly. "
+                f"Nếu có thể lựa chọn, ưu tiên ăn {fruit} nguyên miếng để giữ chất xơ. [C1]", hits)
+    return answers[topic], hits
 
 
 def nutrition_reference_topic(message):
     text = re.sub(r"[^\w]+", " ", fold(message)).strip()
+    if ("chia dia" in text and not re.search(r"\b(?:gam|gram|di ung|so sanh|thay|kieng|chay)\b", text)
+            and (veg := re.search(r"\brau (?:luộc|xào|hấp)\b", message, re.I))
+            and (protein := re.search(r"\bcá (?:kho|luộc|hấp|nướng)\b", message, re.I))
+            and re.search(r"\bcom\b", text)):
+        return ("meal_plate", veg[0].lower(), protein[0].lower())
     if (re.search(r"\b(?:whole fruits?|(?:trai cay|hoa qua) nguyen qua)\b", text)
             and re.search(r"\b(?:type 2 diabet(?:es|ics?)|t2d|(?:tieu duong|dai thao duong) (?:type|tip|tuyp) 2)\b", text)
             and re.search(
@@ -324,6 +551,14 @@ def nutrition_reference_topic(message):
 
 
 def nutrition_reference_reply(topic, source_manifest, store, foods, *, language="vi"):
+    if isinstance(topic, tuple) and topic[0] == "meal_plate":
+        _, vegetable, protein = topic
+        hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2], source_manifest, store)
+        if hits:
+            return (f"Với bữa cơm này, dành nửa đĩa cho {vegetable} nếu là rau ít tinh bột, "
+                    f"một phần tư cho {protein} và một phần tư cho cơm. "
+                    "Các phần này tính theo diện tích trên đĩa. [C1]", hits)
+        return "Mình chưa có đoạn nguồn đã duyệt để đối chiếu cách chia đĩa.", []
     if topic == "whole_fruit":
         hits = nutrition_reference_hits(*WHOLE_FRUIT_SECTION, source_manifest, store,
                                         required_excerpt="Fruits (whole")

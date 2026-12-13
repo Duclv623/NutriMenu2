@@ -299,12 +299,14 @@ export function Nutrition({
   compact = false,
   summary = false,
   knownOnly = false,
+  gi,
   carbLabel = "Carbohydrate",
 }: {
   value: CatalogNutrients;
   compact?: boolean;
   summary?: boolean;
   knownOnly?: boolean;
+  gi?: string;
   carbLabel?: string;
 }) {
   const entries = [
@@ -317,7 +319,7 @@ export function Nutrition({
   ] as const;
   const visible = (summary ? entries.slice(0, 3) : entries).filter(([, amount]) =>
     !knownOnly || (amount != null && Number.isFinite(amount)));
-  if (!visible.length) return null;
+  if (!visible.length && gi === undefined) return null;
   return (
     <dl
       className={`nutrition-grid${compact ? " compact" : ""}${summary ? " summary" : ""}`}
@@ -340,6 +342,12 @@ export function Nutrition({
             </dd>
           </div>
         ),
+      )}
+      {gi !== undefined && (
+        <div>
+          <dt>GI</dt>
+          <dd>{gi}</dd>
+        </div>
       )}
     </dl>
   );

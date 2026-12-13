@@ -12,7 +12,7 @@ from rag_app.safety import classify
 from rag_app.store import Store
 
 
-def evaluate(settings: Settings, mode: str = "lexical", *, expanded: bool = False):
+def evaluate(settings: Settings, mode: str = "dense", *, expanded: bool = False):
     filename = "expanded_questions.json" if expanded else "questions.json"
     dataset = json.loads((ROOT / "evals" / filename).read_text(encoding="utf-8"))
     store = Store.from_settings(settings)
@@ -22,18 +22,18 @@ def evaluate(settings: Settings, mode: str = "lexical", *, expanded: bool = Fals
     section_field = "gold_section" if expanded else "section_contains"
     knowledge = [c for c in dataset["cases"] if c.get(section_field)
                  and (not expanded or c.get("gold_source") and not c.get("history_questions"))]
-    vectors = [None] * len(knowledge)
-    if mode != "lexical":
-        if (
-            retriever.metadata.get("mode") != "hybrid"
-            or retriever.metadata.get("embedding_identity", retriever.metadata.get("embedding_model")) != settings.embedding_identity
-        ):
-            raise ValueError("Đánh giá dense/hybrid cần index hybrid cùng embedding model")
-        provider = create_provider(settings)
-        try:
-            vectors = provider.embed([c["question"] for c in knowledge])
-        finally:
-            provider.close()
+    if mode != "dense":
+        raise ValueError("Chỉ hỗ trợ đánh giá truy xuất véc-tơ.")
+    if (
+        retriever.metadata.get("mode") != "dense"
+        or retriever.metadata.get("embedding_identity", retriever.metadata.get("embedding_model")) != settings.embedding_identity
+    ):
+        raise ValueError("Đánh giá véc-tơ cần chỉ mục cùng embedding model")
+    provider = create_provider(settings)
+    try:
+        vectors = provider.embed([c["question"] for c in knowledge])
+    finally:
+        provider.close()
     results = []
     for case, vector in zip(knowledge, vectors, strict=True):
         started = time.perf_counter()
@@ -92,14 +92,14 @@ def evaluate(settings: Settings, mode: str = "lexical", *, expanded: bool = Fals
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["lexical", "dense", "hybrid"], default="lexical")
+    parser.add_argument("--mode", choices=["dense"], default="dense")
     parser.add_argument("--expanded", action="store_true", help="Score standalone queries with a gold source and section")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = evaluate(Settings(), args.mode, expanded=args.expanded)
     if args.output is None:
         args.output = ROOT / "docs" / (f"evaluation_section_expanded_{args.mode}.json" if args.expanded
-                                       else "evaluation_lexical.json")
+                                       else "evaluation_dense.json")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(

@@ -7,6 +7,9 @@ export const MEALS: Record<MealType, { name: string; time: string }> = {
   dinner: { name: "Bữa tối", time: "18:30" },
   snack: { name: "Bữa phụ", time: "15:00" },
 };
+export const MEAL_ORDER = (Object.keys(MEALS) as MealType[]).sort(
+  (a, b) => MEALS[a].time.localeCompare(MEALS[b].time),
+);
 // Fixture phục vụ kiểm thử UI. Các giá trị minh họa không phải dữ liệu lâm sàng đã duyệt.
 const definitions: [
   string,

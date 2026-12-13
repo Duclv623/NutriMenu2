@@ -40,7 +40,7 @@ def test_folate_keys_and_label_missing_field(system):
 
 def test_source_comparison_keeps_both_sources(system):
     assert not get_catalog().looks_like_lookup('So sánh khuyến cáo chất béo của Bộ Y tế và NIDDK.')
-    hits = system.app.state.service.retriever().search('So sánh khuyến cáo chất béo của Bộ Y tế và NIDDK.', mode='lexical')
+    hits = system.app.state.service.retriever().search('So sánh khuyến cáo chất béo của Bộ Y tế và NIDDK.', query_vector=[1, .5, .1])
     assert {'byt5481-nutrition', 'niddk-healthy-living'} <= {h.chunk.source_id for h in hits}
 
 
@@ -57,7 +57,10 @@ def test_context_is_bounded_and_new_subject_replaces_topic(system):
 def test_food_warning_is_preserved(system):
     from rag_app.domain import AnswerBlock, GeneratedAnswer
     system.provider.answer = GeneratedAnswer(supported=True, blocks=[AnswerBlock(text='Kết quả kiểm tra.', citation_ids=['C1'])], uncertainty='Giới hạn cần giữ.')
-    result = system.client.post('/api/chat', json={'message':'100g sữa bò tươi có bao nhiêu carb?'}).json()
+    system.provider.food_plan = FoodPlan(operation='compare', items=[
+        FoodItem(name='usda:173944', amount=100), FoodItem(name='usda:168878', amount=100)], nutrients=['protein'])
+    result = system.client.post('/api/chat', json={'message':'So sánh protein của 100g chuối với 100g cơm trắng'}).json()
+    assert system.provider.generate_calls
     assert 'Giới hạn cần giữ.' in result['warnings']
 
 
@@ -70,5 +73,5 @@ def test_refreshed_energy_has_source_evidence():
 
 
 def test_portion_definition_keeps_intake_principles(system):
-    hits = system.app.state.service.retriever().search('Tôi ăn phở buổi sáng được không?', mode='lexical')
+    hits = system.app.state.service.retriever().search('Tôi ăn phở buổi sáng được không?', query_vector=[1, .5, .1])
     assert any(h.chunk.source_id == 'niddk-healthy-living' and 'Lên kế hoạch lượng' in h.chunk.section for h in hits)

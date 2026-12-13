@@ -42,7 +42,9 @@ class SequenceEndpoint:
 
 
 def test_empty_meal_draft_retries_partial_principles_and_reviews_them(system):
-    hits = Retriever(system.store).search('phương pháp đĩa ăn')[:1]
+    from rag_app.nutrition_reference import CDC_REFERENCES, nutrition_reference_hits
+    hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2], system.cfg.source_manifest, system.store)
+    assert hits
     empty = GeneratedAnswer(supported=False, blocks=[], uncertainty='Chưa có riêng món phở.')
     partial = GeneratedAnswer(supported=True, blocks=[AnswerBlock(
         text='Áp dụng phương pháp đĩa ăn.', citation_ids=['C1'])], uncertainty='Chưa có khẩu phần phở cá nhân.')
@@ -60,7 +62,7 @@ def test_empty_meal_draft_retries_partial_principles_and_reviews_them(system):
 
 
 def test_responses_schema_store_false_redaction(system):
-    hits = Retriever(system.store).search("trái cây")
+    hits = Retriever(system.store).search("trái cây", query_vector=[1, .5, .1])
     endpoint = SequenceEndpoint([
         SimpleNamespace(
             id="resp_generation_test",
@@ -115,7 +117,7 @@ def test_food_clarification_is_reviewed_before_acceptance(system):
 
 
 def test_partial_knowledge_is_reviewed_even_if_draft_says_unsupported(system):
-    hits = Retriever(system.store).search('trái cây')[:1]
+    hits = Retriever(system.store).search('trái cây', query_vector=[1, .5, .1])[:1]
     hits[0] = hits[0].model_copy(update={'chunk': hits[0].chunk.model_copy(update={
         'text': 'Ăn trái cây nguyên miếng.'})})
     draft = GeneratedAnswer(supported=False, blocks=[AnswerBlock(
@@ -131,7 +133,7 @@ def test_partial_knowledge_is_reviewed_even_if_draft_says_unsupported(system):
 
 
 def test_failed_revision_retains_previously_verified_partial_answer(system):
-    hits = Retriever(system.store).search('trái cây')[:1]
+    hits = Retriever(system.store).search('trái cây', query_vector=[1, .5, .1])[:1]
     hits[0] = hits[0].model_copy(update={'chunk': hits[0].chunk.model_copy(update={
         'text': 'Ăn trái cây nguyên miếng. Hạn chế nước ép.'})})
     draft = GeneratedAnswer(supported=True, blocks=[AnswerBlock(
@@ -150,9 +152,9 @@ def test_failed_revision_retains_previously_verified_partial_answer(system):
 
 
 def test_server_rejection_repairs_missing_fruit_even_when_reviewer_says_complete(system):
-    hits = Retriever(system.store).search('trái cây')[:1]
+    hits = Retriever(system.store).search('trái cây', query_vector=[1, .5, .1])[:1]
     hits[0] = hits[0].model_copy(update={'chunk': hits[0].chunk.model_copy(update={
-        'text': '+ Hạn chế xoài, mít.\n+ Ăn chuối vừa phải.'})})
+        'language': 'vi', 'text': '+ Hạn chế xoài, mít.\n+ Ăn chuối vừa phải.'})})
     draft = GeneratedAnswer(supported=True, blocks=[
         AnswerBlock(text='Hạn chế trái cây như xoài, mít và chuối.', citation_ids=['C1']),
         AnswerBlock(text='Ăn chuối vừa phải.', citation_ids=['C1'])], uncertainty='')
@@ -223,13 +225,13 @@ def test_grounding_api_failure_does_not_return_unverified_answer(system):
     ])
     provider = OpenAIProvider(system.cfg, client=SimpleNamespace(responses=SimpleNamespace(parse=endpoint)))
     with pytest.raises(ProviderFailure) as exc:
-        provider.generate("trái cây", Retriever(system.store).search("trái cây"), [])
+        provider.generate("trái cây", Retriever(system.store).search("trái cây", query_vector=[1, .5, .1]), [])
     assert "sensitive" not in str(exc.value)
 
 
 @pytest.mark.parametrize('still_missing', [False, True])
 def test_one_revision_is_checked_bounded_and_all_usage_is_reported(system, still_missing):
-    hits = Retriever(system.store).search('trái cây')[:1]
+    hits = Retriever(system.store).search('trái cây', query_vector=[1, .5, .1])[:1]
     hits[0] = hits[0].model_copy(update={'chunk':hits[0].chunk.model_copy(update={
         'text':'Ăn trái cây nguyên miếng. Hạn chế nước ép.'})})
     draft = GeneratedAnswer(supported=True,blocks=[AnswerBlock(text='Ăn trái cây nguyên miếng.',citation_ids=['C1'])],uncertainty='')
@@ -310,11 +312,12 @@ def test_quota_failure_is_actionable_without_leaking_upstream_data(system, monke
             return SimpleNamespace(status_code=503,json=lambda:{'detail':quota})
     provider = SimpleNamespace(events=[],client=None,close=lambda:None)
     monkeypatch.setattr(runner,'AuditedProvider',lambda cfg:provider)
+    monkeypatch.setattr(runner,'create_provider',lambda cfg:provider)
     monkeypatch.setattr(runner,'TestClient',ErrorClient)
     monkeypatch.setattr(runner,'ROOT',Path(system.cfg.storage_dir))
     (runner.ROOT/'tmp').mkdir()
     case = {'id':'quota-probe','question':'câu thử không chứa dữ liệu cá nhân','expected_status':'answered','intent':'knowledge'}
-    row = runner.evaluate_case(case,system.cfg,system.store.load_index(),'judge-never-called')
+    row = runner.evaluate_case(case,system.cfg,system.store.load_index(),'judge-never-called','openai')
     assert row['quota_blocked'] and not row['passed'] and row['http_status'] == 503
     assert row['execution_error'] == 'RuntimeError'
     assert 'grade' not in row and 'judge_usage' not in row

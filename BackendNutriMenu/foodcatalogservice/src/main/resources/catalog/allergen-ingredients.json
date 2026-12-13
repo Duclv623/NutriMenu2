@@ -1,0 +1,619 @@
+[
+  {
+    "detected": [],
+    "unresolved": [],
+    "names": [
+      "bánh phở",
+      "bí xanh",
+      "bí đao",
+      "bí đỏ",
+      "bún sợi to",
+      "bún tươi",
+      "bơ vỏ xanh",
+      "bưởi",
+      "bầu",
+      "bắp bò",
+      "bột gạo",
+      "bột năng",
+      "bột đao",
+      "cam",
+      "chanh",
+      "chanh, ớt, tỏi",
+      "chim câu (cả con)",
+      "chim cút sống đã làm sạch",
+      "chuối tiêu",
+      "chuối tiêu xanh",
+      "cháo trắng",
+      "cà chua",
+      "cà chua nấu",
+      "cà chua nấu canh",
+      "cà rốt",
+      "cà tím",
+      "cánh gà (cả xương)",
+      "cánh gà (ss)",
+      "cánh gà sống",
+      "cơm tẻ",
+      "cải bắp luộc",
+      "cải chíp",
+      "cải ngọt",
+      "cải xanh",
+      "cải xoong",
+      "cần ta",
+      "cần tây",
+      "củ cải",
+      "củ cải trắng",
+      "củ sắn luộc (3 miếng)",
+      "củ sắn luộc (củ nguyên)",
+      "củ đậu",
+      "dưa chuột",
+      "dưa hấu",
+      "dưa lê",
+      "dạ dày lợn",
+      "dạ dày lợn luộc",
+      "dọc mùng",
+      "dứa",
+      "gan gà",
+      "gan lợn",
+      "gan lợn luộc",
+      "giá đậu xanh",
+      "giá đậu xanh luộc",
+      "giò heo",
+      "giấm gạo",
+      "giềng",
+      "gà ta",
+      "gà ta (nguyên con)",
+      "gạo nếp",
+      "gạo tẻ",
+      "gốc hành",
+      "gừng",
+      "gừng tươi",
+      "hoa chuối",
+      "hoa thiên lý",
+      "hành",
+      "hành củ",
+      "hành củ tươi",
+      "hành khô",
+      "hành lá",
+      "hành tây",
+      "hành, mùi",
+      "hành, mùi tàu",
+      "hành, thìa là",
+      "hạt tiêu",
+      "khoai lang luộc",
+      "khoai lang luộc (củ nguyên)",
+      "khoai lang luộc (củ thái lát)",
+      "khoai lang nướng",
+      "khoai sọ",
+      "khoai tây",
+      "khế xanh",
+      "kiwi",
+      "lá chanh",
+      "lá lốt, mùi tàu",
+      "lá mơ lông",
+      "lá mắc mật",
+      "lá xương xông",
+      "lê",
+      "lòng già",
+      "lòng lợn",
+      "lòng non",
+      "lòng non lợn luộc",
+      "lườn gà sống",
+      "me chín bỏ hạt",
+      "men nở khô",
+      "muối",
+      "mì chính",
+      "mùi tàu",
+      "măng cụt",
+      "măng đã luộc chín",
+      "mướp",
+      "mướp đắng",
+      "mề gà",
+      "mộc nhĩ",
+      "mộc nhĩ khô",
+      "nghệ",
+      "nghệ bột",
+      "ngò",
+      "ngó sen",
+      "ngô hạt",
+      "ngô nếp luộc",
+      "ngải cứu",
+      "ngọn su su",
+      "nho ngọt",
+      "nhãn",
+      "nước",
+      "nước chín",
+      "nước cốt chanh",
+      "nước hàng",
+      "nước nấu cơm",
+      "nước pha bột",
+      "nước uống",
+      "nước ấm",
+      "nấm",
+      "nấm hương",
+      "nấm hương tươi",
+      "nấm tươi",
+      "quýt",
+      "quất",
+      "quất chín",
+      "quất chín (cả vỏ)",
+      "rau bí",
+      "rau bắp cải",
+      "rau cải",
+      "rau cải ngọt",
+      "rau cần ta",
+      "rau húng",
+      "rau húng chó",
+      "rau húng thơm",
+      "rau khoai lang",
+      "rau kinh giới",
+      "rau muống",
+      "rau mùi",
+      "rau mùi tàu",
+      "rau mùng tơi",
+      "rau ngót",
+      "rau ngải cứu",
+      "rau ngổ",
+      "rau nhút",
+      "rau rút",
+      "rau răm",
+      "rau sà lách",
+      "rau sống",
+      "rau thìa là",
+      "rau thơm",
+      "rau xà lách",
+      "rau xà lách, rau cần",
+      "rau xà lách, rau thơm",
+      "rau ăn kèm",
+      "riềng",
+      "su hào",
+      "su hào luộc",
+      "su su",
+      "sườn lợn",
+      "sườn lợn (cả xương)",
+      "sườn lợn bỏ xương",
+      "sả",
+      "sấu",
+      "sầu riêng",
+      "sắn luộc",
+      "tai lợn",
+      "thanh long",
+      "thì là",
+      "thìa là",
+      "thịt ba chỉ",
+      "thịt bê",
+      "thịt bê nạc",
+      "thịt bò",
+      "thịt bò ba chỉ chín",
+      "thịt bò băm",
+      "thịt bò dẻ sườn",
+      "thịt bò loại i luộc",
+      "thịt bò luộc",
+      "thịt bò nạc",
+      "thịt bò thăn",
+      "thịt chim câu lọc xương",
+      "thịt chân giò",
+      "thịt chân giò (cả xương)",
+      "thịt gà",
+      "thịt gà (cả xương)",
+      "thịt gà lọc xương",
+      "thịt gà ta luộc",
+      "thịt gà ta lườn hầm",
+      "thịt gà ta lườn luộc",
+      "thịt gà ta đùi luộc",
+      "thịt lườn gà luộc",
+      "thịt lợn",
+      "thịt lợn ba chỉ",
+      "thịt lợn ba chỉ còn bì",
+      "thịt lợn băm",
+      "thịt lợn chân giò",
+      "thịt lợn chín",
+      "thịt lợn mông",
+      "thịt lợn nạc",
+      "thịt lợn nạc băm",
+      "thịt lợn nạc vai",
+      "thịt lợn sấn băm",
+      "thịt lợn sống (vai hoặc ba chỉ)",
+      "thịt lợn thăn",
+      "thịt lợn vai xay",
+      "thịt lợn xay",
+      "thịt nạc băm",
+      "thịt nạc vai",
+      "thịt nạm bò chần",
+      "thịt trâu nạc",
+      "thịt vai lợn băm",
+      "thịt vịt (cả xương)",
+      "thịt vịt cả xương",
+      "thịt vịt sống",
+      "thịt đùi gà",
+      "thịt ếch",
+      "tim gà",
+      "tim lợn",
+      "tiêu",
+      "tiết lợn luộc",
+      "tràng gà luộc",
+      "táo mèo",
+      "táo tây",
+      "tía tô",
+      "tỏi",
+      "tỏi băm",
+      "tỏi khô",
+      "tỏi tây",
+      "vú sữa",
+      "xoài",
+      "xà lách",
+      "xôi trắng",
+      "xương cục",
+      "ý dĩ",
+      "đu đủ",
+      "đu đủ xanh",
+      "đu đủ xanh (bỏ vỏ)",
+      "đào",
+      "đùi gà",
+      "đùi gà sống",
+      "đường",
+      "đường kính",
+      "đậu cove",
+      "đậu cô ve",
+      "đậu trắng",
+      "đậu đũa",
+      "ớt",
+      "ớt ngọt",
+      "ớt tươi",
+      "ớt xanh to",
+      "ớt đỏ",
+      "ớt đỏ to"
+    ]
+  },
+  {
+    "detected": [],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "bánh cuốn nóng nhân thịt",
+      "bánh quẩy",
+      "bánh tráng mè nướng",
+      "bánh đa",
+      "bánh đa nem",
+      "bò viên chiên (cổng trường)",
+      "bơ thực vật",
+      "bột",
+      "bột bánh cuốn pha sẵn",
+      "bột canh",
+      "bột chiên aji quick",
+      "bột chiên giòn",
+      "bột nêm",
+      "chân gà ss",
+      "chả lá lốt",
+      "chả lợn",
+      "chả quế lợn",
+      "chả viên nướng",
+      "cánh gà tẩm bột chiên",
+      "dưa chua",
+      "dưa muối",
+      "dầu hỗn hợp",
+      "dầu ăn dành cho salad",
+      "dồi lợn",
+      "dồi lợn luộc",
+      "dồi lợn nướng",
+      "gia vị",
+      "giá",
+      "giá đỗ",
+      "giấm",
+      "hạt nêm",
+      "hủ tiếu",
+      "lá lốt rán",
+      "magi",
+      "miến khô",
+      "muối vừng",
+      "măng chua",
+      "mẻ",
+      "mọc thịt lợn luộc",
+      "nem chua rán",
+      "nem chua rán sống chuyên dùng để chiên",
+      "nem nướng",
+      "nem rán",
+      "ngũ vị hương",
+      "nước canh ngải",
+      "nước canh ngải cứu",
+      "nước chấm pha",
+      "nước dùng",
+      "nước dùng + cà chua",
+      "nước dùng gà",
+      "nước sốt chấm",
+      "nước sốt cà chua",
+      "pa-tê chín",
+      "ruốc thịt lợn",
+      "rượu vang",
+      "sốt cà chua",
+      "sốt mayonnaise",
+      "sốt me",
+      "sốt ướp",
+      "sợi mì quảng tươi",
+      "thịt chim quay (270g cả con)",
+      "thịt lợn ba chỉ nướng",
+      "thịt lợn ba chỉ xiên nướng",
+      "thịt lợn quay",
+      "thịt lợn vai nướng",
+      "thịt vịt rang",
+      "thịt đùi gà tẩm bột chiên",
+      "tương",
+      "tương cà",
+      "tương ớt",
+      "viên bò dùng để chiên",
+      "xúc xích",
+      "xúc xích chiên rán",
+      "đùi gà chiên xù"
+    ]
+  },
+  {
+    "detected": [],
+    "unresolved": [
+      "ALLERGEN_NUT"
+    ],
+    "names": [
+      "cùi dừa",
+      "hạt sen",
+      "nước dừa",
+      "vừng"
+    ]
+  },
+  {
+    "detected": [],
+    "unresolved": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT",
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "names": [
+      "dầu thực vật",
+      "dầu ăn",
+      "hành phi",
+      "mộc nhĩ, nấm hương xào",
+      "thịt lợn ba chỉ rán"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_DAIRY"
+    ],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "sữa chua không đường th true yogurt",
+      "sữa tươi tiệt trùng không đường th true milk"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_EGG"
+    ],
+    "unresolved": [],
+    "names": [
+      "trứng cút",
+      "trứng cút luộc",
+      "trứng gà",
+      "trứng gà công nghiệp",
+      "trứng gà non",
+      "trứng gà ta",
+      "trứng gà ta 1 quả",
+      "trứng gà đánh tan",
+      "trứng vịt",
+      "trứng vịt (2 quả)",
+      "trứng vịt lộn",
+      "trứng vịt lộn luộc"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_EGG"
+    ],
+    "unresolved": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT",
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "names": [
+      "trứng ốp"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_FISH"
+    ],
+    "unresolved": [],
+    "names": [
+      "cá bống (nguyên con)",
+      "cá chày",
+      "cá chép cả con",
+      "cá diếc",
+      "cá lóc (cả xương)",
+      "cá ngừ",
+      "cá nục",
+      "cá quả",
+      "cá rô phi",
+      "cá rô phi (cả xương)",
+      "cá rô đồng",
+      "cá rô đồng (nguyên con)",
+      "cá thu",
+      "cá trê (cả xương)",
+      "cá trôi (cả xương)",
+      "cá trắm cỏ",
+      "lươn đã làm sạch",
+      "nước mắm",
+      "phi lê cá rô phi"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_FISH"
+    ],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "chả cá rán",
+      "chả cá thu rán",
+      "cá ngừ đóng hộp ăn liền",
+      "cá nục hộp",
+      "cá rô phi chiên",
+      "cá trích hộp sốt cà chua",
+      "mắm",
+      "nước mắm pha chua ngọt"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_FISH"
+    ],
+    "unresolved": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT",
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "names": [
+      "cá trắm rán"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_PEANUT"
+    ],
+    "unresolved": [],
+    "names": [
+      "lạc hạt",
+      "lạc sống",
+      "lạc đỏ"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_PEANUT"
+    ],
+    "unresolved": [
+      "ALLERGEN_NUT"
+    ],
+    "names": [
+      "xôi lạc"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_PEANUT"
+    ],
+    "unresolved": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT",
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "names": [
+      "lạc rang"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "unresolved": [],
+    "names": [
+      "bề bề luộc",
+      "cua bể luộc",
+      "cua đồng",
+      "cua đồng (nguyên con)",
+      "cua đồng đã làm sạch",
+      "hàu nướng",
+      "mực",
+      "mực trứng",
+      "mực tươi",
+      "mực ống",
+      "riêu cua",
+      "sò huyết",
+      "thịt cua chín gỡ mai",
+      "thịt tôm",
+      "trai (cả vỏ)",
+      "tôm biển (nguyên con)",
+      "tôm biển (phần ăn được)",
+      "tôm biển (đã bỏ vỏ)",
+      "tôm biển luộc",
+      "tôm bóc vỏ",
+      "tôm đồng"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "dầu hào",
+      "mắm ruốc huế",
+      "mắm tôm",
+      "mực viên chiên đường phố",
+      "viên mực dùng để chiên"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_SEAFOOD"
+    ],
+    "unresolved": [
+      "ALLERGEN_NUT",
+      "ALLERGEN_PEANUT",
+      "ALLERGEN_SOY",
+      "ALLERGEN_WHEAT"
+    ],
+    "names": [
+      "bề bề rán",
+      "tôm biển rán"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_SOY"
+    ],
+    "unresolved": [],
+    "names": [
+      "đậu phụ",
+      "đậu phụ non"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_SOY"
+    ],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "sữa đậu nành fami"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_WHEAT"
+    ],
+    "unresolved": [],
+    "names": [
+      "bột mì",
+      "bột mỳ"
+    ]
+  },
+  {
+    "detected": [
+      "ALLERGEN_WHEAT"
+    ],
+    "unresolved": [
+      "*"
+    ],
+    "names": [
+      "bánh mì"
+    ]
+  }
+]

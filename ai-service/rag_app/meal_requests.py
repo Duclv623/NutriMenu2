@@ -11,7 +11,7 @@ NUTRIENTS = {
     "energy_kcal": ("Năng lượng", "kcal", r"calo|kcal|calorie[s]?|nang luong"),
     "carbohydrate_g": ("Carbohydrate (carb)", "g", r"carb[s]?|carbohydrate[s]?|glucid|tinh bot"),
     "protein_g": ("Chất đạm", "g", r"protein|dam"),
-    "fat_g": ("Chất béo", "g", r"lipid|chat beo|fat"),
+    "fat_g": ("Chất béo", "g", r"lipid|chat beo|(?<=it )beo|(?<=nhieu )beo|fat"),
     "fiber_g": ("Chất xơ", "g", r"chat xo|fiber"),
     "sodium_mg": ("Natri", "mg", r"natri|sodium"),
 }
@@ -63,29 +63,68 @@ def ingredient_term(value):
 
 
 def replacement_preference(message):
+    message = re.sub(r"^(?:không|khong),\s*", "", message, flags=re.I)
     match = re.fullmatch(
-        r"(?:(?:tôi|minh|mình|toi|em)\s+)?(?:muốn ăn|muon an|muốn đổi sang|muon doi sang|đổi sang|doi sang|chọn|chon)\s+(.+?)[.!?\s]*",
+        r"(?:(?:tôi|minh|mình|toi|em)\s+)?(?:muốn ăn|muon an|muốn đổi sang|muon doi sang|đổi sang|doi sang|chọn|chon|muốn|muon)\s+(.+?)[.!?\s]*",
         message.strip(), re.I,
     )
     return ingredient_term(match[1]) if match else None
 
 
+def disliked_ingredient(message):
+    dislike = re.search(r"(?:không\s+(?:(?:muốn|thích)\s+)?(?:ăn|dùng)|không\s+thích|khong\s+(?:(?:muon|thich)\s+)?(?:an|dung)|khong\s+thich)\s+(.+)", message, re.I)
+    if dislike:
+        return ingredient_term(re.split(r"\s+(?:vào|buổi|bữa|hôm|nữa|trong|vao|buoi|bua|hom|nua|trong)\b", dislike[1], maxsplit=1, flags=re.I)[0])
+    return None
+
+
+def meal_dish_preference(message):
+    """Return the ingredient and meal of an affirmative request, in either word order."""
+    message = " ".join(unicodedata.normalize("NFC", message).split())
+    text = fold(message)
+    meal = r"(?:(?:bua|buoi) (?P<slot>sang|trua|toi|phu|xe)(?: nay)?|(?P<today>sang|trua|toi) nay)"
+    want = (r"(?:(?:(?:toi|minh|em) )?(?:muon|thich|them) (?:an|dung)"
+            r"|(?:goi y|de xuat)(?: (?:cho|giup) (?:toi|minh|em))? (?:vai )?mon) ")
+    dish = r"(?P<dish>[\w -]{1,80}?)"
+    end = r"(?: (?:nhe|nha|a))?[.!?]*"
+    match = (re.fullmatch(want + dish + r" (?:(?:cho|vao|trong|o) )?" + meal + end, text)
+             or re.fullmatch(r"(?:(?:cho|vao|trong) )?" + meal + r",? " + want + dish + end, text))
+    if not match or re.search(r"\b(?:khong|nen|duoc|doi|thay|bua|bao nhieu|di ung|tranh|cach nau|de nau|nau nhanh|it dau|nao|gi)\b", match['dish']):
+        return None
+    start, stop = match.span("dish")
+    name = re.sub(r"^(?:(?:món|mon) )?(?:(?:làm|lam|nấu|nau) )?(?:từ|tu) ", "", message[start:stop], flags=re.I)
+    term = ingredient_term(name)
+    # Unaccented meat names still identify a specific ingredient (bò vs. bơ).
+    meats = {"thit " + fold(meat): meat for meat in ("bò", "gà", "vịt", "lợn", "heo")}
+    term = meats.get(fold(name), term)
+    slot = match["slot"] or match["today"]
+    meals = {"sang": "BREAKFAST", "trua": "LUNCH", "toi": "DINNER", "phu": "SNACK", "xe": "SNACK"}
+    return (term, meals[slot]) if term else None
+
+
 def dish_search_terms(message):
     """Search hints only. Dish IDs and nutrition come from the live app catalog."""
     message = re.sub(r"\s+", " ", unicodedata.normalize('NFC', message)).strip()
+    if re.search(r"\b(?:tu lanh co|nha (?:con|co)|cho ca nha|lam chung|nau chung|trong \d+ phut)\b", fold(message)):
+        return []
     match = re.search(
-        r"(?:món|mon)\s+(?:(?:ăn|an)\s+)?(?:nào|nao|gì|gi)\s+(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|chế biến từ|che bien tu|từ|tu|có|co)\s+(.+)",
+        r"(?:món|mon)\s+(?:(?:ăn|an)\s+)?(?:nào|nao|gì|gi)\s+(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|nấu từ|nau tu|chế biến từ|che bien tu|từ|tu|có|co)\s+(.+)",
         message, re.I,
     )
     if not match:
-        match = re.search(r"(?:gợi ý|goi y|đề xuất|de xuat|tìm|tim|liệt kê|liet ke)\s+(?:(?:vài|vai|các|cac|những|nhung)\s+)?(?:món|mon)\s+(?:(?:ăn|an)\s+)?(.+)", message, re.I)
+        match = re.search(
+            r"(?:gợi ý|goi y|đề xuất|de xuat|tìm|tim|liệt kê|liet ke)\s+"
+            r"(?:(?:cho|giúp|giup)\s+(?:tôi|toi|mình|minh|em)\s+)?"
+            r"(?:(?:vài|vai|các|cac|những|nhung)\s+)?(?:món|mon)\s+(?:(?:ăn|an)\s+)?(.+)",
+            message, re.I,
+        )
     if not match:
         match = re.search(r"^(.+?)\s+(?:làm|lam|nấu|nau)\s+(?:được\s+)?(?:món|mon)\s+(?:gì|gi|nào|nao)", message, re.I)
     value = match[1] if match else replacement_preference(message)
     if value:
         # Recommendation wording can capture "làm từ thịt gà" instead of
         # just the ingredient. Remove the connector before normalizing meat.
-        value = re.sub(r"^(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|làm bằng|lam bang|chế biến từ|che bien tu|có nguyên liệu|co nguyen lieu|sử dụng|su dung|từ|tu|có|co)\s+", "", value, flags=re.I)
+        value = re.sub(r"^(?:(?:được|duoc)\s+)?(?:làm từ|lam tu|nấu từ|nau tu|làm bằng|lam bang|chế biến từ|che bien tu|có nguyên liệu|co nguyen lieu|sử dụng|su dung|từ|tu|có|co)\s+", "", value, flags=re.I)
     term = ingredient_term(value) if value else None
     if term:
         term = ingredient_term(re.sub(r"\s+(?:không|khong|được không|duoc khong|trong hệ thống|trong he thong)\s*$", "", term, flags=re.I).strip())
@@ -95,6 +134,13 @@ def dish_search_terms(message):
 def catalog_discovery_terms(message):
     """Only plain dish discovery skips generative advice, never health questions."""
     text = fold(message)
+    if meal_dish_preference(message):
+        return []
+    from rag_app.routing import culinary_request
+    if culinary_request(message) and not re.search(
+        r"\b(?:thu vien|danh muc|trong he thong|tim mon|liet ke|mon (?:an )?(?:nao|gi) (?:duoc )?(?:nau|lam|che bien) tu)\b", text
+    ):
+        return []
     # A saved-plan reference has a different scope from exploring the catalog.
     # Bare replacement preferences are resolved by the pending meal editor.
     if re.search(r"\b(?:thuc don|ke hoach|mon nay|mon do|phan nay|phan do|dang xem|dang chon|trong bua|cua bua)\b", text):
@@ -136,11 +182,13 @@ def swap_reference(message):
     source = re.sub(MEAL_QUALIFIER, ' ', fold(match['source']))
     source = re.sub(r'\b(?:sang|trua|toi) (?:nay|mai)\b', ' ', source)
     source = re.sub(r'^(?:(?:giup|cho|minh|toi|em|mon|mot|phan|khau phan)\s+)+', '', source.strip())
-    source = re.sub(r'\b(?:o|vao|cho|cua)\s*$', '', source).strip()
+    source = re.sub(r'\b(?:o|vao|cho|cua|trong)\s*$', '', source).strip()
     source = re.sub(r'\s+', ' ', source)
     replacement = re.split(r'\s+(?:cho|giúp|giup|với điều kiện|voi dieu kien)\b', match['replacement'], maxsplit=1, flags=re.I)[0]
     replacement = re.sub(r'^(?:món|mon|loại|loai)\s+', '', replacement, flags=re.I)
     replacement = re.sub(r'\s+(?:được không|duoc khong|nhé|nhe|nha|đi|di|với|voi|thôi|thoi)\s*$', '', replacement, flags=re.I).strip()
+    if re.match(r"^\d", replacement) and re.search(r"\b(?:suat|phan)\b", fold(message)):
+        return None
     return SwapReference(source, replacement, match['link'].casefold() == 'sáng')
 
 
@@ -185,8 +233,15 @@ class MealChange:
         return None
 
 
-def parse_meal_change(message):
+def parse_meal_change(message, *, source_names=()):
     text = fold(message)
+    # Only remove complete names found in the current plan. A separate
+    # preparation constraint ("không chiên") still needs to be checked.
+    for name in sorted(set(source_names), key=len, reverse=True):
+        if name:
+            text = re.sub(r"(?<!\w)" + re.escape(name) + r"(?!\w)", " mon nay ", text)
+    text = re.sub(r"(\d)\s*phan tram\b", r"\1%", text)
+    text = re.sub(r"\b(giam|tang|bot) (?:khau phan )?(?:mon|phan) (?:nay|do|dang chon) (?=\d+(?:[.,]\d+)?\s*%)", r"\1 ", text)
     cleaned = re.sub(MEAL_QUALIFIER, "", text)
     named = re.search(r"\b(?:doi|thay)\b.*?\b(?:bang|thanh|sang|qua)\s+([^,;.!?]+)", cleaned)
     dish = None
@@ -196,7 +251,7 @@ def parse_meal_change(message):
         if re.fullmatch(r"(?:mon|mon an|lua chon|phuong an)\s*(?:khac|moi)?", name):
             name = ""
         qualifier = re.sub(r"^(?:mon an|mon|lua chon|phuong an)\s+", "", name)
-        if qualifier and not re.match(r"(?:mot |[0-9]|it |nhieu |cao |thap |loai khac|phan khac)", qualifier):
+        if qualifier and not re.match(r"(?:mot |[0-9]|it |nhieu |cao |thap |loai khac|phan khac|tinh bot khac|dam khac|rau khac)", qualifier):
             dish = name
     direction_text = re.sub(r"\bbao nhieu\b", "", text)
     nutrient_directions = []
@@ -217,7 +272,8 @@ def parse_meal_change(message):
     elif relative and (re.search(PORTION_PATTERN, text) or not nutrient_fields(text)):
         delta = decimal(relative[2]) / 100
         relative_amount = 1 + delta if relative[1] == "tang" else 1 - delta
-    portion = bool(amount or relative_amount is not None or re.search(PORTION_PATTERN, text))
+    portion = bool(amount or relative_amount is not None or re.search(PORTION_PATTERN, text)
+                   or nutrient_directions and re.search(r"\bgiu (?:nguyen )?mon\b", text))
     amount_direction = -1 if portion and re.search(r"\b(?:giam|bot|nho hon|it hon|xuong)\b", text) else 1 if portion and re.search(r"\b(?:tang|them|lon hon|nhieu hon|len)\b", text) else 0
     whole_day = bool(re.search(r"\b(?:ca ngay|toan ngay|tong (?:calo|kcal|nang luong)?\s*(?:hom nay|trong ngay))\b", text))
     unknown = tuple(missing_nutrients(message))

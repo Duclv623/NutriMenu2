@@ -34,6 +34,86 @@ def service_for_missing_plan(tmp_path):
     return ChatService(settings, Store(tmp_path), meal_gateway=gateway), gateway, calls
 
 
+@pytest.mark.parametrize(("message", "expected"), [
+    ("Món đã khóa có đổi được không?", "Bỏ giữ"),
+    ("Món đã ghi nhận ăn rồi có đổi được không?", "Không thể đổi món đã ghi nhận ăn"),
+    ("Có món đã đánh dấu bỏ qua trong ngày, tôi đổi món khác được không?", "Khôi phục"),
+    ("Tạo lại thực đơn của ngày đang có.", "không bị ghi đè"),
+    ("Hôm nay có những bữa nào?", "13/12/2026"),
+])
+def test_planner_rules_and_dated_meals_do_not_require_a_model(tmp_path, message, expected):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    try:
+        result = service.chat(ChatRequest(message=message, local_date="2026-12-13", save_history=False,
+                                          inline_meal_generation=True), "rules", "Bearer fixture-token")
+        assert expected in result.answer
+        assert not (result.meal_result or {}).get("autoCreate")
+        assert not (result.meal_result or {}).get("editor")
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
+
+def test_chronological_order_is_not_a_wednesday():
+    from rag_app.meal_generation import plan_date
+    today = date(2026, 12, 13)
+    assert plan_date("cho toi xem ca bon bua theo thu tu trong ngay", today) is None
+    assert plan_date("xem thuc don thu tu tuan sau", today) == date(2026, 12, 16)
+
+
+@pytest.mark.parametrize("period", ["ngày 15/12 và 17/12", "từ thứ Sáu đến Chủ nhật tuần sau", "ngày mai và ngày kia"])
+def test_multiple_dates_never_silently_select_one_day(tmp_path, period):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    try:
+        def ask(message, session=None):
+            return service.chat(ChatRequest(message=message, session_id=session, local_date="2026-12-13",
+                                            inline_meal_generation=True, save_history=False), "dates", "Bearer test")
+        for session in [None, ask("Tạo thực đơn hôm nay").session_id]:
+            reply = ask(period if session else "Tạo thực đơn " + period, session)
+            assert reply.status == "needs_clarification" and "7 ngày liên tiếp" in reply.answer
+            assert not reply.meal_result.get("pendingGeneration")
+            confirm = ask("Xác nhận tạo ngày", reply.session_id)
+            assert not (confirm.meal_result or {}).get("autoCreate")
+        week = ask("Tạo thực đơn từ thứ Hai đến Chủ nhật tuần sau")
+        assert week.meal_result["pendingGeneration"] == {"date": "2026-12-14", "days": 7}
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
+
+def test_inline_week_must_confirm_the_last_draft(tmp_path):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    session = None
+    try:
+        for text in ["Tạo thực đơn ngày mai.", "Cho bảy ngày đi.", "Bắt đầu từ thứ Hai tuần sau.", "Mục tiêu theo hồ sơ mới nhất nhé.", "Xác nhận tạo tuần"]:
+            reply = service.chat(ChatRequest(message=text, local_date="2026-12-13", inline_meal_generation=True,
+                                             session_id=session, save_history=False), "week", "Bearer fixture-token")
+            session = reply.session_id
+            if text.startswith("Xác nhận"):
+                assert reply.meal_result["autoCreate"]
+                assert reply.meal_result["generation"] == {"date": "2026-12-14", "days": 7}
+            else:
+                assert not reply.meal_result.get("autoCreate")
+                assert reply.meal_result["pendingGeneration"]["days"] == (1 if text.startswith("Tạo") else 7)
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
+
+@pytest.mark.parametrize("message", [
+    "Tạo trong 5 phút nhé, tôi đang vội.", "Tạo 5 phút nhạc cho tôi",
+    "Tạo thực đơn có món đậu phụ tôi đang xem.", "Tạo thực đơn khi không có đủ món thì sao?",
+    "Tạo thực đơn ít tiền nhất.", "Tạo 7 ngày nhưng mỗi ngày đều không có trứng và hải sản.",
+    "Xác nhận tạo tuần", "Tạo 30 ngày cho tôi.",
+])
+def test_ambiguous_or_unsupported_request_never_auto_creates(message):
+    from rag_app.meal_models import MealContext
+    from rag_app.meal_chat import handle_meal_chat
+    reply = handle_meal_chat(SimpleNamespace(mode="http"), "owner", message, MealContext(plan_id="1"),
+                             local_day=date(2026, 12, 13), inline_generation=True)
+    assert not (reply and (reply.payload or {}).get("autoCreate"))
+
+
 def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
     service, gateway, calls = service_for_missing_plan(tmp_path)
     owner = "generation-owner"
@@ -81,7 +161,7 @@ def test_chat_hands_off_daily_or_weekly_request_without_saving_a_plan(tmp_path):
 @pytest.mark.parametrize(("message", "auto_create"), [
     ("Tạo thực đơn ngày mai cho tôi", True),
     ("Lên thực đơn ngày mai cho tôi", True),
-    ("Gợi ý thực đơn ngày mai cho tôi", False),
+    ("Gợi ý thực đơn ngày mai cho tôi", True),
     ("Tạo thực đơn ngày mai không ăn cá", False),
     ("Tạo thực đơn 7 ngày, 1800 kcal", False),
     ("Tạo thực đơn ngày mai 90 g đạm", False),
@@ -93,16 +173,15 @@ def test_inline_client_only_starts_clear_supported_creation_requests(tmp_path, m
         reply = service.chat(ChatRequest(message=message, inline_meal_generation=True, local_date="2026-12-11"),
                              "owner", "Bearer fixture-token")
         payload = reply.meal_result or {}
-        assert bool(payload.get("autoCreate")) is auto_create
+        assert not payload.get("autoCreate")
+        assert bool(payload.get("pendingGeneration")) is auto_create
         if auto_create:
-            assert payload["generation"]["date"] == "2026-12-12"
-        elif payload.get("generation"):
-            assert "thiết lập" not in reply.answer
+            assert payload["pendingGeneration"]["date"] == "2026-12-12"
             command = reply.answer.split("“", 1)[1].split("”", 1)[0]
-            next_reply = service.chat(ChatRequest(message=command, inline_meal_generation=True, local_date="2026-12-11"),
+            next_reply = service.chat(ChatRequest(message=command, session_id=reply.session_id, inline_meal_generation=True, local_date="2026-12-11"),
                                       "owner", "Bearer fixture-token")
             assert next_reply.meal_result["autoCreate"] is True
-            assert next_reply.meal_result["generation"] == payload["generation"]
+            assert next_reply.meal_result["generation"] == payload["pendingGeneration"]
     finally:
         gateway.close()
 
@@ -151,6 +230,8 @@ def test_chat_clarifies_unavailable_budget_request_without_generation_card(tmp_p
     ("Lên thực đơn bảy ngày từ 01/12/2026", 7, "2026-12-01"),
     ("Tạo thực đơn từ 29/12 đến 4/1", 7, "2026-12-29"),
     ("Tạo thực đơn từ 01/12 đến hết ngày 07/12", 7, "2026-12-01"),
+    ("Tạo thực đơn ngày 1 đến 7/12", 7, "2026-12-01"),
+    ("Tạo thực đơn ngày 15 và 17/12", None, None),
     ("Tạo thực đơn cho ngày mai", 1, "2026-11-28"),
     ("Lên thực đơn một tuần bắt đầu từ thứ Hai", 7, "2026-11-30"),
     ("Tạo thực đơn cho cả tuần từ Chủ nhật", 7, "2026-11-29"),
@@ -186,6 +267,31 @@ def test_correcting_duration_preserves_valid_settings(tmp_path):
     finally:
         gateway.close()
 
+
+def test_unsupported_target_retains_date_until_profile_mode_is_accepted(tmp_path):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    try:
+        session = None
+        for text, days, target in [
+            ("Gợi ý thực đơn phổ thông 3 ngày từ thứ Hai tuần sau, 1700 kcal mỗi ngày.", 3, "1700 kcal"),
+            ("Vậy bảy ngày nhé.", 7, "1700 kcal"), ("1800 kcal nhé.", 7, "1800 kcal"),
+            ("Theo hồ sơ", 7, None),
+        ]:
+            reply = service.chat(ChatRequest(message=text, local_date="2026-12-13", session_id=session,
+                                             inline_meal_generation=True, save_history=False), "draft", "Bearer test")
+            session = reply.session_id
+            data = reply.meal_result
+            assert not data.get("autoCreate")
+            if target:
+                assert not data.get("pendingGeneration")
+                assert data["generationDraft"] == {"date": "2026-12-14", "days": days,
+                                                  "constraints": {"mode": "phổ thông", "target": target}}
+            else:
+                assert data["pendingGeneration"] == {"date": "2026-12-14", "days": days}
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
 def test_chat_refines_pending_weekday_using_saved_profile(tmp_path):
     service, gateway, calls = service_for_missing_plan(tmp_path)
     try:
@@ -212,13 +318,25 @@ def test_saved_edit_replaces_action_and_duplicate_confirmation_is_idempotent(mon
                            items=[SimpleNamespace(id="i1", name="Món đã lưu", amount=1.5, unit="serving")])
     receipt = MealConfirmation(plan_id="42", version=3, item_id="i1")
     history.confirm_meal("owner", "session", "message", plan, receipt)
-    assert response["answer"] == "Đã lưu Món đã lưu, 1.5 suất."
+    assert response["answer"] == "Đã lưu Món đã lưu, 1,5 suất."
     assert response["meal_edit_cancelled"] is True
     assert response["meal_result"]["context"] == {"plan_id": "42", "plan_version": 3, "item_id": "i1"}
     assert "editor" not in response["meal_result"]
     history.confirm_meal("owner", "session", "message", plan, receipt)
     updates = [call for call in db.execute.call_args_list if call.args[0].startswith("UPDATE")]
     assert len(updates) == 1
+
+
+@pytest.mark.parametrize("draft", [
+    {"date": "2026-12-02", "days": 1}, {"date": "2026-12-01", "days": 7},
+])
+def test_confirmation_rejects_other_date_or_incomplete_week(draft):
+    from rag_app.history_store import record_meal_confirmation
+    plan = SimpleNamespace(id="42", version=1, date=date(2026, 12, 1))
+    response = {"meal_result": {"generation": draft}}
+    with pytest.raises(ValueError, match="khoảng tạo"):
+        record_meal_confirmation(response, plan, MealConfirmation(plan_id="42", version=1))
+    assert "confirmation" not in response["meal_result"]
 
 
 def test_saved_confirmation_rejects_missing_turn_and_stale_plan(monkeypatch):

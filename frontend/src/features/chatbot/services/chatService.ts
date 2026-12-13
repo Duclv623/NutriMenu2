@@ -7,7 +7,12 @@ export type MealReceipt = PlanReference & {
   additionalPlans?: PlanReference[];
   failedDates?: string[];
 };
+type LookupResult = {
+  unresolved?: { candidates?: { id: string; name: string }[] }[];
+};
 export type ChatResponse = {
+  food_result?: LookupResult | null;
+  reference_result?: LookupResult | null;
   session_id: string;
   message_id: string;
   answer: string;
@@ -160,7 +165,7 @@ export const rag = {
     request<{
       dataMode: string;
       profile: { weight?: number };
-      plan: { id: string; date: string };
+      plan: { id: string; date: string; version?: number };
     }>(
       `/meal-context${planId ? `?plan_id=${encodeURIComponent(planId)}` : ""}`,
       {},
@@ -171,11 +176,12 @@ export const rag = {
       {
         id: string;
         created_at: string;
+        updated_at?: string;
         message_count: number;
         title?: string;
       }[]
     >("/sessions", {}, ragBase),
-  history: (id: string) =>
+  history: (id: string, before?: string) =>
     request<
       {
         id: string;
@@ -183,7 +189,7 @@ export const rag = {
         response: ChatResponse;
         created_at: string;
       }[]
-    >(`/sessions/${encodeURIComponent(id)}`, {}, ragBase),
+    >(`/sessions/${encodeURIComponent(id)}${before ? `?before=${encodeURIComponent(before)}` : ""}`, {}, ragBase),
   applySwap: (proposal: NonNullable<MealResult["proposal"]>) =>
     request<unknown>(
       "/meal-plans/apply-swap",
@@ -199,34 +205,47 @@ export const rag = {
     ),
 };
 
-export async function loadConversation(id: string): Promise<Conversation> {
-  const turns = await rag.history(id);
+export function lookupChoices(reply: ChatResponse) {
+  const result = reply.reference_result ?? reply.food_result;
+  return result?.unresolved?.flatMap(row => row.candidates ?? []);
+}
+
+export async function loadConversation(id: string, saved?: Conversation): Promise<Conversation> {
+  const before = saved?.beforeTurn;
+  const turns = before ? await rag.history(id, before) : await rag.history(id);
   const last = turns.at(-1);
+  const cancelledAt = before && saved.olderEditsCancelled ? turns.length : turns.reduce((latest, turn, i) =>
+    turn.response.meal_edit_cancelled ? i : latest, -1);
   return {
     id,
     sessionId: id,
     loaded: true,
-    title: turns[0]?.question.slice(0, 50) || "Hội thoại đã lưu",
-    updatedAt: last?.created_at || "",
-    planId: [...turns]
+    title: saved?.title || turns[0]?.question.slice(0, 50) || "Hội thoại đã lưu",
+    beforeTurn: turns.length === 50 ? turns[0].id : undefined,
+    olderEditsCancelled: cancelledAt >= 0,
+    updatedAt: before ? saved.updatedAt : last?.created_at || saved?.updatedAt || "",
+    planId: (before && saved.planId) || [...turns]
       .reverse()
       .find((turn) => turn.response.meal_result?.context?.plan_id)?.response
       .meal_result?.context?.plan_id,
-    messages: turns.flatMap((turn) => [
+    messages: [...turns.flatMap((turn, index) => [
       { id: `${turn.id}:user`, role: "user" as const, text: turn.question },
       {
         id: turn.id,
         remoteId: turn.id,
         role: "assistant" as const,
         text: turn.response.answer,
-        dishQuery: turn.response.dish_query || undefined,
+        lookupChoices: lookupChoices(turn.response),
+        dishQuery: index < cancelledAt ? undefined : turn.response.dish_query || undefined,
         citations: turn.response.citations,
         warnings: turn.response.warnings,
         clarificationQuestion: turn.response.clarification_question,
         historySaved: true,
-        mealResult: turn.response.meal_result || undefined,
+        mealResult: index < cancelledAt && turn.response.meal_result
+          ? { ...turn.response.meal_result, editor: undefined, proposal: null, choices: undefined }
+          : turn.response.meal_result || undefined,
       },
-    ]),
+    ]), ...(before ? saved.messages : [])],
   };
 }
 export function ragDocumentUrl(value?: string) {

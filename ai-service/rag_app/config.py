@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     grounding_model: str = ""
     embedding_model: str = "text-embedding-3-small"
     embedding_mode: Literal["gemini", "openai"] = "gemini"
-    answer_mode: Literal["gemini", "openai"] = "gemini"
+    retrieval_mode: Literal["dense"] = "dense"
+    answer_mode: Literal["gemini", "openai"] = "openai"
     storage_dir: Path = ROOT / "storage"
     vector_backend: Literal["chroma"] = "chroma"
     postgres_dsn: SecretStr = SecretStr("")

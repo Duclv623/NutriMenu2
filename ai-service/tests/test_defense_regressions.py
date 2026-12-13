@@ -134,9 +134,8 @@ def test_self_restriction_survives_subject_phrase(service):
     assert r.status == "safety" and not r.restriction_for_relative
 
 
-def test_retriever_does_not_confuse_muc_level_with_section(shared_corpus):
-    from rag_app.retrieval import Retriever
-    hits = Retriever(shared_corpus).search("Mức năng lượng khẩu phần cần cá nhân hóa theo những yếu tố nào?")
+def test_retriever_does_not_confuse_muc_level_with_section(corpus_search):
+    hits = corpus_search("Mức năng lượng khẩu phần cần cá nhân hóa theo những yếu tố nào?")
     assert any(h.chunk.source_id == "byt5481-nutrition" and "5.2.2." in h.chunk.section for h in hits[:5])
 
 def test_user_supplies_missing_label_field(service):

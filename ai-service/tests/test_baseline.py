@@ -31,9 +31,10 @@ def test_fruit_retrieval(tmp_path):
     cfg = Settings(storage_dir=tmp_path, _env_file=None)
     chunks, _ = build_chunks(cfg)
     store = Store(cfg.storage_dir)
-    store.replace_index(chunks, {"mode": "lexical"})
+    vectors = [[1, 0] if "nước ép" in chunk.text else [0, 1] for chunk in chunks]
+    store.replace_index(chunks, {"mode": "dense"}, vectors)
     retriever = Retriever(store)
-    hits = retriever.search("Trái cây nên ăn nguyên miếng hay uống nước ép?", top_k=3)
+    hits = retriever.search("Trái cây nên ăn nguyên miếng hay uống nước ép?", top_k=3, query_vector=[1, 0])
     assert hits and any("nước ép" in hit.chunk.text for hit in hits)
 
 

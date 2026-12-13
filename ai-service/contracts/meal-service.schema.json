@@ -15,6 +15,31 @@
           "minLength": 1,
           "title": "Name",
           "type": "string"
+        },
+        "gramsPerServing": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gramsperserving"
+        },
+        "sourceAmount": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourceamount"
         }
       },
       "required": [
@@ -114,6 +139,27 @@
           ],
           "title": "Planningmode",
           "type": "string"
+        },
+        "skippedMeals": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "BREAKFAST",
+                  "LUNCH",
+                  "DINNER",
+                  "SNACK"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skippedmeals"
         }
       },
       "required": [
@@ -423,6 +469,17 @@
           "maxItems": 200,
           "title": "Excludedingredientids",
           "type": "array"
+        },
+        "weightEnergy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeightEnergy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -625,6 +682,65 @@
           ],
           "title": "Unit",
           "type": "string"
+        },
+        "dishRole": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dishrole"
+        },
+        "catalogCode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalogcode"
+        },
+        "sourceRecordId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourcerecordid"
+        },
+        "ingredientBasis": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw",
+                "source"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ingredientbasis"
+        },
+        "preparationSteps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preparationsteps",
+          "type": "array"
         }
       },
       "required": [
@@ -797,6 +913,33 @@
         "baseVersion"
       ],
       "title": "ApplySwap",
+      "type": "object"
+    },
+    "WeightEnergy": {
+      "additionalProperties": false,
+      "properties": {
+        "bmrKcal": {
+          "exclusiveMinimum": 0,
+          "title": "Bmrkcal",
+          "type": "integer"
+        },
+        "maintenanceKcal": {
+          "exclusiveMinimum": 0,
+          "title": "Maintenancekcal",
+          "type": "integer"
+        },
+        "targetKcal": {
+          "exclusiveMinimum": 0,
+          "title": "Targetkcal",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bmrKcal",
+        "maintenanceKcal",
+        "targetKcal"
+      ],
+      "title": "WeightEnergy",
       "type": "object"
     }
   },

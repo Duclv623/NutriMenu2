@@ -36,7 +36,7 @@ def mock_identity(monkeypatch, status, payload):
     original = httpx.Client
 
     def handler(req):
-        assert req.headers["x-gateway-key"] == KEY
+        assert "x-gateway-key" not in req.headers
         assert req.headers["authorization"] == "Bearer opaque-session"
         return httpx.Response(status, json=payload)
 
@@ -54,10 +54,12 @@ def test_identity_is_resolved_by_gateway_not_client_user_header(monkeypatch):
     assert req.state.gateway_authorization == "Bearer opaque-session"
 
 
-def test_client_cannot_forge_gateway_identity():
-    with pytest.raises(HTTPException) as error:
-        identity(request("forged-key"), Response(), config())
-    assert error.value.status_code == 401
+def test_client_cannot_forge_gateway_identity(monkeypatch):
+    owner = "user:" + str(uuid4())
+    mock_identity(monkeypatch, 200, {"owner": owner})
+    req = request("forged-key")
+    req.scope["headers"].append((b"x-user-id", str(uuid4()).encode()))
+    assert identity(req, Response(), config()) == owner
 
 
 def test_revoked_gateway_session_is_denied(monkeypatch):

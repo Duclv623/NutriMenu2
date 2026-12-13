@@ -24,9 +24,24 @@ UNSUPPORTED_CONDITION = re.compile(
     r"\b(?:(?:tieu duong|dai thao duong|dtd) (?:tip|tuyp|tiep|type|loai) 1|"
     r"tieu duong thai ky|dai thao duong thai ky|tang huyet ap|roi loan mo mau|gout|suy than|benh than man)\b"
 )
+BUDGET = re.compile(r"\b(?:re|it tien|tiet kiem|ngan sach|gia tien|\d+(?:[.,]\d+)*\s*(?:k|nghin|ngan|dong|vnd))\b")
+
+
+def profile_plan_draft(message, previous):
+    """Keep explicit, unsupported constraints until the user accepts the profile target."""
+    text = fold(message)
+    constraints = dict((previous or {}).get("constraints", {}))
+    if re.fullmatch(r"(?:muc tieu )?theo ho so(?: moi nhat)?(?: nhe)?[.! ]*", text):
+        return {}
+    if target := MANUAL_TARGET.search(text):
+        constraints["target"] = target[0].strip()
+    if re.search(r"\b(?:pho thong|tham khao chung)\b", text):
+        constraints["mode"] = "phổ thông"
+    return constraints
 
 
 def plan_date(text, today):
+    text = re.sub(r"\btheo thu tu\b", "", text)
     match = re.search(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", text)
     if match:
         return date(*map(int, match.groups()))
@@ -55,7 +70,12 @@ def plan_date(text, today):
 
 
 DATE_TOKEN = r"(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}/\d{1,2}(?:/\d{4})?)"
-DATE_RANGE = re.compile(rf"\b({DATE_TOKEN})\s*(?:den(?: het)?|toi|[-–—])\s*(?:ngay )?({DATE_TOKEN})\b")
+DAY_EXPRESSION = re.compile(
+    rf"\b(?:{DATE_TOKEN}(?!\s*(?:suat|phan|bat|chen)\b)|"
+    r"(?:thu (?:hai|ba|tu|nam|sau|bay|[2-7])|chu nhat)(?: tuan (?:sau|toi|nay))?|"
+    r"(?:ngay )?mai|ngay kia|ngay mot|(?:hom|sang|trua|toi) nay|hom qua|tomorrow|today|yesterday)\b"
+)
+RANGE_JOIN = re.compile(r"\s*(?:den(?: het)?|toi|[-–—])\s*(?:ngay\s+)?")
 NUMBER_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5,
                 "sau": 6, "bay": 7, "tam": 8, "chin": 9, "muoi": 10}
 
@@ -69,19 +89,34 @@ def generation_settings(message, today, previous=None):
         return None, "Chức năng tạo thực đơn chỉ hỗ trợ đái tháo đường típ 2. Yêu cầu vừa nêu nằm ngoài phạm vi tạo thực đơn."
     # The 2 in "típ 2 ngày mai" names the condition, not the number of days.
     text = TYPE_2.sub("dai thao duong", text)
-    text = re.sub(r"(?<!thu )\b(" + "|".join(NUMBER_WORDS) + r")(?= (?:ngay|bua|phut|nguoi)\b)",
+    text = re.sub(r"(?<!thu )\b(" + "|".join(NUMBER_WORDS) + r")(?= (?:ngay|bua|phut|nguoi)\b)(?! ngay \d+[/-])",
                   lambda m: str(NUMBER_WORDS[m[1]]), text)
     draft = {key: value for key, value in (previous or {}).items() if key in {"date", "days"}}
-    interval = DATE_RANGE.search(text)
+    text = text.replace("theo thu tu", "")
+    # A shared month is often written only on the last endpoint, e.g. "ngày 15 đến 21/12".
+    text = re.sub(r"\bngay (\d{1,2})(\s*(?:va|den|toi|[-–—])\s*(?:ngay )?)(\d{1,2})(/\d{1,2}(?:/\d{4})?)\b",
+                  r"ngay \1\4\2\3\4", text)
+    dates = list(DAY_EXPRESSION.finditer(text))
+    interval = len(dates) == 2 and RANGE_JOIN.fullmatch(text[dates[0].end():dates[1].start()])
+    constraints = profile_plan_draft(message, previous)
+    if len(dates) > 1 and not interval:
+        draft = {"constraints": constraints} if constraints else None
+        return draft, "Hệ thống tạo được 1 ngày hoặc 7 ngày liên tiếp. Bạn muốn chọn ngày nào hoặc tuần bắt đầu từ ngày nào?"
     try:
-        requested_date = plan_date(interval[1] if interval else text, today)
         if interval:
-            end = plan_date(interval[2], requested_date)
-            if (end < requested_date and interval[2].count("/") == 1
+            first, last = (match[0] for match in dates)
+            if WEEKDAY.search(first) and "tuan" not in first and "tuan" in last:
+                first += " " + last[last.index("tuan"):]
+            requested_date = plan_date(first, today)
+            relative_to_start = "/" in last or WEEKDAY.search(last) and "tuan" not in last
+            end = plan_date(last, requested_date if relative_to_start else today)
+            if (end < requested_date and last.count("/") == 1
                     and requested_date.month == 12 and end.month == 1):
                 end = end.replace(year=end.year + 1)
             draft["days"] = (end - requested_date).days + 1
-    except ValueError:
+        else:
+            requested_date = plan_date(text, today)
+    except (ValueError, OverflowError):
         return None, "Ngày bạn nhập chưa hợp lệ. Bạn muốn bắt đầu ngày nào (ngày/tháng/năm)?"
     if requested_date:
         draft["date"] = requested_date.isoformat()
@@ -93,16 +128,23 @@ def generation_settings(message, today, previous=None):
         not WEEKDAY.search(text) and re.search(r"\b(?:tuan (?:toi|sau|nay)|next week)\b", text)
     )):
         draft["days"] = 7
-    if MANUAL_TARGET.search(text) or re.search(r"\b(?:pho thong|tham khao chung)\b", text):
-        return None, ("Thực đơn tham khảo cho đái tháo đường típ 2 dùng mục tiêu dinh dưỡng tự tính từ hồ sơ. "
-                      "Bạn có thể cập nhật mục tiêu cân nặng và mức vận động trong hồ sơ rồi nhắn lại ngày muốn tạo.")
+    if constraints:
+        draft["constraints"] = constraints
+        start = date.fromisoformat(draft["date"]).strftime("%d/%m/%Y") if "date" in draft else None
+        details = [f"{draft['days']} ngày" if "days" in draft else "", f"từ {start}" if start else "",
+                   constraints.get("mode", ""), constraints.get("target", "")]
+        reason = "Mình ghi nhận yêu cầu " + ", ".join(filter(None, details)) + ". "
+        reason += "Ứng dụng chỉ lập thực đơn típ 2 theo mục tiêu tự tính từ hồ sơ. "
+        if draft.get("days", 1) not in (1, 7):
+            reason += "Bạn muốn chọn 1 hay 7 ngày? "
+        return draft, reason + "Nếu đồng ý dùng mục tiêu của hồ sơ, hãy nhắn “Theo hồ sơ”."
     if draft.get("days", 1) not in (1, 7):
         draft.pop("days", None)
         return draft, "Hệ thống tạo được 1 ngày hoặc 7 ngày liên tiếp. Bạn muốn chọn khoảng nào?"
-    if re.search(r"\b(?:re|tiet kiem|ngan sach|gia tien|\d+\s*(?:k|nghin|ngan|dong|vnd))\b", text):
-        return None, "Danh mục món hiện chưa có giá, nên mình chưa thể tạo thực đơn theo ngân sách. Bạn muốn tạo thực đơn theo hồ sơ từ ngày nào?"
+    if BUDGET.search(text):
+        return None, "Danh mục món chưa có dữ liệu giá để bảo đảm tổng tiền cả ngày. Bạn có muốn bỏ điều kiện ngân sách và lập thực đơn theo hồ sơ không?"
     restrictions = re.sub(r"\b(?:4 bua|bon bua|(?:tranh|khong) lap mon trong ngay)\b", "", text)
-    if re.search(r"\b(?:chay|khong (?:an|dung|chua)|khong (?:co |can )?bua phu|bo bua|tranh|di ung|\d+ (?:phut|bua|nguoi)|it muoi|it duong)\b", restrictions):
+    if re.search(r"\b(?:chay|khong (?:an|dung|chua|co (?!lap\b))|khong (?:co |can )?bua phu|bo bua|tranh|di ung|\d+ (?:phut|bua|nguoi)|it muoi|it duong)\b", restrictions):
         return None, ("Mẫu đang tạo gồm bữa sáng, trưa, tối và bữa phụ. Điều kiện loại trừ món và dị ứng lấy từ hồ sơ đã lưu. "
                       "Mình chưa thể áp dụng đầy đủ điều kiện riêng bạn vừa nêu qua chat. Bạn có thể cập nhật hồ sơ hoặc điều chỉnh yêu cầu.")
     draft.setdefault("date", today.isoformat())

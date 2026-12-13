@@ -17,8 +17,10 @@ CARB_ALIASES = ['glucid', 'carb', 'carbs', 'carbohydrate', 'carbohydrates', 'ch�
 
 @pytest.mark.parametrize('alias', CARB_ALIASES)
 def test_carb_aliases_retrieve_intake_evidence(corpus, alias):
-    engine = Retriever(SimpleNamespace(load_index=lambda: (corpus, None, {'mode': 'lexical'})))
-    hits = engine.search(f'tôi nên ăn bao nhiêu {alias} mỗi bữa')
+    import numpy as np
+    vectors = np.array([[1., 0.] if "glucid" in fold(c.section) else [0., 1.] for c in corpus])
+    engine = Retriever(SimpleNamespace(load_index=lambda: (corpus, vectors, {"mode": "dense"})))
+    hits = engine.search(f'tôi nên ăn bao nhiêu {alias} mỗi bữa', query_vector=[1, 0])
     assert any(h.chunk.source_id == 'byt5481-nutrition'
                and 'a) chat bot duong (glucid)' in fold(h.chunk.section)
                and 'nhu cau' in fold(h.chunk.text) for h in hits)
@@ -72,7 +74,14 @@ def test_failed_draft_keeps_clarification_instead_of_generic_refusal(system):
     assert not result['citations'] and not system.provider.policy_calls
 
 
-def test_verified_partial_answer_and_clarification_are_both_returned(system):
+def test_verified_partial_answer_and_clarification_are_both_returned(system, corpus):
+    # This exercises answer assembly given relevant evidence. Give the fake
+    # embedder a distinct direction for the evidence the mock generator cites.
+    evidence = next(chunk for chunk in corpus if chunk.source_id == 'byt5481-nutrition'
+                    and 'a) chat bot duong (glucid)' in fold(chunk.section) and 'nhu cau' in fold(chunk.text))
+    system.store.replace_index([evidence], {'mode': 'dense', 'embedding_identity': system.cfg.embedding_identity},
+                               [[1, .5, .1]])
+
     def generate(question, hits, history):
         index = next(i for i, hit in enumerate(hits, 1)
                      if 'a) chat bot duong (glucid)' in fold(hit.chunk.section)

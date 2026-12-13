@@ -22,11 +22,13 @@ def record_meal_confirmation(response, plan, receipt, additional_plans=()):
     context = {"plan_id": plan.id, "plan_version": plan.version}
     resolved = {"view": "applied", "confirmation": signature, "context": context}
     if receipt.item_id is None:
-        if not result.get("generation"):
+        draft = result.get("generation")
+        if not draft:
             raise ValueError("Lượt chat không có yêu cầu tạo thực đơn.")
         plans = sorted((plan, *additional_plans), key=lambda p: p.date)
         dates = sorted([p.date for p in plans] + receipt.failed_dates)
         if (len(dates) not in {1, 7} or len(set(dates)) != len(dates)
+                or len(dates) != draft.get("days") or dates[0].isoformat() != draft.get("date")
                 or (dates[-1] - dates[0]).days + 1 != len(dates)):
             raise ValueError("Các thực đơn xác nhận phải thuộc cùng khoảng tạo.")
         by_day = {p.date: p.id for p in plans}
@@ -41,7 +43,8 @@ def record_meal_confirmation(response, plan, receipt, additional_plans=()):
                 or editor.get("baseVersion") != plan.version - 1):
             raise ValueError("Lượt chat không khớp với lần đổi món.")
         context.update(item_id=item.id)
-        note = f"Đã lưu {item.name}, {item.amount:g} {dict(serving='suất', g='g', ml='ml')[item.unit]}."
+        amount = f"{item.amount:g}".replace(".", ",")
+        note = f"Đã lưu {item.name}, {amount} {dict(serving='suất', g='g', ml='ml')[item.unit]}."
     response.update(answer=note, meal_edit_cancelled=True, meal_result=resolved)
     return True
 
@@ -112,27 +115,35 @@ class PostgresHistory:
         with self.connect() as db:
             return bool(db.execute('SELECT 1 FROM sessions WHERE id=%s AND owner=%s', (session, owner)).fetchone())
 
-    def history(self, owner, session, limit=50):
+    def history(self, owner, session, limit=50, before=None):
         with self.connect() as db:
             if not db.execute('SELECT 1 FROM sessions WHERE id=%s AND owner=%s', (session, owner)).fetchone():
                 raise PermissionError('Session không tồn tại hoặc không thuộc người dùng')
+            cursor = None
+            if before:
+                cursor = db.execute("SELECT created,id FROM messages WHERE session=%s AND id=%s",
+                                    (session, before)).fetchone()
+                if not cursor:
+                    raise PermissionError("Không tìm thấy lượt chat trong hội thoại")
+            boundary = " AND (m.created,m.id)<(%s,%s)" if cursor else ""
             rows = db.execute('''SELECT m.id,m.question,m.response,m.created FROM messages m
-                JOIN sessions s ON s.id=m.session WHERE s.id=%s AND s.owner=%s
-                ORDER BY m.created DESC,m.id DESC LIMIT %s''', (session, owner, limit)).fetchall()
+                JOIN sessions s ON s.id=m.session WHERE s.id=%s AND s.owner=%s''' + boundary +
+                ' ORDER BY m.created DESC,m.id DESC LIMIT %s', (session, owner, *(cursor or ()), limit)).fetchall()
         return [{'id': str(mid), 'question': question, 'response': response,
                  'created_at': created.astimezone(UTC).isoformat()}
                 for mid, question, response, created in reversed(rows)]
 
     def sessions(self, owner):
         with self.connect() as db:
-            rows = db.execute('''SELECT s.id,s.created,COUNT(m.id),
+            rows = db.execute('''SELECT s.id,s.created,MAX(m.created),COUNT(m.id),
                 (SELECT initial_message.question FROM messages initial_message WHERE initial_message.session=s.id
                  ORDER BY initial_message.created,initial_message.id LIMIT 1)
                 FROM sessions s JOIN messages m
-                ON m.session=s.id WHERE s.owner=%s GROUP BY s.id ORDER BY s.created DESC,s.id DESC LIMIT 50''',
+                ON m.session=s.id WHERE s.owner=%s GROUP BY s.id ORDER BY MAX(m.created) DESC,s.id DESC''',
                               (owner,)).fetchall()
         return [{'id': str(sid), 'created_at': created.astimezone(UTC).isoformat(), 'message_count': count,
-                 'title': question[:50]} for sid, created, count, question in rows]
+                 'updated_at': updated.astimezone(UTC).isoformat(),
+                 'title': question[:50]} for sid, created, updated, count, question in rows]
 
     def delete_session(self, owner, session):
         with self.connect() as db:

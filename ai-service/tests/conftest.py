@@ -27,6 +27,9 @@ class FakeProvider:
         self.direct_calls = []
         self.practical_calls = []
 
+    def close(self):
+        pass
+
     def plan_response(self, question, history):
         from rag_app.routing import ResponsePlan
         self.plan_calls.append((question, history))
@@ -136,8 +139,39 @@ def system(tmp_path, shared_corpus):
         yield SimpleNamespace(cfg=cfg, store=store, provider=provider, app=app, client=client)
 
 
+@pytest.fixture(scope="session")
+def corpus_search(corpus):
+    """Exercise dense ranking and corpus filters offline with reproducible text vectors."""
+    from collections import Counter
+
+    import numpy as np
+    from rag_app.retrieval import Retriever, expand_query, tokens
+
+    documents = [Counter(tokens(f"{c.section} {c.section} {c.text}")) for c in corpus]
+    frequency = Counter(term for doc in documents for term in doc)
+    vocab = {term: i for i, term in enumerate(sorted(frequency))}
+    weights = np.log1p(len(documents) / np.array([frequency[t] for t in vocab]))
+
+    def vector(counts):
+        result = np.zeros(len(vocab), dtype=np.float32)
+        for term, count in counts.items():
+            if term in vocab:
+                index = vocab[term]
+                result[index] = np.log1p(count) * weights[index]
+        return result
+
+    vectors = np.stack([vector(doc) for doc in documents])
+    engine = Retriever(SimpleNamespace(load_index=lambda: (corpus, vectors, {"mode": "dense"})))
+
+    def search(question):
+        return engine.search(question, query_vector=vector(Counter(tokens(expand_query(question)))), min_dense=0.001)
+
+    return search
+
+
 @pytest.fixture(scope='session')
 def shared_corpus(tmp_path_factory, corpus):
     store = Store(tmp_path_factory.mktemp('chroma_test_corpus'))
-    store.replace_index(corpus, {'mode': 'lexical'})
+    store.replace_index(corpus, {'mode': 'dense', 'embedding_identity': 'text-embedding-3-small'},
+                        [[1.0, 0.5, 0.1] for _ in corpus])
     return store

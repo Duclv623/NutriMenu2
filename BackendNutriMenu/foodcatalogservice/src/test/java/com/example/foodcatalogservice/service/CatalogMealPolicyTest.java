@@ -122,7 +122,9 @@ class CatalogMealPolicyTest {
             queries.incrementAndGet();
             return List.of(dish);
         });
-        var service = new FoodCatalogService(repository, new CatalogSelection(null, json), meals, null, null, null, json);
+        var glycemia = new CatalogGlycemia(json);
+        var selection = new CatalogSelection(new JdbcTemplate(), json);
+        var service = new FoodCatalogService(repository, selection, meals, null, null, null, json, new CatalogAllergens(json), glycemia);
         var request = CandidateFilterRequest.builder().generalReference(true).type2Reference(true)
                 .excludedMedicalTags(Set.of()).requiredMealSlots(Set.of(MealSlot.BREAKFAST)).build();
         var result = service.getCandidateDishesForSolver(request);

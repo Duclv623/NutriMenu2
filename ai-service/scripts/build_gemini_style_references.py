@@ -16,7 +16,7 @@ from rag_app.gemini_provider import GeminiClient
 from rag_app.meal_chat import handle_meal_chat
 from rag_app.meal_gateway import MockMealGateway
 from rag_app.meal_models import MealContext
-from rag_app.provider import ProviderFailure
+from rag_app.provider import ProviderFailure, create_provider
 from rag_app.retrieval import Retriever
 from rag_app.store import Store
 
@@ -48,9 +48,9 @@ hay số liệu để đưa vào kho tài liệu. evidence_ids chỉ dùng ID c�
 """
 
 
-def reference_input(case, retriever):
+def reference_input(case, retriever, provider):
     if case.get("no_context"):
-        hits = retriever.search(case["question"], mode="lexical")
+        hits = retriever.search(case["question"], query_vector=provider.embed([case["question"]])[0])
         return {"kind": "rag", "question": case["question"], "evidence": [
             {"id": f"C{i}", "chunk_id": hit.chunk.id, "source_id": hit.chunk.source_id,
              "title": hit.chunk.title, "section": hit.chunk.section,
@@ -94,16 +94,19 @@ def main():
     retriever = Retriever(Store(cfg.storage_dir))
     if not retriever.chunks:
         parser.error("An existing approved index is required")
+    if retriever.metadata.get("embedding_identity") != cfg.embedding_identity:
+        parser.error("Index and query embedding models must match")
+    provider = create_provider(cfg)
     client = GeminiClient(cfg)
     report = {"created_at": datetime.now(UTC).isoformat(), "model": cfg.gemini_model,
               "dataset_sha256": hashlib.sha256(bank_path.read_bytes()).hexdigest(),
               "teacher_prompt_sha256": hashlib.sha256(TEACHER_PROMPT.encode()).hexdigest(),
-              "retrieval_mode": "lexical (reference collection, not full live chat evaluation)",
+              "retrieval_mode": "dense (reference collection, not full live chat evaluation)",
               "meal_data": "synthetic fixture, not a real patient", "cases": []}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     try:
         for key in ids:
-            payload = reference_input(by_id[key], retriever)
+            payload = reference_input(by_id[key], retriever, provider)
             row = {"id": key, "input": payload, "review_status": "pending"}
             try:
                 result = client.parse(model=cfg.gemini_model,
@@ -126,6 +129,7 @@ def main():
             if "error" in row:
                 return 1
     finally:
+        provider.close()
         client.close()
     return 0
 

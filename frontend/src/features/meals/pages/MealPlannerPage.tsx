@@ -14,7 +14,7 @@ import {
   UnlockKeyhole,
 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Food, MealType, PlanItem } from "../../../types";
+import type { Food, PlanItem } from "../../../types";
 import {
   addDays,
   dateLabel,
@@ -28,7 +28,7 @@ import {
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
 import { MEAL_PLANS, callService } from "../../../lib/serviceActions";
-import { MEALS } from "../../../data/seed";
+import { MEALS, MEAL_ORDER } from "../../../data/seed";
 import {
   Alert,
   Badge,
@@ -71,7 +71,7 @@ export function MealPlannerPage() {
   }
   const [tool, setTool] = useState<PlanTool | null>(null);
   const [swap, setSwap] = useState<PlanItem | null>(null);
-  const [detail, setDetail] = useState<Food | null>(null);
+  const [detail, setDetail] = useState<{ food: Food; item: PlanItem } | null>(null);
   const [busy, setBusy] = useState("");
   const setDate = (value: string) => {
     setParams({ date: value });
@@ -303,7 +303,7 @@ export function MealPlannerPage() {
         <>
           <div className="planner-layout">
             <div className="stack">
-              {(["breakfast", "lunch", "dinner", "snack"] as MealType[]).map(
+              {MEAL_ORDER.map(
                 (meal) => {
                   const items = plan.items.filter((i) => i.meal === meal);
                   if (!items.length) return null;
@@ -326,7 +326,7 @@ export function MealPlannerPage() {
                           </div>
                         </div>
                         <strong>
-                          {number(mealTotal?.energyKcal)}{" "}
+                          {number(mealTotal?.energyKcal, 1)}{" "}
                           <small>kcal</small>
                         </strong>
                       </div>
@@ -344,7 +344,7 @@ export function MealPlannerPage() {
                                 {food ? (
                                   <button
                                     className="food-name"
-                                    onClick={() => setDetail(food)}
+                                    onClick={() => setDetail({ food, item })}
                                   >
                                     {food.name}
                                   </button>
@@ -572,7 +572,7 @@ export function MealPlannerPage() {
           onClose={() => setSwap(null)}
         />
       )}
-      {detail && <FoodDetail food={detail} onClose={() => setDetail(null)} />}
+      {detail && <FoodDetail food={detail.food} plannedItem={detail.item} onClose={() => setDetail(null)} />}
     </div>
   );
 }

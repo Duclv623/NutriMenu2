@@ -149,8 +149,9 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
     def status():
         chunks, _, metadata = store.load_index(include_vectors=False)
         return {
-            "index_ready": bool(chunks),
+            "index_ready": bool(chunks) and metadata.get("mode") == "dense" and metadata.get("embedding_identity") == settings.embedding_identity,
             "index_mode": metadata.get("mode", "missing"),
+            "retrieval_mode": settings.retrieval_mode,
             "vector_backend": settings.vector_backend,
             "history_backend": "postgresql",
             "chunk_count": len(chunks),
@@ -430,9 +431,9 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
         return Response(status_code=204)
 
     @app.get("/api/sessions/{session_id}")
-    def history(session_id: UUID, owner: str = Depends(current_owner)):
+    def history(session_id: UUID, before: UUID | None = None, owner: str = Depends(current_owner)):
         try:
-            return store.history(owner, str(session_id))
+            return store.history(owner, str(session_id), before=before)
         except PermissionError as error:
             raise HTTPException(404, "Không tìm thấy cuộc trò chuyện") from error
 

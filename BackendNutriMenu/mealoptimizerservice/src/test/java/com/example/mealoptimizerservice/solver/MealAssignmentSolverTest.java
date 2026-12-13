@@ -72,6 +72,19 @@ class MealAssignmentSolverTest {
     }
 
     @Test
+    void combinedBreakfastReservesFullGlucidWhenNoLoadIsAvailable() {
+        var input = context(true, true);
+        var breakfast = input.getActiveSlots().getFirst();
+        breakfast.setMinNetCarbG(BigDecimal.valueOf(30));
+        breakfast.setMaxGl(BigDecimal.valueOf(24));
+        var dish = input.getCandidates().getFirst();
+        dish.setReferenceGi(null);
+        dish.setReferenceGlX100(null);
+        var result = new CpSatMealOptimizationEngine().solveOptimalMealPlan(input);
+        assertEquals(SolverRunStatus.INFEASIBLE, result.getStatus());
+    }
+
+    @Test
     void missingBreakfastCandidatesDoesNotBorrowLunchOrSnackDishes() {
         var result = new CpSatMealOptimizationEngine().solveOptimalMealPlan(context(true, false));
         assertEquals(SolverRunStatus.INFEASIBLE, result.getStatus());

@@ -1,5 +1,15 @@
 import type { Food } from "../../../types";
-import { servingLabel } from "../../../utils";
+import { number, servingLabel } from "../../../utils";
+
+export function dishGi(food: Food): number | null {
+  const gi = food.glycemicReview?.gi ?? food.type2GiReference?.gi ?? food.estimatedGi;
+  return gi != null && Number.isFinite(gi) && gi > 0 ? gi : null;
+}
+
+export function formatDishGi(gi: unknown, modeled = false) {
+  if (typeof gi !== "number" || !Number.isFinite(gi) || gi <= 0) return "—";
+  return (modeled ? "≈ " : "") + number(gi, 1);
+}
 
 export function isListedFood(food: Food) {
   return food.listed !== false && !food.isHistoricalOnly;

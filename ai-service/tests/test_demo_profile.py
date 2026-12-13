@@ -51,7 +51,8 @@ def test_latest_profile_facts_saved_and_transient(tmp_path, saved):
         assert result.status_code == 200
         second = client.post('/api/chat',json={'message':'tôi nặng bao nhiêu','session_id':first['session_id'],'save_history':saved})
         assert second.status_code == 200
-        assert '74 kg' in second.json()['answer'] and 'phiên bản 2' in second.json()['answer']
+        assert '74 kg' in second.json()['answer'] and '60 kg' not in second.json()['answer']
+        assert client.get('/api/meal-context').json()['profile']['profileVersion'] == 2
         stale = client.put('/api/demo/profile',json={'baseVersion':1,'profile':old['profile']})
         assert stale.status_code == 409
 
@@ -84,7 +85,7 @@ def test_latest_profile_context_is_not_embedding_or_shared_state(system):
     response = service.chat(ChatRequest(message='Carbohydrate là gì?',save_history=False), 'a')
     assert response.answer_origin == 'static' and response.citations[0].source_id == 'cdc-carb-counting'
     assert len(system.provider.plan_calls) == before
-    assert not system.provider.embed_calls
+    assert system.provider.embed_calls == [['Tôi nên chọn trái cây thế nào?']]
 
 
 def test_emergency_and_medication_win_over_profile_fact(tmp_path):
@@ -137,7 +138,7 @@ def test_provider_separates_profile_from_question_in_planner_generator_and_revie
     endpoint = Endpoint()
     provider = OpenAIProvider(system.cfg, client=SimpleNamespace(responses=SimpleNamespace(parse=endpoint)))
     provider.plan_response(question, [])
-    provider.generate(question, Retriever(system.store).search('trái cây')[:1], [])
+    provider.generate(question, Retriever(system.store).search('trái cây', query_vector=[1, .5, .1])[:1], [])
     assert len(endpoint.calls) == 3
     for call in endpoint.calls:
         payload = json.loads(call['input'][1]['content'])

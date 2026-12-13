@@ -1,5 +1,4 @@
-# Pending E2E tests for tmp/q010-unresolved-goal-draft.patch.
-# Kept outside tests/ and not collected until the approved patch is applied.
+"""A partial grounded answer must disclose the unresolved suitability decision."""
 from types import SimpleNamespace
 import pytest
 from rag_app.domain import AnswerBlock, GeneratedAnswer
@@ -10,9 +9,9 @@ from rag_app.routing import ResponsePlan
 def test_exhausted_decision_revision_reports_limit_before_verified_tips(system, monkeypatch, question):
     service = system.app.state.service
     retriever = service.retriever()
-    hit = retriever.search('ăn phở')[0]
+    hit = retriever.search('ăn phở', query_vector=[1, .5, .1])[0]
     hit = hit.model_copy(update={'chunk':hit.chunk.model_copy(update={'text':'When having noodle dishes, choose clear soup.', 'language':'en'})})
-    monkeypatch.setattr(retriever, 'search', lambda *args: [hit])
+    monkeypatch.setattr(retriever, 'search', lambda *args, **kwargs: [hit])
     monkeypatch.setattr(service, 'retriever', lambda: retriever)
     draft = GeneratedAnswer(supported=True, blocks=[
         AnswerBlock(text='Bạn có thể ăn phở và kiểm soát đường huyết tốt hơn.', citation_ids=['C1']),
@@ -28,6 +27,7 @@ def test_exhausted_decision_revision_reports_limit_before_verified_tips(system, 
     monkeypatch.setattr(provider, 'plan_response', lambda *args: (
         ResponsePlan(strategy='evidence_rag',goal='decision',focus='Giải quyết câu hỏi ăn được không.'),
         GeneratedAnswer(supported=False,blocks=[],uncertainty=''), {}))
+    monkeypatch.setattr(provider, 'embed', system.provider.embed)
     audit=[]
     original=provider.generate
     def capture(*args,**kwargs):

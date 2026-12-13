@@ -76,7 +76,8 @@ it("finishes one in-flight reply across routes, preserving the draft, history an
   expect(input()).toHaveFocus();
   expect(within(screen.getByRole("log")).getByText(reply.answer)).toBeVisible();
   fireEvent.click(button("Tùy chọn hội thoại"));
-  expect(screen.getByRole("combobox", { name: "Chọn hội thoại đã lưu" })).toHaveDisplayValue("Thực đơn hôm nay có gì?");
+  expect(screen.getByRole("combobox", { name: "Chọn hội thoại đã lưu" }))
+    .toHaveDisplayValue(/^Thực đơn hôm nay có gì\? · \d{2}:\d{2} \d{2}[-/]\d{2}$/);
   expect(screen.getByLabelText("Thực đơn muốn hỏi")).toHaveValue("13");
   expect(screen.getByTestId("address")).toHaveTextContent("/mon-an?category=rau");
   fireEvent.click(button("Gửi câu hỏi"));
@@ -128,7 +129,7 @@ it("reopens a server-saved conversation after a fresh mount through the compact 
   fireEvent.click(button("Mở trợ lý dinh dưỡng"));
   fireEvent.click(button("Tùy chọn hội thoại"));
   const select = screen.getByRole("combobox", { name: "Chọn hội thoại đã lưu" });
-  await within(select).findByRole("option", { name: "Hỏi về bữa trưa" });
+  await within(select).findByRole("option", { name: /^Hỏi về bữa trưa · \d{2}:\d{2} 13[-/]12$/ });
   fireEvent.change(select, { target: { value: reply.session_id } });
   expect(await within(screen.getByRole("log")).findByText(reply.answer)).toBeVisible();
   expect(rag.history).toHaveBeenCalledWith(reply.session_id);

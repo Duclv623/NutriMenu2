@@ -38,8 +38,10 @@ Frontend calls /api/chatbot through Java Gateway. Use one browser hostname consi
 
 ## Corpus
 
+By default Gemini Embedding 2 embeds both document passages and queries. Chroma ranks candidates by cosine similarity. GPT-4.1-mini generates the answer when the request calls for a language model.
+
 ```powershell
-.\.venv\Scripts\python.exe -m rag_app.cli ingest --mode hybrid
+.\.venv\Scripts\python.exe -m rag_app.cli ingest --mode dense
 ```
 
 Ingestion can call a paid embedding provider. Run it when creating/updating the
@@ -51,7 +53,8 @@ Do not delete database files or configured storage as part of source cleanup.
 
 `scripts/` contains offline data collection and evaluation tools. The evaluation
 commands that read question sets require a dataset in `evals/`.
-`requirements-data.txt` is for offline data processing and `requirements-dev.txt` supplies lint tooling.
+Install test and lint dependencies in the AI service environment with `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`.
+For the root `verify.ps1`, set `NUTRIGUIDE_TEST_POSTGRES_DSN` to a dedicated PostgreSQL test database whose user can create schemas, for example `postgresql://test_user@localhost:5432/nutri_test`. Pytest creates and drops a distinct schema per test. Paid provider tests run only with explicit opt-in. `requirements-data.txt` is for offline data processing.
 
 Provider keys and indexed documents are needed for knowledge answers. Meal-context
 readback uses real Java data. Autonomous chat swaps require complete backend policy

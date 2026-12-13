@@ -131,7 +131,7 @@ export function HistoryPage() {
                   <TableCell label="Bữa ăn">{p.items.length} món</TableCell>
                   <TableCell label="Tổng năng lượng">
                     <strong>
-                      {number(planNutrition(p, w.foods)?.energyKcal)}
+                      {number(planNutrition(p, w.foods)?.energyKcal, 1)}
                     </strong>{" "}
                     kcal
                   </TableCell>

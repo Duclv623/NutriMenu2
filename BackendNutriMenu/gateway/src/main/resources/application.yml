@@ -67,6 +67,8 @@ spring:
               uri: ${FOOD_CATALOG_URL:http://127.0.0.1:8081}
               predicates:
                 - Path=/api/foods/**,/api/me/favorites/**
+              filters:
+                - CatalogAvailability
             - id: meal-optimizer
               uri: ${MEAL_OPTIMIZER_URL:http://127.0.0.1:8082}
               predicates:

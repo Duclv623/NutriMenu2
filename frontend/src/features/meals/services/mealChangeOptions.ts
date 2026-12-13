@@ -5,15 +5,14 @@ import type {
   PlanItem,
   Profile,
 } from "../../../types";
-import { allowedFood, sumNutrition } from "../../../utils";
+import { allowedFood, allergyScreeningIssue, hasFishIngredient, sumNutrition } from "../../../utils";
 import { canReplacePlanDish } from "./planDishSelection";
 import {
-  allergenLabels,
   foodAllergenLabel,
   foodAllergenTag,
 } from "../../catalog/utils/foodLabels";
 
-export function matchesDishTerm(food: Food, term: string) {
+export function matchesDishTerm(food: Food, term: string, forExclusion = false) {
   const phrase = (value: string) => {
     let text = value.normalize("NFC").toLocaleLowerCase("vi");
     if (/^[\x00-\x7F]*$/.test(term))
@@ -26,24 +25,18 @@ export function matchesDishTerm(food: Food, term: string) {
       .replace(/\s+/g, " ")
       .trim()} `;
   };
-  return [food.name, ...food.ingredients.map((i) => i.name)].some((name) =>
-    phrase(name).includes(phrase(term)),
-  );
+  const needle = phrase(term);
+  const chicken = !forExclusion && [" gà ", " ga "].includes(needle);
+  return [food.name, ...food.ingredients.map((i) => i.name)].some((name) => {
+    let words = phrase(name);
+    if (chicken) {
+      words = words.replace(/ (?:trứng|trung|đậu|dau|hột|hot|mỡ|mo) (?:gà|ga)(?= )| (?:gà tây|ga tay)(?= )/gu, " ");
+    }
+    return words.includes(needle);
+  });
 }
 
-export function chatDishAllowed(food: Food, profile: Profile) {
-  // The broad "seafood" label does not establish that fish is tolerated.
-  const seafoodUnclear = profile.allergies.some((label) =>
-    ["Hải sản", "ALLERGEN_SEAFOOD"].includes(label),
-  );
-  return (
-    allowedFood(food, profile) &&
-    !(
-      seafoodUnclear &&
-      (food.allergens.includes("ALLERGEN_FISH") || matchesDishTerm(food, "cá"))
-    )
-  );
-}
+export { allowedFood as chatDishAllowed };
 
 export function chatDishRestrictionReasons(food: Food, profile: Profile) {
   const reasons: string[] = [];
@@ -51,17 +44,18 @@ export function chatDishRestrictionReasons(food: Food, profile: Profile) {
   const conflicts = food.allergens.filter((tag) =>
     allergyTags.has(foodAllergenTag(tag)),
   );
-  if (conflicts.length)
+  if (conflicts.length && food.allergenScreening?.basis === "suggested")
+    reasons.push(`Nguyên liệu gợi ý có thể chứa ${conflicts.map(foodAllergenLabel).join(", ")}.`);
+  else if (conflicts.length)
     reasons.push(
       `Có dị nguyên đã khai trong hồ sơ: ${conflicts.map(foodAllergenLabel).join(", ")}.`,
     );
-  if (
-    allergyTags.has("ALLERGEN_SEAFOOD") &&
-    (food.allergens.includes("ALLERGEN_FISH") || matchesDishTerm(food, "cá"))
-  )
+  if (allergyTags.has("ALLERGEN_SEAFOOD") && hasFishIngredient(food))
     reasons.push(
-      "Hồ sơ ghi dị ứng hải sản; chưa làm rõ có bao gồm cá hay không.",
+      "Hồ sơ ghi dị ứng hải sản, chưa rõ có bao gồm cá hay không.",
     );
+  else if (allergyTags.has("ALLERGEN_FISH") && hasFishIngredient(food) && !conflicts.length)
+    reasons.push("Tên món hoặc nguyên liệu có nhắc đến cá, trùng với dị ứng trong hồ sơ.");
   const excluded = profile.excludedFoods.filter((term) =>
     [food.name, ...food.ingredients.map((i) => i.name)].some((name) =>
       name
@@ -74,23 +68,19 @@ export function chatDishRestrictionReasons(food: Food, profile: Profile) {
     reasons.push(
       `Có món hoặc nguyên liệu bạn đã chọn tránh: ${excluded.join(", ")}.`,
     );
-  if (
-    food.ingredientsComplete === false &&
-    (profile.allergies.length || profile.excludedFoods.length)
-  )
-    reasons.push(
-      "Dữ liệu thành phần chưa đầy đủ để kiểm tra dị ứng và nguyên liệu cần tránh.",
-    );
-  if (
-    food.ingredientsComplete !== undefined &&
-    profile.allergies.some(
-      (label) => !Object.hasOwn(allergenLabels, foodAllergenTag(label)),
-    )
-  )
-    reasons.push("Chưa đối chiếu được đầy đủ thông tin dị ứng trong hồ sơ.");
-  if (!reasons.length && !chatDishAllowed(food, profile))
+  const issue = allergyScreeningIssue(food, profile);
+  if (issue && !conflicts.length) reasons.push(issue);
+  if (food.ingredientsComplete === false && profile.excludedFoods.length && !excluded.length)
+    reasons.push("Chưa đủ dữ liệu để kiểm tra thực phẩm bạn chọn tránh.");
+  if (!reasons.length && !allowedFood(food, profile))
     reasons.push("Chưa đáp ứng điều kiện kiểm tra theo hồ sơ hiện tại.");
   return reasons;
+}
+
+export function matchesRequestedIngredients(food: Food, intent?: MealChangeIntent) {
+  return (intent?.preferredTerms || []).every(term => matchesDishTerm(food, term))
+    && (!intent?.excludedTerms?.length || food.ingredientsComplete !== false)
+    && !(intent?.excludedTerms || []).some(term => matchesDishTerm(food, term, true));
 }
 
 export function replacementFoods(
@@ -104,17 +94,10 @@ export function replacementFoods(
   return foods.filter(
     (food) =>
       canReplacePlanDish(food, plan.planningMode, item.meal, profile) &&
-      chatDishAllowed(food, profile) &&
       (!intent?.keepDish || food.id === item.dishId) &&
       (!intent?.replaceDish || food.id !== item.dishId) &&
       (!current?.role || food.role === current.role) &&
-      (intent?.preferredTerms || []).every((term) =>
-        matchesDishTerm(food, term),
-      ) &&
-      (!intent?.excludedTerms?.length || food.ingredientsComplete !== false) &&
-      !(intent?.excludedTerms || []).some((term) =>
-        matchesDishTerm(food, term),
-      ),
+      matchesRequestedIngredients(food, intent),
   );
 }
 

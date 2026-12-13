@@ -707,7 +707,7 @@
   font-size: 1.125rem;
 }
 .dish-nutrition .nutrition-grid {
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
   margin-top: 14px;
 }
 .dish-nutrition .nutrition-grid > div {
@@ -719,6 +719,7 @@
 }
 .dish-nutrition .nutrition-grid dt {
   font-size: 0.75rem;
+  overflow-wrap: normal;
 }
 .dish-nutrition .nutrition-grid dd {
   font-size: 1.25rem;

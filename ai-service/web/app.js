@@ -306,12 +306,18 @@ async function refreshSessions() {
   if (!sessions.length) $("sessions").append(node("p", "Chưa có lịch sử đã lưu.", "meta"));
   for (const session of sessions) {
     const row = node("div", undefined, "session-row");
-    const open = node("button", `${new Date(session.created_at).toLocaleString("vi-VN")} · ${session.message_count} lượt`);
+    const open = node("button", `${session.title} · ${new Date(session.updated_at || session.created_at).toLocaleString("vi-VN")} · ${session.message_count} lượt`);
     open.addEventListener("click", async () => {
       if (busy) return;
       try {
         const requestEpoch = ++uiEpoch;
-        const messages = await api(`/api/sessions/${session.id}`);
+        const path = `/api/sessions/${session.id}`;
+        let page = await api(path);
+        const messages = [...page];
+        while (page.length === 50 && requestEpoch === uiEpoch) {
+          page = await api(`${path}?before=${encodeURIComponent(page[0].id)}`);
+          messages.unshift(...page);
+        }
         if (requestEpoch !== uiEpoch) return;
         $("messages").replaceChildren(); sessionId = session.id; pendingMealAction = null;
         mealContext = messages.findLast(message => message.response.meal_result?.context)?.response.meal_result.context ?? null;

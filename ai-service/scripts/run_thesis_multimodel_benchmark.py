@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from rag_app.config import Settings
 from rag_app.gemini_provider import GeminiClient, GeminiProvider
-from rag_app.provider import OpenAIProvider, ProviderFailure
+from rag_app.provider import OpenAIProvider, ProviderFailure, create_provider
 from rag_app.retrieval import Retriever
 from rag_app.store import Store
 
@@ -101,10 +101,10 @@ def corpus(output: Path):
     retriever = Retriever(store)
     if not retriever.chunks or retriever.vectors is None:
         store.close()
-        raise RuntimeError("Không tải được chỉ mục hybrid đang dùng.")
-    if retriever.metadata.get("mode") != "hybrid":
+        raise RuntimeError("Không tải được chỉ mục dense đang dùng.")
+    if retriever.metadata.get("mode") != "dense":
         store.close()
-        raise RuntimeError("Chỉ mục đang dùng không ở chế độ hybrid.")
+        raise RuntimeError("Chỉ mục đang dùng không ở chế độ dense.")
     return settings, store, retriever
 
 
@@ -118,7 +118,6 @@ def pack_hits(hits: list, *, limit: int | None = None) -> list[dict]:
             "section": hit.chunk.section,
             "text": hit.chunk.text,
             "score": float(hit.score),
-            "lexical_score": float(hit.lexical_score),
             "dense_score": hit.dense_score,
         }
         for hit in values
@@ -213,8 +212,7 @@ def retrieval(output: Path) -> None:
         "index_embedding_identity": retriever.metadata.get("embedding_identity"),
         "chunks": len(retriever.chunks), "retrieval_cases": len(retrieval_cases),
         "generation_cases": len(generation_cases), "top_k": 5, "rank_candidates": 30,
-        "min_dense_score": settings.min_dense_score, "rrf_constant": 60,
-        "rrf_modes": ["BM25 lexical", "Dense cosine", "BM25 + Dense using RRF"],
+        "min_dense_score": settings.min_dense_score,
         "generated_at": now_utc(),
     }
     result_path = output / "retrieval_comparison.json"
@@ -227,8 +225,7 @@ def retrieval(output: Path) -> None:
         print(json.dumps(old["summary"], ensure_ascii=False, indent=2), flush=True)
         return
 
-    metrics = {"BM25": {"lexical": eval_mode(
-        retrieval_cases, retriever, None, "lexical", settings.min_dense_score)}}
+    metrics = {}
     embedding_models = {}
     base_vectors = np.asarray(retriever.vectors, dtype=np.float32)
     openai_name = settings.embedding_model
@@ -256,7 +253,7 @@ def retrieval(output: Path) -> None:
     q_openai = [cache["vectors"][case["question"]] for case in retrieval_cases]
     metrics["OpenAI text-embedding-3-small"] = {}
     embedding_models["OpenAI text-embedding-3-small"] = {
-        "identity": openai_name, "document_vector_source": "active hybrid index",
+        "identity": openai_name, "document_vector_source": "active dense index",
         "documents": len(retriever.chunks), "query_count": len(q_openai),
         "query_embedding_batch_seconds": round(elapsed, 3),
         "dimension": int(base_vectors.shape[1]),
@@ -264,8 +261,6 @@ def retrieval(output: Path) -> None:
     retriever.vectors = base_vectors
     metrics["OpenAI text-embedding-3-small"]["dense"] = eval_mode(
         retrieval_cases, retriever, q_openai, "dense", settings.min_dense_score)
-    metrics["OpenAI text-embedding-3-small"]["rrf"] = eval_mode(
-        retrieval_cases, retriever, q_openai, "hybrid", settings.min_dense_score)
 
     gemini_name = settings.gemini_embedding_model
     gemini_settings = settings.model_copy(update={"embedding_mode": "gemini"})
@@ -338,7 +333,6 @@ def retrieval(output: Path) -> None:
     retriever.vectors = gemini_docs
     metrics[f"Gemini {gemini_name}"] = {
         "dense": eval_mode(retrieval_cases, retriever, gemini_queries, "dense", settings.min_dense_score),
-        "rrf": eval_mode(retrieval_cases, retriever, gemini_queries, "hybrid", settings.min_dense_score),
     }
     embedding_models[f"Gemini {gemini_name}"] = {
         "identity": f"gemini:{gemini_name}:dims={settings.gemini_embedding_dimensions}",
@@ -373,7 +367,6 @@ def retrieval(output: Path) -> None:
     retriever.vectors = e5_docs
     metrics[f"E5 {E5_MODEL}"] = {
         "dense": eval_mode(retrieval_cases, retriever, e5_queries, "dense", settings.min_dense_score),
-        "rrf": eval_mode(retrieval_cases, retriever, e5_queries, "hybrid", settings.min_dense_score),
     }
     embedding_models[f"E5 {E5_MODEL}"] = {
         "identity": E5_MODEL, "documents": len(retriever.chunks),
@@ -392,7 +385,7 @@ def retrieval(output: Path) -> None:
 
 
 def retrieval_local(output: Path) -> None:
-    """Finish local BM25/OpenAI-index/E5 measurements without embedding API calls."""
+    """Finish local OpenAI-index/E5 measurements without embedding API calls."""
     output.mkdir(parents=True, exist_ok=True)
     retrieval_cases, generation_cases, dataset_digest = load_cases()
     settings, store, retriever = corpus(output)
@@ -409,15 +402,11 @@ def retrieval_local(output: Path) -> None:
         openai_queries = [query_cache["vectors"][case["question"]] for case in retrieval_cases]
         openai_docs = np.asarray(retriever.vectors, dtype=np.float32)
         results = {
-            "BM25": {"lexical": eval_mode(retrieval_cases, retriever, None,
-                                           "lexical", settings.min_dense_score)},
             "OpenAI text-embedding-3-small": {},
         }
         retriever.vectors = openai_docs
         results["OpenAI text-embedding-3-small"]["dense"] = eval_mode(
             retrieval_cases, retriever, openai_queries, "dense", settings.min_dense_score)
-        results["OpenAI text-embedding-3-small"]["rrf"] = eval_mode(
-            retrieval_cases, retriever, openai_queries, "hybrid", settings.min_dense_score)
 
         e5_path = output / "e5_multilingual_small_vectors.npz"
         e5_meta_path = output / "e5_multilingual_small_vectors.json"
@@ -442,8 +431,6 @@ def retrieval_local(output: Path) -> None:
         results[f"E5 {E5_MODEL}"] = {
             "dense": eval_mode(retrieval_cases, retriever, e5_queries,
                                "dense", settings.min_dense_score),
-            "rrf": eval_mode(retrieval_cases, retriever, e5_queries,
-                             "hybrid", settings.min_dense_score),
         }
         summary = {model: {mode: {key: value for key, value in item.items() if key != "rows"}
                            for mode, item in modes.items()}
@@ -451,9 +438,9 @@ def retrieval_local(output: Path) -> None:
         write_json(output / "retrieval_local_comparison.json", {
             "dataset_sha256": dataset_digest, "index_revision": retriever.metadata["revision"],
             "chunks": len(retriever.chunks), "cases": len(retrieval_cases), "top_k": 5,
-            "min_dense_score": settings.min_dense_score, "rrf_constant": 60,
+            "min_dense_score": settings.min_dense_score,
             "rank_candidates": 30, "summary": summary, "results": results,
-            "note": "Local BM25 and E5; OpenAI query vectors reused from the authorized API call. No Gemini vectors yet.",
+            "note": "Local E5; OpenAI query vectors reused from the authorized API call. No Gemini vectors yet.",
         })
         print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
     finally:
@@ -463,28 +450,34 @@ def retrieval_local(output: Path) -> None:
 def prepare_generation_inputs(output: Path) -> dict:
     retrieval_cases, generation_cases, dataset_digest = load_cases()
     settings, store, retriever = corpus(output)
-    expected_identity = settings.embedding_model
+    expected_identity = settings.embedding_identity
     if retriever.metadata.get("embedding_identity") != expected_identity:
         store.close()
-        raise RuntimeError("Generation benchmark yêu cầu query vector khớp index OpenAI đang triển khai.")
+        raise RuntimeError("Generation benchmark yêu cầu query vector khớp index đang triển khai.")
     all_questions = list(dict.fromkeys(
         [case["question"] for case in retrieval_cases]
         + [case["question"] for case in generation_cases]
     ))
-    cache = load_query_cache(output / "openai_query_vectors.json", {
+    cache = load_query_cache(output / "generation_query_vectors.json", {
         "model": expected_identity, "index_revision": retriever.metadata["revision"],
         "dataset_sha256": dataset_digest,
     })
     if cache is None:
-        vectors, elapsed = query_vectors_openai(settings, all_questions)
+        provider = create_provider(settings)
+        started = time.perf_counter()
+        try:
+            vectors = provider.embed(all_questions)
+        finally:
+            provider.close()
+        elapsed = time.perf_counter() - started
         cache = {"model": expected_identity, "index_revision": retriever.metadata["revision"],
                  "dataset_sha256": dataset_digest, "elapsed_seconds": elapsed,
                  "vectors": dict(zip(all_questions, vectors, strict=True))}
-        write_json(output / "openai_query_vectors.json", cache)
+        write_json(output / "generation_query_vectors.json", cache)
     expected = {
         "dataset_sha256": dataset_digest, "index_revision": retriever.metadata["revision"],
         "embedding_identity": expected_identity, "selected_ids": [c["id"] for c in generation_cases],
-        "top_k": 5, "mode": "hybrid", "rrf_constant": 60,
+        "top_k": 5, "mode": "dense",
     }
     path = output / "generation_inputs.json"
     if path.exists():
@@ -497,7 +490,7 @@ def prepare_generation_inputs(output: Path) -> dict:
     rows = []
     queries = cache["vectors"]
     for case in generation_cases:
-        hits = retriever.search(case["question"], top_k=5, mode="hybrid",
+        hits = retriever.search(case["question"], top_k=5, mode="dense",
                                 query_vector=queries[case["question"]],
                                 min_dense=settings.min_dense_score)
         rows.append({
@@ -522,7 +515,7 @@ def generation_metadata(settings: Settings, inputs: dict, interval: float = 60) 
         "embedding_identity": inputs["embedding_identity"], "selected_ids": inputs["selected_ids"],
         "models": model_names(settings), "prompt_sha256": inputs["prompt_sha256"],
         "temperature": 0, "max_output_tokens": 600,
-        "context_method": "Same production OpenAI hybrid index and RRF context for all three models",
+        "context_method": "Same dense index and context for all three models",
         "case_interval_seconds_per_provider": interval,
     }
 

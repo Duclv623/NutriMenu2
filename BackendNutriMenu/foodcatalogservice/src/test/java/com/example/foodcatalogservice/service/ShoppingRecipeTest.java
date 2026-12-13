@@ -10,7 +10,7 @@ import static org.mockito.Mockito.*;
 class ShoppingRecipeTest {
     @Test void restrictsArchivedDishesAndOnlyEnrichesPublicRecipes() {
         var repo = mock(DishRepository.class);
-        var service = new FoodCatalogService(repo, null, null, null, null, null, null);
+        var service = new FoodCatalogService(repo, null, null, null, null, null, null, null, null);
         var ids = List.of(10L, 11L, 12L);
         var own = Dish.builder().id(10L).code("NHOM_2008_GI").createdByUserId(7L)
                 .nameVi("Bếp nhà").isActive(false).recipeServings(1).build();

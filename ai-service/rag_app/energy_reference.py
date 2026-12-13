@@ -32,7 +32,14 @@ def reference_reply(profile, *, mock=False):
     if profile and (profile.scope_status == "out_of_scope" or profile.age is not None and profile.age < 18):
         return EnergyReferenceReply(
             "Hồ sơ ngoài phạm vi hỗ trợ. Bạn cần hướng dẫn chuyên biệt từ bác sĩ hoặc chuyên gia dinh dưỡng.", "safety")
-    if not profile or profile.scope_status != "eligible" or not profile.age:
+    if not profile or not profile.weight_energy and (profile.height is None or profile.weight is None):
+        missing = [label for field, label in (("height", "chiều cao (cm)"), ("weight", "cân nặng (kg)"))
+                   if profile is None or getattr(profile, field) is None]
+        fields = " và ".join(missing)
+        return EnergyReferenceReply(
+            f"Hồ sơ đang thiếu {fields} để kiểm tra mức năng lượng của bạn.",
+            "needs_clarification", f"Bạn mở Hồ sơ, bổ sung {fields} rồi xác nhận nhé.")
+    if profile.scope_status != "eligible" or not profile.age:
         return EnergyReferenceReply(
             "Mình chưa có hồ sơ đã xác nhận của người trưởng thành mắc đái tháo đường típ 2 ổn định, "
             "không có bệnh kèm, không mang thai và không cần chế độ ăn đặc biệt.",

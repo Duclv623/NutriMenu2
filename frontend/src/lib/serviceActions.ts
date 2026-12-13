@@ -70,6 +70,9 @@ const allergens = [
   "ALLERGEN_EGG",
   "ALLERGEN_DAIRY",
   "ALLERGEN_SOY",
+  "ALLERGEN_FISH",
+  "ALLERGEN_NUT",
+  "ALLERGEN_WHEAT",
 ];
 const tags = [
   "HIGH_GI",

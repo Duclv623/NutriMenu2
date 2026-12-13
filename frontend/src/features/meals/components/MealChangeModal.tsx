@@ -1,5 +1,6 @@
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
+import { matchesMealChange } from "../services/mealChangeValidation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "../../../store/UserDataProvider";
@@ -17,12 +18,14 @@ export function MealChangeModal({
   onClose,
   onSaved,
   editor,
+  initialDishId,
 }: {
   plan: Plan;
   item: PlanItem;
   onClose: () => void;
   onSaved?: (next: Plan) => void;
   editor?: NonNullable<MealResult["editor"]>;
+  initialDishId?: string;
 }) {
   const { userData: w, update, toast } = useApp();
   const requested = editor?.requestedServings ??
@@ -39,7 +42,7 @@ export function MealChangeModal({
     preferredTerms: editor.preferredTerms,
     excludedTerms: editor.excludedTerms,
   };
-  const [dishId, setFoodId] = useState(item.dishId);
+  const [dishId, setFoodId] = useState(initialDishId ?? item.dishId);
   const [selectedAmount, setServings] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -47,16 +50,18 @@ export function MealChangeModal({
   const [checkedPreview, setCheckedPreview] = useState<Plan | null>(null);
   const currentFood = w.foods.find((f) => f.id === item.dishId);
   const remote = useReplacementOptions(plan, item.id, intent);
-  const options = API_MODE === "api"
-    ? (remote.data ?? []).flatMap(option => w.foods.find(f => f.id === option.dishId) ?? [])
+  const matchingOptions = remote.data?.filter(option => option.itemId === item.id);
+  const availableFoods = API_MODE === "api"
+    ? (matchingOptions ?? []).flatMap(option => w.foods.find(f => f.id === option.dishId) ?? [])
     : replacementFoods(w.foods, w.profile, plan, item, intent);
+  const options = initialDishId ? availableFoods.filter(food => food.id === initialDishId) : availableFoods;
   const food = options.find((f) => f.id === dishId);
   const amountsFor = (id: string) => {
-    if (API_MODE === "api") return remote.data?.find(row => row.dishId === id)?.portions ?? [];
+    if (API_MODE === "api") return matchingOptions?.find(row => row.dishId === id)?.portions ?? [];
     const choice = options.find(f => f.id === id);
     return choice ? replacementPortions(choice, item, intent, false) : [];
   };
-  const chosen = remote.data?.find(row => row.dishId === dishId);
+  const chosen = matchingOptions?.find(row => row.dishId === dishId);
   const servingMultiplier = selectedAmount ??
     (API_MODE === "api" ? chosen?.amount : requested) ?? item.servingMultiplier;
   const portions = amountsFor(dishId);
@@ -87,12 +92,7 @@ export function MealChangeModal({
           servingMultiplier,
           intent,
         );
-        if (
-          !result.summary?.planned ||
-          !result.validationPassed ||
-          !result.changeSignature ||
-          !["OPTIMAL", "FEASIBLE"].includes(result.solverStatus)
-        )
+        if (!matchesMealChange(plan, result, item.id, dishId, servingMultiplier, "preview"))
           throw new Error("Máy chủ chưa xác nhận phương án thay đổi.");
         setCheckedPreview(result);
       }
@@ -122,14 +122,8 @@ export function MealChangeModal({
           checkedPreview.changeSignature,
           intent,
         );
-        if (
-          !next.validationPassed ||
-          !["OPTIMAL", "FEASIBLE"].includes(next.solverStatus)
-        )
-          throw new Error(
-            next.notes.join(" ") ||
-              "Chưa có phương án hợp lệ. Thực đơn hiện tại được giữ nguyên.",
-          );
+        if (!matchesMealChange(plan, next, item.id, dishId, servingMultiplier, "saved"))
+          throw new Error("Chưa xác nhận được thay đổi đã chọn. Hãy tải lại thực đơn để kiểm tra.");
         if (next.profileVersion !== w.profile.version)
           throw new Error(
             "Phiên bản hồ sơ đã thay đổi. Hãy tải lại hồ sơ trước khi đổi món.",
@@ -152,6 +146,8 @@ export function MealChangeModal({
       onSaved?.(next);
       onClose();
     } catch (e) {
+      setCheckedPreview(null);
+      setPreview(false);
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -159,7 +155,7 @@ export function MealChangeModal({
   }
   return (
     <Modal title={`Đổi món · ${MEALS[item.meal].name}`} onClose={() => { if (!busy) onClose(); }} wide>
-      <div className="stack">
+      <div className="stack meal-change-body">
         {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
         {API_MODE === "api" && !remote.error && !remote.data && <p role="status">Đang tìm món thay thế…</p>}
         {!options.length && (API_MODE === "demo" || remote.data) && (
@@ -168,6 +164,7 @@ export function MealChangeModal({
             có thể điều chỉnh yêu cầu; thực đơn vẫn được giữ nguyên.
           </Alert>
         )}
+        {options.length > 0 && <>
         {editor && (
           <Alert>
             Yêu cầu: {editor.instruction}. Chọn phương án phù hợp bên dưới; các
@@ -229,8 +226,8 @@ export function MealChangeModal({
             <div>
               <strong>{food.name}</strong>
               <span>
-                {number(food.grams == null ? null : food.grams * servingMultiplier)} g ·{" "}
-                {number(previewKcal)} kcal
+                {food.grams != null && `${number(food.grams * servingMultiplier)} g · `}
+                {number(previewKcal, 1)} kcal
               </span>
             </div>
           </div>
@@ -239,7 +236,7 @@ export function MealChangeModal({
           <>
             <h3>Thay đổi dự kiến</h3>
             <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
-            <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal)} → {number(after.energyKcal)} kcal</p>
+            <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal, 1)} → {number(after.energyKcal, 1)} kcal</p>
             <h3>Tổng dinh dưỡng sau thay đổi</h3>
             <Nutrition
               value={after}
@@ -251,13 +248,14 @@ export function MealChangeModal({
             </Alert>
           </>
         )}
+        </>}
         {error && <Alert error>{error}</Alert>}
         <div className="modal-actions">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             <ArrowLeft size={15} />
             Hủy
           </Button>
-          {preview ? (
+          {options.length > 0 && (preview ? (
             <Button busy={busy} disabled={!food} onClick={() => void apply()}>
               Áp dụng thay đổi
             </Button>
@@ -270,7 +268,7 @@ export function MealChangeModal({
               Xem trước thay đổi
               <ArrowRight size={16} />
             </Button>
-          )}
+          ))}
         </div>
       </div>
     </Modal>

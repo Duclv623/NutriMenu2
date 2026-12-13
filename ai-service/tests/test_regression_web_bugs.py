@@ -21,7 +21,11 @@ from rag_app.supplements import SupplementCatalog
 def chat_service(corpus):
     settings = Settings(_env_file=None, meal_service_mode="http", meal_api_base_url="http://gateway.test/api/internal/")
     store = Mock()
-    store.load_index.return_value = (corpus, None, {"mode": "lexical", "revision": "verified"})
+    import numpy as np
+    store.path = None
+    store.load_index.return_value = (corpus, np.tile([1., .5, .1], (len(corpus), 1)),
+                                     {"mode": "dense", "revision": "verified", "embedding_identity": settings.embedding_identity})
+    store.cached_vector.return_value = None
     store.index_revision.return_value = "verified"
     return settings, store, FakeProvider()
 

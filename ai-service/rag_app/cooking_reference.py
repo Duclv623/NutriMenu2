@@ -101,9 +101,37 @@ def uses_ground_meat(text):
                     rf"\b{GROUND_MEAT} (?:da )?(?:(?:nau|xao|hap|luoc) )?chin\b", "", q)))
 
 
+def cooking_exclusions(question, history):
+    ingredients = {'trung': 'trứng', 'hanh': 'hành', 'toi': 'tỏi', 'dau phong': 'đậu phộng',
+                   'hai san': 'hải sản', 'tom': 'tôm', 'sua': 'sữa', 'thit ga': 'thịt gà'}
+    excluded = []
+    for term, label in ingredients.items():
+        for message in [question, *(turn['question'] for turn in reversed(history))]:
+            q = fold(message)
+            if re.search(rf'\b(?:khong (?:an|dung|cho|them)|tranh|bo|loai bo)\s+{term}\b', q):
+                excluded.append(label)
+                break
+            if re.search(rf'\b(?:an|dung) (?:lai )?duoc {term}\b', q):
+                break
+    return excluded
+
+
 def direct_cooking_revision(text, question, history):
     q = fold(text)
     user_topic = " ".join(fold(turn) for turn in [question, *(t["question"] for t in history)])
+    for ingredient in cooking_exclusions(question, history):
+        term = fold(ingredient)
+        affirmative = re.sub(rf'\b(?:khong(?: (?:an|dung|cho|them|co))?|tranh|bo|loai bo)\s+{term}\b', '', q)
+        if re.search(rf'\b{term}\b', affirmative):
+            return f"Bỏ {ingredient} khỏi món chung và mọi bước nấu vì người dùng đã loại nguyên liệu này, kể cả khi tóm tắt gợi ý trước."
+    if re.search(r"\bop la\b", q) and re.search(r"\bdanh (?:deu |tan )?trung\b", q):
+        return "Sửa tên món và thao tác cho nhất quán. Trứng đánh rồi chiên là trứng chiên."
+    if "noi com dien" in user_topic and "thit" in user_topic and re.search(
+            r"\b(?:chin cung|cung chin|chin deu cung|chin dong thoi|khi com chin thi thit)\b", q):
+        return "Chỉ dùng thịt đã nấu chín kỹ trong món này. Không dự đoán thịt chín khi cơm chín."
+    if re.search(r"\b(?:lam chung|nau chung|mon chung)\b", user_topic) and re.search(
+            r"\b(?:khong an|tranh|bo) \w+", user_topic) and re.search(r"\b(?:rieng|chia lam hai|tach phan)\b", q):
+        return "Làm một món duy nhất cho mọi người. Loại nguyên liệu người ăn cùng từ chối, không làm phần riêng."
     meat = r"\b(?:thit|tom|hai san|xuong|nuoc dung (?:ga|bo|heo)|nuoc mam)\b"
     if re.search(r"\bcanh rau\b", user_topic) and not re.search(meat, user_topic) and re.search(meat, q):
         return "Người dùng hỏi canh rau. Chỉ dùng rau và gia vị, không thêm thịt, hải sản hoặc nước dùng từ thịt."
@@ -128,13 +156,73 @@ def direct_cooking_revision(text, question, history):
     return ""
 
 
-def cooking_reference_reply(message, profile, *, followup=False):
+def cooking_safety_notes(message, answer):
+    """Attach reviewed handling advice outside the model's unsourced draft."""
+    q, food = fold(message), fold(answer)
+    notes = []
+    if re.search(r"\b(?:mang|dem|com hop)\b", q) and re.search(r"\b(?:an nguoi|lo vi song|khong ham|tu toi)\b", q):
+        if re.search(r"\bcom\b", food):
+            notes.append((FSA_RICE, "Nếu chuẩn bị từ tối, làm nguội cơm nhanh trong một giờ, đậy kín, cất tủ lạnh và dùng trong 24 giờ."))
+        notes.append((PACKED_LUNCH, "Giữ lạnh phần dễ hỏng đến lúc ăn bằng túi cách nhiệt có đá gel đông lạnh hoặc cất tủ lạnh ở nơi làm việc."))
+    if "noi com dien" in q and re.search(r"\b(?:thit|ga|vit)\b", q):
+        notes.append((USDA_GROUND_MEAT, "Nếu dùng thịt sống, hãy kiểm tra nhiệt độ lõi bằng nhiệt kế theo loại thịt. Nồi chuyển sang giữ ấm chưa chứng minh thịt đã chín."))
+    return notes
+
+
+def shared_dish_followup(message, history):
+    """Only adapt a recent household recipe when both remaining ingredients were offered."""
+    q = fold(message)
+    if not history or not (re.search(r"\b(?:lam chung|nau chung|mon chung)\b", q)
+                           or re.fullmatch(r"(?:tom lai|nhac lai)(?: giup (?:minh|toi))?(?: theo thu tu)?[.?! ]*", q)):
+        return None
+    recent = history[-2:]
+    questions = [fold(turn["question"]) for turn in recent] + [q]
+    if not any("ca chua" in t and "dau phu" in t and re.search(r"\b(?:tu lanh co|nha co|dang co|nha con|co san)\b", t)
+               for t in questions[:-1]):
+        return None
+    if not re.search(r"\b(?:lam chung|nau chung|mon chung)\b", " ".join(questions[-2:])):
+        return None
+    if cooking_exclusions(message, recent) != ["trứng"] or any(
+        re.search(r"\b(?:di ung|thuc don|kcal|calo|bao nhieu|tieu duong|khong con|het|thieu|khong co|"
+                  r"(?:khong (?:an|dung|cho|them)|tranh|bo) (?!trung\b)\w+)\b", t) for t in questions
+    ):
+        return None
+    return ("Cả nhà có thể dùng chung món đậu phụ sốt cà chua không trứng.\n"
+            "1. Rửa sạch rồi cắt nhỏ cà chua, cắt đậu phụ thành miếng vừa ăn.\n"
+            "2. Nấu cà chua với chút nước đến khi mềm thành sốt.\n"
+            "3. Cho đậu phụ vào, đảo nhẹ và đun nóng đều cho thấm sốt.", [])
+
+
+def cooking_reference_reply(message, profile, *, followup=False, history=()):
     q = fold(message)
     # Open-ended recipe suggestions go through the regular route when there
     # are exclusions, requested nutrition details, or a clinical question.
     if profile and (profile.allergies or profile.restricted_ingredients or profile.preferences
                     or profile.excluded_ingredient_ids):
         return None
+    if shared := shared_dish_followup(message, history):
+        return shared
+    if (re.search(r"\b(?:nau chung|chung (?:mot|1) noi|hai noi)\b", q)
+            and "nhat" in q and re.search(r"\b(?:dam|man)\b", q)
+            and not re.search(r"\b(?:benh|di ung|thuoc|bao nhieu|natri)\b", q)):
+        return ("Bạn có thể nấu chung một nồi và nêm nhạt theo người ăn nhạt. Khi dọn, "
+                "để gia vị hoặc nước chấm ở bát riêng để người thích ăn đậm tự thêm vào phần của mình.", [])
+    if ("rau muong" in q and "bi do" in q and re.search(r"\b(?:nau|dung|an)\b.*\btruoc\b", q)
+            and not re.search(r"\b(?:hong|moc|bao lau|benh|di ung)\b", q)):
+        return ("Nếu cả hai còn tươi và bí còn nguyên quả, nấu rau muống hôm đầu vì rau lá dễ héo, "
+                "để bí đỏ cho hôm sau. Nếu bí đã bổ còn rau vẫn tươi, ưu tiên phần bí đã cắt. "
+                "Phần rau củ đã cắt cần được giữ lạnh. [C1]", [CDC_PRODUCE])
+    if (not followup and 'noi com dien' in q and re.search(r'\bthit\b', q)
+            and re.search(r'\b(?:rau|rua|gon)\b', q)
+            and not re.search(r'\b(?:di ung|khong an|tieu duong|dai thao duong|kcal|calo|bao nhieu)\b', q)):
+        return (
+            "Để dùng ít đồ, bạn nấu cơm trong lòng nồi và hấp rau trong xửng phía trên nếu nồi có xửng. "
+            "Ưu tiên thịt đã nấu chín kỹ, cho vào xửng để làm nóng đều rồi ăn cùng cơm và rau. "
+            "Nếu nồi không có xửng, nấu cơm trước rồi dùng lại lòng nồi đã lấy cơm ra để nấu rau.\n\n"
+            "Không coi việc cơm chín hoặc nồi chuyển sang giữ ấm là bằng chứng thịt sống đã chín. "
+            "Nếu dùng thịt xay sống, kiểm tra nhiệt độ lõi: thịt bò/heo xay đạt 71,1 °C; gia cầm xay đạt 73,9 °C. [C1]",
+            [USDA_GROUND_MEAT],
+        )
     if (re.search(r"\bdua (?:leo|chuot)\b", q) and re.search(r"\bde chung\b", q)
             and re.search(r"\bbanh(?: mi)? (?:bi )?(?:mem|am|nhun)\b", q)
             and not re.search(r"\b(?:di ung|tieu duong|dai thao duong|calo|kcal)\b", q)):
@@ -195,6 +283,19 @@ def cooking_reference_reply(message, profile, *, followup=False):
                  r"khong (?:co|them|lay) (?:trung|thit|rau|ca|dua leo|tao)|"
                  r"duong huyet|calo|kcal|khau phan|bao nhieu|theo tai lieu)\b", q):
         return None
+    if ("noi com dien" in q and re.search(r"\b(?:nau|hap|lam)\b", q)
+            and re.search(r"\b(?:thit|ga|vit)\b", q)
+            and not re.search(r"\b(?:bao lau|may phut|nhiet do|hong|de qua dem|giu am|an toan)\b", q)):
+        vegetables = " Cuối cùng cho rau đã rửa, cắt nhỏ vào hấp đến khi chín." if "rau" in q else ""
+        return (
+            "Bạn có thể làm cơm hấp trong một nồi.\n"
+            "1. Vo gạo, thêm nước rồi bật chế độ nấu cơm.\n"
+            "2. Dùng thịt đã nấu chín kỹ, thái mỏng và cho lên trên khi cơm gần cạn nước. "
+            "Tiếp tục nấu đến khi thịt nóng đều." + vegetables + "\n"
+            "3. Nếu bắt đầu với thịt sống, hãy nấu chín kỹ thịt trước bằng chế độ phù hợp của nồi. "
+            "Kiểm tra nhiệt độ lõi bằng nhiệt kế theo loại thịt. Cơm chín hay nồi chuyển sang giữ ấm "
+            "chưa chứng minh thịt đã chín. [C1]", [USDA_GROUND_MEAT],
+        )
     if re.search(r"\bcom (?:nguoi|thua|tu hom qua|qua dem)\b", q) and re.search(
         r"\b(?:nau|lam|che bien|rang)(?: mon| gi| voi| cho| de| com| nhe| the nao)\b", q
     ):

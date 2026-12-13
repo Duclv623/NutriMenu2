@@ -19,6 +19,51 @@ foreach ($port in $ports.Values) {
         throw "Port $port is occupied. Stop the previous application in its terminal before launching this checkout."
     }
 }
+
+function Start-NutriRedis {
+    $backend = Join-Path $root 'BackendNutriMenu'
+    $envFile = Join-Path $backend '.env'
+    $settings = @{ REDIS_HOST = 'localhost'; REDIS_PORT = '6379'; REDIS_PASSWORD = '' }
+    if (Test-Path -LiteralPath $envFile) {
+        foreach ($line in Get-Content -LiteralPath $envFile) {
+            if ($line -match '^\s*(REDIS_HOST|REDIS_PORT|REDIS_PASSWORD)\s*=\s*(.*?)\s*$') {
+                $settings[$Matches[1]] = $Matches[2].Trim('"', "'")
+            }
+        }
+    }
+    foreach ($key in @($settings.Keys)) {
+        $value = [Environment]::GetEnvironmentVariable($key)
+        if ($null -ne $value) { $settings[$key] = $value }
+    }
+
+    # The bundled Compose service is for local Redis without a password.
+    if ($settings.REDIS_HOST -notin @('localhost', '127.0.0.1') -or $settings.REDIS_PASSWORD) { return }
+    if (Get-NetTCPConnection -LocalPort $settings.REDIS_PORT -State Listen -ErrorAction SilentlyContinue) { return }
+
+    Write-Host 'Starting local Redis for login sessions...'
+    if (-not (Get-Command docker.exe -ErrorAction SilentlyContinue)) {
+        throw "Redis is required for login. Start Redis on port $($settings.REDIS_PORT) or install Docker Desktop."
+    }
+    # Windows PowerShell 5.1 treats Docker's stderr as a terminating error here.
+    try {
+        & docker.exe info --format '{{.ServerVersion}}' 2>$null | Out-Null
+        $dockerReady = $LASTEXITCODE -eq 0
+    } catch {
+        $dockerReady = $false
+    }
+    if (-not $dockerReady) {
+        & docker.exe desktop start --timeout 90
+        if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop, then run run-all.ps1 again.' }
+    }
+    $compose = Join-Path $backend 'compose.redis.yml'
+    & docker.exe compose -f $compose up -d --no-recreate --wait --wait-timeout 45 redis
+    if ($LASTEXITCODE -ne 0) { throw 'Redis failed to start. Check the Docker output above.' }
+    if (-not (Get-NetTCPConnection -LocalPort $settings.REDIS_PORT -State Listen -ErrorAction SilentlyContinue)) {
+        throw "Check the Redis port mapping. Nutri3 expects port $($settings.REDIS_PORT)."
+    }
+}
+
+Start-NutriRedis
 $serviceScript = Join-Path $root 'run-service.ps1'
 $escapedServiceScript = $serviceScript.Replace("'", "''")
 $started = @()

@@ -15,7 +15,7 @@ def main():
     )
     sub = parser.add_subparsers(dest="command", required=True)
     ingest = sub.add_parser("ingest")
-    ingest.add_argument("--mode", choices=["lexical", "hybrid"], default="hybrid")
+    ingest.add_argument("--mode", choices=["dense"], default="dense")
     migration = sub.add_parser("migrate-sqlite", aliases=["import-chroma"], help="Nhập kho SQLite cũ một lần")
     migration.add_argument("--source", type=Path)
     sub.add_parser("init-postgres", help="Khởi tạo schema và các bảng lịch sử chatbot")
@@ -26,19 +26,17 @@ def main():
     store = Store.from_settings(settings)
     if args.command == "ingest":
         chunks, report = build_chunks(settings)
-        vectors = None
-        if args.mode == "hybrid":
-            provider = create_provider(settings)
-            try:
-                vectors = embed_chunks(provider, store, chunks, settings.embedding_identity)
-            finally:
-                provider.close()
+        provider = create_provider(settings)
+        try:
+            vectors = embed_chunks(provider, store, chunks, settings.embedding_identity)
+        finally:
+            provider.close()
         metadata = {
             **report,
             "mode": args.mode,
-            "embedding_model": settings.active_embedding_model if vectors is not None else None,
-            "embedding_identity": settings.embedding_identity if vectors is not None else None,
-            "embedding_provider": settings.embedding_mode if vectors is not None else None,
+            "embedding_model": settings.active_embedding_model,
+            "embedding_identity": settings.embedding_identity,
+            "embedding_provider": settings.embedding_mode,
         }
         store.replace_index(chunks, metadata, vectors)
         # Public document text only. No credentials or chat messages in this export.

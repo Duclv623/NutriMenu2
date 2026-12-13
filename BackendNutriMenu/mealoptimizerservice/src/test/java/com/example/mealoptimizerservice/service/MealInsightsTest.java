@@ -35,10 +35,28 @@ class MealInsightsTest {
             """;
 
     private PersonalMealPlanResponseDTO plan(int offset, boolean eaten) {
-        var item = new Item("Cá kho", "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN);
+        return plan(offset, eaten, "Cá kho");
+    }
+
+    private PersonalMealPlanResponseDTO plan(int offset, boolean eaten, String savedName) {
+        var item = new Item(savedName, "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN);
         return new PersonalMealPlanResponseDTO(Integer.toString(101 + offset), DATE.plusDays(offset).toString(),
                 2, 1, List.of(item), "FEASIBLE", "api", valueOf(300), List.of(), List.of(), null, null,
                 "", true, "", "COMBINED_TYPE2", null, null);
+    }
+
+    @Test void chatSnapshotKeepsSavedNameAndNutritionAfterCatalogRename() {
+        var mapper = new com.example.mealoptimizerservice.mapper.MealPlanMapper(json);
+        var catalogDish = json.createObjectNode().put("nameVi", "Tên danh mục mới").put("active", false);
+        var profile = mock(MealAccountClient.Profile.class);
+        var snapshot = mapper.snapshot(profile, plan(0, false), Map.of("42", catalogDish));
+        var item = snapshot.at("/plan/items/0");
+        assertEquals("Cá kho", item.path("name").asText());
+        assertEquals(320, item.at("/nutrients/energyKcal").asInt());
+        assertEquals("unversioned", item.path("recipeVersion").asText());
+        assertTrue(snapshot.at("/plan/limitations/0").asText().contains("danh mục hiện tại"));
+        var legacy = mapper.snapshot(profile, plan(0, false, null), Map.of("42", catalogDish));
+        assertEquals("Tên danh mục mới", legacy.at("/plan/items/0/name").asText());
     }
 
     @Test void authenticatedRouteCombinesOwnedPlansAndChecksAndRejectsOverlongRange() throws Exception {
@@ -159,5 +177,42 @@ class MealInsightsTest {
         assertEquals(List.of(new BigDecimal("0.5"), ONE, new BigDecimal("1.5")),options.getFirst().portions());
         chicken.setRole(DishRole.MAIN_STARCH);
         assertTrue(ReplacementService.rank(target,List.of(chicken),rules,List.of(target),false).isEmpty());
+    }
+
+    @Test void omitsADishAlreadyUsedElsewhereInTheDay() {
+        var target = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
+                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310)).build();
+        var used = MealPlanItem.builder().id(3L).dishId(4L).mealSlot(MealSlot.DINNER).build();
+        var dish = DishSolverDto.builder().dishId(4L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
+                .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1).build();
+        var intent = new ReplacementService.Intent(false, true, false, null, null, null, null, null, null);
+        assertTrue(ReplacementService.rank(target, List.of(dish), intent, List.of(target, used), false).isEmpty());
+    }
+
+    @Test void choosesAFeasibleSmallerPortionWhenClosestEnergyExceedsTheDailyLoad() {
+        var original = checkedDish(2, DishRole.VEGGIE_DISH, 100, 2);
+        var other = checkedDish(3, DishRole.COMPOSITE_DISH, 1700, 77.5);
+        var replacement = checkedDish(4, DishRole.VEGGIE_DISH, 100, 3);
+        var target = MealPlanItem.builder().id(1L).mealSlot(MealSlot.DINNER).build();
+        CheckedMealChangeService.writeItem(target, original, 2);
+        var breakfast = MealPlanItem.builder().id(2L).mealSlot(MealSlot.BREAKFAST).build();
+        CheckedMealChangeService.writeItem(breakfast, other, 2);
+        var plan = com.example.mealoptimizerservice.entity.MealPlan.builder()
+                .targetCaloriesKcal(valueOf(1800)).maxGiAllowed(valueOf(50)).items(List.of(target, breakfast)).build();
+        var candidates = List.of(original, other, replacement);
+        var intent = new ReplacementService.Intent(false, true, false, null, null, null, null, null, null);
+        var options = ReplacementService.rank(target, candidates, intent, plan.getItems(), false,
+                (dish, half) -> ReplacementService.dayAllows(plan, target, dish, half, candidates));
+        assertEquals(1, options.size());
+        assertEquals(List.of(new BigDecimal("0.5")), options.getFirst().portions());
+        assertEquals(new BigDecimal("0.5"), options.getFirst().amount());
+    }
+
+    private DishSolverDto checkedDish(long id, DishRole role, double kcal, double gl) {
+        return DishSolverDto.builder().dishId(id).nameVi("Dish " + id).role(role).ingredientGroup(IngredientGroup.MIXED)
+                .validMealSlots(EnumSet.allOf(MealSlot.class)).minServingX2(1).maxServingX2(6).stepServingX2(1)
+                .referenceGi(valueOf(40)).sourceGlucidX100(100L).referenceGlX100(Math.round(gl * 100))
+                .energyX100(Math.round(kcal * 100)).caloriesX10(Math.round(kcal * 10))
+                .sodiumX100(0L).cholesterolX100(0L).proteinX10(0L).fatX10(0L).fiberX10(0L).build();
     }
 }

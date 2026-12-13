@@ -123,6 +123,34 @@ def test_history_consent_ownership_delete_and_feedback(system):
     assert system.client.get(f"/api/sessions/{sid}").status_code == 404
 
 
+def test_method_and_volume_questions_do_not_request_a_product(system):
+    gi = ask(system.client, "Chỉ số đường huyết GI được xác định bằng phép thử nào theo tài liệu của Đại học Sydney?").json()
+    assert gi["status"] == "answered" and gi["intent"] == "knowledge"
+    assert gi["citations"][0]["source_id"] == "sydney-about-gi" and "glucose" in gi["answer"]
+    volume = ask(system.client, "Tôi chỉ có cái bát đong nước 250 ml. Đổ đầy thức ăn là tôi có thể ghi ngay 250 g lên nhật ký chứ?").json()
+    assert volume["status"] == "needs_clarification" and volume["intent"] == "knowledge"
+    assert "cân bát" in volume["answer"] and "khối lượng riêng" in volume["clarification_question"]
+    assert not system.provider.plan_calls
+
+
+def test_active_old_session_keeps_its_title_and_all_turns_are_reachable(system):
+    session = ask(system.client, "Xin chào", save_history=True).json()["session_id"]
+    owner = "dev:" + system.client.cookies["datn_owner"]
+    for i in range(51):
+        system.store.save_message(owner, str(uuid4()), str(uuid4()), f"Phiên {i}", {})
+    for i in range(55):
+        system.store.save_message(owner, session, str(uuid4()), f"Lượt {i}", {})
+    sessions = system.client.get("/api/sessions").json()
+    assert len(sessions) == 52 and sessions[0]["id"] == session and sessions[0]["title"] == "Xin chào"
+    url = f"/api/sessions/{session}"
+    recent = system.client.get(url).json()
+    older = system.client.get(url, params={"before": recent[0]["id"]}).json()
+    assert [t["question"] for t in older + recent] == ["Xin chào", *[f"Lượt {i}" for i in range(55)]]
+    unrelated = system.client.get("/api/sessions/" + sessions[1]["id"]).json()[0]["id"]
+    assert system.client.get(url, params={"before": unrelated}).status_code == 404
+    assert len(system.store.history(owner, session, limit=6)) == 6
+
+
 def test_unknown_session_hidden(system):
     assert ask(system.client, session_id=str(uuid4())).status_code == 404
 
@@ -163,7 +191,7 @@ def test_rate_limit(system):
 def test_no_key_openai_mode_returns_503(tmp_path, corpus):
     cfg = Settings(storage_dir=tmp_path, openai_api_key="", _env_file=None)
     app = create_app(cfg)
-    app.state.store.replace_index(corpus, {"mode": "lexical"})
+    app.state.store.replace_index(corpus, {"mode": "dense"}, [[1., .5, .1] for _ in corpus])
     with TestClient(app) as client:
         assert ask(client).status_code == 503
 
@@ -197,10 +225,10 @@ def test_unavailable_menu_is_reported_without_provider(tmp_path):
     assert 'chưa' in body['answer'] and 'thực đơn' in body['answer']
 
 
-def test_hybrid_query_embedding_and_model_mismatch(system, corpus):
+def test_dense_query_embedding_and_model_mismatch(system, corpus):
     system.store.replace_index(
         corpus,
-        {"mode": "hybrid", "embedding_identity": system.cfg.embedding_identity},
+        {"mode": "dense", "embedding_identity": system.cfg.embedding_identity},
         [[1, 0.5, 0.1] for _ in corpus],
     )
     assert ask(system.client).status_code == 200
@@ -208,7 +236,7 @@ def test_hybrid_query_embedding_and_model_mismatch(system, corpus):
     assert ask(system.client, cloud_consent=False).status_code == 200
     system.store.replace_index(
         corpus,
-        {"mode": "hybrid", "embedding_model": "wrong-model"},
+        {"mode": "dense", "embedding_model": "wrong-model"},
         [[1, 0.5, 0.1] for _ in corpus],
     )
     assert ask(system.client).status_code == 503

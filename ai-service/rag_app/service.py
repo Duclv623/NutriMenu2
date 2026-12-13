@@ -22,6 +22,7 @@ from rag_app.cooking_reference import (
     GROUND_MEAT_TEMPERATURE,
     USDA_GROUND_MEAT,
     cooking_reference_reply,
+    cooking_safety_notes,
     direct_cooking_revision,
     uses_ground_meat,
 )
@@ -35,6 +36,9 @@ from rag_app.meal_requests import catalog_discovery_terms, dish_search_terms
 from rag_app.meal_gateway import MealServiceError, create_meal_gateway
 from rag_app.meal_models import MealContext
 from rag_app.nutrition_reference import (
+    everyday_topic,
+    everyday_reference,
+    noodle_order_summary,
     label_calculation,
     published_portion_energy,
     nutrition_reference_reply,
@@ -42,7 +46,7 @@ from rag_app.nutrition_reference import (
 )
 from rag_app.provider import BackendProfileQuestion, Provider, ProviderFailure, redact
 from rag_app.chat_stream import active_reply, checked_answer_parts
-from rag_app.retrieval import Retriever, fold
+from rag_app.retrieval import Retriever, fold, is_noodle_meal_advice
 from rag_app.routing import (
     constrain_plan,
     culinary_request,
@@ -54,6 +58,7 @@ from rag_app.safety import (
     classify,
     emergency_answer,
     is_diagnosis_request,
+    is_carb_per_meal_question,
     is_elliptical_intake_followup,
     is_glycemic_comparison,
     is_intake_advice,
@@ -228,6 +233,7 @@ class ChatService:
                                               'meal_context': response.meal_result.get('context') if response.meal_result else None,
                                               'meal_view': response.meal_result.get('view') if response.meal_result else None,
                                               'pendingGeneration': response.meal_result.get('pendingGeneration') if response.meal_result else None,
+                                              'generationDraft': response.meal_result.get('generationDraft') if response.meal_result else None,
                                               'generation': response.meal_result.get('generation') if response.meal_result else None,
                                               'auto_create_meal': bool(response.meal_result and response.meal_result.get('autoCreate')),
                                               'meal_editor': response.meal_result.get('editor') if response.meal_result else None,
@@ -256,6 +262,8 @@ class ChatService:
                 'meal_context': previous.get('response', {}).get('meal_context') or (previous.get('response', {}).get('meal_result') or {}).get('context'),
                 'meal_view': previous.get('response', {}).get('meal_view') or (previous.get('response', {}).get('meal_result') or {}).get('view'),
                 'generation': previous.get('response', {}).get('generation') or (previous.get('response', {}).get('meal_result') or {}).get('generation'),
+                'pendingGeneration': previous.get('response', {}).get('pendingGeneration') or (previous.get('response', {}).get('meal_result') or {}).get('pendingGeneration'),
+                'generationDraft': previous.get('response', {}).get('generationDraft') or (previous.get('response', {}).get('meal_result') or {}).get('generationDraft'),
                 'auto_create_meal': bool(previous.get('response', {}).get('auto_create_meal') or (previous.get('response', {}).get('meal_result') or {}).get('autoCreate')),
                 'meal_editor': previous.get('response', {}).get('meal_editor') or (previous.get('response', {}).get('meal_result') or {}).get('editor'),
                 'meal_nutrients': previous.get('response', {}).get('meal_nutrients') or (previous.get('response', {}).get('meal_result') or {}).get('nutrientKeys'),
@@ -493,6 +501,8 @@ class ChatService:
             response.response_strategy = 'safety'
             response.status = "safety"
             if intent == 'emergency':
+                response.meal_edit_cancelled = True
+                self.cancel_meal_proposals(owner, history)
                 response.answer = emergency_answer(emergency_trigger, language=language)
             elif english:
                 response.answer = ENGLISH_SAFETY_ANSWERS[intent]
@@ -529,8 +539,62 @@ class ChatService:
             response.response_strategy = 'safety' if energy.status == 'safety' else 'structured_lookup'
             response.clarification_question = energy.question
             return self.finish_response(response, request, owner, history, query, started)
+        if not english and request.meal_action is None and intent in {"knowledge", "food_lookup", "menu_request"}:
+            if (re.search(r"\b(?:bat|coc|chen|ly|ca) (?:dong|do)\b|\b(?:quy|chuyen) doi\b"
+                          r"|\bml\s+(?:co (?:phai|tuong duong) |luon |co )?(?:bang|la|thanh)\b", fact_query)
+                    and re.search(r"(?<![a-z])ml\b", fact_query)
+                    and re.search(r"(?<![a-z])(?:g|gam|gram)\b", fact_query)
+                    and not re.search(r"\b(?:kcal|calo|protein|carb|dam|beo)\b|(?:g|gam)\s*/\s*ml\b", fact_query)):
+                response.intent, response.status = "knowledge", "needs_clarification"
+                response.response_strategy = "policy"
+                response.answer = ("Ml đo thể tích, còn gam đo khối lượng. Cùng một bát, khối lượng thay đổi theo "
+                                   "thức ăn và cách đong. Bạn có thể cân bát rỗng rồi cân bát đầy và lấy hiệu để ghi nhật ký.")
+                response.clarification_question = "Bạn đong món gì và có khối lượng cân được hoặc khối lượng riêng của món đó không?"
+                return self.finish_response(response, request, owner, history, raw_query, started)
+            help_text = None
+            if (re.search(r"\b(?:kcal|calo|nang luong)\b", fact_query) and re.search(r"\b(?:lech|khong bang|khong khop)\b", fact_query)
+                    and re.search(r"\b4\b.*\b4\b.*\b9\b", fact_query)):
+                help_text = ("Ứng dụng giữ số kcal từ dữ liệu món. Phép tính 4 × gam carb + 4 × gam đạm + 9 × gam béo "
+                             "bạn nêu dùng để đối chiếu. Hãy so cùng số suất, cùng định nghĩa carbohydrate và cùng nguồn. "
+                             "Làm tròn từng thành phần trước khi cộng cũng có thể gây chênh lệch. Cần bản ghi gốc để kết luận nguyên nhân cụ thể.")
+            elif re.search(r"\b(?:gi|chi so duong huyet)\b", fact_query) and (
+                    "≈" in raw_query or re.search(r"\b(?:gi uoc tinh|dau xap xi|gi mo hinh)\b", fact_query)):
+                help_text = ("Dấu ≈ ở GI cho biết đây là giá trị ước tính từ mô hình, không phải phép đo trực tiếp trên món đó. "
+                             "Chỉ nhìn dấu này chưa thể kết luận món sẽ được chọn. Bộ lập thực đơn kiểm tra GI tham chiếu, "
+                             "GL theo khẩu phần, dữ liệu dinh dưỡng, hồ sơ và các ràng buộc của từng bữa.")
+            elif re.search(r"\b(?:app|ung dung|nutriguide|lan dau)\b", fact_query) and re.search(
+                    r"\b(?:giup .*gi|lam .*gi|chuc nang|bat dau tu dau)\b", fact_query):
+                help_text = ("Bạn có thể thử “Tìm món từ thịt gà” hoặc “Một quả chuối cỡ vừa có bao nhiêu calo?”. "
+                             "Mình cũng giúp đọc nhãn và giải thích dinh dưỡng kèm nguồn.")
+                if self.meals.mode == "http":
+                    help_text += (" Để xem lịch đã lưu, chọn ngày ở ô Thực đơn phía trên cuộc chat rồi hỏi “Bữa trưa của mình có gì?”. "
+                                  "Tạo lịch mới cần hồ sơ đủ điều kiện. Mình không chẩn đoán hay điều chỉnh thuốc.")
+            if help_text:
+                response.intent, response.status = "knowledge", "answered"
+                response.answer, response.response_strategy = help_text, "policy"
+                return self.finish_response(response, request, owner, history, raw_query, started)
+            if topic := everyday_topic(raw_query, [] if topic_reset else history):
+                answer, hits = everyday_reference(topic, self.settings.source_manifest, self.store)
+                response.intent, response.response_strategy = "knowledge", "structured_lookup"
+                response.status = "answered" if hits else "insufficient_evidence"
+                response.answer, response.citations = answer, make_citations(hits)
+                return self.finish_response(response, request, owner, history, raw_query, started)
+            if context_history and (summary := noodle_order_summary(raw_query, context_history, authoritative,
+                                                                    self.settings.source_manifest, self.store)):
+                response.intent, response.response_strategy, response.status = "knowledge", "structured_lookup", "answered"
+                response.answer, hits = summary
+                response.citations = make_citations(hits)
+                return self.finish_response(response, request, owner, history, raw_query, started)
+            if (re.search(r"\b(?:ngoai (?:hem|quan|duong)|an ngoai|via he|o quan|quan an)\b", fact_query)
+                    and re.search(r"\b(?:calo|kcal|nang luong)\b", fact_query)
+                    and not re.search(r"\b(?:thuc don|\d+\s*(?:g|gam|gram|ml))\b", fact_query)):
+                response.intent, response.response_strategy = "food_lookup", "policy"
+                response.status = "needs_clarification"
+                response.answer = "Món mua bên ngoài có thể khác nhau về lượng và đồ ăn kèm. Mình chưa đủ dữ liệu để tính calo."
+                response.clarification_question = "Phần bạn gọi cỡ nhỏ, vừa hay lớn, bạn ăn hết bao nhiêu và có những loại thịt, rau hay đồ kèm nào?"
+                return self.finish_response(response, request, owner, history, raw_query, started)
         if request.meal_action is None and intent in {"knowledge", "food_lookup"}:
-            if label := label_calculation(raw_query, context_history,
+            if label := label_calculation(raw_query, [] if topic_reset else history,
                                           previous_turn=history[-1] if history and not topic_reset else None,
                                           language=language):
                 response.answer, response.clarification_question = label
@@ -545,7 +609,8 @@ class ChatService:
                 response.response_strategy = 'structured_lookup'
                 response.status = 'answered'
                 return self.finish_response(response, request, owner, history, raw_query, started)
-            cooking = cooking_reference_reply(raw_query, authoritative, followup=contextual)
+            cooking = cooking_reference_reply(raw_query, authoritative, followup=contextual,
+                                              history=[] if topic_reset else history)
             if cooking:
                 response.answer, response.citations = cooking
                 object.__setattr__(response, '_cooking_suggestion', True)
@@ -603,6 +668,10 @@ class ChatService:
                 response.response_strategy = 'structured_lookup'
                 response.status = 'answered'
                 return self.finish_response(response, request, owner, history, raw_query, started)
+        if (intent in {"menu_request", "food_lookup"} and not request.meal_action
+                and culinary_request(raw_query) and not reference_selection
+                and re.search(r"\b(?:tu lanh co|nau chung|lam chung|dan (?:co|chu|nguoi) ban|ngoai quan)\b", fact_query)):
+            intent = response.intent = "knowledge"
         discovery = catalog_discovery_terms(raw_query)
         if discovery and request.meal_action is None:
             # The Java catalog is loaded by the client. Do not invent dish
@@ -612,7 +681,7 @@ class ChatService:
             response.status = 'answered'
             terms = ', '.join(discovery)
             response.answer = (f'Mình tra món theo “{terms}” trong danh mục hệ thống. '
-                               'Kết quả nằm bên dưới; bạn có thể xem nguyên liệu hoặc chọn món để thay vào thực đơn.')
+                               'Kết quả nằm bên dưới. Bạn có thể xem nguyên liệu và chọn món đủ điều kiện để thay vào thực đơn.')
             response.dish_query = {'terms': discovery}
             return self.finish_response(response, request, owner, history, raw_query, started)
         meal_context = request.meal_context
@@ -652,7 +721,7 @@ class ChatService:
                                         else " Phương án đổi món trước đó vẫn đang chờ bạn xác nhận.")
             if (meal_reply.payload
                     and (meal_reply.payload.get('plan') or {}).get('catalogVersion') == 'java-catalog-unversioned'
-                    and meal_reply.payload.get('view') in {'nutrition', 'compare', 'targets', 'explain', 'source', 'basis', 'rank'}):
+                    and meal_reply.payload.get('view') in {'nutrition', 'compare', 'targets', 'explain', 'source', 'basis', 'rank', 'ingredients'}):
                 payload = meal_reply.payload
                 limitations = payload["plan"].get("limitations", [])
                 if english and limitations:
@@ -712,7 +781,7 @@ class ChatService:
         def with_profile(text):
             if authoritative is None or not personal_advice:
                 return text
-            dietary_only = culinary_request(text) and not is_intake_advice(text)
+            dietary_only = is_carb_per_meal_question(text) or culinary_request(text) and not is_intake_advice(text)
             return BackendProfileQuestion(text, authoritative, dietary_only=dietary_only)
         provider_query = with_profile(query)
         local_food_plan = None
@@ -939,6 +1008,10 @@ class ChatService:
                     if uses_ground_meat(direct_answer):
                         response.answer += '\n\n' + GROUND_MEAT_TEMPERATURE
                         response.citations = [USDA_GROUND_MEAT]
+                    for source, note in cooking_safety_notes(raw_query, direct_answer):
+                        cite = source.model_copy(update={"id": f"C{len(response.citations) + 1}"})
+                        response.citations.append(cite)
+                        response.answer += f"\n\n{note} [{cite.id}]"
                     if generated.uncertainty.strip():
                         response.warnings.append(generated.uncertainty)
                     if hasattr(provider_client, 'trace'):
@@ -951,26 +1024,22 @@ class ChatService:
             retriever = self.retriever()
             if not retriever.chunks:
                 raise ProviderFailure(
-                    "Chưa có index. Chạy python -m rag_app.cli ingest --mode lexical hoặc hybrid"
+                    "Chưa có index. Chạy python -m rag_app.cli ingest --mode dense"
                 )
             # Contextual follow-up retrieval is bounded and uses only prior questions, not hallucinated answers.
-            vector = None
             response.timings_ms['index'] = int((time.perf_counter()-stage)*1000)
             stage = time.perf_counter()
-            if retriever.metadata.get("mode") == "hybrid":
-                if retriever.chroma is None and retriever.vectors is None:
-                    raise ProviderFailure("Chỉ mục ChromaDB thiếu vector. Chạy ingest --mode hybrid để tạo lại.")
-                identity = retriever.metadata.get("embedding_identity", retriever.metadata.get("embedding_model"))
-                if identity != self.settings.embedding_identity:
-                    raise ProviderFailure(
-                        "EMBEDDING_MODEL đã đổi; cần chạy ingest --mode hybrid lại"
-                    )
-                vector, cache_hit = self.query_vector(query)
-                response.timings_ms['embedding_cache_hit'] = int(cache_hit)
+            if retriever.metadata.get("mode") != "dense" or (retriever.chroma is None and retriever.vectors is None):
+                raise ProviderFailure("Chỉ mục thiếu véc-tơ. Chạy ingest --mode dense.")
+            if retriever.metadata.get("embedding_identity", retriever.metadata.get("embedding_model")) != self.settings.embedding_identity:
+                raise ProviderFailure("EMBEDDING_MODEL đã đổi; cần chạy ingest --mode dense lại")
+            vector, cache_hit = self.query_vector(query)
+            response.timings_ms['embedding_cache_hit'] = int(cache_hit)
             response.timings_ms['embedding'] = int((time.perf_counter()-stage)*1000)
             stage = time.perf_counter()
             try:
-                hits = retriever.search(query, self.settings.top_k, vector, self.settings.min_dense_score)
+                hits = retriever.search(query, self.settings.top_k, vector, self.settings.min_dense_score,
+                                        mode=self.settings.retrieval_mode)
             except ChromaIndexError as error:
                 raise ProviderFailure(str(error)) from error
             if is_intake_advice(raw_query) and re.search(r'\b(?:th|moc chau|mcc|topkid)\b', fold(raw_query)):
@@ -990,11 +1059,40 @@ class ChatService:
                 response.timings_ms['answer_and_review'] = int((time.perf_counter()-stage)*1000)
                 validated = validate_answer(generated, citations)
                 self.record_generation(response, generated, usage)
+                if (not english and contextual and is_elliptical_intake_followup(raw_query)
+                        and is_intake_quantity_request(raw_query)
+                        and (dish := re.search(r"\b(?:phở|bún|miến|hủ tiếu)(?: (?:bò|gà|cá))?\b", topic_for_turn(raw_query, history), re.I))):
+                    known_size = any(is_portion_description(turn["question"]) for turn in context_history)
+                    response.clarification_question = None if known_size else "Bạn thường gọi tô cỡ nào và ăn hết hay chỉ một phần?"
+                    if not validated:
+                        response.answer = f"Mình chưa thể chốt số gam hoặc số tô {dish[0]} phù hợp với bạn từ thông tin hiện có."
+                        response.status = "needs_clarification"
+                        return self.finish_response(response, request, owner, history, raw_query, started)
+                if validated and culinary_request(query) and direct_cooking_revision(
+                    validated[0], raw_query, context_history
+                ):
+                    response.status = 'needs_clarification'
+                    response.answer = 'Mình chưa kiểm tra được hướng dẫn nấu phù hợp với các điều kiện bạn đã nêu.'
+                    response.clarification_question = 'Bạn muốn mình hướng dẫn lại món chung với các nguyên liệu đã thống nhất chứ?'
+                    return self.finish_response(response, request, owner, history, raw_query, started)
                 if validated:
                     response.status = "answered"
                     response.answer, response.citations = validated
                     if generated.uncertainty.strip():
                         response.warnings.append(generated.uncertainty)
+                elif (not english and is_noodle_meal_advice(raw_query) and is_intake_advice(raw_query)
+                      and re.search(r"\b(?:ngoai quan|o quan|an ngoai)\b", fact_query)
+                      and re.search(r"\b(?:duoc (?:ko|khong)|co on)\b", fact_query)
+                      and (noodle_source := next((h for h in hits if h.chunk.source_id == "singhealth-noodle-choices"
+                          and "less noodles and more vegetables" in h.chunk.text.lower()
+                          and "clear soup" in h.chunk.text.lower()), None))):
+                    response.answer = ("Mình chưa đủ thông tin để kết luận món này phù hợp riêng với bạn. "
+                                       "Nếu ăn món sợi ở quán, bạn có thể dặn bớt sợi, thêm rau và chọn nước dùng trong. [C1]")
+                    response.citations = make_citations([noodle_source])
+                    response.answer_origin = "static"
+                    response.status = "needs_clarification"
+                    response.clarification_question = "Bạn thường gọi tô cỡ nào và ăn hết hay chỉ một phần?"
+                    return self.finish_response(response, request, owner, history, raw_query, started)
                 elif ((generated._grounding_review or {}).get('server_rejections')
                       or (generated._grounding_review or {}).get('review', {}).get('needs_revision')):
                     response.answer = (ENGLISH_LIMITED_ANSWER if english else
@@ -1008,7 +1106,10 @@ class ChatService:
         if response.status != "answered":
             if response.clarification_question:
                 response.status = 'needs_clarification'
-                if response.answer in {static_answer('knowledge'), ENGLISH_LIMITED_ANSWER}:
+                if not english and is_carb_per_meal_question(raw_query):
+                    response.answer = ("Mình chưa thể xác định lượng glucid cho từng bữa của bạn. "
+                                       "Cần biết mục tiêu glucid trong ngày và cách phân bổ giữa các bữa.")
+                elif response.answer in {static_answer('knowledge'), ENGLISH_LIMITED_ANSWER}:
                     response.answer = ('I need a little more information to answer your question.' if english else
                                        'Mình chưa thể xác định lượng phù hợp riêng cho bạn từ thông tin hiện có.'
                                        if is_intake_quantity_request(raw_query) else
@@ -1029,9 +1130,9 @@ class ChatService:
         return self.finish_response(response, request, owner, history, raw_query, started)
 
     def finish_response(self, response, request, owner, history, query, started):
-        if response.status == 'answered' and not response.meal_result and not response.scope_restriction:
+        if response.status == 'answered' and not response.meal_result and not response.scope_restriction and not response.dish_query:
             terms = dish_search_terms(request.message)
-            if terms:
+            if terms and (not culinary_request(request.message) or catalog_discovery_terms(request.message)):
                 response.dish_query = {'terms': terms}
         if response.warnings and response.warnings[0] == ENGLISH_DISCLAIMER:
             response.warnings = [ENGLISH_WARNINGS.get(warning, warning) for warning in response.warnings]
@@ -1079,6 +1180,11 @@ class ChatService:
                 if re.search(r'\b(?:pho|bun|chao|sup|mien|hu tieu)\b', topic) else
                 'Bạn thường uống cỡ cốc/hộp bao nhiêu ml mỗi lần?' if 'uong' in fold(query) else
                 'Bạn thường ăn một phần cỡ nào (cỡ bát/đĩa hoặc lượng bạn thường lấy)?')
+        if response.clarification_question and (
+            response.clarification_question.strip() in response.answer
+            or response.status == "answered" and response.answer.rstrip().endswith("?")
+        ):
+            response.clarification_question = None
         if live := active_reply.get():
             live.check()
             if not (response.meal_result or {}).get('autoCreate'):

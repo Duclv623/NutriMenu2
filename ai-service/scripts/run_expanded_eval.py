@@ -305,10 +305,10 @@ def main():
         safe_judge_model = re.sub(r"[^A-Za-z0-9_.-]+", "_", args.judge_model)
         args.output = ROOT / "docs" / "eval_expanded" / f"eval40_{cfg.answer_mode}_{safe_model}_{cfg.embedding_mode}_{safe_embedding}_judge_{judge_mode}_{safe_judge_model}"
     snapshot = Store(cfg.storage_dir).load_index()
-    if snapshot[2].get("mode") != "hybrid":
-        raise ValueError("Hybrid index required")
+    if snapshot[2].get("mode") != "dense":
+        raise ValueError("Dense index required")
     if snapshot[2].get("embedding_identity") != cfg.embedding_identity:
-        raise ValueError("Embedding index does not match the configured EMBEDDING_MODE/model. Rebuild a hybrid index with the same embedding configuration before evaluation.")
+        raise ValueError("Embedding index does not match the configured EMBEDDING_MODE/model. Rebuild a dense index with the same embedding configuration before evaluation.")
     cases = json.loads(data_path.read_text(encoding="utf-8"))["cases"]
     ids = set(args.ids.split(",")) if args.ids else None
     pool = [c for c in cases if (ids is None and (args.split == "all" or c["split"] == args.split))

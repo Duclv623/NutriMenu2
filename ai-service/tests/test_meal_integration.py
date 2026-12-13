@@ -155,6 +155,20 @@ def test_sugar_is_not_inferred_from_carbohydrate(meals):
     assert "không suy lượng đường từ carbohydrate" in reply.answer
 
 
+def test_lunch_lists_each_saved_portion_in_one_answer(meals):
+    lunch = next(item for item in meals.fixture["items"] if item["mealType"] == "LUNCH")
+    lunch.update(name="Cà rốt luộc", amount=1.5, unit="serving")
+    meals.fixture["items"].append({**lunch, "id": "lunch-2", "name": "Miến đậu xanh", "amount": 0.5})
+    plan = meals.snapshot("a").plan
+    ctx = MealContext(plan_id=plan.id, plan_version=plan.version, item_id="breakfast-1")
+    reply = handle_meal_chat(meals, "a", "Bữa trưa của tôi có những món gì và mỗi món mấy suất?", ctx)
+    assert reply.status == "answered" and not reply.payload["choices"]
+    assert reply.payload["selectedItemIds"] == [lunch["id"], "lunch-2"]
+    assert "1,5 suất Cà rốt luộc" in reply.answer and "0,5 suất Miến đậu xanh" in reply.answer
+    single = handle_meal_chat(meals, "a", "Bữa trưa món Cà rốt luộc có bao nhiêu suất?", ctx)
+    assert single.payload["selectedItemIds"] == [lunch["id"]]
+
+
 def test_snapshot_schema_rejects_bad_totals_nonfinite_and_resolved_empty_exclusions(meals):
     before = meals.snapshot("a")
     values = before.plan.model_dump()

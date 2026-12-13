@@ -8,6 +8,14 @@ from rag_app.meal_models import NutritionProfile, WeightEnergy, DemoProfileUpdat
 QUESTION = 'với cân nặng của tôi thì một ngày ăn tầm bao nhiêu calo'
 
 
+def test_only_missing_measurement_is_requested():
+    profile = NutritionProfile(profile_version=1, age=45, weight=62, scope_status="eligible")
+    result = reference_reply(profile)
+    assert result.status == "needs_clarification"
+    assert "chiều cao" in result.question and "cân nặng" not in result.question
+    assert "kcal" not in result.answer
+
+
 def updated(gateway, owner='a', **changes):
     old = gateway.snapshot(owner)
     profile = old.profile.model_copy(update=changes)

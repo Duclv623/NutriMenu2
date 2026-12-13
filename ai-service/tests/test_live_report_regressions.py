@@ -23,7 +23,11 @@ def integrated_chat(corpus):
     snapshot["plan"]["date"] = "2026-11-30"
     gateway = HttpMealGateway(settings, httpx.MockTransport(lambda _: httpx.Response(200, json=snapshot)))
     store = Mock()
-    store.load_index.return_value = (corpus, None, {"mode": "lexical", "revision": "verified"})
+    import numpy as np
+    store.path = None
+    store.load_index.return_value = (corpus, np.tile([1., .5, .1], (len(corpus), 1)),
+                                     {"mode": "dense", "revision": "verified", "embedding_identity": settings.embedding_identity})
+    store.cached_vector.return_value = None
     store.index_revision.return_value = "verified"
     service = ChatService(settings, store, FakeProvider(), gateway)
 

@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 from uuid import UUID, uuid4
 
 import numpy as np
@@ -52,17 +53,20 @@ class ChromaCorpus:
     def __init__(self, path):
         self.path = path
         self._client = None
+        self._client_lock = Lock()
 
     @property
     def client(self):
-        if self._client is None:
-            self._client = _client(self.path)
-        return self._client
+        with self._client_lock:
+            if self._client is None:
+                self._client = _client(self.path)
+            return self._client
 
     def close(self):
-        if self._client is not None:
-            self._client.close()
-            self._client = None
+        with self._client_lock:
+            if self._client is not None:
+                self._client.close()
+                self._client = None
 
     def __enter__(self):
         return self
@@ -88,12 +92,14 @@ class ChromaCorpus:
         """Switch the active collection only after the new corpus is complete."""
         metadata = {**metadata, 'revision': revision or str(uuid4()), 'chunk_count': len(chunks),
                     'created_at': datetime.now(UTC).isoformat()}
+        if metadata.get('mode') == 'hybrid':  # Older vector collections used this storage label.
+            metadata['mode'] = 'dense'
         name, identity = _collection_identity(metadata, len(chunks))
         if len({chunk.id for chunk in chunks}) != len(chunks):
             raise ValueError('Chỉ mục nguồn có ID đoạn trùng.')
         if vectors is None:
-            if metadata.get('mode') == 'hybrid' and chunks:
-                raise ValueError('Chỉ mục hybrid cần vector cho từng đoạn.')
+            if metadata.get('mode') == 'dense' and chunks:
+                raise ValueError('Chỉ mục véc-tơ cần vector cho từng đoạn.')
             # Chroma requires an embedding for every record. Lexical snapshots
             # use a fixed placeholder and never query the vector index.
             matrix = np.ones((len(chunks), 1), dtype=np.float32)
@@ -138,7 +144,9 @@ class ChromaCorpus:
             count = collection.count()
             if metadata['revision'] != active.metadata['revision'] or metadata['chunk_count'] != count:
                 raise ChromaIndexError('Phiên bản hoặc số đoạn trong ChromaDB không khớp.')
-            want_vectors = include_vectors and metadata.get('mode') == 'hybrid'
+            if metadata.get('mode') == 'hybrid':  # Read existing vectors without re-embedding.
+                metadata['mode'] = 'dense'
+            want_vectors = include_vectors and metadata.get('mode') == 'dense'
             include = ['documents', 'metadatas'] + (['embeddings'] if want_vectors else [])
             rows = []
             for offset in range(0, count, 256):
@@ -188,7 +196,7 @@ class ChromaVectorIndex:
             self.close()
             raise ChromaIndexError(
                 "Chưa mở được collection ChromaDB của chỉ mục hiện tại. "
-                "Chạy rag_app.cli migrate-sqlite hoặc ingest --mode hybrid."
+                "Chạy rag_app.cli migrate-sqlite hoặc ingest --mode dense."
             ) from error
 
     def close(self):

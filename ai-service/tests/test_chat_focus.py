@@ -6,14 +6,12 @@ from rag_app.domain import AnswerBlock, GeneratedAnswer
 from rag_app.food_data import FoodItem, FoodPlan, get_catalog, normalized
 from rag_app.gemini_provider import GeminiClient
 from rag_app.provider import GroundingReview, apply_grounding_review
-from rag_app.retrieval import Retriever
 
 
-def test_breakfast_cannot_retrieve_snack_restriction(system):
-    retriever = Retriever(system.store)
-    breakfast = retriever.search('Sáng tôi hay ăn bánh mì, có cần bỏ không?')
+def test_breakfast_cannot_retrieve_snack_restriction(corpus_search):
+    breakfast = corpus_search('Sáng tôi hay ăn bánh mì, có cần bỏ không?')
     assert breakfast and all('b) Sử dụng bữa phụ' not in h.chunk.section for h in breakfast)
-    snack = retriever.search('Bữa phụ ăn bánh mì được không?')
+    snack = corpus_search('Bữa phụ ăn bánh mì được không?')
     assert any('b) Sử dụng bữa phụ' in h.chunk.section for h in snack)
 
 
@@ -44,20 +42,22 @@ def test_subject_free_intake_followup_retains_pho_topic(system, followup):
     assert question.endswith(followup) and history
 
 
-def test_pho_suitability_does_not_retrieve_sample_menu_as_advice(system):
-    hits = Retriever(system.store).search('tôi ăn phở buổi sáng được ko')
+def test_pho_suitability_does_not_retrieve_sample_menu_as_advice(corpus_search):
+    hits = corpus_search('tôi ăn phở buổi sáng được ko')
     assert hits and all(not any(loc.startswith('t') for loc in hit.chunk.locators) for hit in hits)
 
 
-def test_explicit_breakfast_table_still_retrieves_sample_menu(system):
-    hits = Retriever(system.store).search('Bảng thực đơn mẫu bữa sáng phở thịt bò của Viện Dinh dưỡng')
+def test_explicit_breakfast_table_still_retrieves_sample_menu(corpus_search):
+    hits = corpus_search('Bảng thực đơn mẫu bữa sáng phở thịt bò của Viện Dinh dưỡng')
     assert any(any(loc.startswith('t') for loc in hit.chunk.locators) for hit in hits)
 
 
 def test_daily_rice_intake_uses_guideline_evidence_without_food_table(system):
     response = system.client.post('/api/chat', json={'message': 'Một ngày tôi nên ăn bao nhiêu gram cơm?'}).json()
     assert response['intent'] == 'knowledge' and response['food_result'] is None
-    assert system.provider.generate_calls and not system.provider.policy_calls
+    assert response['citations'] and response['citations'][0]['source_id'] == 'cdc-meal-planning'
+    assert 'chưa thể xác định số gram' in response['answer']
+    assert not system.provider.policy_calls
 
 
 def test_intake_followup_does_not_inherit_previous_food_lookup(system):
@@ -72,9 +72,9 @@ def test_contrastive_no_added_sugar_followup_retains_juice_context(system):
         'message': 'Nước ép hoa quả không bỏ đường thì uống thoải mái được không?'}).json()
     second = system.client.post('/api/chat', json={
         'message': 'Nhưng tôi không cho thêm đường mà?', 'session_id': first['session_id']}).json()
-    question, _, history = system.provider.generate_calls[-1]
-    assert second['intent'] == 'knowledge' and history
-    assert question.startswith('Nước ép hoa quả') and question.endswith('Nhưng tôi không cho thêm đường mà?')
+    assert second['intent'] == 'knowledge' and second['status'] == 'answered'
+    assert 'nước ép' in second['answer'].lower() and 'đường tự nhiên' in second['answer'].lower()
+    assert second['citations'][0]['source_id'] == 'byt5481-nutrition'
 
 
 def test_fresh_vague_referent_asks_for_subject_before_retrieving(system):
@@ -85,7 +85,7 @@ def test_fresh_vague_referent_asks_for_subject_before_retrieving(system):
 
 def test_capability_response_reflects_available_food_catalog(system):
     response = system.client.post('/api/chat', json={'message': 'Bạn có thể làm gì?'}).json()
-    assert response['status'] == 'answered'
+    assert response['status'] == 'greeting'
     assert 'tra thành phần thực phẩm' in response['answer']
     assert 'lưu thực đơn' in response['answer'] and 'chưa được kết nối' in response['answer']
 
@@ -254,7 +254,7 @@ def test_retriever_cache_refreshes_after_atomic_reindex(system, corpus):
     service = system.app.state.service
     first = service.retriever()
     assert service.retriever() is first
-    system.store.replace_index(corpus, {'mode': 'lexical'})
+    system.store.replace_index(corpus, {'mode': 'dense'}, [[1., .5, .1] for _ in corpus])
     assert service.retriever() is not first
 
 

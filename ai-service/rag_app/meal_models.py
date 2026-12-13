@@ -96,6 +96,8 @@ class NutritionTarget(MealModel):
 class Ingredient(MealModel):
     id: Identifier
     name: Annotated[str, Field(min_length=1, max_length=150)]
+    grams_per_serving: Amount | None = None
+    source_amount: str | None = None
 
 
 class PlanItem(MealModel):
@@ -113,6 +115,11 @@ class PlanItem(MealModel):
     nutrients: Nutrients
     ingredients: list[Ingredient] = Field(default_factory=list, max_length=100)
     ingredients_complete: bool = False
+    dish_role: str | None = None
+    catalog_code: str | None = None
+    source_record_id: str | None = None
+    ingredient_basis: Literal["raw", "source"] | None = None
+    preparation_steps: list[str] = Field(default_factory=list)
     source_refs: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(min_length=1, max_length=30)
 
     @model_validator(mode='after')
@@ -131,6 +138,7 @@ def sum_nutrients(items: list[PlanItem]) -> Nutrients:
 
 
 class MealPlan(MealModel):
+    skipped_meals: list[MealType] | None = None
     planning_mode: Literal["MEDICAL", "GENERAL_REFERENCE", "TYPE2_REFERENCE", "TEAM_TYPE2_REFERENCE", "COMBINED_TYPE2"] = "MEDICAL"
     id: Identifier
     version: Annotated[int, Field(ge=1)]

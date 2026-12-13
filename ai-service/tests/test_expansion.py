@@ -5,7 +5,6 @@ import pytest
 
 from rag_app.documents import prepare_docx
 from rag_app.ingestion import load_manifest
-from rag_app.retrieval import Retriever
 from rag_app.safety import classify
 
 
@@ -55,26 +54,26 @@ def test_route_counterexamples(q, expected):
     assert classify(q) == expected
 
 
-def test_named_source_retrieval(system):
-    hits = Retriever(system.store).search('Theo NIDDK phương pháp đĩa ăn là gì?')
+def test_named_source_retrieval(corpus_search):
+    hits = corpus_search('Theo NIDDK phương pháp đĩa ăn là gì?')
     assert hits and all(h.chunk.source_id == 'niddk-healthy-living' for h in hits)
 
 
-def test_explicit_subsection_does_not_use_overview(system):
-    hits = Retriever(system.store).search('Theo Bộ Y tế tỷ lệ lipid trong mục chất béo được nêu thế nào?')
+def test_explicit_subsection_does_not_use_overview(corpus_search):
+    hits = corpus_search('Theo Bộ Y tế tỷ lệ lipid trong mục chất béo được nêu thế nào?')
     assert hits and all('Chất béo' in h.chunk.section for h in hits)
 
 
-def test_snack_followup_retrieval_contains_actual_snack_evidence(system):
-    hits = Retriever(system.store).search('Theo Bộ Y tế bữa phụ cần cá nhân hóa không? Năng lượng đó có tính vào cả ngày không?')
+def test_snack_followup_retrieval_contains_actual_snack_evidence(corpus_search):
+    hits = corpus_search('Theo Bộ Y tế bữa phụ cần cá nhân hóa không? Năng lượng đó có tính vào cả ngày không?')
     assert any('b) Sử dụng bữa phụ' in h.chunk.section for h in hits)
     assert all('bữa phụ' in h.chunk.text.lower() for h in hits)
 
 
-def test_general_protein_question_does_not_use_sample_menu_as_theory(system):
-    hits = Retriever(system.store).search('Đạm thực vật có trong những ví dụ nào của tài liệu?')
+def test_general_protein_question_does_not_use_sample_menu_as_theory(corpus_search):
+    hits = corpus_search('Đạm thực vật có trong những ví dụ nào của tài liệu?')
     assert hits and all(not any(loc.startswith('t') for loc in h.chunk.locators) for h in hits)
-    table_hits = Retriever(system.store).search('Theo Viện Dinh dưỡng thực đơn tham khảo thứ 4 và 7 có món gì bữa sáng?')
+    table_hits = corpus_search('Theo Viện Dinh dưỡng thực đơn tham khảo thứ 4 và 7 có món gì bữa sáng?')
     assert any(any(loc.startswith('t') for loc in h.chunk.locators) for h in table_hits)
 
 

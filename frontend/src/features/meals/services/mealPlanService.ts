@@ -6,10 +6,11 @@ export const mealPlanService = {
   generationOptions: (profileVersion: number, signal: AbortSignal) =>
     request<string[]>("/meal-plans/generation-options?profileVersion=" + profileVersion, { signal }),
   capabilities: () => request<NonNullable<UserData["capabilities"]>>("/meal-plans/capabilities"),
-  generate: ({ date, days }: MealGeneration, profileVersion: number, includeDishId?: string) =>
+  generate: ({ date, days }: MealGeneration, profileVersion: number, includeDishId?: string, signal?: AbortSignal) =>
     request<Plan[]>("/meal-plans/generate", {
       method: "POST",
       body: json({ date, days, profileVersion, includeDishId }),
+      signal,
     }),
   previewSwap: (plan: Plan, itemId: string, dishId: string, servingMultiplier: number, intent?: MealChangeIntent) =>
     request<Plan>(`/meal-plans/${encodeURIComponent(plan.id)}/swap-preview`, {

@@ -11,7 +11,6 @@ from rag_app.provider import (
     ProviderFailure,
     apply_grounding_review,
 )
-from rag_app.retrieval import Retriever
 
 
 def test_manifest_or_chunking_changes_require_reindex(tmp_path):
@@ -35,7 +34,7 @@ def test_embedding_provider_never_silently_falls_back_when_key_missing():
     from types import SimpleNamespace
     cfg = Settings(_env_file=None, embedding_mode='gemini', gemini_api_key='')
     provider = OpenAIProvider(cfg, client=SimpleNamespace())
-    with pytest.raises(ProviderFailure, match='GEMINI_API_KEY'):
+    with pytest.raises(ProviderFailure, match='tạm thời chưa sẵn sàng'):
         provider.embed(['hello'])
     provider.close()
 
@@ -62,7 +61,7 @@ def test_gemini_can_use_explicit_openai_embedding_without_model_rewrite(monkeypa
 
 
 def test_repeated_query_reuses_vector_but_calls_generation_again(system, corpus):
-    system.store.replace_index(corpus, {'mode': 'hybrid', 'embedding_identity': system.cfg.embedding_identity},
+    system.store.replace_index(corpus, {'mode': 'dense', 'embedding_identity': system.cfg.embedding_identity},
                                [[1, 0.5, 0.1] for _ in corpus])
     for _ in range(2):
         result = system.client.post('/api/chat', json={'message': 'Ăn trái cây thế nào?'}).json()
@@ -152,8 +151,8 @@ def test_unlimited_zero_drink_question_needs_amount_decision_not_only_drink_type
     ('Polyol có phải rượu không?', 'ada-sweeteners'),
     ('Nêm món ăn bớt muối thế nào?', 'ada-cooking'),
 ])
-def test_new_topics_retrieve_actual_approved_sources(system, query, expected):
-    hits = Retriever(system.store).search(query)
+def test_new_topics_retrieve_actual_approved_sources(corpus_search, query, expected):
+    hits = corpus_search(query)
     assert expected in {h.chunk.source_id for h in hits}
 
 
@@ -166,20 +165,19 @@ def test_new_pdf_evidence_preserves_page_language_and_scope(corpus):
     assert all('Frying creates trans fats' not in c.text for c in new)
 
 
-def test_no_added_sugar_keeps_definition_and_total_carb_evidence_together(system):
-    hits = Retriever(system.store).search('Bánh ghi không thêm đường thì tôi ăn thoải mái được đúng không?')
+def test_no_added_sugar_keeps_definition_and_total_carb_evidence_together(corpus_search):
+    hits = corpus_search('Bánh ghi không thêm đường thì tôi ăn thoải mái được đúng không?')
     texts = [h.chunk.text for h in hits if h.chunk.source_id == 'ada-sweeteners']
     assert any('No extra sugar' in text for text in texts)
     assert any(h.chunk.source_id == 'ada-labels' and 'Total Carbs' in h.chunk.text for h in hits)
     assert len(hits) <= 5
 
 
-def test_label_carb_question_keeps_food_and_label_evidence_without_insulin_overview(system):
-    retriever = Retriever(system.store)
-    hits = retriever.search('Sữa chua không đường có cần tính carb không?')
+def test_label_carb_question_keeps_food_and_label_evidence_without_insulin_overview(corpus_search):
+    hits = corpus_search('Sữa chua không đường có cần tính carb không?')
     assert any(h.chunk.source_id == 'ada-food-groups' and 'Dairy' in h.chunk.text for h in hits)
     assert any(h.chunk.source_id == 'ada-labels' and 'Total Carbs' in h.chunk.text for h in hits)
     assert not any('Đếm lượng carbohydrate' in h.chunk.section and 'insulin' in h.chunk.text for h in hits)
     # General questions about starting carb counting still need this evidence.
-    general = retriever.search('Đếm lượng carbohydrate khi dùng insulin là gì?')
+    general = corpus_search('Đếm lượng carbohydrate khi dùng insulin là gì?')
     assert any('Đếm lượng carbohydrate' in h.chunk.section and 'insulin' in h.chunk.text for h in general)

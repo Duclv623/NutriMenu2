@@ -9,6 +9,7 @@ import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { ACTIVITY_LEVELS, estimateWeightEnergy, GOALS } from "../../profile/services/weightManagement";
 import { generateDemo } from "../services/demoMealPlan";
 import { mealPlanService } from "../services/mealPlanService";
+import { matchesGeneration } from "../services/mealChangeValidation";
 import { useApiResource } from "../../../lib/useApiResource";
 
 function availableStart(plans: Plan[], date: string, days: number) {
@@ -86,6 +87,8 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
       const created = demo
         ? Array.from({ length: days }, (_, i) => generateDemo(addDays(start, i), userData))
         : await mealPlanService.generate({ date: start, days }, profile.version, selectedDish || undefined);
+      if (!demo && !matchesGeneration(created, { date: start, days }, profile.version))
+        throw new Error("Chưa xác nhận được đủ ngày và phiên bản hồ sơ. Hãy tải lại thực đơn trước khi tạo lại.");
       setSaved(created);
       update(state => ({
         ...state,
@@ -137,6 +140,8 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
           {conflict ? (
             <Alert error>
               Đã có thực đơn trong khoảng này.{" "}
+              {days === 7 && <>Ngày đã có lịch gồm {plans.filter(plan => plan.date >= start && plan.date <= addDays(start, 6))
+                .map(plan => dateLabel(plan.date)).join(", ")}. Hãy chọn ngày trống hoặc đổi cả tuần. </>}
               <button type="button" className="text-link" onClick={() => { setStart(nextStart); setError(""); }}>
                 Bắt đầu từ {dateLabel(nextStart)}
               </button>

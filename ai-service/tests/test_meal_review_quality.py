@@ -81,7 +81,7 @@ def test_clear_concept_question_does_not_ask_for_subject_again():
 def test_reviewed_nutrition_answers_without_provider(tmp_path, corpus, case_id, source_ids, expected):
     settings = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='mock')
     store = Store(tmp_path)
-    store.replace_index(corpus, {'mode': 'lexical'})
+    store.replace_index(corpus, {'mode': 'dense'}, [[1., .5, .1] for _ in corpus])
     service = ChatService(settings, store, provider=None)
     message = next(case['question'] for case in CASES if case['id'] == case_id)
     response = service.chat(ChatRequest(message=message), 'owner')

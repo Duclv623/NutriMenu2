@@ -15989,10 +15989,49 @@
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000179": {
-    "availableCarbG": null,
-    "basis": "Ảnh của Rau muống xào chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "availableCarbG": 8.6,
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Carb theo nguyên liệu cao hơn glucid trong bản lưu. Không dùng số tạm tính để giảm điểm sàng lọc.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "300 g",
+        "availableCarbG": 6.3,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau muống",
+        "note": "Bảng 2007, mã 4083 (rau muống), tr. 185, 2,1 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 2.3,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi",
+        "note": "Bảng 2007, mã 4103 (tỏi ta), tr. 205, 23 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694225325dc1df46230e86a2",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_71_f4bea6e521989a6814a6d648e7e0c799.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16003,17 +16042,60 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_1.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000179 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_71_f4bea6e521989a6814a6d648e7e0c799.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000180": {
     "availableCarbG": null,
-    "basis": "Ảnh của Su hào xào chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "80 g",
+        "availableCarbG": 4.96,
+        "gi": null,
+        "giSource": null,
+        "name": "Su hào",
+        "note": "Bảng 2007, mã 4096 (su hào), tr. 198, 6,2 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mì chính",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694229c8dcd46a3f1606db33",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_72_1d59671c1427e8402b8702d2ae6a1090.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16024,17 +16106,100 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_2.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000180 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_72_1d59671c1427e8402b8702d2ae6a1090.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000181": {
     "availableCarbG": null,
-    "basis": "Ảnh của Sườn xào chua ngọt chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "200 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Sườn lợn (cả xương)",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "26 g",
+        "availableCarbG": 1.04,
+        "gi": null,
+        "giSource": null,
+        "name": "Cà chua",
+        "note": "Bảng 2007, mã 4005 (cà chua), tr. 107, 4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 9.93,
+        "gi": 65,
+        "giSource": "https://doi.org/10.2337/dc08-1239",
+        "name": "Đường",
+        "note": "Bảng 2007, mã 12014 (đường kính), tr. 510, 99,3 g glucid/100 g ăn được. Mẫu đường sucrose ở bảng 1."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Dấm ăn",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "33 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Sốt cà chua",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.44,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành củ",
+        "note": "Bảng 2007, mã 4037 (hành củ tươi), tr. 139, 4,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.18,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước mắm",
+        "note": "Bảng 2007, mã 13017 (nước mắm cá), tr. 542, 3,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "7 g",
+        "availableCarbG": 1.61,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi",
+        "note": "Bảng 2007, mã 4103 (tỏi ta), tr. 205, 23 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69422b7e5dc1df46230e86a3",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_73_9309cf865b73d8be1f3eeefbd3245b9f.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16045,17 +16210,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_3.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000181 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_73_9309cf865b73d8be1f3eeefbd3245b9f.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000182": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào cần tỏi chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "100 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò",
+        "note": "Bảng 2007, mã 7003 (thịt bò loại i), tr. 307, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "30 g",
+        "availableCarbG": 2.37,
+        "gi": null,
+        "giSource": null,
+        "name": "Cần tây",
+        "note": "Bảng 2007, mã 4018 (cần tây), tr. 120, 7,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi tây",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "50 g",
+        "availableCarbG": 4.1,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành tây",
+        "note": "Bảng 2007, mã 4039 (hành tây), tr. 141, 8,2 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "7 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.18,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước mắm",
+        "note": "Bảng 2007, mã 13017 (nước mắm cá), tr. 542, 3,6 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69422c7a22165763100a03b2",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_74_9e4281663247defc201a64738baca794.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16066,17 +16290,60 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_4.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000182 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_74_9e4281663247defc201a64738baca794.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000184": {
-    "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào đậu cove chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "availableCarbG": 13.3,
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "45 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò",
+        "note": "Bảng 2007, mã 7003 (thịt bò loại i), tr. 307, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "100 g",
+        "availableCarbG": 13.3,
+        "gi": null,
+        "giSource": null,
+        "name": "Đậu cove",
+        "note": "Bảng 2007, mã 4029 (đậu cô ve), tr. 131, 13,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,8 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69422ddec9271bbdd4040155",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_77_c3f016a55438bca4a26b2948a7203585.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16087,17 +16354,92 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_6.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000184 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_77_c3f016a55438bca4a26b2948a7203585.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000186": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào hoa thiên lý chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "100 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò thăn",
+        "note": "Bảng 2007, mã 7005 (thịt bò, lưng, nạc), tr. 309, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "200 g",
+        "availableCarbG": 5.6,
+        "gi": null,
+        "giSource": null,
+        "name": "Hoa thiên lý",
+        "note": "Bảng 2007, mã 4044 (hoa lý), tr. 146, 2,8 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "20 g",
+        "availableCarbG": 0.88,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành củ",
+        "note": "Bảng 2007, mã 4037 (hành củ tươi), tr. 139, 4,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "20 g",
+        "availableCarbG": 4.6,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi",
+        "note": "Bảng 2007, mã 4103 (tỏi ta), tr. 205, 23 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mì chính",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Hạt nêm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69422f7f5dc1df46230e86a5",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_79_b218b93c888a260aa1c46de91e21078f.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16108,17 +16450,92 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_8.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000186 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_79_b218b93c888a260aa1c46de91e21078f.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000188": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào măng chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "100 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò thăn",
+        "note": "Bảng 2007, mã 7005 (thịt bò, lưng, nạc), tr. 309, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "200 g",
+        "availableCarbG": 2.8,
+        "gi": null,
+        "giSource": null,
+        "name": "Măng chua",
+        "note": "Bảng 2007, mã 4050 (măng chua), tr. 152, 1,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 2.3,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi",
+        "note": "Bảng 2007, mã 4103 (tỏi ta), tr. 205, 23 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.44,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành củ",
+        "note": "Bảng 2007, mã 4037 (hành củ tươi), tr. 139, 4,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.12,
+        "gi": null,
+        "giSource": null,
+        "name": "Mùi tàu",
+        "note": "Bảng 2007, mã 4082 (rau mùi tàu), tr. 184, 2,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mì chính",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Hạt nêm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "6942320bc9271bbdd4040156",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_81_162f30b6cff03d2ca4bffa38501d7876.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16129,17 +16546,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_10.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000188 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_81_162f30b6cff03d2ca4bffa38501d7876.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000189": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào nấm chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "80 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò",
+        "note": "Bảng 2007, mã 7003 (thịt bò loại i), tr. 307, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "100 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nấm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.78,
+        "gi": null,
+        "giSource": null,
+        "name": "Cà rốt",
+        "note": "Bảng 2007, mã 4007 (cà rốt (củ đỏ, vàng)), tr. 109, 7,8 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69423316dcd46a3f1606db36",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_82_fec7f2c61199360953a2b9978c867425.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16150,17 +16618,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_11.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000189 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_82_fec7f2c61199360953a2b9978c867425.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000190": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt bò xào su su chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "100 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò",
+        "note": "Bảng 2007, mã 7003 (thịt bò loại i), tr. 307, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "116 g",
+        "availableCarbG": 4.176,
+        "gi": null,
+        "giSource": null,
+        "name": "Su su",
+        "note": "Bảng 2007, mã 4098 (su su, quả), tr. 200, 3,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "7 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Tỏi, gừng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3,5 g",
+        "availableCarbG": 0.126,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước mắm",
+        "note": "Bảng 2007, mã 13017 (nước mắm cá), tr. 542, 3,6 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69424e6ecd3515c0b10daaf2",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_83_a2b8ac258411559a5df93a2fd1181c76.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16171,17 +16690,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_12.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000190 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_83_a2b8ac258411559a5df93a2fd1181c76.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000191": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt chim câu xào răm chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "430 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt chim câu (cả xương)",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "20 g",
+        "availableCarbG": 0.88,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành củ",
+        "note": "Bảng 2007, mã 4037 (hành củ tươi), tr. 139, 4,4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "15 g",
+        "availableCarbG": 0.42,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau răm",
+        "note": "Bảng 2007, mã 4088 (rau răm), tr. 190, 2,8 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mì chính",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69424f3222165763100a03b6",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_84_b02275d96b704376a4f3b9727185105a.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16192,17 +16770,60 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_13.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000191 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_84_b02275d96b704376a4f3b9727185105a.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000192": {
     "availableCarbG": null,
-    "basis": "Ảnh của Thịt trâu xào rau muống chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "100 g",
+        "availableCarbG": 0.9,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt trâu",
+        "note": "Bảng 2007, mã 7023 (thịt trâu), tr. 327, 0,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "300 g",
+        "availableCarbG": 6.3,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau muống",
+        "note": "Bảng 2007, mã 4083 (rau muống), tr. 185, 2,1 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "6942505b22165763100a03b8",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_85_f67bfa5f89960c474ce2a7d0e892b74b.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16213,34 +16834,128 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_14.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000192 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_85_f67bfa5f89960c474ce2a7d0e892b74b.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000193": {
     "availableCarbG": null,
-    "basis": "Nguồn ghi 0 g glucid nhưng chưa ghi định lượng thịt, sả và gia vị của phần gốc. Công thức gợi ý có sả và hành. Chưa xác minh được carb khả dụng để kết luận GL bằng 0.",
+    "basis": "Ảnh 241 kcal chỉ ghi 114 g thịt gà, 1,5 g dầu thực vật và 1 g muối. Ba thành phần này có 0 g glucid theo bảng 2007. Ảnh thiếu lượng sả. Bản lưu tháng 10 ghi 0 g glucid, bản cập nhật để trống. Chưa thể xác nhận GI và GL của cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "114 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt gà",
+        "note": "Bảng 2007, mã 7013 (thịt gà ta), tr. 317, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1,5 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Sả",
+        "note": "Tên món có sả nhưng ảnh không ghi khối lượng sả."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "6942529422165763100a03b9",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_86_b5762bc1839a98023099eea56d0f947b.webp"
+    },
     "sources": [
       {
-        "title": "Bảng thành phần thực phẩm Việt Nam 2007, glucid và phần thải bỏ",
+        "title": "Viện Dinh dưỡng, ảnh VPF-000193 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_86_b5762bc1839a98023099eea56d0f947b.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
         "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_15.webp"
+        "title": "Viện Dinh dưỡng, tra mã 13024 (sả, carb tổng)",
+        "url": "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+      },
+      {
+        "title": "Viện Dinh dưỡng, tỷ lệ sả trong món bê xào sả ớt, chỉ để minh họa",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_268.webp"
+      },
+      {
+        "title": "Đại học Sydney, giới hạn khi thực phẩm có rất ít carbohydrate",
+        "url": "https://glycemicindex.com/faqs/"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000197": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bò xíu mại chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "180 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò",
+        "note": "Bảng 2007, mã 7003 (thịt bò loại i), tr. 307, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "160 g",
+        "availableCarbG": 6.4,
+        "gi": null,
+        "giSource": null,
+        "name": "Cà chua",
+        "note": "Bảng 2007, mã 4005 (cà chua), tr. 107, 4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2,2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694258641dc6dc7891031ea2",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_90_e4b610dc4c55cbb2555064ddf9d8aee0.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16251,17 +16966,36 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_19.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000197 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_90_e4b610dc4c55cbb2555064ddf9d8aee0.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000198": {
-    "availableCarbG": null,
-    "basis": "Mẫu tham chiếu là cà chua tươi ăn sống ở Jamaica, GI 23. Phần nguồn chưa ghi khối lượng ăn được để đối chiếu với bảng thành phần. Định lượng trong hướng dẫn tự làm là gợi ý.",
+    "availableCarbG": 3.8,
+    "basis": "Mẫu cà chua tươi ăn sống ở Jamaica có GI 23. Giả định 95 g trên ảnh là phần ăn được vì khớp 19 kcal, 0,6 g đạm và 0,2 g béo theo mã 4005. Giống và độ chín có thể khác. Nếu bỏ 5% phần cuống, GL ước tính sẽ là 0,83.",
     "gi": 23,
-    "gl": null,
+    "gl": 0.87,
+    "ingredients": [
+      {
+        "amount": "95 g",
+        "availableCarbG": 3.8,
+        "gi": 23,
+        "giSource": "https://doi.org/10.33805/2638-8235.110",
+        "name": "Cà chua",
+        "note": "Bảng 2007, mã 4005 (cà chua), tr. 107, 4 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694259bbbe05d288c1086363",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_91_32e0e6991e98306c19f75bcd2efe930c.webp"
+    },
     "sources": [
       {
         "title": "Francis và cộng sự, 2019, cà chua tươi",
@@ -16272,17 +17006,36 @@
         "url": "https://glycemicindex.com/gi-search/"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_20.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000198 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_91_32e0e6991e98306c19f75bcd2efe930c.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
-    "status": "GI_ONLY"
+    "status": "ESTIMATE"
   },
   "NIN_BULK_VPF_000201": {
-    "availableCarbG": null,
-    "basis": "Ảnh của Củ đậu chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "availableCarbG": 12.0,
+    "basis": "Ảnh ghi đĩa củ đậu đã gọt 200 g. Mã 4023 cho 12 g carb khả dụng, khớp số liệu 56 kcal và 12 g glucid. Chưa có GI đo phù hợp.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "200 g",
+        "availableCarbG": 12.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Củ đậu",
+        "note": "Bảng 2007, mã 4023 (củ đậu), tr. 125, 6 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69425c245dc1df46230e86a7",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_94_60a18afde4f6938b98a8143c35ffe4cf.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16293,17 +17046,36 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_23.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000201 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_94_60a18afde4f6938b98a8143c35ffe4cf.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000202": {
-    "availableCarbG": null,
-    "basis": "Ảnh của Dưa chuột chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "availableCarbG": 3.71925,
+    "basis": "Ảnh ghi quả dưa chuột 135 g, giả định bỏ 5% theo mã 4027. Bảng tổng hợp không xác nhận phép đo GI cho quả này.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "135 g",
+        "availableCarbG": 3.71925,
+        "gi": null,
+        "giSource": null,
+        "name": "Dưa chuột",
+        "note": "Bảng 2007, mã 4027 (dưa chuột), tr. 129, 2,9 g glucid/100 g ăn được. Giả định quả còn nguyên, dùng 95% khối lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69425cc80aa13aad8d05af26",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_95_cfc8877cc80dcf27358e3e5cbf4a5889.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16314,17 +17086,116 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_24.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000202 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_95_cfc8877cc80dcf27358e3e5cbf4a5889.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000203": {
     "availableCarbG": null,
-    "basis": "Ảnh của Gỏi ngó sen chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "20 g",
+        "availableCarbG": 2.78,
+        "gi": null,
+        "giSource": null,
+        "name": "Ngó sen",
+        "note": "Bảng 2007, mã 4059 (ngó sen), tr. 161, 13,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "14 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt lợn ba chỉ",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "12 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Tôm thịt",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": 0.004,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau mùi",
+        "note": "Bảng 2007, mã 4081 (rau mùi), tr. 183, 0,2 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": 0.056,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau kinh giới",
+        "note": "Bảng 2007, mã 4077 (rau kinh giới), tr. 179, 2,8 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau thơm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "6 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Lạc rang",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": 0.352,
+        "gi": null,
+        "giSource": null,
+        "name": "Vừng",
+        "note": "Bảng 2007, mã 3020 (vừng (đen, trắng)), tr. 86, 17,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước cốt chanh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": 3.972,
+        "gi": 65,
+        "giSource": "https://doi.org/10.2337/dc08-1239",
+        "name": "Đường",
+        "note": "Bảng 2007, mã 12014 (đường kính), tr. 510, 99,3 g glucid/100 g ăn được. Mẫu đường sucrose ở bảng 1."
+      },
+      {
+        "amount": "0,8 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mắm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "69426162c9271bbdd4040159",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_96_9a3b001171ee3d4c69e9226e1128397c.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16335,17 +17206,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/17/screenshot_25.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000203 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_96_9a3b001171ee3d4c69e9226e1128397c.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000211": {
     "availableCarbG": null,
-    "basis": "Ảnh của Nộm rau muống chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "250 g",
+        "availableCarbG": 5.25,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau muống",
+        "note": "Bảng 2007, mã 4083 (rau muống), tr. 185, 2,1 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Lạc rang",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "20 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Chanh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": 2.979,
+        "gi": 65,
+        "giSource": "https://doi.org/10.2337/dc08-1239",
+        "name": "Đường",
+        "note": "Bảng 2007, mã 12014 (đường kính), tr. 510, 99,3 g glucid/100 g ăn được. Mẫu đường sucrose ở bảng 1."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694523920b71bfaa900db5c3",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_104_b964bc3528f61769c422e66409662416.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16356,17 +17286,60 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/19/screenshot_33.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000211 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_104_b964bc3528f61769c422e66409662416.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000213": {
     "availableCarbG": null,
-    "basis": "Ảnh của Salad rau củ chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "15 g",
+        "availableCarbG": 0.6,
+        "gi": null,
+        "giSource": null,
+        "name": "Cà chua",
+        "note": "Bảng 2007, mã 4005 (cà chua), tr. 107, 4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "25 g",
+        "availableCarbG": 0.725,
+        "gi": null,
+        "giSource": null,
+        "name": "Dưa chuột",
+        "note": "Bảng 2007, mã 4027 (dưa chuột), tr. 129, 2,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "25 g",
+        "availableCarbG": 0.45,
+        "gi": null,
+        "giSource": null,
+        "name": "Xà lách",
+        "note": "Bảng 2007, mã 4090 (rau sà lách), tr. 192, 1,8 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "25 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Sốt mayonnaise",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694524cacd788cb7ad036fb4",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_106_d613f0617687eecf34749c98c42b2261.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16377,17 +17350,92 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/19/screenshot_35.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000213 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_106_d613f0617687eecf34749c98c42b2261.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000219": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bún bò giò heo (Huế) chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "50 g",
+        "availableCarbG": 12.85,
+        "gi": null,
+        "giSource": null,
+        "name": "Bún tươi",
+        "note": "Bảng 2007, mã 1020 (bún), tr. 33, 25,7 g glucid/100 g ăn được. Đối chiếu bún trên ảnh với bún tươi."
+      },
+      {
+        "amount": "6 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Chả cá viên",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt chân giò bỏ xương",
+        "note": "Bảng 2007, mã 7032 (chân giò lợn), tr. 336, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "12 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Tiết lợn luộc",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt bò loại 2",
+        "note": "Bảng 2007, mã 7004 (thịt bò loại ii), tr. 308, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": 0.172,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,6 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Gia vị",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "6947cd314776d891e209df93",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_112_203cf801e4727ed6e9ab9b4519508e9b.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16398,17 +17446,84 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_41.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000219 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_112_203cf801e4727ed6e9ab9b4519508e9b.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000221": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bún cá chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "47 g",
+        "availableCarbG": 12.079,
+        "gi": null,
+        "giSource": null,
+        "name": "Bún tươi",
+        "note": "Bảng 2007, mã 1020 (bún), tr. 33, 25,7 g glucid/100 g ăn được. Đối chiếu bún trên ảnh với bún tươi."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Chả cá",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "13,6 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Cá rô phi",
+        "note": "Bảng 2007, mã 8024 (cá rô phi), tr. 412, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "8 g",
+        "availableCarbG": 0.152,
+        "gi": null,
+        "giSource": null,
+        "name": "Cải xanh",
+        "note": "Bảng 2007, mã 4016 (cải xanh), tr. 118, 1,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Mỡ lợn",
+        "note": "Bảng 2007, mã 6004 (mỡ lợn nước), tr. 292, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "90 ml",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước dùng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Gia vị",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "6947d3cc7097ecbe040c19c3",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_114_75e57791f5182c0bb89f07aa35438df2.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16419,17 +17534,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_43.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000221 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_114_75e57791f5182c0bb89f07aa35438df2.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000223": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bún chả chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "51,6 g",
+        "availableCarbG": 13.2612,
+        "gi": null,
+        "giSource": null,
+        "name": "Bún tươi",
+        "note": "Bảng 2007, mã 1020 (bún), tr. 33, 25,7 g glucid/100 g ăn được. Đối chiếu bún trên ảnh với bún tươi."
+      },
+      {
+        "amount": "20 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt lợn nạc",
+        "note": "Bảng 2007, mã 7017 (thịt lợn nạc), tr. 321, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2,8 g",
+        "availableCarbG": 0.1008,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước mắm",
+        "note": "Bảng 2007, mã 13017 (nước mắm cá), tr. 542, 3,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4,6 g",
+        "availableCarbG": 4.5678,
+        "gi": 65,
+        "giSource": "https://doi.org/10.2337/dc08-1239",
+        "name": "Đường",
+        "note": "Bảng 2007, mã 12014 (đường kính), tr. 510, 99,3 g glucid/100 g ăn được. Mẫu đường sucrose ở bảng 1."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Rau sống",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "6947db28eeaad7e26b0eb372",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_116_936f340d8288cef049587133dba74663.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16440,17 +17606,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_44.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000223 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_116_936f340d8288cef049587133dba74663.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000233": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bún riêu cua chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "42 g",
+        "availableCarbG": 10.794,
+        "gi": null,
+        "giSource": null,
+        "name": "Bún tươi",
+        "note": "Bảng 2007, mã 1020 (bún), tr. 33, 25,7 g glucid/100 g ăn được. Đối chiếu bún trên ảnh với bún tươi."
+      },
+      {
+        "amount": "3,6 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt cua",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": 0.16,
+        "gi": null,
+        "giSource": null,
+        "name": "Cà chua",
+        "note": "Bảng 2007, mã 4005 (cà chua), tr. 107, 4 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": 0.086,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,6 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Mỡ",
+        "note": "Bảng 2007, mã 6004 (mỡ lợn nước), tr. 292, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "50 ml",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước dùng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "6947e5ff511f8f0de60d7164",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_126_6246b20787b09d796a57813d31dece3b.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16461,17 +17686,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_55.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000233 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_126_6246b20787b09d796a57813d31dece3b.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000243": {
     "availableCarbG": null,
-    "basis": "Ảnh của Cháo gà chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "37,5 g",
+        "availableCarbG": 28.4625,
+        "gi": null,
+        "giSource": null,
+        "name": "Gạo tẻ",
+        "note": "Bảng 2007, mã 1004 (gạo tẻ máy), tr. 17, 75,9 g glucid/100 g ăn được. Khối lượng gạo trước khi nấu cháo."
+      },
+      {
+        "amount": "34 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt gà",
+        "note": "Bảng 2007, mã 7013 (thịt gà ta), tr. 317, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.215,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Mỡ",
+        "note": "Bảng 2007, mã 6004 (mỡ lợn nước), tr. 292, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Gia vị",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "694800f1511f8f0de60d7167",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_136_4d16564059693cdd49452ca7d76ec45a.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16482,17 +17758,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_65.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000243 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_136_4d16564059693cdd49452ca7d76ec45a.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000245": {
     "availableCarbG": null,
-    "basis": "Ảnh của Cháo lươn chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "35 g",
+        "availableCarbG": 26.565,
+        "gi": null,
+        "giSource": null,
+        "name": "Gạo tẻ",
+        "note": "Bảng 2007, mã 1004 (gạo tẻ máy), tr. 17, 75,9 g glucid/100 g ăn được. Khối lượng gạo trước khi nấu cháo."
+      },
+      {
+        "amount": "49 g",
+        "availableCarbG": 0.098,
+        "gi": null,
+        "giSource": null,
+        "name": "Lươn",
+        "note": "Bảng 2007, mã 8038 (lươn), tr. 426, 0,2 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành khô",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69480319511f8f0de60d7168",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_138_377574a0a92281083d06c00c719e49b6.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16503,17 +17830,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_67.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000245 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_138_377574a0a92281083d06c00c719e49b6.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000248": {
     "availableCarbG": null,
-    "basis": "Ảnh của Cháo thịt băm chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "38 g",
+        "availableCarbG": 28.842,
+        "gi": null,
+        "giSource": null,
+        "name": "Gạo tẻ",
+        "note": "Bảng 2007, mã 1004 (gạo tẻ máy), tr. 17, 75,9 g glucid/100 g ăn được. Khối lượng gạo trước khi nấu cháo."
+      },
+      {
+        "amount": "50 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt lợn băm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.215,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "Ảnh không ghi lượng",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Gia vị",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69480590511f8f0de60d7169",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_141_f7beda392f8b69369122f3bac60e8198.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16524,17 +17902,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_70.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000248 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_141_f7beda392f8b69369122f3bac60e8198.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000252": {
     "availableCarbG": null,
-    "basis": "Ảnh của Súp hải sản chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "10 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Ngô ngọt",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "8 g",
+        "availableCarbG": 0.072,
+        "gi": null,
+        "giSource": null,
+        "name": "Tôm biển",
+        "note": "Bảng 2007, mã 8051 (tôm biển), tr. 439, 0,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10 g",
+        "availableCarbG": 0.05,
+        "gi": null,
+        "giSource": null,
+        "name": "Trứng gà",
+        "note": "Bảng 2007, mã 9001 (trứng gà), tr. 450, 0,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột đao",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,3 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Muối",
+        "note": "Bảng 2007, mã 13005 (muối), tr. 530, 0 g glucid/100 g ăn được."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69480f39c2bdd1529907c382",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_146_3df1b84038619aa9f5e17a2ef09c2d9b.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16545,17 +17982,76 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_74.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000252 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_146_3df1b84038619aa9f5e17a2ef09c2d9b.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000253": {
     "availableCarbG": null,
-    "basis": "Ảnh của Súp nấm gà chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "20 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt gà ta (bỏ xương)",
+        "note": "Bảng 2007, mã 7013 (thịt gà ta), tr. 317, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột đao",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nấm hương",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mộc nhĩ",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": 0.025,
+        "gi": null,
+        "giSource": null,
+        "name": "Trứng gà ta",
+        "note": "Bảng 2007, mã 9001 (trứng gà), tr. 450, 0,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "69481128eeaad7e26b0eb378",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_147_37ffd63d2a6e4f12b0fdea4c14f6d9d1.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16566,17 +18062,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_75.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000253 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_147_37ffd63d2a6e4f12b0fdea4c14f6d9d1.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000254": {
     "availableCarbG": null,
-    "basis": "Ảnh của Súp ngô cua chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "50 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt cua biển",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "30 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Ngô hạt",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "15 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Kem ngô",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "12 g",
+        "availableCarbG": 0.06,
+        "gi": null,
+        "giSource": null,
+        "name": "Trứng gà",
+        "note": "Bảng 2007, mã 9001 (trứng gà), tr. 450, 0,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột đao",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "6948122f2eb544b04a0add72",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_148_c1c3e9d1542d5257d0b1c99511dc73fc.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16587,17 +18134,68 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_76.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000254 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_148_c1c3e9d1542d5257d0b1c99511dc73fc.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000257": {
     "availableCarbG": null,
-    "basis": "Ảnh của Miến gà chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "11 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Miến",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "9 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt gà",
+        "note": "Bảng 2007, mã 7013 (thịt gà ta), tr. 317, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.043,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,6 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Mỡ",
+        "note": "Bảng 2007, mã 6004 (mỡ lợn nước), tr. 292, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "60 ml",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Nước dùng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "694815f3511f8f0de60d716d",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_151_b3f4b9cfd8a1b67a83554672ab771337.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16608,17 +18206,100 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_80.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000257 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_151_b3f4b9cfd8a1b67a83554672ab771337.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000261": {
     "availableCarbG": null,
-    "basis": "Ảnh của Mỳ Quảng chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "38 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mỳ Quảng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "4,6 g",
+        "availableCarbG": 0.023,
+        "gi": null,
+        "giSource": null,
+        "name": "Trứng gà",
+        "note": "Bảng 2007, mã 9001 (trứng gà), tr. 450, 0,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4,4 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt lợn nạc",
+        "note": "Bảng 2007, mã 7017 (thịt lợn nạc), tr. 321, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Sườn lợn bỏ xương",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.009,
+        "gi": null,
+        "giSource": null,
+        "name": "Tôm biển",
+        "note": "Bảng 2007, mã 8051 (tôm biển), tr. 439, 0,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.155,
+        "gi": null,
+        "giSource": null,
+        "name": "Lạc hạt",
+        "note": "Bảng 2007, mã 3017 (lạc hạt), tr. 83, 15,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "4 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bánh đa vừng",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "0,4 g",
+        "availableCarbG": 0.0172,
+        "gi": null,
+        "giSource": null,
+        "name": "Hành lá",
+        "note": "Bảng 2007, mã 4038 (hành lá (hành hoa)), tr. 140, 4,3 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,4 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "694818d0c2bdd1529907c387",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_155_29cb5891958d1900d5a7cd46380e4ebb.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16629,34 +18310,104 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_84.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000261 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/screenshot_155_29cb5891958d1900d5a7cd46380e4ebb.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000287": {
     "availableCarbG": null,
-    "basis": "Mẫu Char Siew Pau có GI 66 dùng nhân thịt xá xíu. Ảnh bánh bao của Viện chưa ghi tỷ lệ bột, đường và nhân. Công thức tự làm là gợi ý. Số 17,76 g glucid cho 1/5 phần ảnh chưa đủ để tính GL của bánh này.",
+    "basis": "Mẫu Char Siew Pau có GI 66 dùng nhân thịt xá xíu. Ảnh bánh bao của Viện chưa ghi tỷ lệ bột, đường và nhân. Công thức tự làm là gợi ý. Số 17,76 g glucid cho 1/5 phần ảnh chưa đủ để tính GL của bánh này. Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "37,4 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bánh bao nhân thịt",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "69491aa90ae18ec5660cfc03",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/banh_bao_nhan_thit_85248195295f3a013f2bbc6bc5938fec.webp"
+    },
     "sources": [
       {
         "title": "Sun và cộng sự, 2015, bánh bao xá xíu Singapore",
         "url": "https://doi.org/10.1017/S0007114514004425"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_111.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000287 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/banh_bao_nhan_thit_85248195295f3a013f2bbc6bc5938fec.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000309": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bánh mỳ ốp la chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "13 g",
+        "availableCarbG": 6.838,
+        "gi": null,
+        "giSource": null,
+        "name": "Bánh mỳ",
+        "note": "Bảng 2007, mã 1012 (bánh mỳ), tr. 25, 52,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10,4 g",
+        "availableCarbG": 0.052,
+        "gi": null,
+        "giSource": null,
+        "name": "Trứng gà công nghiệp",
+        "note": "Bảng 2007, mã 9001 (trứng gà), tr. 450, 0,5 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "9 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Pa tê",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Dầu thực vật",
+        "note": "Bảng 2007, mã 6002 (dầu thảo mộc (lạc, vừng, cám...)), tr. 290, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "0,2 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột canh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "694bbee9b84c6207ed06c153",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/banh_my_op_la_425ccb1a48a784a1d38f31d8a0cc4c58.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16667,17 +18418,84 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/22/screenshot_134.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000309 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/banh_my_op_la_425ccb1a48a784a1d38f31d8a0cc4c58.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000336": {
     "availableCarbG": null,
-    "basis": "Ảnh của Bánh xèo chưa ghi công thức và lượng nguyên liệu của phần gốc. Định lượng để tự nấu là gợi ý. Chưa có phép đo GI của mẫu tương ứng hoặc số gam carb khả dụng theo từng nguyên liệu của phần nguồn.",
+    "basis": "Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món. Lượng dưới đây đã chia 5 theo phần trong ứng dụng.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "4 g",
+        "availableCarbG": 0.24,
+        "gi": null,
+        "giSource": null,
+        "name": "Củ đậu",
+        "note": "Bảng 2007, mã 4023 (củ đậu), tr. 125, 6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "11 g",
+        "availableCarbG": 0.561,
+        "gi": null,
+        "giSource": null,
+        "name": "Giá đậu xanh",
+        "note": "Bảng 2007, mã 4036 (giá đậu xanh), tr. 138, 5,1 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3,6 g",
+        "availableCarbG": 0.0324,
+        "gi": null,
+        "giSource": null,
+        "name": "Tôm biển",
+        "note": "Bảng 2007, mã 8051 (tôm biển), tr. 439, 0,9 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "10,2 g",
+        "availableCarbG": 7.5072,
+        "gi": null,
+        "giSource": null,
+        "name": "Bột mỳ",
+        "note": "Bảng 2007, mã 1018 (bột mì), tr. 31, 73,6 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "5,2 g",
+        "availableCarbG": 0.0,
+        "gi": null,
+        "giSource": null,
+        "name": "Thịt lợn nạc",
+        "note": "Bảng 2007, mã 7017 (thịt lợn nạc), tr. 321, 0 g glucid/100 g ăn được."
+      },
+      {
+        "amount": "3 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Đỗ xanh",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      },
+      {
+        "amount": "1 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Mắm",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 5,
+      "sourceId": "694e064bba5c59be9d0c5942",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/vpf000336_17750b29a35151c6589d2f2a22e7c7ca.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
@@ -16688,8 +18506,12 @@
         "url": "https://doi.org/10.3945/ajcn.111.012138"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2025/12/25/screenshot_166.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000336 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/vpf000336_17750b29a35151c6589d2f2a22e7c7ca.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
@@ -17092,18 +18914,18 @@
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000397": {
-    "availableCarbG": null,
+    "availableCarbG": 5.84,
     "basis": "Múi bưởi trên ảnh nặng 80 g. GI ở người khỏe mạnh là 44,7 với giống Thong Dee, 55,4 với Kao Nampheung và 78,34 với Majia. Ảnh chưa xác định giống nên chưa chọn được GI để tính GL.",
     "gi": null,
     "gl": null,
     "ingredients": [
       {
         "amount": "80 g",
-        "availableCarbG": null,
+        "availableCarbG": 5.84,
         "gi": null,
         "giSource": null,
         "name": "Bưởi",
-        "note": "Chưa xác minh thành phần cho đúng dạng và đơn vị trên ảnh."
+        "note": "Múi bưởi 80 g × 7,3 g glucid/100 g ăn được, mã 5001, tr. 231."
       }
     ],
     "sources": [
@@ -17122,6 +18944,10 @@
       {
         "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
         "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_317.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
@@ -17148,31 +18974,29 @@
     "status": "ESTIMATE"
   },
   "NIN_BULK_VPF_000403": {
-    "availableCarbG": null,
-    "basis": "Mẫu dưa lưới ruột cam trong bảng GI khác dưa lê. Ảnh chưa xác định giống dưa lê để đối chiếu một mẫu đã đo.",
-    "gi": null,
-    "gl": null,
-    "ingredients": [
-      {
-        "amount": "220 g",
-        "availableCarbG": null,
-        "gi": null,
-        "giSource": null,
-        "name": "Dưa lê",
-        "note": "Chưa xác minh thành phần cho đúng dạng và đơn vị trên ảnh."
-      }
-    ],
+    "availableCarbG": 7.5768,
+    "basis": "Mẫu dưa lê Hàn Quốc có GI 51,2 (độ lệch chuẩn 18,14), thử trên 13 người với glucose làm chuẩn. Giống và độ chín ở Việt Nam có thể khác. Giả định quả 220 g trên ảnh còn vỏ và hạt, dùng 82% ăn được × 4,2 g glucid khả dụng/100 g theo mã 5013, tr. 243.",
+    "gi": 51.2,
+    "gl": 3.88,
     "sources": [
       {
-        "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
-        "url": "https://glycemicindex.com/gi-search/"
+        "title": "Ryu và cộng sự, 2012, bảng 5, Oriental melon",
+        "url": "https://doi.org/10.4163/kjn.2012.45.2.192"
+      },
+      {
+        "title": "Henry và cộng sự, bảng 1, dòng 385",
+        "url": "https://doi.org/10.1038/s41387-020-00145-w"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, mã 5013",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       },
       {
         "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
         "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_310.webp"
       }
     ],
-    "status": "INSUFFICIENT"
+    "status": "ESTIMATE"
   },
   "NIN_BULK_VPF_000411": {
     "availableCarbG": 3.671512,
@@ -17339,18 +19163,18 @@
     "status": "GI_ONLY"
   },
   "NIN_BULK_VPF_000426": {
-    "availableCarbG": null,
+    "availableCarbG": 10.998,
     "basis": "Chưa tìm được phép đo GI trên người của quả vú sữa (Chrysophyllum cainito) ăn tươi. Tỷ lệ ăn được và lượng glucid chỉ giúp ước tính thành phần của khẩu phần.",
     "gi": null,
     "gl": null,
     "ingredients": [
       {
         "amount": "150 g",
-        "availableCarbG": null,
+        "availableCarbG": 10.998,
         "gi": null,
         "giSource": null,
         "name": "Vú sữa",
-        "note": "Chưa xác minh thành phần cho đúng dạng và đơn vị trên ảnh."
+        "note": "Quả 150 g × 78% ăn được × 9,4 g glucid/100 g, mã 5054, tr. 284."
       }
     ],
     "sources": [
@@ -17361,23 +19185,46 @@
       {
         "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
         "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_287.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"
   },
   "NIN_BULK_VPF_000430": {
     "availableCarbG": null,
-    "basis": "Chưa có nhãn hộp để xác định loại nước ngâm hoặc sốt của cá ngừ. Số glucid rất nhỏ trong dữ liệu nguồn chưa xác nhận phần ăn hoàn toàn không có carb.",
+    "basis": "Chưa có nhãn hộp để xác định loại nước ngâm hoặc sốt của cá ngừ. Số glucid rất nhỏ trong dữ liệu nguồn chưa xác nhận phần ăn hoàn toàn không có carb. Định lượng theo ảnh Viện Dinh dưỡng ngày 04/12/2026. Giả định khối lượng dùng đối chiếu là phần ăn được trước khi nấu. Chưa có GI đo cho cả món.",
     "gi": null,
     "gl": null,
+    "ingredients": [
+      {
+        "amount": "60 g",
+        "availableCarbG": null,
+        "gi": null,
+        "giSource": null,
+        "name": "Cá ngừ",
+        "note": "Chưa xác định carb khả dụng đúng dạng nguyên liệu hoặc định lượng."
+      }
+    ],
+    "portionImage": {
+      "divisor": 1,
+      "sourceId": "6960cedad2dcbbc0bc0f7c15",
+      "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/ca_ngu_hop_71c7f0b23c430fff26cf634a6bb566f6.webp"
+    },
     "sources": [
       {
         "title": "Đại học Sydney, cơ sở dữ liệu GI trên thang glucose",
         "url": "https://glycemicindex.com/gi-search/"
       },
       {
-        "title": "Viện Dinh dưỡng, ảnh của khẩu phần gốc",
-        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/01/09/screenshot_263.webp"
+        "title": "Viện Dinh dưỡng, ảnh VPF-000430 cập nhật ngày 04/12/2026",
+        "url": "https://viendinhduong.vn/storage/app/uploads/public/2026/12/04/ca_ngu_hop_71c7f0b23c430fff26cf634a6bb566f6.webp"
+      },
+      {
+        "title": "Bảng thành phần thực phẩm Việt Nam 2007, trang 10 và các mã nguyên liệu",
+        "url": "/api/chatbot/documents/vtn-fct-2007/pdf"
       }
     ],
     "status": "INSUFFICIENT"

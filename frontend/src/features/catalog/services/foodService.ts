@@ -14,7 +14,7 @@ type Dish = {
   recipeServings?: number;
   cookingMethod?: string;
   giLevel?: Food["giLevel"];
-  estimatedGi?: number | null; glycemicLoad?: number | null;
+  estimatedGi?: number | null; giModeled?: boolean; glycemicLoad?: number | null;
   code: string; recipePreparation?: string; sourceRecordId?: string; sourceUrl?: string; nutritionBasis?: string;
   nutritionQualityJson?: string; solverEligible?: boolean; servingWeightBasis?: string;
   id: number; nameVi: string; role: string; householdUnitLabel: string; imageUrl?: string;
@@ -27,6 +27,7 @@ type Dish = {
   energyKcal: number | null; netCarbG: number | null; proteinG: number | null; fatG: number | null; fiberG: number | null; sodiumMg: number | null;
   preparationSteps: string[]; preparationGuideKind?: string;
   cookingIngredients?: Food["cookingIngredients"];
+  allergenScreening?: Food["allergenScreening"];
   glycemicReview?: Food["glycemicReview"];
   minServingScaledX2: number; maxServingScaledX2: number; stepServingScaledX2: number;
 };
@@ -85,6 +86,16 @@ export function toFood(dish: Dish): Food {
     ? cookingGuides[dish.code] : undefined;
   const catalogSteps = dish.preparationGuideKind === "catalog_recipe" && dish.preparationSteps?.length
     ? dish.preparationSteps : guide?.steps;
+  const screening = dish.allergenScreening;
+  const allergenScreening = screening && Array.isArray(screening.detected) &&
+    Array.isArray(screening.unresolved) && Array.isArray(screening.unclearIngredients)
+    ? screening : undefined;
+  const allergens = new Set(dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")));
+  for (const tag of allergenScreening?.detected ?? []) allergens.add(tag);
+  const allergenEvidence = Object.fromEntries(Object.entries(quality.perAllergenEvidence ?? {})
+    .filter(([, finding]) => typeof finding?.status === "string"));
+  for (const [tag, finding] of Object.entries(allergenEvidence))
+    if (finding.status === "PRESENT") allergens.add(tag);
   return {
     id: String(dish.id), name: dish.nameVi, category: foodCategoryLabel(dish.role), role: dish.role,
     ...(catalogUse === "personal" && {
@@ -92,9 +103,10 @@ export function toFood(dish: Dish): Food {
       mealSlots: meals.map(meal => meal.toUpperCase()),
     }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
-    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, glycemicLoad: dish.glycemicLoad, grams: dish.standardServingCookedG, minutes: null, meals,
-    allergenEvidence: quality.perAllergenEvidence,
-    allergens: dish.medicalTags.filter(t => t.startsWith("ALLERGEN_")), ingredients, nutrition,
+    giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, giModeled: dish.giModeled, glycemicLoad: dish.glycemicLoad,
+    grams: dish.standardServingCookedG, minutes: null, meals,
+    allergenEvidence,
+    allergens: [...allergens], allergenScreening, ingredients, nutrition,
     cookingIngredients: dish.cookingIngredients ?? guide?.ingredients,
     glycemicReview: dish.glycemicReview,
     steps: catalogSteps ?? (dish.recipePreparation ? [dish.recipePreparation] : dish.preparationSteps ?? []),

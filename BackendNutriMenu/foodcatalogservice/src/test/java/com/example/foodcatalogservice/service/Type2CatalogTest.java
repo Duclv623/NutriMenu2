@@ -40,7 +40,7 @@ class Type2CatalogTest {
         var ingredients = mock(IngredientRepository.class);
         var jdbc = mock(JdbcTemplate.class);
         var preferences = mock(UserFoodPreferenceRepository.class);
-        var service = new FoodCatalogService(repository, selection, meals, ingredients, preferences, null, json);
+        var service = new FoodCatalogService(repository, selection, meals, ingredients, preferences, null, json, new CatalogAllergens(json), new CatalogGlycemia(json));
         var team = new ArrayList<Dish>();
         var nin = new ArrayList<Dish>();
         when(ingredients.save(any())).thenAnswer(call -> call.getArgument(0));

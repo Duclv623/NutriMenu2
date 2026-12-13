@@ -40,7 +40,7 @@ def test_live_api_quality_and_abstention(tmp_path):
     original = Settings()
     assert original.has_key, "Configure the key in .env"
     chunks, vectors, metadata = Store(original.storage_dir).load_index()
-    assert chunks and vectors is not None and metadata.get("mode") == "hybrid"
+    assert chunks and vectors is not None and metadata.get("mode") == "dense"
     cfg = original.model_copy(update={
         "storage_dir": tmp_path, "answer_mode": "openai", "rate_limit_per_minute": 300,
     })

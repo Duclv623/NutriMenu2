@@ -37,12 +37,12 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 | File | Vai trò chính |
 |---|---|
 | [pyproject.toml](pyproject.toml) | Khai báo metadata package `datn-nutrition-rag` (`python >=3.12`) và rule linter `ruff` (`line-length = 100`, rule `E,F,I,B,UP`). |
-| [requirements.txt](requirements.txt) | Danh sách thư viện runtime tối thiểu (`fastapi`, `uvicorn`, `openai`, `pydantic`, `pydantic-settings`, `pypdf`, `numpy`, `rank-bm25`, `tiktoken`, `httpx`, `PyJWT`, `cryptography`, `chromadb`, `psycopg[binary]`). |
+| [requirements.txt](requirements.txt) | Danh sách thư viện runtime tối thiểu (`fastapi`, `uvicorn`, `openai`, `pydantic`, `pydantic-settings`, `pypdf`, `numpy`, `tiktoken`, `httpx`, `PyJWT`, `cryptography`, `chromadb`, `psycopg[binary]`). |
 | [requirements.lock.txt](requirements.lock.txt) | Bản lock toàn bộ version thư viện đã test trên Windows Python 3.12. |
 | [requirements-data.txt](requirements-data.txt) | Thư viện chỉ dùng cho trích bảng PDF offline (`pdfplumber==0.11.9`). |
 | [requirements-dev.txt](requirements-dev.txt) | Kế thừa `requirements.txt` và thêm `ruff==0.16.10`. |
 | [.env.example](.env.example) | Mẫu toàn bộ biến môi trường cấu hình Gemini/OpenAI, PostgreSQL, JWT, Gateway, Meal Service mode. |
-| [run.ps1](run.ps1) | Script PowerShell khởi động trên Windows: kiểm tra `.venv`, kiểm tra tính tương thích corpus trong ChromaDB, tự chạy `rag_app.cli ingest --mode hybrid` nếu chưa có/lệch hoặc có cờ `-Reindex`, sau đó chạy `uvicorn rag_app.main:create_app --factory`. |
+| [run.ps1](run.ps1) | Script PowerShell khởi động trên Windows: kiểm tra `.venv`, kiểm tra tính tương thích corpus trong ChromaDB, tự chạy `rag_app.cli ingest --mode dense` nếu chưa có/lệch hoặc có cờ `-Reindex`, sau đó chạy `uvicorn rag_app.main:create_app --factory`. |
 | [Dockerfile](Dockerfile) | Image `python:3.12-slim`, pre-cache tokenizer `tiktoken` (`cl100k_base`), copy `rag_app`, `web`, `config`, `data`, tạo user `appuser`, expose cổng `8000` và chạy Uvicorn. |
 | [compose.yaml](compose.yaml) | Docker Compose định nghĩa service `chatbot`, mount volume bền `rag-storage:/app/storage`, mount read-only `./data` và `./config`, healthcheck qua `http://127.0.0.1:8000/health`. |
 | [README.md](README.md) | Hướng dẫn cài đặt, chạy dịch vụ, ingest corpus và vai trò thư mục. |
@@ -92,7 +92,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 |---|---:|---|
 | [rag_app/documents.py](rag_app/documents.py) | 64 | Đọc file `.docx` qua `ZipFile` + XML (`read_docx`, `prepare_docx`), tạo locator ổn định (`p1`, `t3-r2-c4`), giữ nguyên cấu trúc bảng theo cột, áp `body_ranges` và `text_corrections` từ manifest. |
 | [rag_app/ingestion.py](rag_app/ingestion.py) | 363 | Đọc và kiểm tra `sources.json` (`load_manifest`, `corpus_fingerprint`), làm sạch text PDF (`clean_text`), tách section (`split_units`), chia chunk theo token `tiktoken` (`chunk_unit`) an toàn với UTF-8 và biên câu/dòng, xử lý 4 luồng nguồn (`vtn-fct-2007`, `docx`, `curated`, `pdf`) trong `build_chunks` và `build_docx_chunks`. |
-| [rag_app/retrieval.py](rag_app/retrieval.py) | 259 | Chuẩn hóa không dấu (`fold`), tách unigram/bigram bỏ stopwords (`tokens`), mở rộng đồng nghĩa (`expand_query`), và lớp `Retriever` thực hiện tìm kiếm kết hợp BM25 + Chroma cosine vector với lọc chunk theo ngữ cảnh câu hỏi, hòa trộn Reciprocal Rank Fusion (RRF), giữ slot cho best lexical / noodle advice và đính kèm tối đa 2 `related_sections` companion chunks. |
+| [rag_app/retrieval.py](rag_app/retrieval.py) | 259 | Chuẩn hóa không dấu (`fold`), tách unigram/bigram bỏ stopwords (`tokens`), mở rộng đồng nghĩa (`expand_query`), và lớp `Retriever` thực hiện tìm kiếm véc-tơ theo cosine trong ChromaDB, lọc đoạn theo ngữ cảnh câu hỏi và đính kèm tối đa 2 `related_sections` companion chunks. |
 | [rag_app/evaluate.py](rag_app/evaluate.py) | 115 | Công cụ CLI đánh giá khả năng truy xuất (`Hit@1`, `Hit@3`, `Hit@5`, `MRR@5`) và độ chính xác router `classify()` trên `evals/questions.json` hoặc `evals/expanded_questions.json`. |
 
 #### Nhóm E — LLM & Embedding Providers
@@ -159,8 +159,8 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 ### 2.1. Luồng A — Khởi động service & Vòng đời ứng dụng
 1. Khi chạy `.\run.ps1`:
    - Kiểm tra `.venv\Scripts\python.exe`.
-   - Chạy Python snippet kiểm tra `Store.from_settings(cfg).load_index(include_vectors=False)`: corpus có `chunks` không, `mode == 'hybrid'`, `embedding_identity == cfg.embedding_identity` và `corpus_fingerprint == corpus_fingerprint(cfg)` hay không.
-   - Nếu có cờ `-Reindex` hoặc index chưa sẵn sàng/không khớp, gọi `python -m rag_app.cli ingest --mode hybrid`.
+   - Chạy Python snippet kiểm tra `Store.from_settings(cfg).load_index(include_vectors=False)`: corpus có `chunks` không, `mode == 'dense'`, `embedding_identity == cfg.embedding_identity` và `corpus_fingerprint == corpus_fingerprint(cfg)` hay không.
+   - Nếu có cờ `-Reindex` hoặc index chưa sẵn sàng/không khớp, gọi `python -m rag_app.cli ingest --mode dense`.
    - Khởi chạy `uvicorn rag_app.main:create_app --factory --host 127.0.0.1 --port $Port`.
 2. Trong [`rag_app/main.py:create_app`](rag_app/main.py#L41-L72):
    - Gọi `configure_logging()` (`observability.py`).
@@ -174,7 +174,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 ---
 
 ### 2.2. Luồng B — Nạp và Index Corpus (`ingest`)
-1. `rag_app/cli.py:main()` nhận lệnh `ingest --mode hybrid|lexical`.
+1. `rag_app/cli.py:main()` nhận lệnh `ingest --mode dense`.
 2. Gọi `ingestion.py:build_chunks(settings)`:
    - Gọi `corpus_fingerprint(settings)` để kiểm tra tồn tại file và đối chiếu toàn bộ SHA-256 của file gốc lẫn file curated trong `config/sources.json`.
    - Lặp qua từng source `enabled == True` trong manifest:
@@ -182,7 +182,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
      - `format == "docx"`: gọi `documents.prepare_docx()` trích paragraph/table theo `body_ranges` & `text_corrections`, rồi `build_docx_chunks()` gom theo heading/bảng và chia token bằng `chunk_unit()`.
      - `format == "curated"`: đọc JSON đã trích chọn, xác minh lại `original_sha256` của file thô trong `data/collected/`, rồi chia `chunk_unit()`.
      - `format == "pdf"` (mặc định): mở `PdfReader`, kiểm tra `expected_pages`, trích từng trang trong `segment["pages"]`, làm sạch qua `clean_text()`, cắt theo `start_regex`/`end_regex`, tách section bằng `split_units()`, map vị trí ký tự ngược lại số trang PDF và chia token bằng `chunk_unit()`.
-3. Nếu `--mode hybrid`, gọi `provider.py:embed_chunks(provider, store, chunks, settings.embedding_identity)`:
+3. Nếu `--mode dense`, gọi `provider.py:embed_chunks(provider, store, chunks, settings.embedding_identity)`:
    - Tính SHA-256 key `(embedding_identity + "\0" + title + "\n" + section + "\n" + text)`.
    - Kiểm tra cache trong Chroma (`store.cached_vector(key)`).
    - Các chunk chưa có cache được gom từng batch 32 và gọi `provider.embed_documents()` (`GeminiProvider._embed(..., documents=True)` hoặc `OpenAIProvider.embed()`), rồi ghi vào cache (`store.cache_vector()`).
@@ -224,7 +224,7 @@ flowchart TD
     M2 -- "Hop le" --> Z
     M2 -- "Bi chan / can bang chung" --> M3["Chuyen sang evidence_rag"]
     M1 -- "practical_rag / evidence_rag" --> M3
-    M3 --> M4["retriever.search() (BM25 + Chroma cosine + RRF)"]
+    M3 --> M4["retriever.search() (Gemini Embedding 2 + Chroma cosine)"]
     M4 --> M5["provider.generate() / generate_practical() + apply_grounding_review() + validate_answer()"]
     M5 --> N{"response.status != answered?"}
     N -- "Co" --> O["provider.generate_policy() (dien dat lai thong diep da duyet P1)"]
@@ -276,7 +276,7 @@ Chi tiết từng chặng trong `main.py` → `service.py:ChatService.chat()`:
    - Gọi `provider.plan_response()` → `constrain_plan()` để quyết định `strategy` (`direct_llm`, `practical_rag`, `evidence_rag`).
    - Nếu `goal == 'schedule'` và có `clarification_question` → hỏi ngay giờ ca làm và giờ ngủ.
    - Nếu `strategy == 'direct_llm'` → gọi `provider.generate_direct()`, kiểm tra `direct_text_is_allowed()` và `direct_cooking_revision()`, chèn cảnh báo `GROUND_MEAT_TEMPERATURE` nếu có thịt xay sống. Nếu thất bại/bị từ chối → **hạ fallback sang `evidence_rag`** để tra tài liệu.
-   - Retrieval: lấy `self.retriever()`, tính/lấy cache `self.query_vector(query)` (nếu `mode == 'hybrid'`), gọi `retriever.search()`. Nếu là câu hỏi khuyên uống sữa TH/Mộc Châu, ghép thêm hits từ `supplements.execute('label', ...)`.
+   - Retrieval: lấy `self.retriever()`, tính/lấy cache `self.query_vector(query)` (nếu `mode == 'dense'`), gọi `retriever.search()`. Nếu là câu hỏi khuyên uống sữa TH/Mộc Châu, ghép thêm hits từ `supplements.execute('label', ...)`.
    - Generation & Review: gọi `provider.generate_practical()` hoặc `provider.generate()`, kiểm tra kết quả qua `validate_answer()`. Nếu có rejection/needs_revision mà không đạt, trả thông báo giải thích đã tìm thấy tài liệu nhưng chưa kiểm chứng được câu trả lời phù hợp.
 9. **Fallback `generate_policy` & `finish_response` (`service.py:942-1024`)**:
    - Nếu `status != 'answered'` (mà không rơi vào các return sớm trước đó), gọi `provider.generate_policy()` diễn đạt lại `response.answer` dựa trên nguồn `P1`.
@@ -377,7 +377,7 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 
 #### 6. [`rag_app/cli.py`](rag_app/cli.py) (84 dòng)
 - `L12-75`: `main()` parse 5 subcommand:
-  - `ingest --mode lexical|hybrid` (`L27-51`): gọi `build_chunks(settings)`, nếu `hybrid` gọi `embed_chunks()`, lưu vào Chroma qua `store.replace_index()`, xuất `storage/chunks.jsonl` và `storage/ingestion_report.json`.
+  - `ingest --mode dense` (`L27-51`): gọi `build_chunks(settings)`, gọi `embed_chunks()`, lưu vào Chroma qua `store.replace_index()`, xuất `storage/chunks.jsonl` và `storage/ingestion_report.json`.
   - `migrate-sqlite` / `import-chroma` (`L52-55`): gọi `legacy_migration.migrate_sqlite()`.
   - `init-postgres` (`L56-58`): gọi `store.history_db.initialize()`.
   - `inspect` (`L59-72`): đếm chunk và in metadata của index hiện tại.
@@ -434,7 +434,7 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 #### 11. [`rag_app/domain.py`](rag_app/domain.py) (142 dòng)
 - `L9-17`: `Intent` gồm 7 giá trị: `"knowledge"`, `"food_lookup"`, `"menu_request"`, `"medication"`, `"emergency"`, `"special_population"`, `"greeting"`.
 - `L20-38`: `Chunk` — đại diện một đoạn tài liệu đã chia (id, source_id, title, text, section, pages, printed_pages, filename, source_url, year, version, sha256, token_count, warnings, language `vi|en`, related_sections, document_format `pdf|docx|structured|curated`, locators).
-- `L41-45`: `Hit` — kết quả truy xuất gồm `chunk`, `score` (RRF), `lexical_score`, `dense_score`.
+- `L41-45`: `Hit` — kết quả truy xuất gồm `chunk`, `score` cosine, `dense_score`.
 - `L48-62`: `Citation` — trích dẫn trả về client (`C1`, `C2`, ..., `quote`, `document_url`, `locators`).
 - `L65-80`: `AnswerBlock` (`text`, `citation_ids`) và `GeneratedAnswer` (`supported`, `blocks`, `uncertainty` + các `PrivateAttr` lưu `_provider_model`, `_provider_name`, `_grounding_model`, `_provider_response_ids`, `_grounding_review`).
 - `L83-102`: `ChatRequest` (`extra="forbid"`, `message` 1–2000 ký tự được validator `nonblank` strip và cấm ký tự `\x00`, `session_id`, `save_history`, `meal_context`, `local_date`, `meal_action`, `cloud_consent`).
@@ -555,9 +555,8 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 - `L37-43`: `is_noodle_meal_advice(query)` — nhận diện câu hỏi ăn sáng/ăn phở/bún/mì/miến/hủ tiếu (không phải hỏi GI, calo hay so sánh).
 - `L46-83`: `expand_query(query)` — mở rộng truy vấn bằng đồng nghĩa song ngữ Việt–Anh (`carb` → `glucid carbohydrate chất bột đường`, `không đường` → `sugar free sugar substitutes moderation`, `đọc nhãn` → `food labels serving size...`). Có xử lý đặc biệt cho câu hỏi nhu cầu năng lượng cá nhân, tỷ lệ protein, natri/muối, và món sợi (`meal planning portion size eating out carbohydrate` + `noodle dishes...`).
 - `L86-259`: `class Retriever`:
-  - `__init__` (`L87-99`): tải index từ `Store`; nếu có `chroma_path` và mode là `hybrid`, khởi tạo `ChromaVectorIndex`; xây dựng sẵn chỉ mục `BM25Okapi` trên `c.section + "\n" + c.text`.
-  - `search(query, top_k=5, query_vector=None, min_dense=0.3, mode="hybrid")` (`L101-259`):
-    - `L111-115`: xóa tên cơ quan/tài liệu (`bệnh viện nội tiết`, `viện dinh dưỡng`, `bộ y tế`, `niddk`, `qđ 5481`) khỏi `lexical_query` để tên nguồn không lấn át từ khóa chuyên môn, rồi tính điểm `BM25`.
+  - `__init__` (`L87-99`): tải index từ `Store`; nếu có `chroma_path` và chỉ mục véc-tơ, khởi tạo `ChromaVectorIndex`.
+  - `search(query, top_k=5, query_vector=None, min_dense=0.3, mode="dense")` (`L101-259`):
     - `L118-137`: nếu câu hỏi nêu đích danh nguồn (`named`), lọc `allowed` chỉ giữ các chunk thuộc nguồn đó.
     - `L133-164`: **các bộ lọc ngữ cảnh thông minh** trên `allowed`:
       - Nếu là câu hỏi lượng ăn (`is_intake_quantity_request`) mà không hỏi `"đĩa/plate"` → loại chunk `"phương pháp đĩa"`.
@@ -566,12 +565,12 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
       - Nếu không phải yêu cầu xem bảng/thực đơn (`table_request`) → loại chunk bảng thực đơn (`loc.startswith('t')`), tránh lấy bảng mẫu thay cho khuyến cáo.
     - `L167-182`: nếu hỏi chủ đề hẹp (`"bữa phụ"`, `"cân bằng năng lượng"`, `"cân nặng lý tưởng"`) hoặc chỉ đích danh subsection (`"mục chất béo/chất đạm/..."`, phân biệt với `"mức năng lượng"`), ưu tiên thu hẹp `allowed` vào đúng phần đó.
     - `L183-197`: tìm kiếm vector qua `ChromaVectorIndex.search()` (giới hạn trong `allowed_ids`, `limit=30`) hoặc nhân cosine trực tiếp trên `self.vectors`.
-    - `L198-207`: **Reciprocal Rank Fusion (RRF)**: cộng điểm `1 / (60 + rank)` từ top 30 lexical (`lexical > 0`) và top 30 dense (`dense >= min_dense`), chọn top `top_k`.
-    - `L208-230`: bảo toàn đại diện nếu hỏi nhiều nguồn cùng lúc (`len(named) > 1`); luôn giữ 1 slot cho `best_lexical` trong mode `hybrid`; và giữ 1 slot cho `singhealth-noodle-choices` nếu là `is_noodle_meal_advice`.
+    - Xếp các đoạn đủ ngưỡng theo độ tương đồng cosine giữa véc-tơ câu hỏi và véc-tơ đoạn tài liệu.
+    - Câu hỏi đối chiếu nhiều nguồn giữ đoạn đại diện của từng nguồn khi có ứng viên đủ ngưỡng.
     - `L234-250`: chèn tối đa 2 chunk nằm trong `related_sections` (tổng ≤ 840 token) để giữ các lưu ý đi kèm (ví dụ "no added sugar" đi kèm đoạn giải thích điều độ).
 
 #### 21. [`rag_app/evaluate.py`](rag_app/evaluate.py) (115 dòng)
-- `L15-90`: `evaluate(settings, mode="lexical", *, expanded=False)` — đọc `evals/questions.json` hoặc `evals/expanded_questions.json`, chạy `Retriever.search()` (tính embedding nếu `mode != "lexical"`), đo `hit_at_1`, `hit_at_3`, `context_hit_rate`, `hit_at_5`, `mrr_at_5`, đồng thời đo `router_accuracy` của `safety.classify()`. Luôn gắn rõ `llm_answer_quality_evaluated: False`.
+- `L15-90`: `evaluate(settings, mode="dense", *, expanded=False)` — đọc `evals/questions.json` hoặc `evals/expanded_questions.json`, chạy `Retriever.search()` với véc-tơ câu hỏi, đo `hit_at_1`, `hit_at_3`, `context_hit_rate`, `hit_at_5`, `mrr_at_5`, đồng thời đo `router_accuracy` của `safety.classify()`. Luôn gắn rõ `llm_answer_quality_evaluated: False`.
 - `L93-112`: `main()` — CLI `python -m rag_app.evaluate --mode ...` ghi báo cáo JSON vào `docs/`.
 
 ---

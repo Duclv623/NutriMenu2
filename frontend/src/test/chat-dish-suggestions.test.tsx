@@ -12,6 +12,7 @@ import { ChatDishSuggestions } from "../features/chatbot/components/ChatDishSugg
 import { FoodDetail } from "../features/catalog/components/FoodDetail";
 import { mealPlanService } from "../features/meals/services/mealPlanService";
 import {
+  matchesDishTerm,
   rankedReplacements,
   replacementFoods,
 } from "../features/meals/services/mealChangeOptions";
@@ -24,6 +25,16 @@ vi.mock("../features/meals/services/mealPlanService", () => ({
 }));
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("matches chicken meat separately from chickpeas, eggs and turkey", () => {
+  const food = { ...createDemoData().foods[0], ingredients: [] };
+  for (const term of ["gà", "ga"]) {
+    for (const name of ["Đậu gà luộc", "Trứng gà ta", "Gà tây hấp"]) {
+      expect(matchesDishTerm({ ...food, name }, term)).toBe(false);
+    }
+    expect(matchesDishTerm({ ...food, name: "Đậu gà xào thịt gà" }, term)).toBe(true);
+  }
+});
 
 function setup(query = false) {
   const data = createDemoData();
@@ -101,6 +112,7 @@ function setup(query = false) {
     onBusy = vi.fn();
   vi.mocked(useApp).mockReturnValue({
     userData: data,
+    loadChatMeals: vi.fn().mockResolvedValue(undefined),
     update: vi.fn((mutate) => Object.assign(data, mutate(data))),
     toast: vi.fn(),
   } as unknown as ReturnType<typeof useApp>);
@@ -152,10 +164,68 @@ it("offers live catalog dishes matching the ingredient and allows details and an
     }),
   );
   expect(mealPlanService.swap).not.toHaveBeenCalled();
+  const dialog = screen.getByRole("dialog", { name: `Đưa ${chicken.name} vào thực đơn` });
+  expect(dialog).toContainElement(document.activeElement as HTMLElement);
   fireEvent.click(
-    screen.getByRole("button", { name: "Bữa trưa · Thịt vịt om cà chua" }),
+    within(dialog).getByRole("button", { name: "Bữa trưa · Thịt vịt om cà chua" }),
   );
   expect(onPrepare).toHaveBeenCalledWith(item, chicken);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps an unapproved catalog dish viewable without starting a swap before a plan is selected", () => {
+  const { props, data, chicken, onPrepare } = setup(true);
+  data.foods = [{ ...chicken, type2PlanEligible: false }];
+  render(<MemoryRouter><ChatDishSuggestions {...props} plan={undefined} /></MemoryRouter>);
+  expect(screen.getByText("Danh mục chưa duyệt món này để lập thực đơn típ 2.")).toBeVisible();
+  const apply = screen.getByRole("button", { name: `Áp dụng ${chicken.name} vào thực đơn` });
+  expect(apply).toBeDisabled();
+  fireEvent.click(apply);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("button", { name: `Xem món ${chicken.name}` })).toBeEnabled();
+  expect(onPrepare).not.toHaveBeenCalled();
+});
+
+it("distinguishes target plans on the same date and lets users leave a skipped day", async () => {
+  const { data, plan, props, chicken, item } = setup(true);
+  const skipped = { ...plan, id: "other", version: 3, skippedItems: [item] };
+  data.plans.push(skipped);
+  const view = render(<MemoryRouter><ChatDishSuggestions {...props} /></MemoryRouter>);
+  const choose = screen.getByRole("button", { name: `Áp dụng ${chicken.name} vào thực đơn` });
+  await waitFor(() => expect(choose).toBeEnabled());
+  fireEvent.click(choose);
+  const select = screen.getByLabelText("Ngày áp dụng");
+  expect(within(select).getByRole("option", { name: /Mã other · Bản 3/ })).toBeVisible();
+  fireEvent.change(select, { target: { value: skipped.id } });
+  expect(props.onSelectPlan).toHaveBeenCalledWith(skipped.id);
+  view.rerender(<MemoryRouter><ChatDishSuggestions {...props} plan={skipped} /></MemoryRouter>);
+  expect(screen.getByText(/Khôi phục trong mục Món đã bỏ qua/)).toBeVisible();
+  expect(select).toBeEnabled();
+  expect(choose).toBeDisabled();
+  fireEvent.change(select, { target: { value: plan.id } });
+  expect(props.onSelectPlan).toHaveBeenLastCalledWith(plan.id);
+  expect(mealPlanService.swap).not.toHaveBeenCalled();
+});
+
+it("waits for target options before reporting that a new date has no matches", async () => {
+  const { data, plan, props, chicken } = setup(true);
+  const other = { ...plan, id: "pending", date: "2027-01-03" };
+  data.plans.push(other);
+  const view = render(<MemoryRouter><ChatDishSuggestions {...props} /></MemoryRouter>);
+  const choose = screen.getByRole("button", { name: `Áp dụng ${chicken.name} vào thực đơn` });
+  await waitFor(() => expect(choose).toBeEnabled());
+  fireEvent.click(choose);
+  let finish!: (value: Response) => void;
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { finish = resolve; })));
+  view.rerender(<MemoryRouter><ChatDishSuggestions {...props} plan={other} /></MemoryRouter>);
+  expect(screen.getByText(/Đang kiểm tra món thay thế/)).toBeVisible();
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.queryByText(/Chưa có khẩu phần thay thế/)).toBeNull();
+  finish(Response.json([]));
+  expect(await dialog.findByText(/Chưa có khẩu phần thay thế/)).toBeVisible();
+  expect(dialog.queryByRole("button", {name: /Bữa trưa/})).toBeNull();
+  fireEvent.keyDown(document, {key: "Escape"});
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("keeps restricted catalog matches viewable and explains why applying is disabled", () => {
@@ -198,7 +268,39 @@ it("keeps restricted catalog matches viewable and explains why applying is disab
   expect(mealPlanService.swap).not.toHaveBeenCalled();
 });
 
-it("shows all six tofu matches as lookup-only when ingredient data cannot resolve saved allergies", () => {
+it("enables screened tofu and explains unresolved seasoning or a matching soy allergy", async () => {
+  const { props, data, chicken } = setup(true);
+  data.profile.allergies = ["Trứng", "Hải sản"];
+  const tofu = {
+    ...chicken, id: "tofu", name: "Đậu phụ luộc", ingredients: [], ingredientsComplete: false,
+    nutritionBasis: "NIN_SOURCE_PORTION", type2ReferenceEligible: true, catalogUse: "type2" as const,
+    allergens: ["ALLERGEN_SOY"],
+    allergenScreening: { basis: "image" as const, detected: ["ALLERGEN_SOY"], unresolved: [], unclearIngredients: [] },
+  };
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([{
+    itemId: props.plan.items[0].id, dishId: tofu.id, amount: 1, portions: [1], nutrition: tofu.nutrition,
+  }])));
+  data.foods = [tofu, {
+    ...tofu, id: "tofu2", name: "Đậu phụ kho nấm",
+    allergenScreening: { ...tofu.allergenScreening, unresolved: ["ALLERGEN_EGG"], unclearIngredients: ["Bột canh"] },
+  }];
+  const view = () => (
+    <MemoryRouter>
+      <ChatDishSuggestions {...props} query={{ terms: ["đậu phụ"] }} />
+    </MemoryRouter>
+  );
+  const result = render(view());
+  const apply = () => screen.getByRole("button", { name: "Áp dụng Đậu phụ luộc vào thực đơn" });
+  await waitFor(() => expect(apply()).toBeEnabled());
+  expect(screen.getByRole("button", { name: "Áp dụng Đậu phụ kho nấm vào thực đơn" })).toBeDisabled();
+  expect(screen.getByText(/Bột canh/)).toBeVisible();
+  data.profile.allergies = ["Đậu nành"];
+  result.rerender(view());
+  expect(apply()).toBeDisabled();
+  expect(screen.getByLabelText("Lý do chưa thể áp dụng Đậu phụ luộc")).toHaveTextContent("Đậu nành");
+});
+
+it("keeps six tofu matches visible without reclassifying them when allergy data is missing", () => {
   const { props, data, chicken } = setup(true);
   data.profile.allergies = ["Trứng"];
   data.foods = Array.from({ length: 6 }, (_, i) => ({
@@ -215,6 +317,7 @@ it("shows all six tofu matches as lookup-only when ingredient data cannot resolv
     </MemoryRouter>,
   );
   expect(screen.getByText(/6 món khớp với “đậu phụ”/)).toBeVisible();
+  expect(screen.queryByText("Chỉ tra cứu")).toBeNull();
   expect(
     screen.getAllByRole("button", { name: /Xem món Đậu phụ/ }),
   ).toHaveLength(3);
@@ -249,7 +352,7 @@ it("allows viewing salmon with a seafood restriction while blocking chat and det
   );
   expect(
     screen.getByText(
-      "Hồ sơ ghi dị ứng hải sản; chưa làm rõ có bao gồm cá hay không.",
+      "Hồ sơ ghi dị ứng hải sản, chưa rõ có bao gồm cá hay không.",
     ),
   ).toBeVisible();
   expect(
@@ -267,7 +370,7 @@ it("allows viewing salmon with a seafood restriction while blocking chat and det
   );
   const dialog = screen.getByRole("dialog", { name: "Chi tiết món ăn" });
   expect(
-    within(dialog).getByText(/Chỉ tra cứu; chưa thể áp dụng/),
+    within(dialog).getByText(/Chưa thể áp dụng vào thực đơn/),
   ).toBeVisible();
   expect(
     within(dialog).queryByRole("button", { name: "Thêm vào thực đơn" }),
@@ -375,6 +478,137 @@ it("previews without writing, then passes the server signature to apply and reco
   );
 });
 
+it.each(["dinner match", "lunch only", "empty"])("scopes ingredient options and previews to dinner (%s)", async mode => {
+  const { props, data, plan, item, chicken, editor } = setup();
+  const beef = { ...chicken, id: "beef", name: "Bò hấp gừng" };
+  data.foods.push(beef);
+  const dinner = { ...item, id: "dinner", meal: "dinner" as const };
+  const second = { ...dinner, id: "second", name: "Đậu luộc" };
+  const current = { ...plan, items: [item, dinner, second] };
+  const option = { itemId: item.id, dishId: beef.id, amount: 1, portions: [1], nutrition: beef.nutrition };
+  const options = mode === "empty" ? [] : [option];
+  if (mode === "dinner match") options.push({ ...option, itemId: second.id, amount: 1.5, portions: [1.5] });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(options)));
+  render(<MemoryRouter><ChatDishSuggestions {...props} plan={current}
+    editor={{ ...editor, targetMeal: "dinner", itemIds: [dinner.id, second.id], preferredTerms: ["bò"] }} /></MemoryRouter>);
+  expect(screen.queryByRole("combobox")).toBeNull();
+  if (mode !== "dinner match") {
+    expect(await screen.findByText(/Chưa có món nào khớp với “bò” có thể đổi vào bữa tối/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Xem trước/ })).toBeNull();
+    return;
+  }
+  const choose = await screen.findByRole("button", { name: "Xem trước Bò hấp gừng" });
+  expect(choose.closest("article")).toHaveTextContent("Thay Đậu luộc · Bữa tối");
+  vi.mocked(mealPlanService.previewSwap).mockResolvedValueOnce({ ...current, validationPassed: true,
+    solverStatus: "FEASIBLE", changeSignature: "signature", items: [item, dinner, { ...second, dishId: beef.id, servingMultiplier: 1.5 }] });
+  fireEvent.click(choose);
+  const preview = await screen.findByLabelText("Xem trước đổi món");
+  expect(preview).toHaveTextContent("Đậu luộc");
+  expect(mealPlanService.previewSwap).toHaveBeenCalledWith(current, second.id, beef.id, 1.5,
+    expect.objectContaining({ preferredTerms: ["bò"], replaceDish: true }));
+  expect(mealPlanService.swap).not.toHaveBeenCalled();
+});
+
+it("allows another source after an empty response without exposing an empty manual editor", async () => {
+  const { props, data, plan, item, editor, chicken, onFood } = setup();
+  data.disliked = ["chicken2"];
+  const dinner = { ...item, id: "dinner", meal: "dinner" as const };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json([]))
+    .mockResolvedValueOnce(Response.json([{ itemId: dinner.id, dishId: chicken.id, amount: 1, portions: [1], nutrition: chicken.nutrition }])));
+  render(<MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, items: [item, dinner] }}
+    editor={{ ...editor, itemIds: [item.id, dinner.id] }} /></MemoryRouter>);
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: item.id } });
+  expect(await screen.findByText(/Chưa có phương án đổi được xác nhận.*“gà”/)).toBeVisible();
+  const references = within(screen.getByRole("region", { name: "Món cùng nhóm để tham khảo" }));
+  const buttons = references.getAllByRole("button");
+  expect(buttons).toHaveLength(1);
+  expect(buttons[0]).toHaveAccessibleName(`Xem món ${chicken.name}`);
+  fireEvent.click(buttons[0]);
+  expect(onFood).toHaveBeenCalledWith(chicken, true);
+  expect(mealPlanService.previewSwap).not.toHaveBeenCalled();
+  expect(screen.queryByText(/Tự chọn món/)).toBeNull();
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: dinner.id } });
+  expect(await screen.findByRole("button", { name: `Xem trước ${chicken.name}` })).toBeEnabled();
+  expect(screen.queryByRole("region", { name: "Món cùng nhóm để tham khảo" })).toBeNull();
+  expect(screen.getByRole("combobox")).toHaveValue(dinner.id);
+});
+
+it("keeps references hidden on a failed lookup and for portion-only edits", async () => {
+  const { props, editor } = setup();
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(Response.json([])));
+  const view = render(<MemoryRouter><ChatDishSuggestions {...props} /></MemoryRouter>);
+  await screen.findByRole("button", { name: "Thử lại" });
+  expect(screen.queryByText("Món cùng nhóm để tham khảo")).toBeNull();
+  view.rerender(<MemoryRouter><ChatDishSuggestions {...props}
+    editor={{ ...editor, replaceDish: false, keepDish: true, servingFactor: 0.5 }} /></MemoryRouter>);
+  await screen.findByText(/Không có khẩu phần của món này/);
+  expect(screen.queryByText("Món cùng nhóm để tham khảo")).toBeNull();
+});
+
+it.each(["cancel", "double", "expired", "conflict"])("handles %s after a checked preview", async mode => {
+  const { props, plan, chicken, item, onSaved } = setup();
+  const next = { ...plan, validationPassed: true, solverStatus: "FEASIBLE" as const,
+    changeSignature: "signature", items: [{ ...item, dishId: chicken.id, name: chicken.name }] };
+  vi.mocked(mealPlanService.previewSwap).mockResolvedValueOnce(next);
+  render(<MemoryRouter><ChatDishSuggestions {...props} /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole("button", { name: `Xem trước ${chicken.name}` }));
+  const panel = await screen.findByLabelText("Xem trước đổi món");
+  const apply = within(panel).getByRole("button", { name: "Áp dụng vào thực đơn" });
+  if (mode === "cancel") {
+    fireEvent.click(within(panel).getByText("Hủy xem trước"));
+    expect(mealPlanService.swap).not.toHaveBeenCalled();
+  } else if (mode === "double") {
+    vi.mocked(mealPlanService.swap).mockResolvedValueOnce({ ...next, version: 2 });
+    fireEvent.click(apply);
+    fireEvent.click(apply);
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(mealPlanService.swap).toHaveBeenCalledTimes(1);
+    return;
+  } else {
+    vi.mocked(mealPlanService.swap).mockRejectedValueOnce(new Error(mode === "expired" ? "Hết phiên" : "Lịch đã thay đổi"));
+    fireEvent.click(apply);
+    expect(await screen.findByText(/tải lại thực đơn để kiểm tra/)).toBeVisible();
+    if (mode === "conflict") {
+      fireEvent.click(screen.getByText("Tải lại thực đơn"));
+      await waitFor(() => expect(screen.queryByText("Tải lại thực đơn")).toBeNull());
+      expect(useApp().loadChatMeals).toHaveBeenCalledWith(true);
+      expect(mealPlanService.previewSwap).toHaveBeenCalledTimes(1);
+    }
+    expect(mealPlanService.swap).toHaveBeenCalledTimes(1);
+  }
+  expect(onSaved).not.toHaveBeenCalled();
+  expect(screen.queryByLabelText("Xem trước đổi món")).toBeNull();
+});
+
+it.each(["plan", "portion", "version", "save"])("refuses a mismatched %s response", async field => {
+  const { props, plan, item, chicken, onSaved } = setup();
+  const next = { ...plan, validationPassed: true, solverStatus: "FEASIBLE" as const, changeSignature: "signature",
+    items: [{ ...item, dishId: chicken.id, name: chicken.name, servingMultiplier: field === "portion" ? 2 : 1 }] };
+  vi.mocked(mealPlanService.previewSwap).mockResolvedValueOnce({
+    ...next, id: field === "plan" ? "other" : plan.id, version: field === "version" ? plan.version + 1 : plan.version,
+  });
+  render(<MemoryRouter><ChatDishSuggestions {...props} /></MemoryRouter>);
+  fireEvent.click(await screen.findByRole("button", { name: `Xem trước ${chicken.name}` }));
+  if (field === "save") {
+    vi.mocked(mealPlanService.swap).mockResolvedValueOnce(next);
+    fireEvent.click(await screen.findByRole("button", { name: "Áp dụng vào thực đơn" }));
+    expect(await screen.findByText(/chưa xác nhận đúng/)).toBeVisible();
+  } else {
+    expect(await screen.findByText(/Bản xem trước chưa khớp/)).toBeVisible();
+    expect(mealPlanService.swap).not.toHaveBeenCalled();
+  }
+  expect(screen.queryByLabelText("Xem trước đổi món")).toBeNull();
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+it("prevents changes on a skipped plan and points to restore", () => {
+  const { props, plan, item } = setup();
+  render(<MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, skippedItems: [item] }} /></MemoryRouter>);
+  expect(screen.getByText(/Khôi phục trong mục Món đã bỏ qua/)).toBeVisible();
+  expect(screen.queryByText(/Tự chọn món/)).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 it("does not expose an apply action after the preview is rejected", async () => {
   const { props, chicken } = setup();
   vi.mocked(mealPlanService.previewSwap).mockRejectedValueOnce(
@@ -413,6 +647,27 @@ it("blocks stale and already-eaten source dishes", () => {
       <ChatDishSuggestions {...props} />
     </MemoryRouter>,
   );
-  expect(screen.getByText(/Món này đã ăn hoặc đang khóa/)).toBeVisible();
+  expect(screen.getByText(/Món đã được ghi nhận là đã ăn/)).toBeVisible();
+  expect(screen.queryByText(/Bỏ giữ/)).toBeNull();
+  expect(screen.getByRole("link", { name: "Mở thực đơn ngày này" })).toHaveAttribute("href", `/thuc-don?date=${plan.date}&plan=${plan.id}`);
+  expect(fetch).not.toHaveBeenCalled();
   expect(mealPlanService.swap).not.toHaveBeenCalled();
+});
+
+it("shows both reasons only when both apply and restores swap options after release", async () => {
+  const { props, plan, item, chicken } = setup();
+  const card = (locked: boolean, completed: boolean) => (
+    <MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, items: [{ ...item, locked, completed }] }} /></MemoryRouter>
+  );
+  const view = render(card(true, false));
+  expect(screen.getByText(/Món đang được giữ/)).toBeVisible();
+  expect(screen.queryByText(/ghi nhận là đã ăn/)).toBeNull();
+  view.rerender(card(true, true));
+  const note = screen.getByRole("note");
+  expect(note).toHaveTextContent("Bỏ giữ");
+  expect(note).toHaveTextContent("ghi nhận là đã ăn");
+  expect(fetch).not.toHaveBeenCalled();
+  view.rerender(card(false, false));
+  expect(await screen.findByRole("button", { name: `Xem trước ${chicken.name}` })).toBeEnabled();
+  expect(screen.queryByRole("note")).toBeNull();
 });

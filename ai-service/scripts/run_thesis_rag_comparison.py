@@ -28,33 +28,30 @@ def write_json(path, data):
 
 
 def evaluate_retrieval(cases, retriever, vectors, min_dense):
-    by_mode = {}
-    for mode in ("lexical", "dense", "hybrid"):
-        rows = []
-        for case, vector in zip(cases, vectors, strict=True):
-            started = time.perf_counter()
-            hits = retriever.search(case["question"], top_k=5, mode=mode,
-                                    query_vector=vector, min_dense=min_dense)
-            elapsed = round((time.perf_counter() - started) * 1000, 3)
-            rank = next((i for i, hit in enumerate(hits, 1)
-                         if hit.chunk.source_id == case["gold_source"]
-                         and case["gold_section"] in hit.chunk.section), None)
-            rows.append({
-                "id": case["id"], "group": case["group"], "question": case["question"],
-                "gold_source": case["gold_source"], "gold_section": case["gold_section"],
-                "rank": rank, "search_ms": elapsed,
-                "hits": [{"id": h.chunk.id, "source": h.chunk.source_id,
-                          "section": h.chunk.section} for h in hits],
-            })
-        by_mode[mode] = {
-            "hit_at_1_count": sum(row["rank"] == 1 for row in rows),
-            "hit_at_3_count": sum(1 <= (row["rank"] or 6) <= 3 for row in rows),
-            "hit_at_5_count": sum(row["rank"] is not None for row in rows),
-            "mrr_at_5": statistics.mean(1 / row["rank"] if row["rank"] else 0 for row in rows),
-            "median_search_ms": statistics.median(row["search_ms"] for row in rows),
-            "rows": rows,
-        }
-    return by_mode
+    rows = []
+    for case, vector in zip(cases, vectors, strict=True):
+        started = time.perf_counter()
+        hits = retriever.search(case["question"], top_k=5, mode="dense",
+                                query_vector=vector, min_dense=min_dense)
+        elapsed = round((time.perf_counter() - started) * 1000, 3)
+        rank = next((i for i, hit in enumerate(hits, 1)
+                     if hit.chunk.source_id == case["gold_source"]
+                     and case["gold_section"] in hit.chunk.section), None)
+        rows.append({
+            "id": case["id"], "group": case["group"], "question": case["question"],
+            "gold_source": case["gold_source"], "gold_section": case["gold_section"],
+            "rank": rank, "search_ms": elapsed,
+            "hits": [{"id": h.chunk.id, "source": h.chunk.source_id,
+                      "section": h.chunk.section} for h in hits],
+        })
+    return {"dense": {
+        "hit_at_1_count": sum(row["rank"] == 1 for row in rows),
+        "hit_at_3_count": sum(1 <= (row["rank"] or 6) <= 3 for row in rows),
+        "hit_at_5_count": sum(row["rank"] is not None for row in rows),
+        "mrr_at_5": statistics.mean(1 / row["rank"] if row["rank"] else 0 for row in rows),
+        "median_search_ms": statistics.median(row["search_ms"] for row in rows),
+        "rows": rows,
+    }}
 
 
 def generate_answer(client, model, question, hits):
@@ -118,9 +115,9 @@ def main():
     settings = Settings()
     store = Store.from_settings(settings)
     retriever = Retriever(store, chroma_path=store.path)
-    if (retriever.metadata.get("mode") != "hybrid"
+    if (retriever.metadata.get("mode") != "dense"
             or retriever.metadata.get("embedding_identity") != settings.embedding_identity):
-        parser.error("A hybrid index matching the configured embedding model is required.")
+        parser.error("A dense index matching the configured embedding model is required.")
     dataset = ROOT / "evals" / "expanded_questions.json"
     dataset_bytes = dataset.read_bytes()
     digest = hashlib.sha256(dataset_bytes).hexdigest()
@@ -168,7 +165,7 @@ def main():
             if case["group"] != "knowledge":
                 continue
             pair = run["answers"].setdefault(case["id"], {})
-            hits = retriever.search(case["question"], top_k=5, mode="hybrid",
+            hits = retriever.search(case["question"], top_k=5, mode="dense",
                                     query_vector=vector, min_dense=settings.min_dense_score)
             variants = (("baseline", []), ("rag", hits))
             for variant, context in (variants[::-1] if i % 2 else variants):

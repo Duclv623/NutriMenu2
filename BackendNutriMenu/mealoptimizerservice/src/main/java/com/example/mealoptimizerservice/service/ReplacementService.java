@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.text.Collator;
 import java.text.Normalizer;
 import java.util.*;
+import java.util.function.BiPredicate;
 import static org.springframework.http.HttpStatus.*;
 
 @Service
@@ -71,18 +72,27 @@ public class ReplacementService {
                 policy.contraindications(), policy.excludedDishIds(), EnumSet.allOf(MealSlot.class), plan.isTeamRecipe());
         var result = new ArrayList<Option>();
         for (var target : targets) result.addAll(rank(target, candidates, request.intent(), plan.getItems(),
-                tags.contains(MedicalTag.ALLERGEN_SEAFOOD)));
+                tags.contains(MedicalTag.ALLERGEN_SEAFOOD),
+                (dish, half) -> dayAllows(plan, target, dish, half, candidates)));
         return result;
     }
 
     static List<Option> rank(MealPlanItem target, List<DishSolverDto> dishes, Intent intent,
                              Collection<MealPlanItem> items, boolean avoidFish) {
+        return rank(target, dishes, intent, items, avoidFish, (dish, half) -> true);
+    }
+
+    static List<Option> rank(MealPlanItem target, List<DishSolverDto> dishes, Intent intent,
+                             Collection<MealPlanItem> items, boolean avoidFish,
+                             BiPredicate<DishSolverDto, Integer> allowedPortion) {
         var options = new ArrayList<Option>();
         var original = nutrition(target);
         for (var dish : dishes) {
             boolean same = dish.getDishId().equals(target.getDishId());
             if (dish.getRole() != target.getDishRole() || !dish.fitsType2Slot(target.getMealSlot())
                     || (intent.keepDish() && !same) || (intent.replaceDish() && same)) continue;
+            if (dish.getRole() != DishRole.MAIN_STARCH && items.stream().anyMatch(item ->
+                    !Objects.equals(item.getId(), target.getId()) && dish.getDishId().equals(item.getDishId()))) continue;
             var names = new ArrayList<String>();
             names.add(dish.getNameVi());
             if (dish.getRawIngredientsPerServing() != null)
@@ -103,6 +113,7 @@ public class ReplacementService {
                 if (requested == null && intent.servingFactor() != null) requested = old.multiply(intent.servingFactor());
                 if ((same && amount.compareTo(old) == 0) || (requested != null && amount.compareTo(requested) != 0)
                         || (intent.servingDirection() != null && amount.compareTo(old) != intent.servingDirection())) continue;
+                if (!allowedPortion.test(dish, half)) continue;
                 var preview = new MealPlanItem();
                 CheckedMealChangeService.writeItem(preview, dish, half);
                 var next = nutrition(preview);
@@ -120,6 +131,40 @@ public class ReplacementService {
         options.sort(Comparator.comparing(Option::difference)
                 .thenComparing(Option::name, Collator.getInstance(Locale.forLanguageTag("vi"))));
         return options;
+    }
+
+    static boolean dayAllows(com.example.mealoptimizerservice.entity.MealPlan plan, MealPlanItem target,
+                             DishSolverDto replacement, int half, List<DishSolverDto> candidates) {
+        var byId = new HashMap<Long, DishSolverDto>();
+        candidates.forEach(d -> byId.put(d.getDishId(), d));
+        BigDecimal exactEnergy = BigDecimal.ZERO;
+        BigDecimal energy = BigDecimal.ZERO, gl = BigDecimal.ZERO;
+        BigDecimal sodium = BigDecimal.ZERO, cholesterol = BigDecimal.ZERO;
+        var proteinGroups = EnumSet.of(IngredientGroup.PORK, IngredientGroup.BEEF, IngredientGroup.POULTRY,
+                IngredientGroup.FISH_SEAFOOD, IngredientGroup.SOY_TOFU);
+        var seen = new HashSet<String>();
+        for (var item : plan.getItems()) {
+            boolean changed = Objects.equals(item.getId(), target.getId());
+            var dish = changed ? replacement : byId.get(item.getDishId());
+            if (dish == null || !dish.supportsType2(plan.getMaxGiAllowed())) return false;
+            int portions = changed ? half : item.getServingScaledX2();
+            if (proteinGroups.contains(dish.getIngredientGroup())
+                    && !seen.add(item.getMealSlot() + ":" + dish.getIngredientGroup())) return false;
+            var preview = new MealPlanItem();
+            CheckedMealChangeService.writeItem(preview, dish, portions);
+            if (!changed && !CheckedMealChangeService.sameNutrition(item, preview)) return false;
+            exactEnergy = exactEnergy.add(BigDecimal.valueOf(dish.getEnergyX100())
+                    .multiply(BigDecimal.valueOf(portions)).divide(BigDecimal.valueOf(200)));
+            energy = energy.add(preview.getSnapshotCaloriesKcal());
+            gl = gl.add(preview.getSnapshotGl());
+            sodium = sodium.add(preview.getSnapshotSodiumMg());
+            cholesterol = cholesterol.add(preview.getSnapshotCholesterolMg());
+        }
+        return exactEnergy.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("0.9"))) >= 0
+                && energy.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("1.1"))) <= 0
+                && gl.compareTo(BigDecimal.valueOf(80)) <= 0
+                && sodium.compareTo(BigDecimal.valueOf(2400)) < 0
+                && cholesterol.compareTo(BigDecimal.valueOf(300)) < 0;
     }
 
     private static Nutrition nutrition(MealPlanItem item) {
