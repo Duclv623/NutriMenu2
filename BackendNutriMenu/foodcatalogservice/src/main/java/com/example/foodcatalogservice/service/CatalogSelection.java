@@ -16,7 +16,7 @@ import tools.jackson.databind.ObjectMapper;
 public class CatalogSelection {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
-    private record Approved(Set<String> type2, Set<String> lookup) {}
+    private record Approved(Set<String> type2, Set<String> lookup, Set<String> estimate) {}
 
     // All catalog seeders finish before this event. Never reclassify an existing decision.
     @EventListener(ApplicationReadyEvent.class)
@@ -27,13 +27,16 @@ public class CatalogSelection {
         jdbc.execute("SELECT pg_advisory_xact_lock(8132, 4)");
         try (var input = new ClassPathResource("catalog/approved-dishes.json").getInputStream()) {
             var approved = json.readValue(input, Approved.class);
-            if (!java.util.Collections.disjoint(approved.type2(), approved.lookup()))
+            if (!java.util.Collections.disjoint(approved.type2(), approved.lookup())
+                    || !java.util.Collections.disjoint(approved.estimate(), approved.lookup())
+                    || !java.util.Collections.disjoint(approved.estimate(), approved.type2()))
                 throw new IllegalStateException("Conflicting catalog seed");
             jdbc.batchUpdate("UPDATE dishes SET catalog_use = ? WHERE id = ? AND catalog_use IS NULL",
                     jdbc.query("SELECT id, code, created_by_user_id FROM dishes WHERE catalog_use IS NULL", (rs, i) -> {
                         String code = rs.getString("code");
                         String use = rs.getObject("created_by_user_id") != null
                                 ? (code.startsWith("QA_") ? "reserve" : "personal")
+                                : approved.estimate().contains(code) ? "estimate"
                                 : approved.type2().contains(code) ? "type2"
                                 : approved.lookup().contains(code) ? "lookup" : "reserve";
                         return new Object[]{use, rs.getLong("id")};
@@ -45,6 +48,10 @@ public class CatalogSelection {
 
     public boolean isType2(Dish dish) {
         return "type2".equals(dish.getCatalogUse()) && dish.getCreatedByUserId() == null;
+    }
+
+    public static boolean isEstimate(Dish dish) {
+        return "estimate".equals(dish.getCatalogUse()) && dish.isCatalogRecipe() && dish.getCreatedByUserId() == null;
     }
 
     public String catalogUse(Dish dish) {

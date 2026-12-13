@@ -219,7 +219,7 @@ def apply_grounding_review(answer: GeneratedAnswer, review: GroundingReview, exc
         # Plate fractions belong to a food group, never to an isolated example.
         # An independent model's approval cannot override this unit/scope rule.
         plate_fraction = re.search(r'(?:1\s*/\s*4|mot phan tu|¼).*\bdia\b', block_folded)
-        group_named = re.search(r'\b(?:nhom|carb|carbohydrate|dam|protein|thuc pham (?:giau|chua) tinh bot)\b', block_folded)
+        group_named = re.search(r'\b(?:nhom|carbs?|carbohydrate|dam|protein|thuc pham (?:giau|chua) tinh bot)\b', block_folded)
         if plate_fraction and not group_named and 'gao lut' in block_folded and 'gao lut' in fold(evidence_text):
             rejections.append('Tỷ lệ 1/4 đĩa dành cho cả nhóm thực phẩm carbohydrate giàu chất xơ; gạo lứt chỉ là một ví dụ trong nhóm. Sửa câu để nói rõ NHÓM, không gán tỷ lệ riêng cho gạo lứt.')
             continue
@@ -234,7 +234,7 @@ def apply_grounding_review(answer: GeneratedAnswer, review: GroundingReview, exc
         # Named examples must occur in the selected source lines, not merely
         # somewhere in the corpus. This catches invented list entries.
         block_text = answer.blocks[item.block_index].text.lower()
-        food_subject = re.search(r"\b(?:thực phẩm|thức ăn|dầu|mỡ|đồ uống|rau|trái cây|hoa quả|ngũ cốc|đạm|glucid|protein|khoai|carbohydrate|vitamin|khoáng chất)\b", block_text)
+        food_subject = re.search(r"\b(?:thực phẩm|thức ăn|dầu|mỡ|đồ uống|rau|trái cây|hoa quả|ngũ cốc|đạm|glucid|carbs?|protein|khoai|carbohydrate|vitamin|khoáng chất)\b", block_text)
         # 'như khi...' introduces a situation; 'nêu như ví dụ...' describes
         # a role. Neither introduces a list of new food names to validate.
         examples = re.findall(r"\bnhư\s+(?!(?:sau|khi|nếu|ví dụ|một ví dụ)\b)([^.;!?]+)", block_text) if food_subject else []

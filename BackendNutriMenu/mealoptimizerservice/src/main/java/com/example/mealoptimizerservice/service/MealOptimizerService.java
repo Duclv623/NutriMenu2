@@ -88,7 +88,7 @@ public class MealOptimizerService {
         MealPlanResponse resB = simulate(req.getSampleRequest(), "BENCHMARK_B");
 
         String conclusion = String.format(
-                "Profile [%s] cho Tổng GL = %s (Lệch Carb: %sg, Thời gian: %dms) | Profile [%s] cho Tổng GL = %s (Lệch Carb: %sg, Thời gian: %dms).",
+                "Profile [%s] cho Tổng GL = %s (Lệch Carbs: %sg, Thời gian: %dms) | Profile [%s] cho Tổng GL = %s (Lệch Carbs: %sg, Thời gian: %dms).",
                 pA.getNameVi(), resA.getActualTotalGl(),
                 resA.getActualNetCarbG().subtract(resA.getTargetNetCarbG()).abs(), resA.getSolveTimeMs(),
                 pB.getNameVi(), resB.getActualTotalGl(),
@@ -153,7 +153,7 @@ public class MealOptimizerService {
         baseCtx.setEnforcePerMealCarbAndGlCeiling(false);
         CpSatMealOptimizationEngine.SolverExecutionResult relaxCarbRes = executeInsideBulkhead(baseCtx);
         if (relaxCarbRes.getStatus() != SolverRunStatus.INFEASIBLE) {
-            conflicts.add("Xung đột tại Ràng buộc [Meal Carb & GL Ceiling]: Khoảng [minNetCarbG, maxNetCarbG] hoặc trần maxGl của từng bữa quá hẹp so với định lượng các món hiện có.");
+            conflicts.add("Xung đột tại Ràng buộc [Meal Carbs & GL Ceiling]: Khoảng [minNetCarbG, maxNetCarbG] hoặc trần maxGl của từng bữa quá hẹp so với định lượng các món hiện có.");
             recommendations.add("Nới rộng khoảng minNetCarbG..maxNetCarbG trong MealSlotTemplate thêm +/- 10g.");
         }
 

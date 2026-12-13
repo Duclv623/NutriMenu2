@@ -22,7 +22,7 @@ class MealAssignmentSolverTest {
     private DishSolverDto dish(long id, DishRole role, int calories, int carb, MealSlot... slots) {
         return DishSolverDto.builder().dishId(id).nameVi("Dish " + id).role(role)
                 .ingredientGroup(IngredientGroup.MIXED).validMealSlots(Set.of(slots))
-                .caloriesX10(calories * 10L).netCarbX10(carb * 10L).sourceGlucidX100(carb * 100L)
+                .caloriesX10(calories * 10L).netCarbX10(carb * 10L).sourceCarbsX100(carb * 100L)
                 .energyX100(calories * 100L).proteinX10(80L).fatX10(30L).fiberX10(25L)
                 .sodiumX100(100L).cholesterolX100(100L).sodiumX10(10L).cholesterolX10(10L).glX10(carb * 5L)
                 .referenceGi(BigDecimal.valueOf(50)).referenceGlX100(carb * 50L)

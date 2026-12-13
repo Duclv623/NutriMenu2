@@ -48,11 +48,17 @@ def reference_reply(profile, *, mock=False):
     if not energy or not 1200 < energy.target_kcal <= 3500:
         return EnergyReferenceReply(
             "Hồ sơ chưa có ước tính năng lượng phù hợp. Bạn hãy kiểm tra số đo, vận động, mục tiêu "
-            "cân nặng và hỏi bác sĩ hoặc chuyên gia dinh dưỡng nếu cần.", "needs_clarification")
+            "cân nặng và các xác nhận sức khỏe trong hồ sơ. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng nếu cần.", "needs_clarification")
     label = "hồ sơ minh họa" if mock else "hồ sơ đã lưu"
+    gap = energy.target_kcal - energy.maintenance_kcal
+    adjustment = (
+        f"Mục tiêu đã {'cộng' if gap > 0 else 'trừ'} {abs(gap)} kcal/ngày so với mức duy trì. "
+        "Hãy xem lại tiến trình sau 2–4 tuần. "
+        if gap else "Mục tiêu hiện bằng mức duy trì. "
+    )
     return EnergyReferenceReply(
         f"Theo {label}, mục tiêu tham khảo của bạn là {energy.target_kcal} kcal/ngày. "
         f"Harris–Benedict ước tính chuyển hóa cơ bản là {energy.bmr_kcal} kcal/ngày. "
         f"Mức duy trì sau khi tính vận động là {energy.maintenance_kcal} kcal/ngày. "
-        "Mục tiêu đã tính đến kế hoạch cân nặng. Hãy trao đổi với chuyên gia dinh dưỡng trước khi áp dụng.",
+        f"{adjustment}Hãy trao đổi với chuyên gia dinh dưỡng trước khi áp dụng.",
         "answered")

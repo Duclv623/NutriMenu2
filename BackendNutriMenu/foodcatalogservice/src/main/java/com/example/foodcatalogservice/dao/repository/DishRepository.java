@@ -1,11 +1,8 @@
 package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.DishRole;
-import com.example.foodcatalogservice.entity.enums.GiLevel;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,6 +24,8 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
           AND (d.createdByUserId IS NULL OR substring(d.code, 1, 3) = 'QA_')
           AND d.estimatedGi <= :maxGi
+          AND (d.nutritionBasis IS NULL OR d.nutritionBasis <> 'INGREDIENT_SUM_PER_SERVING'
+               OR (d.catalogUse = 'estimate' AND d.estimatedGi > 0 AND d.glycemicLoad IS NOT NULL))
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND ms IN :slots
           AND (:hasExcludedIds = false OR d.id NOT IN :excludedDishIds)
@@ -56,33 +55,30 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
     List<Dish> findNinCandidates(@Param("slots") Set<MealSlot> slots, @Param("hasExcludedIds") boolean hasExcludedIds,
                                  @Param("excludedDishIds") Set<Long> excludedDishIds);
 
-    List<Dish> findBySourceAndIsActiveTrue(String source);
+    @Query("""
+        SELECT d FROM Dish d
+        WHERE d.isActive = true AND d.createdByUserId IS NULL
+          AND ((d.source = 'NHOM_RECIPE' AND d.catalogUse = 'type2')
+            OR (d.nutritionBasis = 'INGREDIENT_SUM_PER_SERVING' AND d.catalogUse = 'estimate'))
+        ORDER BY d.id
+    """)
+    List<Dish> findPlanningRecipes();
 
     @Query("""
-        SELECT DISTINCT d FROM Dish d
-        LEFT JOIN d.mealSlots ms
+        SELECT d FROM Dish d
         WHERE d.isActive = true
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
-          AND (:role IS NULL OR d.dishRole = :role)
-          AND (:slot IS NULL OR ms = :slot)
-          AND (:giLevel IS NULL OR d.giLevel = :giLevel)
-          AND (:kw IS NULL OR :kw = '' OR d.nameNormalized LIKE CONCAT('%', :kw, '%'))
         ORDER BY d.glycemicLoad ASC, d.popularityScore DESC
     """)
-    Page<Dish> searchDishesForUser(
-            @Param("userId") Long userId,
-            @Param("role") DishRole role,
-            @Param("slot") MealSlot slot,
-            @Param("giLevel") GiLevel giLevel,
-            @Param("kw") String normalizedKeyword,
-            Pageable pageable
-    );
+    List<Dish> findFoodLibrary(@Param("userId") long userId);
 
     @Query("""
         SELECT d FROM Dish d
         WHERE d.isActive = true
           AND d.createdByUserId IS NULL
           AND d.id <> :currentDishId
+          AND (d.nutritionBasis IS NULL OR d.nutritionBasis <> 'INGREDIENT_SUM_PER_SERVING'
+               OR (d.catalogUse = 'estimate' AND d.estimatedGi > 0 AND d.glycemicLoad IS NOT NULL))
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND d.dishRole = :role
           AND (:slot IS NULL OR :slot MEMBER OF d.mealSlots)

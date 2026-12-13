@@ -71,20 +71,8 @@ public class Ingredient {
     private BigDecimal fatG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "saturated_fat_g", precision = 6, scale = 2)
-    private BigDecimal saturatedFatG = BigDecimal.ZERO;
-
-    @Builder.Default
     @Column(name = "sodium_mg", precision = 7, scale = 2)
     private BigDecimal sodiumMg = BigDecimal.ZERO;
-
-    @Builder.Default
-    @Column(name = "potassium_mg", precision = 7, scale = 2)
-    private BigDecimal potassiumMg = BigDecimal.ZERO;
-
-    @Builder.Default
-    @Column(name = "purine_mg", precision = 7, scale = 2)
-    private BigDecimal purineMg = BigDecimal.ZERO;
 
     @Builder.Default
     @Column(name = "cholesterol_mg", precision = 7, scale = 2)

@@ -112,10 +112,8 @@ public class PersonalRecipeService {
         if (dish.getStandardServingCookedG().precision() > 6 || dish.getCaloriesKcal().precision() > 7
                 || dish.getTotalCarbG().precision() > 6 || dish.getFiberG().precision() > 6
                 || dish.getProteinG().precision() > 6 || dish.getFatG().precision() > 6
-                || dish.getSaturatedFatG().precision() > 6
                 || dish.getSodiumMg().precision() > 7 || dish.getGlycemicLoad().precision() > 5
-                || dish.getPotassiumMg().precision() > 7 || dish.getCholesterolMg().precision() > 7
-                || dish.getPurineMg().precision() > 7)
+                || dish.getCholesterolMg().precision() > 7)
             throw invalid("Định lượng mỗi phần quá lớn. Hãy kiểm tra số gam và số khẩu phần.");
         return dish;
     }

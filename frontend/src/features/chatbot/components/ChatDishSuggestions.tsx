@@ -652,7 +652,7 @@ export function ChatDishSuggestions({
               [
                 ["fatG", "Chất béo cả ngày", "g"],
                 ["proteinG", "Chất đạm cả ngày", "g"],
-                ["netCarbG", "Carbohydrate (theo nguồn) cả ngày", "g"],
+                ["netCarbG", "Carbs (theo nguồn) cả ngày", "g"],
                 ["energyKcal", "Năng lượng cả ngày", "kcal"],
               ] as const
             ).map(([key, label, unit]) => (

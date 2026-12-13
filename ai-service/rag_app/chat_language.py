@@ -5,6 +5,11 @@ import re
 from rag_app.retrieval import fold
 
 
+def carbs_text(text: str) -> str:
+    """Normalize legacy wording in replies while preserving original queries and evidence."""
+    return re.sub(r"\b(?:carb)?glucid\b", "Carbs", text, flags=re.IGNORECASE)
+
+
 EXPLICIT = re.compile(
     r"\b(?:(?:answer|reply|respond|write|explain) (?:to me )?in |"
     r"(?:tra loi|phan hoi|viet|giai thich) (?:bang )?(?:tieng )?)"

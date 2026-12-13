@@ -7,6 +7,7 @@ const endpoint = "/admin/catalog/admin/dishes";
 const labels = {
   reserve: "Ẩn khỏi danh mục",
   lookup: "Chỉ tra cứu",
+  estimate: "Gợi ý theo số liệu ước tính",
   type2: "Đã duyệt cho típ 2",
 };
 type Usage = keyof typeof labels;
@@ -17,6 +18,7 @@ type Row = {
   catalogUse: Usage;
   active: boolean;
   eligibleForType2: boolean;
+  supportsEstimates: boolean;
 };
 type Page = { content: Row[]; total: number };
 const size = 12;
@@ -177,7 +179,7 @@ export function CatalogReview() {
                                 key={key}
                                 value={key}
                                 disabled={
-                                  key === "type2" && !row.eligibleForType2
+                                  (key === "type2" && !row.eligibleForType2) || (key === "estimate" && !row.supportsEstimates)
                                 }
                               >
                                 {label}

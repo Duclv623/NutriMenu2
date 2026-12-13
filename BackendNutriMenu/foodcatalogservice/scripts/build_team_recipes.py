@@ -12,7 +12,7 @@ from type2_evidence import add_usda_ingredients, supplement_ingredient, referenc
 
 SERVICE = Path(__file__).resolve().parents[1]
 DATA = SERVICE.parents[1] / "ai-service/data/structured"
-OUT = SERVICE / "src/main/resources/catalog"
+OUT = SERVICE / "src/test/resources/catalog"
 REVIEW = SERVICE / "scripts/team-recipe-allergen-review.json"
 GROUP_CODES = {
     "RICE_GRAIN": "1001 1002 1003 1004 1005 1006 1007 1008 13072",
@@ -209,7 +209,7 @@ def ingredients():
                         None,
                         fct_nutrient(nutrients, "sodium", "mg"),
                     )
-                    available, basis = carb, "FCT2007_GLUCID_P10"
+                    available, basis = carb, "FCT2007_CARBS_P10"
             if None in (energy, protein, fat, carb):
                 continue
             result[code] = {

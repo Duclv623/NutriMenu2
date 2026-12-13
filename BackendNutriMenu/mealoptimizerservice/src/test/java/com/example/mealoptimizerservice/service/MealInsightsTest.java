@@ -211,7 +211,7 @@ class MealInsightsTest {
     private DishSolverDto checkedDish(long id, DishRole role, double kcal, double gl) {
         return DishSolverDto.builder().dishId(id).nameVi("Dish " + id).role(role).ingredientGroup(IngredientGroup.MIXED)
                 .validMealSlots(EnumSet.allOf(MealSlot.class)).minServingX2(1).maxServingX2(6).stepServingX2(1)
-                .referenceGi(valueOf(40)).sourceGlucidX100(100L).referenceGlX100(Math.round(gl * 100))
+                .referenceGi(valueOf(40)).sourceCarbsX100(100L).referenceGlX100(Math.round(gl * 100))
                 .energyX100(Math.round(kcal * 100)).caloriesX10(Math.round(kcal * 10))
                 .sodiumX100(0L).cholesterolX100(0L).proteinX10(0L).fatX10(0L).fiberX10(0L).build();
     }

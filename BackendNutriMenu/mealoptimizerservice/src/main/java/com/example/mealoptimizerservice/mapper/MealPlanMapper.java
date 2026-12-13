@@ -39,27 +39,27 @@ public class MealPlanMapper {
         String created = legacy != null ? legacy.createdAt() : raw.getCreatedAt() == null ? ""
                 : raw.getCreatedAt().atZone(ZoneId.systemDefault()).toInstant().toString();
         List<String> notes = new ArrayList<>(raw.getMedicalWarnings());
-        boolean type2Reference = raw.getMainMealGlucidLimitG() != null;
-        if ((raw.isCombinedType2() || type2Reference) && !account.profile().allergies().isEmpty())
-            notes.add("Chỉ sàng lọc theo thành phần đã ghi. Hãy kiểm tra nhãn sản phẩm, gia vị và nguy cơ tiếp xúc chéo trước khi dùng.");
+        boolean type2Reference = raw.getMainMealCarbsLimitG() != null;
         if (raw.isCombinedType2()) {
-            notes.add("Thực đơn tham khảo cho đái tháo đường típ 2. GI tham chiếu và GL ước tính theo khẩu phần không thay thế tư vấn của chuyên gia dinh dưỡng.");
+            notes.add("Thực đơn tham khảo cho đái tháo đường típ 2. GI và GL có thể là số liệu ước tính theo khẩu phần. Hãy kiểm tra thành phần và nhãn dị ứng trước khi dùng. Thực đơn không thay thế tư vấn của chuyên gia dinh dưỡng.");
             if (raw.getActualSodiumMg() == null || raw.getActualCholesterolMg() == null)
                 notes.add("Thiếu số liệu natri hoặc cholesterol. Hệ thống chỉ kiểm tra được phần có dữ liệu, chưa xác nhận tổng cả ngày.");
             if (raw.getActualFiberG() == null) notes.add("Chưa đủ số liệu để xác nhận tổng chất xơ.");
         } else if (raw.isTeamRecipe()) {
             notes.add("Thực đơn cũ theo công thức nhóm có thể thiếu GI hoặc GL. Kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo.");
         } else if (type2Reference) {
-            notes.add("Thực đơn cũ dùng giới hạn glucid tại thời điểm tạo. Chưa xác nhận GL của cả bữa theo quy tắc V1.");
+            notes.add("Thực đơn cũ dùng giới hạn Carbs tại thời điểm tạo. Chưa xác nhận GL của cả bữa theo quy tắc V1.");
         } else if (raw.isGeneralReference()) {
             notes.add("Thực đơn dùng dữ liệu Viện Dinh dưỡng. GI/GL và thành phần nguyên liệu chưa được xác minh.");
         }
+        if ((raw.isCombinedType2() || type2Reference) && !account.profile().allergies().isEmpty())
+            notes.add("Chỉ sàng lọc theo thành phần đã ghi. Hãy kiểm tra nhãn sản phẩm, gia vị và nguy cơ tiếp xúc chéo trước khi dùng.");
         return new PersonalMealPlanResponseDTO(id, raw.getPlanDate().toString(), profileVersion, raw.getVersion() + 1,
                 items, raw.getSolverStatus().name(), "api", raw.getTargetCaloriesKcal(), notes,
                 skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(),
                 Objects.toString(raw.getChangeSignature(), ""), raw.isCombinedType2() ? "COMBINED_TYPE2" : raw.isTeamRecipe() ? "TEAM_TYPE2_REFERENCE" : type2Reference ? "TYPE2_REFERENCE"
                 : raw.isGeneralReference() ? "GENERAL_REFERENCE" : "MEDICAL",
-                raw.getMainMealGlucidLimitG(), raw.getSnackGlucidLimitG());
+                raw.getMainMealCarbsLimitG(), raw.getSnackCarbsLimitG());
     }
 
     private ObjectNode object(Object... values) {
@@ -74,7 +74,8 @@ public class MealPlanMapper {
         ObjectNode totals = object("energyKcal", 0, "carbohydrateG", 0, "proteinG", 0, "fatG", 0, "fiberG", 0, "sodiumMg", 0);
         for (Item item : plan.items()) {
             JsonNode dish = dishes.get(item.dishId());
-            boolean teamDish = "NHOM_RECIPE".equals(dish.path("nutritionBasis").asText());
+            boolean teamDish = Set.of("NHOM_RECIPE", "INGREDIENT_SUM_PER_SERVING")
+                    .contains(dish.path("nutritionBasis").asText(""));
             ArrayNode ingredients = json.createArrayNode();
             dish.path("recipeBreakdown").forEach(i -> ingredients.add(object("id", i.path("ingredientId").asText(),
                     "name", i.path("ingredientNameVi"), "gramsPerServing", i.get("rawWeightG"),
@@ -95,7 +96,7 @@ public class MealPlanMapper {
             items.add(object("id", item.id(), "recipeId", item.dishId(), "recipeVersion", "unversioned", "name", name,
                     "mealType", meal, "portionId", item.id(), "amount", item.servingMultiplier(), "unit", "serving", "state", "unknown",
                     "nutritionBasis", teamDish ? "raw_ingredients_estimate" : reference ? "as_consumed" : "raw_ingredients_estimate",
-                    "carbohydrateDefinition", teamDish ? "AVAILABLE_CARB_ESTIMATE" : reference ? "UNSPECIFIED_SOURCE_GLUCID" : null,
+                    "carbohydrateDefinition", teamDish ? "AVAILABLE_CARB_ESTIMATE" : reference ? "UNSPECIFIED_SOURCE_CARBS" : null,
                     "nutrients", nutrients, "ingredients", ingredients, "ingredientsComplete", !ingredients.isEmpty(),
                     "dishRole", dish.get("role"), "catalogCode", dish.get("code"), "sourceRecordId", dish.get("sourceRecordId"),
                     "ingredientBasis", teamDish ? "raw" : "source",

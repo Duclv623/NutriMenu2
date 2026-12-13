@@ -77,7 +77,7 @@ public class PersonalMealPlanService {
         var account = accountForUpdate(token);
         var profile = account.profile();
         eligible(profile, request.profileVersion());
-        // Only the team recipes have complete ingredient lists for free-text exclusions.
+        // Use recipes with quantified ingredients for free-text exclusions.
         boolean teamOnly = !profile.excludedFoods().isEmpty();
 
         // User Service already applied activity, weight goal and pace to this estimate.
@@ -211,8 +211,10 @@ public class PersonalMealPlanService {
         Set<Long> result = new LinkedHashSet<>();
         if (profile.excludedFoods().isEmpty()) return result;
         var dishes = catalog.foods(token).stream()
-                .filter(d -> "NHOM_RECIPE".equals(d.path("nutritionBasis").asText())
+                .filter(d -> ("NHOM_RECIPE".equals(d.path("nutritionBasis").asText())
                         && "type2".equals(d.path("catalogUse").asText()))
+                        || ("INGREDIENT_SUM_PER_SERVING".equals(d.path("nutritionBasis").asText())
+                        && "estimate".equals(d.path("catalogUse").asText())))
                 .toList();
         for (String restriction : profile.excludedFoods()) {
             boolean unaccented = restriction.chars().allMatch(c -> c < 128);

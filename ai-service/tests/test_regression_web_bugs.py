@@ -263,7 +263,7 @@ def _raw_java_meal_context(*, age=31, height=170, weight=63, scope_status="unkno
                 "unit": "serving",
                 "state": "unknown",
                 "nutritionBasis": "unknown",
-                "carbohydrateDefinition": "AVAILABLE_GLUCID",
+                "carbohydrateDefinition": "AVAILABLE_CARB_ESTIMATE",
                 "nutrients": nutrients,
                 "ingredients": [],
                 "ingredientsComplete": False,

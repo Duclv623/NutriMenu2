@@ -1,5 +1,5 @@
 import { foodService } from "../services/foodService";
-import { formatDishGi, isListedFood } from "../utils/catalogSelection";
+import { formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
 import { useState } from "react";
 import type { Food } from "../../../types";
 import { API_MODE } from "../../../lib/config";
@@ -10,29 +10,31 @@ import { Alert, Button, Empty } from "../../../components/common/ui";
 import { asObject, serviceLabel } from "../../../components/common/ServiceAction";
 
 export function useFoodPreference() {
-  const { update, toast } = useApp();
+  const { userData, update, toast } = useApp();
   const [pending, setPending] = useState<string[]>([]);
-  async function save(food: Food, preference: "favorite" | "dislike" | null) {
-    if (pending.includes(food.id)) return;
+  async function toggle(food: Food, preference: "favorite" | "dislike") {
+    if (!supportsFoodPreferences(food) || pending.includes(food.id)) return;
+    const selected = preference === "favorite"
+      ? userData.favorites.includes(food.id)
+      : !!userData.disliked?.includes(food.id);
     setPending((list) => [...list, food.id]);
     try {
-      if (API_MODE === "api" && preference)
-        await callService(
-          "catalog",
-          "POST",
-          "users/me/dishes/{id}/" + preference,
-          { ids: { id: food.id } },
-        );
-      if (API_MODE === "api" && !preference) await foodService.favorite(food.id, false);
+      if (API_MODE === "api") {
+        if (preference === "dislike") {
+          await callService("catalog", selected ? "DELETE" : "POST", "users/me/dishes/{id}/dislike", { ids: { id: food.id } });
+        } else {
+          await foodService.favorite(food.id, !selected);
+        }
+      }
       update((state) => {
         const favorites = state.favorites.filter((id) => id !== food.id);
         const disliked = (state.disliked || []).filter((id) => id !== food.id);
         return {
           ...state,
           favorites:
-            preference === "favorite" ? [...favorites, food.id] : favorites,
+            preference === "favorite" && !selected ? [...favorites, food.id] : favorites,
           disliked:
-            preference === "dislike" ? [...disliked, food.id] : disliked,
+            preference === "dislike" && !selected ? [...disliked, food.id] : disliked,
         };
       });
     } catch (error) {
@@ -41,14 +43,14 @@ export function useFoodPreference() {
       setPending((list) => list.filter((id) => id !== food.id));
     }
   }
-  return { pending, save };
+  return { pending, toggle };
 }
 
 const formatted = (value: unknown, unit = "") =>
   typeof value === "number" ? number(value, 1) + (unit ? " " + unit : "") : "—";
 const nutritionFields = [
   ["caloriesKcal", "Năng lượng", "kcal"],
-  ["netCarbG", "Carb thuần", "g"],
+  ["netCarbG", "Carbs thuần", "g"],
   ["proteinG", "Đạm", "g"],
   ["fatG", "Chất béo", "g"],
   ["fiberG", "Chất xơ", "g"],

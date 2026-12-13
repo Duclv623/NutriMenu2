@@ -23,11 +23,8 @@ public class UpsertIngredientRequest {
     @NotNull @DecimalMin("0.0") private BigDecimal fiberG;
     @NotNull @DecimalMin("0.0") private BigDecimal proteinG;
     @NotNull @DecimalMin("0.0") private BigDecimal fatG;
-    private BigDecimal saturatedFatG;
     private BigDecimal cholesterolMg;
     private BigDecimal sodiumMg;
-    private BigDecimal potassiumMg;
-    private BigDecimal purineMg;
     @NotNull @DecimalMin("0.0") @DecimalMax("100.0") private BigDecimal giValue;
     private Set<MedicalTag> allergenTags;
 }

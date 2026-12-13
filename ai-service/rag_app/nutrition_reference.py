@@ -17,7 +17,7 @@ CDC_REFERENCES = {
     "carbohydrate": (
         "cdc-carb-counting",
         "What are the different kinds of carbs?",
-        "Carbohydrate (carb) là nhóm chất gồm đường, tinh bột và chất xơ. "
+        "Carbs (chất bột đường) là nhóm chất gồm đường, tinh bột và chất xơ. "
         "Ví dụ, cơm có tinh bột, trái cây có đường tự nhiên và rau có chất xơ. [C1]",
     ),
     "plate": (

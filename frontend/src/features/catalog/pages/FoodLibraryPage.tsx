@@ -1,10 +1,10 @@
 import { foodCategoryLabel } from "../utils/foodLabels";
-import { dishGi, groupCatalogFoods, isListedFood } from "../utils/catalogSelection";
+import { dishGi, groupCatalogFoods, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Heart, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Heart, HeartCrack, Plus, Search, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
-import { allowedFood, number } from "../../../utils";
+import { allowedFood, CARBS_LABEL, number } from "../../../utils";
 import type { Food } from "../../../types";
 import { foodService, type CatalogPage } from "../services/foodService";
 import {
@@ -25,7 +25,8 @@ const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
 function libraryGiLevel(food: Food) {
-  if (food.giLevel === "NA" || food.glycemicReview?.status === "NOT_APPLICABLE") return "NA";
+  if (food.giLevel === "NA" || food.glycemicReview?.status === "NOT_APPLICABLE" ||
+      (food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING" && food.estimatedGi === 0)) return "NA";
   const gi = dishGi(food);
   if (gi == null) return "NONE";
   return gi <= 55 ? "LOW" : gi < 70 ? "MEDIUM" : "HIGH";
@@ -52,7 +53,7 @@ export function FoodLibraryView({
   fetchPage?: typeof foodService.search;
 }) {
   const { userData: w, update, toast } = useApp();
-  const { pending, save } = useFoodPreference();
+  const { pending, toggle } = useFoodPreference();
   const [search, setSearch] = useState("");
   const [meal, setMeal] = useState("all");
   const [category, setCategory] = useState("Tất cả");
@@ -89,10 +90,10 @@ export function FoodLibraryView({
     const filtered = listed
       .filter(
         (f) =>
-          (!favoritesOnly || personal ||
+          (!favoritesOnly || personal || (supportsFoodPreferences(f) &&
             (preference === "favorite"
               ? w.favorites.includes(f.id)
-              : w.disliked?.includes(f.id))) &&
+              : w.disliked?.includes(f.id)))) &&
           normalize(f.name).includes(normalize(search.trim())) &&
           (category === "Tất cả" || f.category === category) &&
           (meal === "all" || f.meals.includes(meal as keyof typeof MEALS)) &&
@@ -380,6 +381,7 @@ export function FoodLibraryView({
           >
             {visible.map((food) => {
               const favorite = w.favorites.includes(food.id);
+              const isDisliked = !!w.disliked?.includes(food.id);
               const { energyKcal, netCarbG, proteinG } = food.nutrition;
               const nutrient = (value: number | null, unit: string, digits = 1) => (
                 value != null && Number.isFinite(value)
@@ -390,26 +392,34 @@ export function FoodLibraryView({
                 <article className="food-card panel" key={food.id}>
                   <div className="food-card-media">
                     <FoodPhoto food={food} />
-                    <IconButton
-                      type="button"
-                      className="food-card-favorite"
-                      label={
-                        favorite
-                          ? `Bỏ yêu thích ${food.name}`
-                          : `Yêu thích ${food.name}`
-                      }
-                      aria-pressed={favorite}
-                      disabled={pending.includes(food.id)}
-                      onClick={() =>
-                        void save(food, favorite ? null : "favorite")
-                      }
-                    >
-                      <Heart
-                        size={20}
-                        fill={favorite ? "currentColor" : "none"}
-                        aria-hidden="true"
-                      />
-                    </IconButton>
+                    {supportsFoodPreferences(food) && (
+                      <IconButton
+                        type="button"
+                        className="food-card-favorite"
+                        label={
+                          isDisliked
+                            ? `Bỏ đánh dấu không thích ${food.name}`
+                            : favorite
+                              ? `Bỏ yêu thích ${food.name}`
+                              : `Yêu thích ${food.name}`
+                        }
+                        aria-pressed={favorite || isDisliked}
+                        disabled={pending.includes(food.id)}
+                        onClick={() =>
+                          void toggle(food, isDisliked ? "dislike" : "favorite")
+                        }
+                      >
+                        {isDisliked ? (
+                          <HeartCrack size={20} aria-hidden="true" />
+                        ) : (
+                          <Heart
+                            size={20}
+                            fill={favorite ? "currentColor" : "none"}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </IconButton>
+                    )}
                   </div>
                   <div className="food-card-content">
                     <span className="dish-category">
@@ -442,7 +452,7 @@ export function FoodLibraryView({
                     </> : (
                       <p className="food-card-nutrition" aria-label="Dinh dưỡng mỗi khẩu phần">
                         <span>{nutrient(energyKcal, "kcal", 0)}</span>
-                        <span>Carb {nutrient(netCarbG, "g")}</span>
+                        <span>{CARBS_LABEL} {nutrient(netCarbG, "g")}</span>
                         <span>Đạm {nutrient(proteinG, "g")}</span>
                       </p>
                     )}

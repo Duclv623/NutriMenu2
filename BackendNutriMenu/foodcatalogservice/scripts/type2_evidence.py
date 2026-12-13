@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-CATALOG = HERE.parent / 'src/main/resources/catalog'
+CATALOG = HERE.parent / 'src/test/resources/catalog'
 DATA = HERE.parents[2] / 'ai-service/data/structured'
 FCT = {r['code']: r for r in json.loads((DATA / 'fct2007/foods.json').read_text('utf8'))}
 FCT_URL = '/api/chatbot/documents/vtn-fct-2007/pdf'
@@ -100,7 +100,7 @@ def nin_supplement(row):
         # not an assumption that a pictured serving weighs 100 g.
         values['fiberG'] = rounded(Decimal(str(row['carbohydrateG'])) *
                                    Decimal(str(fct(food, 'fiber'))) / Decimal(str(fct(food, 'glucid'))))
-        note += (' Xơ ước tính theo tỷ lệ xơ/glucid nhân glucid phần nguồn. '
+        note += (' Ước tính chất xơ bằng cách nhân tỷ lệ chất xơ/Carbs với lượng Carbs của khẩu phần theo nguồn. '
                  'Giống, độ chín và chế biến có thể làm thay đổi tỷ lệ.')
     return dict(values=values, note=note, source=FCT_URL)
 

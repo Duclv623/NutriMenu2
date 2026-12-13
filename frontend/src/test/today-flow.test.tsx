@@ -7,9 +7,10 @@ import { activityService } from "../features/activity/services/activityService";
 import { AppRouter } from "../routes/AppRouter";
 import { UserDataProvider } from "../store/UserDataProvider";
 import { emptyUserData } from "../store/userDataCache";
-import type { Food, Plan, Profile } from "../types";
+import type { CheckIn, Food, Plan, Profile } from "../types";
+import { profileService, type ProfileUpdate } from "../features/profile/services/profileService";
 import { addDays, localDate } from "../utils";
-import { estimateWeightEnergy, estimatedGoalDays } from "../features/profile/services/weightManagement";
+import { estimateWeightEnergy, demoPaceOption } from "../features/profile/services/weightManagement";
 
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
 afterEach(() => {
@@ -17,11 +18,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[]) {
+function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[], checkIns: CheckIn[] = []) {
   const data = createDemoData();
   vi.spyOn(foodService, "list").mockResolvedValue(foods ?? data.foods);
-  const save = vi.fn((next: Profile) => {
-    profile = { ...next, version: next.version + 1, weightEnergy: estimateWeightEnergy(next) };
+  const save = vi.fn((next: ProfileUpdate) => {
+    profile = { ...next, version: next.version + 1, energyFormula: next.acceptPercentageFormula
+      ? "PERCENT_V2" : profile.energyFormula ?? "PERCENT_V2" };
+    profile.weightEnergy = estimateWeightEnergy(profile);
     return Response.json(profile);
   });
   const log = vi.fn((key: string, completed: boolean) => {
@@ -76,10 +79,10 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
       case "/api/me/profile/preview": {
         const input = JSON.parse(String(options.body));
         const draft = { ...input, age: 40 };
-        return Response.json({ bmi: 24, options: ["GRADUAL", "MODERATE", "STRONG"].map(pace => {
-          const energy = estimateWeightEnergy({ ...draft, weightPace: pace });
-          return { pace, energy, days: estimatedGoalDays(draft, energy) };
-        }) });
+        const paces = ["GRADUAL", "MODERATE", "STRONG"] as const;
+        return Response.json({ bmi: draft.weight * 10000 / draft.height ** 2,
+          options: paces.map(pace => demoPaceOption(draft, pace)),
+          legacyOptions: input.compareLegacy ? paces.map(pace => demoPaceOption({ ...draft, energyFormula: "FIXED_V1" }, pace)) : [] });
       }
       case "/api/me/profile":
         return options.method === "PUT"
@@ -98,11 +101,11 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
         return Response.json({ generate: true, swap: true });
       case "/api/foods/preferences":
         return Response.json({ favorites: [], disliked: [] });
-      case "/api/me/favorites":
       case "/api/me/shopping-list":
       case "/api/me/pantry":
-      case "/api/me/check-ins":
         return Response.json([]);
+      case "/api/me/check-ins":
+        return Response.json(checkIns);
       default:
         throw new Error("Unexpected request " + url);
     }
@@ -189,6 +192,7 @@ it("collects the first profile in three steps, retains answers and opens today's
   expect(screen.getByLabelText("Cân nặng hiện tại (kg)")).toHaveValue(60);
   click("Tiếp tục");
   expect(save).not.toHaveBeenCalled();
+  await screen.findByText(/kcal\/ngày theo mục tiêu/);
   click("Lưu và xem Hôm nay");
   expect(screen.getByRole("alert")).toHaveTextContent("xác nhận");
   fireEvent.click(screen.getByRole("checkbox", { name: /Tôi mắc đái tháo đường típ 2/ }));
@@ -271,16 +275,16 @@ it("opens existing profiles directly for editing", async () => {
 it("previews and saves the selected weight pace and hides pace for maintenance", async () => {
   const { save } = openApp({ ...createDemoData().profile, dateOfBirth: "1986-05-10", age: 40,
     gender: "male", height: 169, weight: 70, targetWeight: 62, activityLevel: "light", goal: "lose" }, [], "/ho-so");
-  const pace = await screen.findByRole("radio", { name: /Mạnh mẽ.*1\.706 kcal\/ngày.*khoảng 18 tuần/ });
-  expect(screen.getByRole("radio", { name: /Dần dần.*1\.906 kcal\/ngày.*khoảng 29 tuần/ })).toBeInTheDocument();
-  expect(screen.getByRole("radio", { name: /Vừa phải.*1\.806 kcal\/ngày.*khoảng 22 tuần/ })).toBeChecked();
+  const pace = await screen.findByRole("radio", { name: /Nhanh hơn.*1\.765 kcal\/ngày.*khoảng 20 tuần/ });
+  expect(screen.getByRole("radio", { name: /Dần dần.*1\.985 kcal\/ngày.*khoảng 40 tuần/ })).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: /Vừa phải.*1\.875 kcal\/ngày.*khoảng 27 tuần/ })).toBeChecked();
   fireEvent.click(pace);
-  expect(screen.getByText("1.706 kcal/ngày theo mục tiêu")).toBeInTheDocument();
+  expect(screen.getByText("1.765 kcal/ngày theo mục tiêu")).toBeInTheDocument();
   click("Lưu hồ sơ");
   await vi.waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ weightPace: "STRONG" })));
   await screen.findByText("Hồ sơ đã được lưu");
   fireEvent.click(screen.getByRole("radio", { name: /Duy trì cân nặng/ }));
-  expect(screen.queryByRole("radio", { name: /Mạnh mẽ/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: /Nhanh hơn/ })).not.toBeInTheDocument();
   expect(await screen.findByText("2.206 kcal/ngày theo mục tiêu")).toBeInTheDocument();
 });
 
@@ -296,19 +300,96 @@ it("offers personalised pace options after measurements during setup and updates
   enter("Chiều cao (cm)", "169");
   enter("Cân nặng hiện tại (kg)", "70");
   enter("Cân nặng mục tiêu (kg)", "75");
-  const moderate = await screen.findByRole("radio", { name: /Vừa phải.*kcal\/ngày.*75 kg sau khoảng 14 tuần/ });
+  fireEvent.click(screen.getByRole("radio", { name: "Không" }));
+  const moderate = await screen.findByRole("radio", { name: /Vừa phải.*kcal\/ngày.*75 kg sau khoảng 25 tuần/ });
   expect(moderate).toBeChecked();
-  expect(moderate.closest("label")).not.toHaveTextContent("+400");
+  expect(moderate.closest("label")).toHaveTextContent("+221 kcal/ngày · 10%");
   enter("Cân nặng mục tiêu (kg)", "72");
-  expect(await screen.findByRole("radio", { name: /72 kg sau khoảng 6 tuần/ })).toBeChecked();
+  expect(await screen.findByRole("radio", { name: /72 kg sau khoảng 10 tuần/ })).toBeChecked();
   click("Tiếp tục");
-  await screen.findByText("Dự kiến đạt 72 kg sau khoảng 6 tuần.");
+  await screen.findByText("Dự kiến đạt 72 kg sau khoảng 10 tuần.");
 });
 
 const savedProfile = {
-  ...createDemoData().profile, dateOfBirth: "1986-05-10", goal: "lose",
-  weightEnergy: { bmrKcal: 1604, maintenanceKcal: 2206, targetKcal: 1806 },
+  ...createDemoData().profile, dateOfBirth: "1986-05-10", goal: "lose", age: 40,
+  gender: "male", height: 169, weight: 70, targetWeight: 62,
+  weightEnergy: { bmrKcal: 1604, maintenanceKcal: 2206, targetKcal: 1875 },
 };
+
+it("compares both calculations and upgrades only on explicit save", async () => {
+  const { save } = openApp({ ...savedProfile, energyFormula: "FIXED_V1",
+    weightEnergy: { ...savedProfile.weightEnergy, targetKcal: 1806 } }, [], "/ho-so");
+  await screen.findByText(/Theo tỷ lệ mới.*1\.875/);
+  expect(screen.getByText("1.806 kcal/ngày theo mục tiêu")).toBeVisible();
+  fireEvent.click(screen.getByRole("checkbox", { name: /Tôi đồng ý áp dụng cách tính/ }));
+  await screen.findByText("1.875 kcal/ngày theo mục tiêu");
+  expect(save).not.toHaveBeenCalled();
+  click("Lưu hồ sơ");
+  await screen.findByText("Hồ sơ đã được lưu");
+  expect(save.mock.calls[0][0]).toMatchObject({ acceptPercentageFormula: true });
+  expect(save.mock.calls[0][0]).not.toHaveProperty("weightEnergy");
+  expect(screen.queryByText(/Mức hiện tại theo cách tính cũ/)).toBeNull();
+});
+
+it("shows the actual capped percent and disables an out-of-range pace", async () => {
+  openApp({ ...savedProfile, weight: 100, activityLevel: "active" }, [], "/ho-so");
+  expect(await screen.findByText(/giới hạn 500 kcal.*14,4%/)).toBeVisible();
+  enter("Chiều cao (cm)", "145");
+  enter("Cân nặng hiện tại (kg)", "47");
+  enter("Cân nặng mục tiêu (kg)", "44");
+  fireEvent.click(screen.getByRole("radio", { name: /Ít vận động/ }));
+  expect(await screen.findByRole("radio", { name: /Nhanh hơn.*ngoài phạm vi/ })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Lưu hồ sơ" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("radio", { name: /Dần dần/ }));
+  expect(screen.getByRole("button", { name: "Lưu hồ sơ" })).toBeEnabled();
+});
+
+it("clears the previous estimate when preview fails and waits for a successful retry", async () => {
+  const preview = vi.spyOn(profileService, "preview");
+  const { save } = openApp(savedProfile, [], "/ho-so");
+  await screen.findByRole("radio", { name: /Vừa phải.*1\.875/ });
+  preview.mockRejectedValueOnce(new Error("Không tải được ước tính."));
+  enter("Cân nặng hiện tại (kg)", "68.8");
+  await screen.findByText(/Không tải được ước tính/);
+  expect(screen.queryByText(/kcal\/ngày theo mục tiêu/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Lưu hồ sơ" })).toBeDisabled();
+  click("Thử lại");
+  await screen.findByText("1.856 kcal/ngày theo mục tiêu");
+  expect(screen.getByRole("button", { name: "Lưu hồ sơ" })).toBeEnabled();
+  expect(save).not.toHaveBeenCalled();
+});
+
+it("lets a user save before expert review and releases a gain preview after confirmation", async () => {
+  const { save } = openApp({ ...savedProfile, goal: "gain", targetWeight: 75, weightEnergy: null }, [], "/ho-so");
+  fireEvent.click(await screen.findByRole("radio", { name: "Có" }));
+  await screen.findByText(/Hãy trao đổi với bác sĩ.*xác nhận/);
+  expect(screen.queryByText(/kcal\/ngày theo mục tiêu/)).toBeNull();
+  click("Lưu hồ sơ");
+  await screen.findByText("Hồ sơ đã được lưu");
+  expect(save.mock.calls[0][0]).toMatchObject({ unintentionalWeightLoss: true, gainReviewConfirmed: false });
+  fireEvent.click(screen.getByRole("checkbox", { name: /Tôi đã trao đổi/ }));
+  await screen.findByText("2.427 kcal/ngày theo mục tiêu");
+  click("Lưu hồ sơ");
+  await screen.findByText("Hồ sơ đã được lưu");
+  expect(save.mock.calls[1][0].gainReviewConfirmed).toBe(true);
+});
+
+it("takes the last weigh-in to a preview and only restarts the review on save", async () => {
+  const today = localDate();
+  const checkIns = [70, 72, 70, 68.8].map((weight, i) => ({
+    id: String(i), date: addDays(today, [-28, -27, -1, 0][i]), weight, note: "",
+  }));
+  const { save } = openApp({ ...savedProfile, energyReviewStartedOn: addDays(today, -28) }, [],
+    "/theo-doi", undefined, checkIns);
+  await screen.findByText(/Cần xem lại mục tiêu/);
+  expect(screen.getByText(/Giảm 1,6 kg/)).toBeVisible();
+  fireEvent.click(screen.getByRole("link", { name: /Xem trước với cân nặng gần nhất/ }));
+  await screen.findByText("1.856 kcal/ngày theo mục tiêu");
+  expect(save).not.toHaveBeenCalled();
+  click("Lưu hồ sơ");
+  await screen.findByText("Hồ sơ đã được lưu");
+  expect(save.mock.calls[0][0]).toMatchObject({ weight: 68.8, restartEnergyReview: true });
+});
 
 it.each([1, 7])("creates %i days using only dates and the saved profile version", async days => {
   const { generate } = openApp(savedProfile, [], "/thuc-don?create=1");
@@ -317,7 +398,7 @@ it.each([1, 7])("creates %i days using only dates and the saved profile version"
   if (days === 7) click("7 ngày");
   expect(dialog.getByText(/đái tháo đường típ 2/)).toBeVisible();
   expect(dialog.getByText(/Giảm cân · Vận động nhẹ/)).toBeVisible();
-  expect(dialog.getByText("1.806 kcal/ngày theo hồ sơ")).toBeVisible();
+  expect(dialog.getByText("1.875 kcal/ngày theo hồ sơ")).toBeVisible();
   expect(dialog.queryByRole("spinbutton")).not.toBeInTheDocument();
   expect(dialog.queryByText("Tùy chỉnh thêm")).not.toBeInTheDocument();
   enter(days === 7 ? "Ngày bắt đầu" : "Ngày thực đơn", "2026-12-29");

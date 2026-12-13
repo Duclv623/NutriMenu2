@@ -125,7 +125,7 @@ final class ShoppingRules {
 
     static List<Ingredient> ingredients(JsonNode food, ObjectMapper json, Set<String> warnings) {
         String dish = text(food, "nameVi"), code = text(food, "code");
-        String basis = "NHOM_RECIPE".equals(text(food, "nutritionBasis")) ? "raw"
+        String basis = Set.of("NHOM_RECIPE", "INGREDIENT_SUM_PER_SERVING").contains(text(food, "nutritionBasis")) ? "raw"
                 : !text(food, "sourceRecordId").isEmpty() || code.startsWith("NIN_BULK_")
                 || code.startsWith("GI_PUBLISHED_") ? "source" : "raw";
         var source = new ArrayList<Ingredient>();

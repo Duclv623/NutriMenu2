@@ -112,6 +112,8 @@ public class CatalogGlycemia {
 
     public CatalogGlycemia(ObjectMapper json) throws IOException {
         this.json = json;
+        // Historical NIN and team recipe evidence is bundled only with the test fixtures.
+        if (!new ClassPathResource("catalog/nin-dishes.json").exists()) return;
         var reviews = read("glycemic-reviews");
         var guides = read("cooking-guides");
         for (var entry : read("glycemic-models").properties()) {
@@ -124,7 +126,8 @@ public class CatalogGlycemia {
     }
 
     private JsonNode read(String name) throws IOException {
-        try (var in = new ClassPathResource("catalog/" + name + ".json").getInputStream()) {
+        String path = "cooking-guides".equals(name) ? "legacy/cooking-guides.json" : "catalog/" + name + ".json";
+        try (var in = new ClassPathResource(path).getInputStream()) {
             return json.readTree(in);
         }
     }
@@ -264,6 +267,8 @@ public class CatalogGlycemia {
     }
 
     public String level(Dish dish) {
+        if (dish.isCatalogRecipe() && dish.getEstimatedGi() != null && dish.getEstimatedGi().signum() == 0)
+            return GiLevel.NA.name();
         if (!dish.hasNinReferenceNutrition() && !dish.isTeamRecipe()) return GiLevel.fromValue(dish.getEstimatedGi()).name();
         Review value = review(dish);
         return value == null ? "NONE" : value.level();

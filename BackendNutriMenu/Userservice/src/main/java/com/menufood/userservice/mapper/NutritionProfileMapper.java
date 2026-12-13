@@ -8,6 +8,7 @@ import com.menufood.userservice.entity.ActivityLevel;
 import com.menufood.userservice.entity.Gender;
 import com.menufood.userservice.entity.WeightGoal;
 import com.menufood.userservice.entity.WeightPace;
+import com.menufood.userservice.entity.EnergyFormula;
 import com.menufood.userservice.dto.response.WeightEnergy;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,6 +31,10 @@ public class NutritionProfileMapper {
         profile.setWeight(input.getWeight());
         profile.setTargetWeight("maintain".equals(input.getGoal()) ? input.getWeight() : input.getTargetWeight());
         profile.setWeightPace(input.getWeightPace());
+        profile.setAcceptPercentageFormula(input.isAcceptPercentageFormula());
+        profile.setUnintentionalWeightLoss(input.getUnintentionalWeightLoss());
+        profile.setGainReviewConfirmed(input.isGainReviewConfirmed());
+        profile.setRestartEnergyReview(input.isRestartEnergyReview());
         profile.setConfirmed(input.isConfirmed());
         profile.setStableType2Only(input.isStableType2Only());
         profile.setPregnant(input.isPregnant());
@@ -66,7 +71,8 @@ public class NutritionProfileMapper {
     public NutritionProfileResponseDTO toResponse(String name, UserProfileResponseDTO profile) {
         if (profile == null) {
             return new NutritionProfileResponseDTO(name, "", 0, "", BigDecimal.ZERO, BigDecimal.ZERO,
-                    BigDecimal.ZERO, "", "", Set.of(), Set.of(), "", false, false, false, false, 0, WeightPace.MODERATE, null);
+                    BigDecimal.ZERO, "", "", Set.of(), Set.of(), "", false, false, false, false, 0, WeightPace.MODERATE, null,
+                    EnergyFormula.PERCENT_V2, null, false, null);
         }
         String activity = switch (profile.getActivityLevel()) {
             case HIGH -> "active";
@@ -84,6 +90,7 @@ public class NutritionProfileMapper {
                 activity, goal, profile.getAllergies(), profile.getRestrictedIngredients(),
                 String.join(", ", profile.getPreferences()), profile.isConfirmed(), profile.isPregnant(),
                 profile.isSpecialDiet(), profile.isStableType2Only(),
-                profile.getVersion(), profile.getWeightPace(), WeightEnergy.estimate(profile));
+                profile.getVersion(), profile.getWeightPace(), WeightEnergy.estimate(profile), profile.getEnergyFormula(),
+                profile.getUnintentionalWeightLoss(), profile.isGainReviewConfirmed(), profile.getEnergyReviewStartedOn());
     }
 }

@@ -1,3 +1,4 @@
+import { energyReview } from "../services/energyReview";
 import { CheckInModal } from "../components/CheckInModal";
 import { estimateWeightEnergy } from "../../profile/services/weightManagement";
 import { API_MODE } from "../../../lib/config";
@@ -21,11 +22,14 @@ import { TableCell } from "../../../components/common/TableCell";
 import { DashboardTrends } from "../../dashboard/components/DashboardTrends";
 
 export function ProgressPage() {
-  const { userData: w, update, toast } = useApp();
+  const { userData: w, update, toast, user } = useApp();
   const [open, setOpen] = useState(false);
   const [remove, setRemove] = useState<CheckIn | null>(null);
   const [range, setRange] = useState(30);
-  const cutoff = addDays(localDate(), -range);
+  const today = localDate();
+  const cutoff = addDays(today, -range);
+  const start = w.profile.energyReviewStartedOn;
+  const review = energyReview(w.checkIns, start, today);
   const entries = w.checkIns
     .filter((c) => c.date >= cutoff)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -93,6 +97,28 @@ export function ProgressPage() {
           </Link>
         </div>
       </div>
+      {review && start && <section className={`stack energy-review${review.overdue ? " is-due" : ""}`} aria-labelledby="review-title">
+        <h2 id="review-title">{review.overdue ? "Đã đến mốc 4 tuần · Cần xem lại mục tiêu" : "Đánh giá lại mục tiêu sau 2 tuần"}</h2>
+        <p>So sánh 7 ngày đầu ({rangeLabel(start, review.firstEnd)}) với 7 ngày gần nhất ({rangeLabel(review.recentStart, today)}).</p>
+        {review.first !== null && review.recent !== null ? (
+          <p>Trung bình từ <strong>{number(review.first, 1)} kg</strong> đến <strong>{number(review.recent, 1)} kg</strong>.{" "}
+            {Math.abs(review.recent - review.first) < 0.05 ? "Cân nặng gần như không đổi."
+              : (review.recent > review.first ? "Tăng " : "Giảm ") + number(Math.abs(review.recent - review.first), 1) + " kg."}
+          </p>
+        ) : <p>Cần số đo của ít nhất 2 ngày khác nhau trong mỗi khoảng.{" "}
+          {review.first === null && "Hãy bổ sung số đo của tuần đầu nếu bạn đã ghi lại. "}
+          {review.recent === null && "Hãy ghi nhận thêm trong tuần này."}</p>}
+        <small>Mức ăn không tự thay đổi. Hãy kiểm tra số đo, lượng ăn và vận động trước khi lưu lại hồ sơ.</small>
+        {review.latest && (
+          <Link className="text-link" to="/ho-so" state={{ weightReview: { owner: user?.id, version: w.profile.version, weight: review.latest.weight } }}>
+            Xem trước với cân nặng gần nhất {number(review.latest.weight, 1)} kg ({dateLabel(review.latest.date)})
+            <ArrowRight size={14} />
+          </Link>
+        )}
+        {(review.first === null || review.recent === null) && (
+          <Button type="button" variant="secondary" onClick={() => setOpen(true)}>Bổ sung số đo</Button>
+        )}
+      </section>}
       <section className="panel chart-panel">
         <div className="section-title">
           <div>
@@ -203,6 +229,11 @@ export function ProgressPage() {
     </div>
   );
 }
+function rangeLabel(start: string, end: string) {
+  const format = { day: "numeric", month: "numeric" } as const;
+  return dateLabel(start, format) + " – " + dateLabel(end, format);
+}
+
 function WeightChart({ entries }: { entries: CheckIn[] }) {
   const weights = entries.map((e) => e.weight),
     min = Math.floor(Math.min(...weights) - 1),

@@ -1,7 +1,6 @@
 package com.example.foodcatalogservice.controller;
 
 import com.example.foodcatalogservice.client.UserIdentityClient;
-import com.example.foodcatalogservice.dto.response.DishDetailResponse;
 import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import com.example.foodcatalogservice.service.FoodCatalogService;
 import com.example.foodcatalogservice.service.CatalogSearch;
@@ -37,16 +36,20 @@ public class FoodLibraryController {
     }
 
     @GetMapping("/foods/preferences")
-    public Map<String,List<String>> preferences(@RequestHeader("Authorization") String token) {
-        var prefs = catalog.getUserPreferences(accounts.identity(token).serviceUserId());
-        return Map.of("favorites", prefs.getFavoriteDishes().stream().map(d -> d.getId().toString()).toList(),
-                "disliked", prefs.getDislikedDishes().stream().map(d -> d.getId().toString()).toList());
+    public UserPreferenceResponse preferences(@RequestHeader("Authorization") String token) {
+        return catalog.getUserPreferences(accounts.identity(token).serviceUserId());
     }
 
     @PostMapping("/foods/tools/users/me/dishes/{id}/dislike")
     @ResponseStatus(NO_CONTENT)
     public void dislike(@RequestHeader("Authorization") String token, @PathVariable long id) {
         catalog.setUserDishPreference(accounts.identity(token).serviceUserId(), id, PreferenceType.DISLIKE);
+    }
+
+    @DeleteMapping("/foods/tools/users/me/dishes/{id}/dislike")
+    @ResponseStatus(NO_CONTENT)
+    public void removeDislike(@RequestHeader("Authorization") String token, @PathVariable long id) {
+        catalog.removeUserDishPreference(accounts.identity(token).serviceUserId(), id, PreferenceType.DISLIKE);
     }
 
     @PostMapping("/foods/tools/users/me/custom-dishes")
@@ -72,7 +75,8 @@ public class FoodLibraryController {
     }
 
     @GetMapping("/foods/tools/dishes/{id}/calculate-serving")
-    public DynamicServingResponse serving(@RequestHeader("Authorization") String token, @PathVariable long id, @RequestParam BigDecimal multiplier) {
+    public DynamicServingResponse serving(@RequestHeader("Authorization") String token, @PathVariable long id,
+                                          @RequestParam(defaultValue = "1.0") BigDecimal multiplier) {
         food(token, id);
         return catalog.calculateDynamicServing(id, multiplier);
     }
@@ -161,13 +165,7 @@ public class FoodLibraryController {
         return catalog.getHistoricalDish(accounts.identity(token).serviceUserId(), id);
     }
 
-    @GetMapping("/me/favorites")
-    public List<String> favorites(@RequestHeader("Authorization") String token) {
-        return catalog.getUserPreferences(accounts.identity(token).serviceUserId()).getFavoriteDishes().stream()
-                .map(dish -> dish.getId().toString()).toList();
-    }
-
-    @RequestMapping(path = {"/me/favorites/{id}", "/foods/tools/users/me/dishes/{id}/favorite"}, method = {RequestMethod.PUT, RequestMethod.POST})
+    @PutMapping("/me/favorites/{id}")
     @ResponseStatus(NO_CONTENT)
     public void addFavorite(@RequestHeader("Authorization") String token, @PathVariable long id) {
         catalog.setUserDishPreference(accounts.identity(token).serviceUserId(), id, PreferenceType.FAVORITE);
@@ -176,6 +174,6 @@ public class FoodLibraryController {
     @DeleteMapping("/me/favorites/{id}")
     @ResponseStatus(NO_CONTENT)
     public void removeFavorite(@RequestHeader("Authorization") String token, @PathVariable long id) {
-        catalog.removeFavorite(accounts.identity(token).serviceUserId(), id);
+        catalog.removeUserDishPreference(accounts.identity(token).serviceUserId(), id, PreferenceType.FAVORITE);
     }
 }

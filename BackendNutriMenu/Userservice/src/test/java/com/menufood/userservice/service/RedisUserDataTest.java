@@ -89,6 +89,9 @@ class RedisUserDataTest {
         profile.setVersion(3L);
         profile.setStableType2Only(true);
         profile.setWeightPace(WeightPace.GRADUAL);
+        profile.setEnergyReviewStartedOn(LocalDate.of(2026, 1, 2));
+        profile.setUnintentionalWeightLoss(true);
+        profile.setGainReviewConfirmed(true);
         profile.setDateOfBirth(LocalDate.of(1998, 4, 13));
         profile.setWeight(new BigDecimal("65.25"));
         profile.setUpdatedAt(Instant.now());
@@ -105,6 +108,10 @@ class RedisUserDataTest {
         assertEquals(original.getUpdatedAt(), cached.getUpdatedAt());
         assertEquals(original.getWeight(), cached.getWeight());
         assertEquals(WeightPace.GRADUAL, cached.getWeightPace());
+        assertEquals(original.getEnergyFormula(), cached.getEnergyFormula());
+        assertEquals(original.getEnergyReviewStartedOn(), cached.getEnergyReviewStartedOn());
+        assertTrue(cached.getUnintentionalWeightLoss());
+        assertTrue(cached.isGainReviewConfirmed());
         assertTrue(cached.isStableType2Only());
         assertEquals(original.getAllergies(), cached.getAllergies());
         assertIterableEquals(original.getPreferences(), cached.getPreferences());

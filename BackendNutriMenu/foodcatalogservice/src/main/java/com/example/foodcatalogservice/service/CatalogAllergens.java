@@ -36,6 +36,8 @@ public class CatalogAllergens {
 
     public CatalogAllergens(ObjectMapper json) throws IOException {
         this.json = json;
+        // Historical NIN and team recipe evidence is bundled only with the test fixtures.
+        if (!new ClassPathResource("catalog/nin-dishes.json").exists()) return;
         Map<String, Rule> rules = new HashMap<>();
         for (var group : resource("allergen-ingredients")) {
             if (!group.path("names").isArray() || !group.path("detected").isArray() || !group.path("unresolved").isArray())
@@ -99,7 +101,8 @@ public class CatalogAllergens {
     }
 
     private JsonNode resource(String name) throws IOException {
-        try (var input = new ClassPathResource("catalog/" + name + ".json").getInputStream()) {
+        String path = "cooking-guides".equals(name) ? "legacy/cooking-guides.json" : "catalog/" + name + ".json";
+        try (var input = new ClassPathResource(path).getInputStream()) {
             return json.readTree(input);
         }
     }

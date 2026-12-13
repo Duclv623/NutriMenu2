@@ -1,17 +1,11 @@
 package com.example.foodcatalogservice.config;
 
-import com.example.foodcatalogservice.dto.request.CreateDishRequest;
-import com.example.foodcatalogservice.dto.request.OverrideMedicalTagsRequest;
-import com.example.foodcatalogservice.dto.request.RecipeItemRequest;
-import com.example.foodcatalogservice.dto.request.UpsertIngredientRequest;
 import com.example.foodcatalogservice.dto.request.UpsertYieldFactorRequest;
 import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.entity.DishIngredient;
 import com.example.foodcatalogservice.entity.Ingredient;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
-import com.example.foodcatalogservice.entity.enums.DishRole;
 import com.example.foodcatalogservice.entity.enums.IngredientGroup;
-import com.example.foodcatalogservice.entity.enums.MealSlot;
-import com.example.foodcatalogservice.entity.enums.MedicalTag;
 import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import com.example.foodcatalogservice.dao.repository.DishRepository;
 import com.example.foodcatalogservice.dao.repository.IngredientRepository;
@@ -25,17 +19,21 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Configuration(proxyBeanMethods = false)
@@ -56,44 +54,61 @@ public class CatalogDataSeederConfig {
     private final IngredientService ingredientService;
 
     @Bean
-    public CommandLineRunner seedVietnameseDiabeticCatalog() {
+    @Order(1)
+    public CommandLineRunner prepareCatalogSchema() {
+        return args -> new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
+            jdbcTemplate.execute("SELECT pg_advisory_xact_lock(8132, 1)");
+            // Older installations made unknown cooked weights and GI/GL non-nullable.
+            relax("ingredients", "total_carb_g", "fiber_g");
+            relax("dish_ingredients", "cooked_weight_g", "applied_yield_factor");
+            relax("dishes", "standard_serving_cooked_g", "total_carb_g", "fiber_g", "sodium_mg", "cholesterol_mg",
+                    "estimated_gi", "glycemic_load", "fiber_scaled_x10", "gl_scaled_x10", "sodium_scaled_x10",
+                    "cholesterol_scaled_x10");
+        });
+    }
+
+    @Bean
+    public CommandLineRunner seedWorkbookCatalog() {
         return args -> {
             CatalogSeed data;
             try (var stream = new ClassPathResource(SEED_RESOURCE).getInputStream()) {
                 data = objectMapper.readValue(stream, CatalogSeed.class);
             }
-            if (data.metadata().schemaVersion() != 1) {
+            if (data.metadata().schemaVersion() != 2) {
                 throw new IllegalStateException("Unsupported Food Catalog seed schema: " + data.metadata().schemaVersion());
             }
 
-            new TransactionTemplate(transactionManager).executeWithoutResult(status -> seed(data));
+            try (var stream = new ClassPathResource("catalog/cooking-guides.json").getInputStream()) {
+                var guides = objectMapper.readTree(stream);
+                new TransactionTemplate(transactionManager).executeWithoutResult(status -> seed(data, guides));
+            }
             log.info("Catalog dataset {} ready: {} ingredient codes, {} yield rules, {} dish codes, {} preferences",
                     data.metadata().datasetId(), data.ingredients().size(), data.yieldRetentionFactors().size(),
                     data.dishes().size(), data.userFoodPreferences().size());
         };
     }
 
-    private void seed(CatalogSeed data) {
-        // Serialize startup imports using the catalog database transaction.
+    private void seed(CatalogSeed data, JsonNode guides) {
         jdbcTemplate.execute("SELECT pg_advisory_xact_lock(8132, 1)");
 
-        Map<String, Long> ingredientIds = new HashMap<>();
-        for (UpsertIngredientRequest ingredient : data.ingredients()) {
-            Long id = ingredientRepository.findByVfcCode(ingredient.getVfcCode())
-                    .map(Ingredient::getId)
-                    .orElseGet(() -> ingredientService.createIngredient(ingredient).getId());
-            ingredientIds.put(ingredient.getVfcCode(), id);
+        Map<String, Ingredient> ingredients = new HashMap<>();
+        for (Ingredient row : data.ingredients()) {
+            String code = row.getVfcCode();
+            var ingredient = ingredientRepository.findByVfcCode(code).orElseGet(() -> ingredientRepository.save(row));
+            if (ingredients.put(code, ingredient) != null) throw new IllegalArgumentException("Duplicate VFC: " + code);
         }
         for (YieldSeed factor : data.yieldRetentionFactors()) {
-            seedYieldFactor(factor, ingredientIds);
+            seedYieldFactor(factor, ingredients);
         }
 
-        Map<String, Long> dishIds = new HashMap<>();
-        for (DishSeed dish : data.dishes()) {
-            Long id = dishRepository.findByCode(dish.code())
-                    .map(Dish::getId)
-                    .orElseGet(() -> createDish(dish, ingredientIds));
-            dishIds.put(dish.code(), id);
+        var codes = data.dishes().stream().map(row -> row.required("code").asString()).toList();
+        if (codes.stream().distinct().count() != codes.size()) throw new IllegalArgumentException("Duplicate dish code");
+        var dishIds = dishRepository.findByCodeIn(codes).stream().collect(Collectors.toMap(Dish::getCode, Dish::getId));
+        for (var row : data.dishes()) {
+            String code = row.required("code").asString();
+            if (dishIds.containsKey(code)) continue;
+            Dish dish = readDish(row, ingredients, guides.required(code).required("steps"));
+            dishIds.put(code, dishRepository.save(dish).getId());
         }
         for (PreferenceSeed preference : data.userFoodPreferences()) {
             Long dishId = requiredId(dishIds, preference.dishCode(), "dish");
@@ -103,9 +118,9 @@ public class CatalogDataSeederConfig {
         }
     }
 
-    private void seedYieldFactor(YieldSeed factor, Map<String, Long> ingredientIds) {
+    private void seedYieldFactor(YieldSeed factor, Map<String, Ingredient> ingredients) {
         Long ingredientId = factor.ingredientCode() == null
-                ? null : requiredId(ingredientIds, factor.ingredientCode(), "ingredient");
+                ? null : requiredIngredient(ingredients, factor.ingredientCode()).getId();
         boolean exists = ingredientId == null
                 ? yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
                         factor.ingredientGroup(), factor.cookingMethod()).isPresent()
@@ -121,36 +136,42 @@ public class CatalogDataSeederConfig {
         }
     }
 
-    private Long createDish(DishSeed dish, Map<String, Long> ingredientIds) {
-        List<RecipeItemRequest> recipe = dish.recipeItems().stream()
-                .map(item -> RecipeItemRequest.builder()
-                        .ingredientId(requiredId(ingredientIds, item.ingredientCode(), "ingredient"))
-                        .rawWeightG(item.rawWeightG())
-                        .isMainIngredient(item.mainIngredient())
-                        .build())
-                .toList();
-
-        Long id = catalogService.seedDish(CreateDishRequest.builder()
-                .code(dish.code())
-                .nameVi(dish.nameVi())
-                .cookingMethod(dish.cookingMethod())
-                .dishRole(dish.dishRole())
-                .mealSlots(dish.mealSlots())
-                .householdUnitLabel(dish.householdUnitLabel())
-                .minServingScaledX2(dish.minServingScaledX2())
-                .maxServingScaledX2(dish.maxServingScaledX2())
-                .stepServingScaledX2(dish.stepServingScaledX2())
-                .recipeItems(recipe)
-                .build(), dish.createdByUserId()).getId();
-
-        catalogService.updateDishPopularity(id, dish.popularityScore());
-        if (!dish.isActive()) {
-            catalogService.updateDishStatus(id, false);
+    // These are precomputed per-serving values. Recalculating with QA yield factors
+    // would change the workbook portions, inferred allergy tags and unavailable GI values.
+    private Dish readDish(ObjectNode row, Map<String, Ingredient> ingredients, JsonNode steps) {
+        var items = objectMapper.treeToValue(row.required("recipeItems"), RecipeSeed[].class);
+        ObjectNode fields = row.deepCopy();
+        fields.remove("recipeItems");
+        Dish dish = objectMapper.treeToValue(fields, Dish.class);
+        if (items.length == 0 || !steps.isArray() || steps.isEmpty())
+            throw new IllegalArgumentException("Incomplete recipe: " + dish.getCode());
+        dish.setRecipeSteps(new ArrayList<>(steps.size()));
+        steps.forEach(step -> dish.getRecipeSteps().add(step.asString()));
+        dish.setIngredients(new ArrayList<>(items.length));
+        for (var item : items) {
+            dish.getIngredients().add(DishIngredient.builder()
+                    .dish(dish).ingredient(requiredIngredient(ingredients, item.ingredientCode()))
+                    .rawWeightG(item.rawWeightG()).recipeWeightG(item.recipeWeightG())
+                    .recipePosition(item.recipePosition()).sourceAmountText(item.sourceAmountText())
+                    .appliedYieldFactor(item.appliedYieldFactor()).cookedWeightG(item.cookedWeightG())
+                    .isMainIngredient(item.mainIngredient()).build());
         }
-        if (Boolean.TRUE.equals(dish.lockManualTags())) {
-            catalogService.overrideMedicalTags(id, new OverrideMedicalTagsRequest(dish.manualMedicalTags(), true));
-        }
-        return id;
+        return dish;
+    }
+
+    private static Ingredient requiredIngredient(Map<String, Ingredient> ingredients, String code) {
+        var ingredient = ingredients.get(code);
+        if (ingredient == null) throw new IllegalArgumentException("Unknown seed ingredient code: " + code);
+        return ingredient;
+    }
+
+    private void relax(String table, String... columns) {
+        List<String> required = jdbcTemplate.queryForList("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = ? AND is_nullable = 'NO'
+                """, String.class, table);
+        for (String column : columns) if (required.contains(column))
+            jdbcTemplate.execute("ALTER TABLE " + table + " ALTER COLUMN " + column + " DROP NOT NULL");
     }
 
     private static Long requiredId(Map<String, Long> ids, String code, String entity) {
@@ -161,8 +182,8 @@ public class CatalogDataSeederConfig {
         return id;
     }
 
-    private record CatalogSeed(SeedMetadata metadata, List<UpsertIngredientRequest> ingredients,
-                               List<YieldSeed> yieldRetentionFactors, List<DishSeed> dishes,
+    private record CatalogSeed(SeedMetadata metadata, List<Ingredient> ingredients,
+                               List<YieldSeed> yieldRetentionFactors, List<ObjectNode> dishes,
                                List<PreferenceSeed> userFoodPreferences) {
     }
 
@@ -176,15 +197,9 @@ public class CatalogDataSeederConfig {
                              BigDecimal yieldFactor, BigDecimal oilAbsorptionPct) {
     }
 
-    private record DishSeed(String code, String nameVi, CookingMethod cookingMethod, DishRole dishRole,
-                            Set<MealSlot> mealSlots, String householdUnitLabel, Integer minServingScaledX2,
-                            Integer maxServingScaledX2, Integer stepServingScaledX2, boolean isActive,
-                            Long createdByUserId, int popularityScore, List<RecipeSeed> recipeItems,
-                            Set<MedicalTag> manualMedicalTags, Boolean lockManualTags) {
-    }
-
-    private record RecipeSeed(String ingredientCode, BigDecimal rawWeightG, boolean mainIngredient) {
-    }
+    private record RecipeSeed(String ingredientCode, BigDecimal rawWeightG, BigDecimal recipeWeightG,
+                              int recipePosition, String sourceAmountText, BigDecimal appliedYieldFactor,
+                              BigDecimal cookedWeightG, boolean mainIngredient) {}
 
     private record PreferenceSeed(Long userId, String dishCode, PreferenceType preferenceType) {
     }

@@ -114,11 +114,11 @@ export function toFood(dish: Dish): Food {
     ingredientsComplete,
     exclusionIngredientsComplete: ingredientsComplete ||
       (dish.recipeBreakdown.length > 0 && !annotations.length && reviewedIngredientList),
-    ingredientBasis: dish.nutritionBasis === "NHOM_RECIPE" ? "raw" : dish.sourceRecordId || isCurrentCatalogCode(dish.code) ? "source" : "raw",
+    ingredientBasis: dish.nutritionBasis === "NHOM_RECIPE" || dish.nutritionBasis === "INGREDIENT_SUM_PER_SERVING" ? "raw" : dish.sourceRecordId || isCurrentCatalogCode(dish.code) ? "source" : "raw",
     recipeSource: dish.code, catalogUse, listed: catalogUse !== "reserve",
     catalogSelectable: catalogUse !== "reserve", isHistoricalOnly: false,
     sourceRecordId: dish.sourceRecordId, sourceUrl: dish.sourceUrl, nutritionBasis: dish.nutritionBasis,
-    carbohydrateDefinition: quality.carbohydrateDefinition || (dish.code.startsWith("NIN_") ? "UNSPECIFIED_SOURCE_GLUCID" : null),
+    carbohydrateDefinition: quality.carbohydrateDefinition || (dish.code.startsWith("NIN_") ? "UNSPECIFIED_SOURCE_CARBS" : null),
     nutritionQualityJson: dish.nutritionQualityJson, solverEligible: dish.solverEligible,
     type2PlanEligible: dish.type2PlanEligible === true,
     type2ReferenceEligible: quality.type2ReferenceEligible === true, type2GiReference,
@@ -164,7 +164,6 @@ export const foodService = {
   get: async (id: string, historical = false) =>
     toFood(await request<Dish>("/foods/" + encodeURIComponent(id) + (historical ? "?historical=true" : ""))),
   preferences: () => request<{ favorites: string[]; disliked: string[] }>("/foods/preferences"),
-  favorites: () => request<string[]>("/me/favorites"),
   favorite: (id: string, selected: boolean) =>
     request<void>(`/me/favorites/${encodeURIComponent(id)}`, {
       method: selected ? "PUT" : "DELETE",

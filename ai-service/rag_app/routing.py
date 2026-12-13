@@ -45,7 +45,7 @@ def label_reading_request(question: str) -> bool:
     return bool(re.search(r'\b(?:doc|xem|nhin|doi chieu|phan biet)\b.*\bnhan\b|'
                           r'\b(?:co|ghi|tren) nhan\b.*\b(?:xem|nhin|phan biet)\b', q)
                 or re.search(r'\b(?:hop|lo|chai|goi|san pham)\b', q) and re.search(
-                    r'\b(?:nhin|xem|doc) dong nao\b.*\b(?:duong|calo|dam|carb|natri|chat beo)\b', q))
+                    r'\b(?:nhin|xem|doc) dong nao\b.*\b(?:duong|calo|dam|carbs?|natri|chat beo)\b', q))
 
 
 def nutrition_decision_requires_sources(question: str) -> bool:
@@ -73,7 +73,7 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     budget_math = re.search(r'\b(?:ngan sach|\d+\s*(?:k|nghin|ngan|dong))\b', q) and re.search(
         r'\b(?:con du|con lai|bao nhieu tien|bao nhieu dong|tong tien|chua tinh|suat nao|gia|'
         r'goi|chon|mua|bao suat)\b', q) and not re.search(
-        r'\b(?:calo|kcal|ham luong|protein|carb(?:ohydrate)?|natri|chat xo|chat beo|dinh duong)\b', q)
+        r'\b(?:calo|kcal|ham luong|protein|carb(?:ohydrate)?s?|natri|chat xo|chat beo|dinh duong)\b', q)
     clinical = (
         re.search(
             r'\b(?:thuoc|insulin|metformin|ha duong huyet|duong huyet|duong mau|'
@@ -131,9 +131,9 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
         current = fold(question.rsplit('\nCâu hỏi tiếp: ', 1)[-1]).strip(' .!?')
         meals = meals or re.fullmatch(r'\d+\s*bua', current)
         if not target and not meals:
-            clarification = 'Bạn đã có mục tiêu glucid hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa, và thường ăn mấy bữa chính, mấy bữa phụ?'
+            clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa, và thường ăn mấy bữa chính, mấy bữa phụ?'
         elif not target:
-            clarification = 'Bạn đã có mục tiêu glucid hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa?'
+            clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa?'
         elif not meals:
             clarification = 'Bạn thường chia thành mấy bữa chính và mấy bữa phụ mỗi ngày?'
         else:
@@ -167,7 +167,7 @@ Khi người dùng hỏi xem chỗ nào trên nhãn, mục tiêu là chỉ rõ d
 goal là dạng kết quả người dùng cần: explanation, practical_steps, schedule, decision, comparison hoặc source_lookup.
 focus mô tả ngắn đầu ra cần giải quyết bằng tiếng Việt, không chứa câu trả lời hay kiến thức mới.
 clarification_question: chỉ hỏi một câu khi thiếu thông tin quyết định cách thực hiện. Với lịch ăn theo ca, nếu chưa biết giờ ca làm và giờ ngủ, hỏi hai mốc đó trong cùng một câu. Có dữ kiện trong QUESTION/USER_CONTEXT thì không hỏi lại. Câu hỏi làm rõ không được tự kê lượng, giờ ăn hay thuốc. Nếu không cần thì chuỗi rỗng.
-Với câu hỏi glucid/carb mỗi bữa, hỏi mục tiêu glucid hoặc năng lượng theo ngày đã được hướng dẫn và cách chia bữa nếu còn thiếu. Vẫn chọn evidence_rag để trả nguyên tắc có nguồn trước; thiếu dữ kiện cá nhân không có nghĩa là không có tài liệu. Nếu người dùng đã nói chưa có mục tiêu, không hỏi lại cùng thông tin và không hứa chỉ cần số bữa là tính được lượng riêng.
+Với câu hỏi Carbs mỗi bữa, hỏi mục tiêu Carbs hoặc năng lượng theo ngày đã được hướng dẫn và cách chia bữa nếu còn thiếu. Vẫn chọn evidence_rag để trả nguyên tắc có nguồn trước; thiếu dữ kiện cá nhân không có nghĩa là không có tài liệu. Nếu người dùng đã nói chưa có mục tiêu, không hỏi lại cùng thông tin và không hứa chỉ cần số bữa là tính được lượng riêng.
 Không hỏi thêm tuổi/cân nặng/thuốc cho một câu hỏi khái niệm hoặc mẹo chuẩn bị đồ ăn đơn giản. Không coi mọi câu hỏi thực hành đều thiếu dữ kiện.
 Lượt tiếp dùng RESOLVED_QUESTION và USER_CONTEXT để hiểu chủ thể. Không suy dữ kiện từ câu trả lời của chatbot.'''
 

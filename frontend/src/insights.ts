@@ -132,7 +132,7 @@ export function presentInsights(
         ([key]) =>
           ({
             energyKcal: "năng lượng",
-            netCarbG: "carbohydrate",
+            netCarbG: "Carbs",
             proteinG: "đạm",
             fatG: "chất béo",
             fiberG: "chất xơ",

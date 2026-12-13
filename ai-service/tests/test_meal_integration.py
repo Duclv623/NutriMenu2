@@ -195,7 +195,22 @@ def test_proposal_cannot_silently_change_locked_meals(meals):
     assert error.value.code == "DATA_INCOMPLETE"
 
 
-def test_java_swap_snapshot_reports_glucid_with_old_chat_context(meals):
+@pytest.mark.parametrize("term", ["Carbs", "glucid"])
+def test_carbs_portion_followup_keeps_nutrient_and_preview(meals, term):
+    plan = meals.snapshot("a").plan
+    context = MealContext(plan_id=plan.id, plan_version=plan.version)
+    question = f"Mình muốn bữa sáng ít {term} hơn, bạn giảm lượng giúp nhé."
+    first = handle_meal_chat(meals, "a", question, context)
+    assert first.status == "needs_clarification"
+    history = [{"question": question, "response": {"meal_result": first.payload}}]
+    reply = handle_meal_chat(meals, "a", "0,98 suất", context, history=history)
+    assert reply.payload["nutrientKeys"] == ["carbohydrate_g"]
+    assert "Carbs từ 70 xuống 68,6 g" in reply.answer
+    assert meals.snapshot("a").plan.version == plan.version
+
+
+@pytest.mark.parametrize("definition", ["UNSPECIFIED_SOURCE_CARBS", "UNSPECIFIED_SOURCE_GLUCID"])
+def test_java_swap_snapshot_reports_carbs_with_old_chat_context(meals, definition):
     original = meals.snapshot("a")
     raw = original.model_dump(mode="json")
     raw["dataMode"] = "http"
@@ -203,7 +218,7 @@ def test_java_swap_snapshot_reports_glucid_with_old_chat_context(meals):
     for row in raw["plan"]["items"]:
         row["sourceRefs"] = ["Food Catalog: NIN_BULK_TEST"]
     lunch = next(item for item in raw["plan"]["items"] if item["mealType"] == "LUNCH")
-    lunch.update(name="Món NIN đã đổi", amount=1.5, carbohydrateDefinition="UNSPECIFIED_SOURCE_GLUCID")
+    lunch.update(name="Món NIN đã đổi", amount=1.5, carbohydrateDefinition=definition)
     raw["plan"]["totals"] = sum_nutrients(original.plan.items).model_dump(mode="json")
     snapshot = MealSnapshot.model_validate(raw)
     history = [{"question": "Bữa trưa có món gì?", "response": {
@@ -216,7 +231,7 @@ def test_java_swap_snapshot_reports_glucid_with_old_chat_context(meals):
     gateway = HttpMealGateway(settings, httpx.MockTransport(get_snapshot))
     try:
         reply = handle_meal_chat(gateway, "a", "Bữa trưa có bao nhiêu carb?", authorization="Bearer test", history=history)
-        assert "95 g glucid theo nguồn NIN" in reply.answer
+        assert "95 g Carbs theo nguồn NIN" in reply.answer
         assert reply.payload["plan"]["version"] == 2
         assert any(item["name"] == "Món NIN đã đổi" and item["amount"] == 1.5 for item in reply.payload["plan"]["items"])
     finally:

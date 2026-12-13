@@ -20,7 +20,7 @@ public class DishSolverDto {
     private Set<MealSlot> validMealSlots;
     private long caloriesX10;
     private long netCarbX10;
-    private Long sourceGlucidX100;
+    private Long sourceCarbsX100;
     private Long referenceGlX100;
     private BigDecimal referenceGi;
     // Set only after verifying all source nutrients for the same serving.

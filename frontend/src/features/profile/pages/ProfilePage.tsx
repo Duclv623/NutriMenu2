@@ -1,10 +1,11 @@
 import { API_MODE } from "../../../lib/config";
 import { profileService, type PaceOption } from "../services/profileService";
-import { ACTIVITY_LEVELS, GOALS, estimateWeightEnergy, estimatedGoalDays, weightPaces } from "../services/weightManagement";
+import { ACTIVITY_LEVELS, GOALS, estimateWeightEnergy, demoPaceOption, demoReviewChanged, weightPaces } from "../services/weightManagement";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
 import { useApiResource } from "../../../lib/useApiResource";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { localDate } from "../../../utils";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSceneTransition } from "../../../lib/useSceneTransition";
 import {
   ArrowRight,
@@ -60,12 +61,14 @@ function WeightPaceChoices({ profile, onChange, options }: {
   profile: Profile; onChange: (pace: WeightPace) => void; options: PaceOption[];
 }) {
   if (profile.goal !== "lose" && profile.goal !== "gain") return null;
-  if (!options.some(({ days }) => days !== null && days > 0)) return null;
+  if (!options.length || !profile.targetWeight || !profile.weight ||
+      (profile.goal === "lose" ? profile.weight <= profile.targetWeight : profile.weight >= profile.targetWeight)) return null;
+  if (options.every(option => !option.energy && !option.limitKcal)) return null;
   return (
     <fieldset>
       <legend>Tốc độ {profile.goal === "lose" ? "giảm" : "tăng"} cân</legend>
       <div className="profile-choices pace-choices">
-        {options.map(({ pace, energy, days }) => (
+        {options.map(({ pace, energy, days, adjustmentKcal, limitKcal, capped, nominalPercent, unavailableReason }) => (
           <label key={pace} className="profile-choice">
             <input type="radio" name="weightPace" value={pace} disabled={!energy}
               checked={(profile.weightPace ?? "MODERATE") === pace}
@@ -74,20 +77,29 @@ function WeightPaceChoices({ profile, onChange, options }: {
               <strong>{weightPaces[pace].label}</strong>
               {energy && days !== null ? <>
                 <span className="pace-kcal">{energy.targetKcal.toLocaleString("vi-VN")} kcal/ngày</span>
-                <small>Đạt {profile.targetWeight.toLocaleString("vi-VN")} kg sau {goalDuration(days)}</small>
-              </> : <small>Chưa có mức ăn phù hợp cho tốc độ này.</small>}
+                <span className="pace-change">
+                  {adjustmentKcal > 0 ? "+" : "−"}{Math.abs(adjustmentKcal)} kcal/ngày
+                  {nominalPercent ? ` · ${nominalPercent}%` : " · mức cố định"}
+                </span>
+                {capped && <small className="pace-limit">
+                  Đã áp dụng giới hạn {limitKcal} kcal. Thực tế {(
+                    Math.abs(adjustmentKcal) * 100 / energy.maintenanceKcal
+                  ).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}% mức duy trì.
+                </small>}
+                <small>Dự kiến đạt {profile.targetWeight.toLocaleString("vi-VN")} kg sau {goalDuration(days)}</small>
+              </> : <small>{unavailableReason || "Chưa có mức ăn phù hợp cho tốc độ này."}</small>}
             </span>
             <Check size={15} className="choice-check" />
           </label>
         ))}
       </div>
-      <small>Thời gian là ước tính ban đầu theo cân nặng hiện tại và tốc độ đã chọn. Tiến độ thực tế có thể thay đổi.</small>
+      <small>Thời gian chỉ là ước tính ban đầu và có thể thay đổi. Hãy đánh giá lại sau 2–4 tuần.</small>
     </fieldset>
   );
 }
 
 export function ProfilePage() {
-  const { userData: w, update, toast } = useApp();
+  const { userData: w, update, toast, user } = useApp();
   const navigate = useNavigate();
   const setup = API_MODE === "api" && !w.profile.dateOfBirth;
   const [step, setStep] = useState(1);
@@ -106,15 +118,30 @@ export function ProfilePage() {
           : "smooth",
       });
   }, [setup, step]);
-  const [draft, setDraft] = useState<Profile>(() => ({ ...w.profile }));
+  const location = useLocation();
+  const legacy = w.profile.energyFormula === "FIXED_V1";
+  const [acceptFormula, setAcceptFormula] = useState(false);
+  const [review, setReview] = useState(() => {
+    const entry = location.state?.weightReview;
+    return entry && entry.owner === user?.id && entry.version === w.profile.version && Number.isFinite(entry.weight)
+      && entry.weight >= 20 && entry.weight <= 400 ? { weight: Number(entry.weight) } : null;
+  });
+  const [draft, setDraft] = useState<Profile>(() => review
+    ? { ...w.profile, weight: review.weight, gainReviewConfirmed: false }
+    : { ...w.profile });
+  useEffect(() => {
+    if (location.state?.weightReview) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
   const [excluded, setExcluded] = useState(w.profile.excludedFoods.join(", "));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const measurements = JSON.stringify({
+    compareLegacy: legacy,
     dateOfBirth: draft.dateOfBirth, gender: draft.gender, height: draft.height, weight: draft.weight,
     targetWeight: draft.targetWeight, goal: draft.goal, activityLevel: draft.activityLevel,
     pregnant: draft.pregnant, specialDiet: draft.specialDiet,
+    unintentionalWeightLoss: draft.unintentionalWeightLoss, gainReviewConfirmed: draft.gainReviewConfirmed,
   });
   const load = useCallback(async (signal: AbortSignal) => {
     await new Promise<void>(resolve => setTimeout(resolve, 200));
@@ -123,16 +150,29 @@ export function ProfilePage() {
   }, [measurements]);
   const ready = draft.dateOfBirth && draft.gender && draft.height && draft.weight && draft.goal && draft.activityLevel;
   const preview = useApiResource(API_MODE === "api" && ready ? load : null);
-  const options = API_MODE === "demo" ? (Object.keys(weightPaces) as WeightPace[]).map(pace => {
-    const energy = estimateWeightEnergy({ ...draft, weightPace: pace });
-    return { pace, energy, days: estimatedGoalDays(draft, energy) };
-  }) : preview.data?.options ?? [];
-  const selected = options.find(option => option.pace === (draft.weightPace ?? "MODERATE"));
+  const useFixed = legacy && !acceptFormula;
+  const pace = draft.weightPace ?? "MODERATE";
+  const demoOptions = (energyFormula: Profile["energyFormula"]) =>
+    (Object.keys(weightPaces) as WeightPace[]).map(value => demoPaceOption({ ...draft, energyFormula }, value));
+  const percentageOptions = API_MODE === "demo" ? demoOptions("PERCENT_V2") : preview.data?.options ?? [];
+  const options = !useFixed ? percentageOptions :
+    API_MODE === "demo" ? demoOptions("FIXED_V1") : preview.data?.legacyOptions ?? [];
+  const selected = options.find(option => option.pace === pace);
+  const proposed = percentageOptions.find(option => option.pace === pace);
   const bmi = API_MODE === "api" ? preview.data?.bmi ?? null :
-    draft.height >= 80 && draft.weight >= 20 ? draft.weight / (draft.height / 100) ** 2 : null;
-  const field = <K extends keyof Profile>(key: K, value: Profile[K]) =>
-    setDraft((p) => ({ ...p, [key]: value }));
-  const dirty =
+    draft.height >= 80 && draft.weight >= 20 ? draft.weight * 10000 / (draft.height * draft.height) : null;
+  const gaining = draft.goal === "gain" && draft.targetWeight > draft.weight;
+  const needsReview = gaining && bmi !== null && bmi >= 16 && draft.unintentionalWeightLoss != null
+    && (bmi < 18.5 || draft.unintentionalWeightLoss);
+  const field = <K extends keyof Profile>(key: K, value: Profile[K]) => {
+    setDraft((p) => ({
+      ...p,
+      ...(["goal", "weight", "height", "targetWeight", "unintentionalWeightLoss"].includes(key) ? { gainReviewConfirmed: false } : {}),
+      ...(key === "goal" && value !== "gain" ? { unintentionalWeightLoss: null } : {}),
+      [key]: value,
+    }));
+  };
+  const dirty = acceptFormula || !!review ||
     JSON.stringify({
       ...draft,
       excludedFoods: excluded
@@ -140,7 +180,10 @@ export function ProfilePage() {
         .map((s) => s.trim())
         .filter(Boolean),
     }) !== JSON.stringify(w.profile);
-  const energy = API_MODE === "api" && !dirty ? draft.weightEnergy ?? null : selected?.energy;
+  const savedEnergy = API_MODE === "api" ? w.profile.weightEnergy : estimateWeightEnergy(w.profile);
+  const energy = !dirty && !setup ? savedEnergy : selected?.energy;
+  const waiting = API_MODE === "api" && !!ready && !preview.data;
+  const invalidPace = !!selected && !selected.energy && options.some(option => option.energy);
   const goalDays = selected?.days ?? null;
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -158,6 +201,10 @@ export function ProfilePage() {
     }
     if (setup && !draft.confirmed) {
       setError("Hãy kiểm tra và xác nhận thông tin trước khi lưu hồ sơ.");
+      return;
+    }
+    if (waiting || invalidPace) {
+      setError(invalidPace ? "Hãy chọn một tốc độ có mức năng lượng phù hợp." : "Hãy chờ kết quả xem trước hoặc thử lại.");
       return;
     }
     const targetWeight = draft.goal === "maintain" ? draft.weight : draft.targetWeight;
@@ -185,8 +232,16 @@ export function ProfilePage() {
           .filter(Boolean),
         version: API_MODE === "api" ? draft.version : w.profile.version + 1,
       };
-      if (API_MODE === "api") next = await profileService.save(next);
-      else next.weightEnergy = estimateWeightEnergy(next);
+      if (API_MODE === "api") {
+        next = await profileService.save({ ...next, acceptPercentageFormula: acceptFormula, restartEnergyReview: !!review });
+      } else {
+        next.energyFormula = legacy && !acceptFormula ? "FIXED_V1" : "PERCENT_V2";
+        if (next.energyFormula === "PERCENT_V2" && (review || acceptFormula || !next.energyReviewStartedOn || demoReviewChanged(w.profile, next)))
+          next.energyReviewStartedOn = localDate();
+        next.weightEnergy = estimateWeightEnergy(next);
+      }
+      setAcceptFormula(false);
+      setReview(null);
       if (setup) {
         await transition(() => {
           update((s) => ({ ...s, profile: next }));
@@ -196,7 +251,9 @@ export function ProfilePage() {
       } else {
         update((s) => ({ ...s, profile: next }));
         setDraft(next);
-        toast("Đã lưu hồ sơ. Thực đơn mới sẽ dùng thông tin vừa cập nhật.");
+        toast(next.weightEnergy && next.confirmed && next.stableType2Only
+          ? "Đã lưu hồ sơ. Thực đơn mới sẽ dùng thông tin vừa cập nhật."
+          : "Đã lưu hồ sơ. Chưa đủ điều kiện để tạo thực đơn.");
       }
     } catch (e) {
       setError((e as Error).message);
@@ -472,9 +529,35 @@ export function ProfilePage() {
           {(!setup || step >= 2) && (
             <section className="panel form-panel">
               <div className="form-section-title"><Scale size={20} /><h2>Năng lượng quản lý cân nặng</h2></div>
+              {review && <Alert>
+                Lần cân gần nhất là {review.weight.toLocaleString("vi-VN")} kg. Hãy kiểm tra mức năng lượng dự kiến rồi lưu hồ sơ để bắt đầu đợt theo dõi mới.
+              </Alert>}
+              {legacy && <div className="stack energy-legacy">
+                <strong>Mức hiện tại theo cách tính cũ{savedEnergy ? " · " + savedEnergy.targetKcal.toLocaleString("vi-VN") + " kcal/ngày" : " · chưa có ước tính"}</strong>
+                {proposed && <span>Theo tỷ lệ mới với lựa chọn hiện tại · {proposed.energy
+                  ? proposed.energy.targetKcal.toLocaleString("vi-VN") + " kcal/ngày"
+                  : proposed.unavailableReason}</span>}
+                <span>{useFixed ? "Đang dùng mức điều chỉnh cố định." : "Đang xem trước cách tính theo tỷ lệ."} Thực đơn đã lưu sẽ giữ nguyên.</span>
+                <Checkbox checked={acceptFormula} onChange={setAcceptFormula}>
+                  Tôi đồng ý áp dụng cách tính theo tỷ lệ khi lưu hồ sơ.
+                </Checkbox>
+              </div>}
+              {gaining && (!setup || step === 2) && <fieldset className="stack gain-screen">
+                <legend>Gần đây bạn có sụt cân ngoài ý muốn không?</legend>
+                <div className="gain-answers">
+                  {[false, true].map(value => <label key={String(value)}>
+                    <input type="radio" name="unintentionalWeightLoss" checked={draft.unintentionalWeightLoss === value}
+                      onChange={() => field("unintentionalWeightLoss", value)} />
+                    {value ? "Có" : "Không"}
+                  </label>)}
+                </div>
+                {needsReview && <Checkbox checked={draft.gainReviewConfirmed ?? false} onChange={v => field("gainReviewConfirmed", v)}>
+                  Tôi đã trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng về mục tiêu tăng cân này.
+                </Checkbox>}
+              </fieldset>}
               {preview.error && <Alert error>{preview.error} <Button type="button" onClick={preview.retry}>Thử lại</Button></Alert>}
               {(!setup || step === 2) && <WeightPaceChoices options={options} profile={draft} onChange={pace => field("weightPace", pace)} />}
-              {energy ? <div className="stack" aria-live="polite">
+              {waiting && !preview.error ? <p role="status">Đang cập nhật ước tính…</p> : energy ? <div className="stack" aria-live="polite">
                 <strong>{energy.targetKcal.toLocaleString("vi-VN")} kcal/ngày theo mục tiêu</strong>
                 {goalDays === 0 && <span>Đã đạt mốc {draft.targetWeight.toLocaleString("vi-VN")} kg. Mức ăn hiện tại dùng để giữ cân.</span>}
                 {setup && step === 3 && goalDays !== null && goalDays > 0 && (
@@ -482,9 +565,10 @@ export function ProfilePage() {
                 )}
                 <span>Mức duy trì ước tính {energy.maintenanceKcal.toLocaleString("vi-VN")} kcal/ngày</span>
                 <small>Chuyển hóa cơ bản theo Harris–Benedict: {energy.bmrKcal.toLocaleString("vi-VN")} kcal/ngày.</small>
-              </div> : <p>{bmi !== null && bmi < 16
-                ? "Với BMI dưới 16, bạn nên trao đổi với bác sĩ hoặc chuyên gia dinh dưỡng để lập kế hoạch cân nặng."
-                : "Chưa có ước tính phù hợp. Hãy kiểm tra số đo, tuổi, giới tính dùng cho công thức và mục tiêu cân nặng."}</p>}
+                {!useFixed && goalDays != null && goalDays > 0 && <small>Các tỷ lệ trên mức duy trì đang được thử nghiệm. Hãy trao đổi với chuyên gia trước khi áp dụng, đặc biệt nếu bạn dùng thuốc có nguy cơ gây hạ đường huyết.</small>}
+              </div> : !preview.error && <p role="status">{selected?.unavailableReason || (!dirty && w.profile.mealProfileIssue) || "Chưa có ước tính phù hợp. Hãy kiểm tra số đo, tuổi, giới tính dùng cho công thức và mục tiêu cân nặng."}
+                {gaining && !invalidPace && " Bạn có thể lưu hồ sơ và hoàn tất đánh giá trước khi tạo thực đơn."}</p>}
+              {invalidPace && <Alert error>Hãy chọn tốc độ khác có mức năng lượng phù hợp.</Alert>}
             </section>
           )}
           {(!setup || step === 3) && (
@@ -632,7 +716,7 @@ export function ProfilePage() {
                     Quay lại
                   </Button>
                 )}
-                <Button type="submit" busy={busy} disabled={moving}>
+                <Button type="submit" busy={busy} disabled={moving || (step === 3 && (waiting || invalidPace))}>
                   {step < 3 ? "Tiếp tục" : "Lưu và xem Hôm nay"}
                   <ArrowRight size={16} />
                 </Button>
@@ -647,6 +731,8 @@ export function ProfilePage() {
                   variant="secondary"
                   disabled={!dirty || busy}
                   onClick={() => {
+                    setReview(null);
+                    setAcceptFormula(false);
                     setDraft({ ...w.profile });
                     setExcluded(w.profile.excludedFoods.join(", "));
                     setError("");
@@ -654,7 +740,7 @@ export function ProfilePage() {
                 >
                   Hủy thay đổi
                 </Button>
-                <Button type="submit" disabled={!dirty} busy={busy}>
+                <Button type="submit" disabled={!dirty || waiting || invalidPace} busy={busy}>
                   <Save size={16} />
                   Lưu hồ sơ
                 </Button>

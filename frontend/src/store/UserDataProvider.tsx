@@ -61,6 +61,7 @@ export function readSavedWorkspace(saved: string): UserData {
     fat: "fatG", fiber: "fiberG", sodium: "sodiumMg",
   };
   renameFields(workspace.profile, { activity: "activityLevel" });
+  workspace.profile.energyFormula ??= "FIXED_V1";
   for (const food of workspace.foods) renameFields(food.nutrition, nutrients);
   const planItemFields = { foodId: "dishId", servings: "servingMultiplier" };
   for (const plan of workspace.plans) {

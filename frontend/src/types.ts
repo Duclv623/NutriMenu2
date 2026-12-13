@@ -48,7 +48,7 @@ export type Food = {
   glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN" | "NONE" | "NA";
   listed?: boolean;
-  catalogUse?: "type2" | "lookup" | "reserve" | "personal";
+  catalogUse?: "type2" | "estimate" | "lookup" | "reserve" | "personal";
   recipeServings?: number;
   cookingMethod?: string;
   mealSlots?: string[];
@@ -117,6 +117,10 @@ export type Profile = {
   activityLevel: string;
   goal: string;
   weightPace?: WeightPace;
+  energyFormula?: "FIXED_V1" | "PERCENT_V2";
+  unintentionalWeightLoss?: boolean | null;
+  gainReviewConfirmed?: boolean;
+  energyReviewStartedOn?: string | null;
   weightEnergy?: WeightEnergy | null;
   mealProfileIssue?: string;
   allergies: string[];
@@ -160,8 +164,8 @@ export type Plan = {
     byMeal: Record<string, CatalogNutrients>;
   };
   planningMode?: PlanningMode;
-  mainMealGlucidLimitG?: number | null;
-  snackGlucidLimitG?: number | null;
+  mainMealCarbsLimitG?: number | null;
+  snackCarbsLimitG?: number | null;
   medicalReference?: boolean;
   skippedItems?: PlanItem[];
   rating?: number | null;

@@ -36,6 +36,8 @@ public class Dish {
 
     public boolean isTeamRecipe() { return "NHOM_RECIPE".equals(source); }
 
+    public boolean isCatalogRecipe() { return "INGREDIENT_SUM_PER_SERVING".equals(nutritionBasis); }
+
     public boolean isPersonalRecipe() {
         return createdByUserId != null && code != null && !code.startsWith("QA_");
     }
@@ -112,20 +114,8 @@ public class Dish {
     private BigDecimal fatG = BigDecimal.ZERO;
 
     @Builder.Default
-    @Column(name = "saturated_fat_g", precision = 6, scale = 2)
-    private BigDecimal saturatedFatG = BigDecimal.ZERO;
-
-    @Builder.Default
     @Column(name = "sodium_mg", precision = 7, scale = 2)
     private BigDecimal sodiumMg = BigDecimal.ZERO;
-
-    @Builder.Default
-    @Column(name = "potassium_mg", precision = 7, scale = 2)
-    private BigDecimal potassiumMg = BigDecimal.ZERO;
-
-    @Builder.Default
-    @Column(name = "purine_mg", precision = 7, scale = 2)
-    private BigDecimal purineMg = BigDecimal.ZERO;
 
     @Builder.Default
     @Column(name = "cholesterol_mg", precision = 7, scale = 2)
@@ -274,7 +264,7 @@ public class Dish {
     }
 
     private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
+        if (val == null) return isTeamRecipe() || isCatalogRecipe() ? null : 0L;
         return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }

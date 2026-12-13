@@ -43,11 +43,8 @@ public class DishDetailResponse {
     private BigDecimal netCarbG;
     private BigDecimal proteinG;
     private BigDecimal fatG;
-    private BigDecimal saturatedFatG;
     private BigDecimal cholesterolMg;
     private BigDecimal sodiumMg;
-    private BigDecimal potassiumMg;
-    private BigDecimal purineMg;
     private BigDecimal estimatedGi;
     private boolean giModeled;
     private GiLevel giLevel;
@@ -68,7 +65,7 @@ public class DishDetailResponse {
     public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
         boolean reference = d.hasNinReferenceNutrition();
         boolean personal = d.isPersonalRecipe();
-        boolean authored = personal && d.getRecipeServings() != null;
+        boolean authored = (personal || d.isCatalogRecipe()) && d.getRecipeServings() != null;
         List<RecipeIngredientDto> breakdown = includeBreakdown && d.getIngredients() != null
                 ? d.getIngredients().stream()
                 .sorted(java.util.Comparator.comparing(di -> di.getRecipePosition() == null ? 0 : di.getRecipePosition()))
@@ -94,14 +91,14 @@ public class DishDetailResponse {
                 .nutritionQualityJson(d.getNutritionQualityJson())
                 .servingWeightBasis(d.getServingWeightBasis())
                 .solverEligible(!personal && Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty())
-                .recipeServings(personal ? d.servingCount() : null)
+                .recipeServings(personal || d.isCatalogRecipe() ? d.servingCount() : null)
 
                 .nameVi(d.getNameVi())
                 .imageUrl(d.getImageUrl())
                 .diabeticCookingTip(d.getDiabeticCookingTip())
                 .preparationSteps(!includeBreakdown ? List.of() :
                         authored ? List.copyOf(d.getRecipeSteps()) : PreparationGuide.steps(d))
-                .preparationGuideKind(authored ? "personal_recipe" : "method_based")
+                .preparationGuideKind(d.isCatalogRecipe() ? "catalog_recipe" : authored ? "personal_recipe" : "method_based")
                 .minServingScaledX2(d.getMinServingScaledX2())
                 .maxServingScaledX2(d.getMaxServingScaledX2())
                 .stepServingScaledX2(d.getStepServingScaledX2())
@@ -116,15 +113,12 @@ public class DishDetailResponse {
                 .netCarbG(d.reportedNutrient("carbohydrateG", d.getNetCarbG()))
                 .proteinG(d.reportedNutrient("proteinG", d.getProteinG()))
                 .fatG(d.reportedNutrient("fatG", d.getFatG()))
-                .saturatedFatG(reference ? null : d.getSaturatedFatG())
                 .cholesterolMg(d.reportedNutrient("cholesterolMg", d.getCholesterolMg()))
                 .sodiumMg(d.reportedNutrient("sodiumMg", d.getSodiumMg()))
-                .potassiumMg(reference ? null : d.getPotassiumMg())
-                .purineMg(reference ? null : d.getPurineMg())
                 .estimatedGi(reference ? null : d.getEstimatedGi())
                 .giLevel(reference ? null : d.getGiLevel())
                 .glycemicLoad(reference ? null : d.getGlycemicLoad())
-                .trafficLightBadge(reference || personal || d.getEstimatedGi() == null || d.getGlycemicLoad() == null
+                .trafficLightBadge(reference || personal || d.isCatalogRecipe() || d.getEstimatedGi() == null || d.getGlycemicLoad() == null
                         ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), d.getGlycemicLoad()))
                 .mealSlots(d.getMealSlots())
                 .medicalTags(d.getMedicalTags())

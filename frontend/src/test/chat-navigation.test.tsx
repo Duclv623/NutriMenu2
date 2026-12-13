@@ -21,7 +21,6 @@ beforeEach(() => {
   vi.spyOn(profileService, "get").mockResolvedValue(data.profile);
   vi.spyOn(foodService, "list").mockResolvedValue(data.foods);
   vi.spyOn(foodService, "preferences").mockResolvedValue({ favorites: [], disliked: [] });
-  vi.spyOn(foodService, "favorites").mockResolvedValue([]);
   vi.spyOn(mealPlanService, "list").mockResolvedValue([plan]);
   vi.spyOn(mealPlanService, "capabilities").mockResolvedValue({
     generate: true, swap: true, favoriteRemoval: true, cookingTime: true, atomicVersions: true,

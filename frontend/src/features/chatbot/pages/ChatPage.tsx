@@ -60,6 +60,7 @@ import {
   planNutrition,
   planOptionLabel,
   number,
+  carbsText,
 } from "../../../utils";
 import {
   Alert,
@@ -482,7 +483,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
               }
             },
           )
-        : demoReply(message, next);
+        : demoReply(message, next, w.profile);
       if (!active.current || ticket !== requestNumber.current) return;
       const saved = RAG_ENABLED ? result.history_saved === true : true;
       const assistant: Message = {
@@ -1036,7 +1037,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                     <small>
                       {m.role === "assistant" ? "NutriGuide" : "Bạn"}
                     </small>
-                    <ProgressiveResponse text={text}
+                    <ProgressiveResponse text={m.role === "assistant" ? carbsText(text) : text}
                       assistant={m.role === "assistant"}
                       animate={m.role === "assistant" && m.id === replyId && mode !== "hidden"}
                       streaming={m.id === replyId && !chat.messages.some(message => message.id === replyId)}
@@ -1103,7 +1104,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                           Lưu ý về thông tin và dữ liệu ({m.warnings.length})
                         </summary>
                         {m.warnings.map((warning) => (
-                          <p key={warning}>{warning}</p>
+                          <p key={warning}>{carbsText(warning)}</p>
                         ))}
                       </details>
                     )}

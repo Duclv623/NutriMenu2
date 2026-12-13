@@ -24,7 +24,7 @@ class AllergyCandidateTest {
                 assertTrue(general && type2);
                 assertEquals(Set.of(99L), excluded);
                 calls.add(team);
-                return List.of(DishSolverDto.builder().dishId(team ? 10L : 11L).sourceGlucidX100(400L).build());
+                return List.of(DishSolverDto.builder().dishId(team ? 10L : 11L).sourceCarbsX100(400L).build());
             }
         };
         var missing = assertThrows(OptimizerBusinessException.class, () -> client.combinedType2Candidates(

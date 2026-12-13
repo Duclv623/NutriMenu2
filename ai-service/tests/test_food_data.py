@@ -43,6 +43,14 @@ def test_pdf_values_are_separate_from_reference_codes():
     assert r['name']=='NGÔ BẮP TƯƠI'
 
 
+@pytest.mark.parametrize('alias', ['glucid', 'Carbs'])
+def test_carbs_label_preserves_source_value_and_key(alias):
+    dish = run('nin_dishes:VPF-000317', nutrients=[alias])['items'][0]
+    nutrient, = dish['display_nutrients']
+    assert (nutrient['name'], nutrient['source_value'], nutrient['unit']) == ('Carbs', 12.5, 'g')
+    assert nutrient['source_row']['nutrient_key'] == 'carbglucid'
+
+
 def test_scaling_grams_and_kilograms_uses_exact_stored_values():
     for amount,unit in [(200,'g'),(.2,'kg')]:
         i=run('sữa bò tươi',amount,unit)['items'][0]

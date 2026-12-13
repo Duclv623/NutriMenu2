@@ -40,6 +40,10 @@ public class UserProfileRequestDTO {
     @NotNull(message = "Mục tiêu không được để trống")
     private WeightGoal goal;
     private WeightPace weightPace;
+    private boolean acceptPercentageFormula;
+    private Boolean unintentionalWeightLoss;
+    private boolean gainReviewConfirmed;
+    private boolean restartEnergyReview;
 
     @DecimalMin(value = "0", inclusive = false, message = "Cân nặng mục tiêu phải lớn hơn 0 kg")
     @Digits(integer = 3, fraction = 2, message = "Cân nặng mục tiêu tối đa 3 chữ số nguyên và 2 chữ số thập phân")

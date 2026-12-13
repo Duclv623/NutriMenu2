@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { CatalogNutrients, Food } from "../../types";
-import { number } from "../../utils";
+import { CARBS_LABEL, number } from "../../utils";
 import { foodImageSources, recipePhoto } from "../../foodImages";
 export function Button({
   children,
@@ -300,7 +300,7 @@ export function Nutrition({
   summary = false,
   knownOnly = false,
   gi,
-  carbLabel = "Carbohydrate",
+  carbLabel = CARBS_LABEL,
 }: {
   value: CatalogNutrients;
   compact?: boolean;
@@ -330,7 +330,7 @@ export function Nutrition({
             key={label}
             className={unit === "kcal" ? "nutrition-energy" : undefined}
           >
-            <dt>{summary && label === "Carbohydrate" ? "Carb" : label}</dt>
+            <dt>{label}</dt>
             <dd>
               {amount === null ? (
                 "Chưa có"

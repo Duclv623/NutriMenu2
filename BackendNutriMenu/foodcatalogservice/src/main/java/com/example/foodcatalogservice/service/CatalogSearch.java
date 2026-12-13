@@ -4,6 +4,7 @@ import com.example.foodcatalogservice.client.UserIdentityClient.DietaryProfile;
 import com.example.foodcatalogservice.dao.repository.DishRepository;
 import com.example.foodcatalogservice.dto.response.DishDetailResponse;
 import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
 import com.example.foodcatalogservice.exception.BusinessRuleException;
 import com.example.foodcatalogservice.exception.ResourceNotFoundException;
@@ -30,18 +31,15 @@ public class CatalogSearch {
                           String sort, int page, int size) {}
     public record Results(List<DishDetailResponse> content, long total, List<String> roles) {}
     public record AdminRow(Long id, String nameVi, String code, String catalogUse,
-                           boolean active, boolean eligibleForType2) {}
+                           boolean active, boolean eligibleForType2, boolean supportsEstimates) {}
     public record AdminPage(List<AdminRow> content, long total) {}
 
-    private static final Set<String> USES = Set.of("lookup", "type2", "reserve");
-    private static final Map<String, List<String>> MEALS = Map.of(
-            "breakfast", List.of("BREAKFAST"), "lunch", List.of("LUNCH"),
-            "dinner", List.of("DINNER"), "snack", List.of("SNACK"));
+    private static final Set<String> USES = Set.of("lookup", "type2", "estimate", "reserve");
     public static final Map<String, String> ALLERGENS = Map.of("Cá", "ALLERGEN_FISH", "Hải sản", "ALLERGEN_SEAFOOD",
             "Trứng", "ALLERGEN_EGG", "Sữa", "ALLERGEN_DAIRY", "Đậu nành", "ALLERGEN_SOY",
             "Hạt", "ALLERGEN_NUT", "Đậu phộng", "ALLERGEN_PEANUT", "Lúa mì", "ALLERGEN_WHEAT");
     private static final String VISIBLE = """
-            d.is_active AND ((d.created_by_user_id IS NULL AND d.catalog_use IN ('type2','lookup'))
+            d.is_active AND ((d.created_by_user_id IS NULL AND d.catalog_use IN ('type2','lookup','estimate'))
                 OR (d.created_by_user_id = :owner AND d.catalog_use = 'personal'))
             """;
     private static BusinessRuleException invalid(String reason) {
@@ -69,9 +67,12 @@ public class CatalogSearch {
             where.append(" AND d.dish_role = :role");
         }
         if (!filter.meal().equals("all")) {
-            if (!MEALS.containsKey(filter.meal())) throw invalid("Bữa ăn không hợp lệ.");
-            args.put("slots", MEALS.get(filter.meal()));
-            where.append(" AND EXISTS (SELECT 1 FROM dish_meal_slots s WHERE s.dish_id=d.id AND s.meal_slot IN (:slots))");
+            try {
+                args.put("slot", MealSlot.fromValue(filter.meal().toUpperCase(Locale.ROOT)).name());
+            } catch (IllegalArgumentException ex) {
+                throw invalid("Bữa ăn không hợp lệ.");
+            }
+            where.append(" AND EXISTS (SELECT 1 FROM dish_meal_slots s WHERE s.dish_id=d.id AND s.meal_slot = :slot)");
         }
         if ("personal".equals(filter.preference())) {
             where.append(" AND d.created_by_user_id = :owner AND d.catalog_use = 'personal'");
@@ -79,6 +80,7 @@ public class CatalogSearch {
             if (!Set.of("favorite","dislike").contains(filter.preference())) throw invalid("Sở thích không hợp lệ.");
             args.put("pref", filter.preference().toUpperCase(Locale.ROOT));
             where.append("""
+                     AND d.created_by_user_id IS NULL
                      AND EXISTS (SELECT 1 FROM user_food_preferences p WHERE p.dish_id=d.id
                                  AND p.user_id=:owner AND p.preference_type=:pref)
                     """);
@@ -180,7 +182,7 @@ public class CatalogSearch {
 
     private AdminRow adminRow(Dish dish) {
         return new AdminRow(dish.getId(), dish.getNameVi(), dish.getCode(), selection.catalogUse(dish),
-                Boolean.TRUE.equals(dish.getIsActive()), catalog.eligibleForType2(dish));
+                Boolean.TRUE.equals(dish.getIsActive()), catalog.eligibleForType2(dish), dish.isCatalogRecipe());
     }
 
     @Transactional
@@ -190,6 +192,8 @@ public class CatalogSearch {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món chung."));
         if ("type2".equals(usage) && !catalog.eligibleForType2(dish))
             throw invalid("Món chưa đủ dữ liệu để duyệt cho thực đơn típ 2.");
+        if ("estimate".equals(usage) && !dish.isCatalogRecipe())
+            throw invalid("Chỉ áp dụng nhãn ước tính cho món có định lượng từ danh mục nguyên liệu.");
         dish.setCatalogUse(usage);
         return adminRow(dish);
     }

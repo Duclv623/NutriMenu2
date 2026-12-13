@@ -1,6 +1,6 @@
 import { MEAL_PLANS, serviceAction } from "../../../lib/serviceActions";
 import type { Plan } from "../../../types";
-import { dateLabel, number } from "../../../utils";
+import { CARBS_LABEL, dateLabel, number } from "../../../utils";
 import { ServiceActionDialog, asObject } from "../../../components/common/ServiceAction";
 import { Alert } from "../../../components/common/ui";
 
@@ -33,7 +33,7 @@ export function PlanToolDialog({
             return <Alert error>Chưa có số liệu dinh dưỡng.</Alert>;
           const nutrients = [
             ["actualCaloriesKcal", "Năng lượng", "kcal"],
-            ["actualNetCarbG", "Glucid", "g"],
+            ["actualNetCarbG", CARBS_LABEL, "g"],
             ["actualProteinG", "Đạm", "g"],
             ["actualFatG", "Chất béo", "g"],
             ["actualFiberG", "Chất xơ", "g"],

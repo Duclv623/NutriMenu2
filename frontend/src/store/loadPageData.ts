@@ -3,24 +3,26 @@ import { foodService } from "../features/catalog/services/foodService";
 import { mealPlanService } from "../features/meals/services/mealPlanService";
 import { activityService } from "../features/activity/services/activityService";
 import type { UserData } from "../types";
-import { applyResource, createUserDataCache, resourceIsFresh, resourcesForPage, type DataResource, type UserDataCache } from "./userDataCache";
+import { applyResource, createUserDataCache, resourceIsFresh, resourcesForPage, type DataResource, type ResourceData, type UserDataCache } from "./userDataCache";
 
-const loaders = {
+const loaders: { [K in DataResource]: () => Promise<ResourceData[K]> } = {
   pantry: () => activityService.pantry(),
   profile: () => profileService.get(), foods: () => foodService.list(), plans: () => mealPlanService.list(),
-  favorites: () => foodService.favorites(), disliked: async () => (await foodService.preferences()).disliked, checkIns: () => activityService.getCheckIns(),
+  preferences: () => foodService.preferences(), checkIns: () => activityService.getCheckIns(),
   checkedShopping: () => activityService.getShopping(), capabilities: () => mealPlanService.capabilities(),
 };
-async function readResource<K extends DataResource>(cache: UserDataCache, key: K, force: boolean): Promise<UserData[K]> {
-  if (!force && resourceIsFresh(cache, key)) return cache.data[key];
+async function readResource<K extends DataResource>(cache: UserDataCache, key: K, force: boolean): Promise<void> {
+  if (!force && resourceIsFresh(cache, key)) return;
   const active = cache.pending.get(key);
-  if (active && !force) return active as Promise<UserData[K]>;
+  if (active && !force) {
+    await active;
+    return;
+  }
   // Tools refresh after a successful write: an older in-flight GET is not that refresh.
   if (active) cache.versions.set(key, (cache.versions.get(key) ?? 0) + 1);
   const version = cache.versions.get(key) ?? 0;
   const pending = loaders[key]().then(value => {
-    if (version === (cache.versions.get(key) ?? 0)) applyResource(cache, key, value as UserData[K]);
-    return cache.data[key];
+    if (version === (cache.versions.get(key) ?? 0)) applyResource(cache, key, value);
   }).finally(() => { if (cache.pending.get(key) === pending) cache.pending.delete(key); });
   cache.pending.set(key, pending);
   return pending;

@@ -12,7 +12,7 @@ from type2_evidence import nin_supplement, reference as reviewed_reference
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "ai-service/data/structured/nin_dishes_2026-10-06"
-OUTPUT = ROOT / "BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/nin-dishes.json"
+OUTPUT = ROOT / "BackendNutriMenu/foodcatalogservice/src/test/resources/catalog/nin-dishes.json"
 
 
 def read_csv(name):
@@ -127,7 +127,7 @@ def main():
             role = None
         # Preserve source values. Treat different units and ambiguous aliases as missing.
         reference = references.get(app_code) or reviewed_reference(app_code)
-        # Low-glucid side dishes contribute their recorded glucid to each meal.
+        # Side dishes low in Carbs contribute their recorded amount to each meal.
         # They have no assigned GI or GL and cannot replace the documented starch/fruit.
         type2_candidate = (
             app_code in portion_codes or

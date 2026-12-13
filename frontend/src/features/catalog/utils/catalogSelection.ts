@@ -15,10 +15,14 @@ export function isListedFood(food: Food) {
   return food.listed !== false && !food.isHistoricalOnly;
 }
 
+export function supportsFoodPreferences(food: Food) {
+  return food.catalogUse !== "personal";
+}
+
 export function groupCatalogFoods(foods: Food[]): Food[][] {
   const groups = new Map<string, Food[]>();
   for (const food of foods) {
-    const key = food.catalogUse === "type2" || food.catalogUse === "lookup"
+    const key = food.catalogUse === "type2" || food.catalogUse === "estimate" || food.catalogUse === "lookup"
       ? "name:" + food.name.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase("vi")
       : "id:" + food.id;
     const group = groups.get(key);
@@ -29,7 +33,8 @@ export function groupCatalogFoods(foods: Food[]): Food[][] {
 }
 
 export function variantLabel(food: Food) {
-  const source = food.nutritionBasis === "NHOM_RECIPE" ? "Công thức nhóm" : "Viện Dinh dưỡng";
+  const source = food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING" ? "Công thức NutriMenu"
+    : food.nutritionBasis === "NHOM_RECIPE" ? "Công thức nhóm" : "Viện Dinh dưỡng";
   return [source, servingLabel(food), food.recipeSource].join(" · ");
 }
 

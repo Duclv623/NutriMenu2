@@ -17,7 +17,10 @@ public class NutritionCalculationEngine {
     private final YieldFactorRepository yieldFactorRepository;
 
     public void computeNutritionAndMedicalTags(Dish dish, List<DishIngredient> items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -> i.getIngredient().getComponentSource()!=null))
+        if (dish.isTeamRecipe() || dish.isCatalogRecipe() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -> i.getComponentSource() != null && (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     "Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.");
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -26,11 +29,8 @@ public class NutritionCalculationEngine {
         BigDecimal totalFiber = BigDecimal.ZERO;
         BigDecimal totalProtein = BigDecimal.ZERO;
         BigDecimal totalFat = BigDecimal.ZERO;
-        BigDecimal totalSatFat = BigDecimal.ZERO;
         BigDecimal totalCholesterol = BigDecimal.ZERO;
         BigDecimal totalSodium = BigDecimal.ZERO;
-        BigDecimal totalPotassium = BigDecimal.ZERO;
-        BigDecimal totalPurine = BigDecimal.ZERO;
 
         BigDecimal weightedGiNumerator = BigDecimal.ZERO;
         BigDecimal totalNetCarbFromIngredients = BigDecimal.ZERO;
@@ -88,11 +88,8 @@ public class NutritionCalculationEngine {
             totalFiber = totalFiber.add(ing.getFiberG().multiply(ratio100));
             totalProtein = totalProtein.add(ing.getProteinG().multiply(ratio100));
             totalFat = totalFat.add(ingFat);
-            totalSatFat = totalSatFat.add(ing.getSaturatedFatG().multiply(ratio100));
             totalCholesterol = totalCholesterol.add(ingChol.multiply(ratio100));
             totalSodium = totalSodium.add(ing.getSodiumMg().multiply(ratio100));
-            totalPotassium = totalPotassium.add(ing.getPotassiumMg().multiply(ratio100));
-            totalPurine = totalPurine.add(ing.getPurineMg().multiply(ratio100));
 
             BigDecimal ingNetCarb = ing.getNetCarbPer100g().multiply(ratio100);
             if (ingNetCarb.compareTo(BigDecimal.ZERO) > 0 && ing.getGiValue().compareTo(BigDecimal.ZERO) > 0) {
@@ -122,11 +119,8 @@ public class NutritionCalculationEngine {
         dish.setNetCarbG(netCarb);
         dish.setProteinG(totalProtein.setScale(2, RoundingMode.HALF_UP));
         dish.setFatG(totalFat.setScale(2, RoundingMode.HALF_UP));
-        dish.setSaturatedFatG(totalSatFat.setScale(2, RoundingMode.HALF_UP));
         dish.setCholesterolMg(totalCholesterol.setScale(2, RoundingMode.HALF_UP));
         dish.setSodiumMg(totalSodium.setScale(2, RoundingMode.HALF_UP));
-        dish.setPotassiumMg(totalPotassium.setScale(2, RoundingMode.HALF_UP));
-        dish.setPurineMg(totalPurine.setScale(2, RoundingMode.HALF_UP));
         dish.setEstimatedGi(estimatedGi);
         dish.setGiLevel(GiLevel.fromValue(estimatedGi));
         dish.setGlycemicLoad(glycemicLoad);
@@ -135,13 +129,6 @@ public class NutritionCalculationEngine {
             if (estimatedGi.compareTo(new BigDecimal("70.0")) >= 0) autoTags.add(MedicalTag.HIGH_GI);
             if (glycemicLoad.compareTo(new BigDecimal("20.0")) >= 0) autoTags.add(MedicalTag.HIGH_GL);
             if (totalSodium.compareTo(new BigDecimal("600.0")) > 0) autoTags.add(MedicalTag.HIGH_SODIUM);
-            if (totalSatFat.compareTo(new BigDecimal("5.0")) > 0
-                    || totalCholesterol.compareTo(new BigDecimal("100.0")) > 0
-                    || dish.getCookingMethod() == CookingMethod.PAN_FRIED) {
-                autoTags.add(MedicalTag.HIGH_SATURATED_FAT);
-            }
-            if (totalPurine.compareTo(new BigDecimal("150.0")) > 0) autoTags.add(MedicalTag.HIGH_PURINE);
-            if (totalPotassium.compareTo(new BigDecimal("400.0")) > 0) autoTags.add(MedicalTag.HIGH_POTASSIUM);
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }

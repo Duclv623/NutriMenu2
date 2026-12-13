@@ -6,7 +6,9 @@ spring:
   sql:
     init:
       mode: always
-      schema-locations: classpath:db/merge-snack.sql
+      schema-locations:
+        - classpath:db/merge-snack.sql
+        - classpath:db/retire-nutrients.sql
       separator: ";;"
   datasource:
     url: ${MEAL_OPTIMIZER_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_meal_optimizer}}

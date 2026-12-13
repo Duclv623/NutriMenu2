@@ -24,8 +24,8 @@ public class MealPlanResponse {
     private boolean generalReference;
     private boolean teamRecipe;
     private boolean combinedType2;
-    private Integer mainMealGlucidLimitG;
-    private Integer snackGlucidLimitG;
+    private Integer mainMealCarbsLimitG;
+    private Integer snackCarbsLimitG;
     private LocalDate planDate;
     private SolverRunStatus solverStatus;
     private Long solveTimeMs;
@@ -59,8 +59,8 @@ public class MealPlanResponse {
         return MealPlanResponse.builder()
                 .planId(plan.getId())
                 .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
-                .mainMealGlucidLimitG(plan.getMainMealGlucidLimitG())
-                .snackGlucidLimitG(plan.getSnackGlucidLimitG())
+                .mainMealCarbsLimitG(plan.getMainMealCarbsLimitG())
+                .snackCarbsLimitG(plan.getSnackCarbsLimitG())
                 .userId(plan.getUserId())
                 .version(plan.getVersion())
                 .sourceProfileVersion(plan.getSourceProfileVersion()).createdAt(plan.getCreatedAt())

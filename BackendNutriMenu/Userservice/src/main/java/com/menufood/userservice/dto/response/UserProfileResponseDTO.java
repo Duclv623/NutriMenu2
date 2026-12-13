@@ -4,6 +4,7 @@ import com.menufood.userservice.entity.ActivityLevel;
 import com.menufood.userservice.entity.Gender;
 import com.menufood.userservice.entity.WeightGoal;
 import com.menufood.userservice.entity.WeightPace;
+import com.menufood.userservice.entity.EnergyFormula;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,6 +33,10 @@ public class UserProfileResponseDTO {
     private ActivityLevel activityLevel;
     private WeightGoal goal;
     private WeightPace weightPace;
+    private EnergyFormula energyFormula;
+    private Boolean unintentionalWeightLoss;
+    private boolean gainReviewConfirmed;
+    private LocalDate energyReviewStartedOn;
     private BigDecimal targetWeight;
     private boolean confirmed;
     private boolean pregnant;

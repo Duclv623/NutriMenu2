@@ -37,6 +37,14 @@ def streamed_review(provider, events):
         active_reply.reset(token)
 
 
+def test_carbs_label_stays_consistent_between_streamed_and_final_text():
+    events = []
+    stream = ReplyStream(events.append, Event())
+    stream.prefix('Glucid theo nguồn NIN. [C1]')
+    stream.prefix('Carbs theo nguồn NIN. [C1]\n\n15 g glucid. [C2]')
+    assert ''.join(event['text'] for event in events) == 'Carbs theo nguồn NIN. [C1]\n\n15 g Carbs. [C2]'
+
+
 def test_openai_delivers_a_checked_paragraph_before_the_rest_of_the_review():
     events = []
     review = GroundingReview.model_validate({'accepted_blocks': [review_item(0), review_item(1)]})

@@ -21,11 +21,8 @@ public class SimulationResultResponse {
     private BigDecimal netCarbG;
     private BigDecimal proteinG;
     private BigDecimal fatG;
-    private BigDecimal saturatedFatG;
     private BigDecimal cholesterolMg;
     private BigDecimal sodiumMg;
-    private BigDecimal potassiumMg;
-    private BigDecimal purineMg;
     private BigDecimal estimatedGi;
     private GiLevel giLevel;
     private BigDecimal glycemicLoad;

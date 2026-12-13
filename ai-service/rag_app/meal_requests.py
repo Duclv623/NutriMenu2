@@ -9,7 +9,7 @@ from rag_app.retrieval import fold
 
 NUTRIENTS = {
     "energy_kcal": ("Năng lượng", "kcal", r"calo|kcal|calorie[s]?|nang luong"),
-    "carbohydrate_g": ("Carbohydrate (carb)", "g", r"carb[s]?|carbohydrate[s]?|glucid|tinh bot"),
+    "carbohydrate_g": ("Carbs", "g", r"carb[s]?|carbohydrate[s]?|glucid|tinh bot"),
     "protein_g": ("Chất đạm", "g", r"protein|dam"),
     "fat_g": ("Chất béo", "g", r"lipid|chat beo|(?<=it )beo|(?<=nhieu )beo|fat"),
     "fiber_g": ("Chất xơ", "g", r"chat xo|fiber"),
@@ -147,7 +147,7 @@ def catalog_discovery_terms(message):
         return []
     if not re.search(r"\bmon (?:nao|gi)\b|\b(?:goi y|de xuat|tim|liet ke)\b.*\bmon\b", text):
         return []
-    if re.search(r"\b(?:di ung|benh|nen|an toan|phu hop|vi sao|tai sao|cach|cong thuc|bao nhieu|kcal|calo|carb|duong huyet|duoc khong|it|giam|tang)\b|\bkhong\s+\w", text):
+    if re.search(r"\b(?:di ung|benh|nen|an toan|phu hop|vi sao|tai sao|cach|cong thuc|bao nhieu|kcal|calo|carbs?|duong huyet|duoc khong|it|giam|tang)\b|\bkhong\s+\w", text):
         return []
     terms = dish_search_terms(message)
     if any(re.search(r"\b(?:bua|nhanh|de nau|don gian|ngon|re tien|mang|an sang|an trua|an toi|nao|gi)\b", fold(term)) for term in terms):
@@ -266,7 +266,7 @@ def parse_meal_change(message, *, source_names=()):
         amount = (decimal(amount_match[1]), unit)
     relative = re.search(RELATIVE_AMOUNT_PATTERN, text)
     relative_amount = None
-    if re.search(r"\b(?:nua suat|nua phan|mot nua)\b", cleaned) and not re.search(r"\b(?:calo|kcal|carb|dam|beo)\s+(?:di\s+)?(?:mot\s+)?nua\b", cleaned):
+    if re.search(r"\b(?:nua suat|nua phan|mot nua)\b", cleaned) and not re.search(r"\b(?:calo|kcal|carbs?|dam|beo)\s+(?:di\s+)?(?:mot\s+)?nua\b", cleaned):
         amount = (Decimal("0.5"), "serving") if "mot nua" not in cleaned else amount
         relative_amount = Decimal("0.5") if "mot nua" in cleaned else None
     elif relative and (re.search(PORTION_PATTERN, text) or not nutrient_fields(text)):

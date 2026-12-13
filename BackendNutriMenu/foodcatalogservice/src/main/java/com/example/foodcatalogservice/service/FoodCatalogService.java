@@ -10,8 +10,6 @@ import com.example.foodcatalogservice.exception.BusinessRuleException;
 import com.example.foodcatalogservice.exception.ResourceNotFoundException;
 import com.example.foodcatalogservice.dao.repository.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,9 +24,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FoodCatalogService {
     @Transactional
-    public void removeFavorite(Long userId, Long dishId) {
+    public void removeUserDishPreference(Long userId, Long dishId, PreferenceType type) {
         preferenceRepository.findByUserIdAndDishId(userId, dishId)
-                .filter(preference -> preference.getPreferenceType() == PreferenceType.FAVORITE)
+                .filter(preference -> preference.getPreferenceType() == type)
                 .ifPresent(preferenceRepository::delete);
     }
 
@@ -116,9 +114,6 @@ public class FoodCatalogService {
         if (tempDish.getMedicalTags().contains(MedicalTag.HIGH_SODIUM)) {
             recommendations.add("Lượng Natri (" + tempDish.getSodiumMg() + "mg) vượt ngưỡng 600mg/khẩu phần.");
         }
-        if (tempDish.getMedicalTags().contains(MedicalTag.HIGH_SATURATED_FAT)) {
-            recommendations.add("Chất béo bão hòa hoặc Cholesterol cao. Khuyến nghị đổi sang phương pháp STEAMED (Hấp) hoặc BOILED (Luộc).");
-        }
         if (recommendations.isEmpty()) {
             recommendations.add("Chưa phát hiện cảnh báo từ các chỉ số đã có. Cần kiểm tra khẩu phần và thực đơn cả ngày.");
         }
@@ -132,11 +127,8 @@ public class FoodCatalogService {
                 .netCarbG(tempDish.getNetCarbG())
                 .proteinG(tempDish.getProteinG())
                 .fatG(tempDish.getFatG())
-                .saturatedFatG(tempDish.getSaturatedFatG())
                 .cholesterolMg(tempDish.getCholesterolMg())
                 .sodiumMg(tempDish.getSodiumMg())
-                .potassiumMg(tempDish.getPotassiumMg())
-                .purineMg(tempDish.getPurineMg())
                 .estimatedGi(tempDish.getEstimatedGi())
                 .giLevel(tempDish.getGiLevel())
                 .glycemicLoad(tempDish.getGlycemicLoad())
@@ -221,23 +213,8 @@ public class FoodCatalogService {
     // USER - PATIENT OPERATIONS
     // -------------------------------------------------------------------------
     @Transactional(readOnly = true)
-    public Page<DishDetailResponse> searchDishesForUser(
-            Long userId, DishRole role, MealSlot slot, GiLevel giLevel, String keyword, int page, int size) {
-        String normalizedKw = VietnameseTextUtils.removeAccents(keyword);
-        var paging = PageRequest.of(page, size);
-        if (giLevel == null) return dishRepository.searchDishesForUser(userId, role, slot, null, normalizedKw, paging)
-                .map(d -> reviewedDetail(d, false));
-        var matches = dishRepository.searchDishesForUser(userId, role, slot, null, normalizedKw,
-                        org.springframework.data.domain.Pageable.unpaged()).stream()
-                .filter(d -> glycemia.level(d).equals(giLevel.name())).toList();
-        var content = matches.stream().skip(paging.getOffset()).limit(size).map(d -> reviewedDetail(d, false)).toList();
-        return new org.springframework.data.domain.PageImpl<>(content, paging, matches.size());
-    }
-
-    @Transactional(readOnly = true)
     public List<DishDetailResponse> getFoodLibrary(long userId) {
-        return dishRepository.searchDishesForUser(userId, null, null, null, "", org.springframework.data.domain.Pageable.unpaged())
-                .map(this::libraryDetail).getContent();
+        return dishRepository.findFoodLibrary(userId).stream().map(this::libraryDetail).toList();
     }
 
     @Transactional(readOnly = true)
@@ -305,14 +282,20 @@ public class FoodCatalogService {
             }
         }
         detail.setCatalogUse(selection.catalogUse(dish));
-        detail.setType2PlanEligible(detail.isSolverEligible() && selection.isType2(dish)
-                && eligibleForType2(dish));
+        detail.setType2PlanEligible(detail.isSolverEligible()
+                && (selection.isType2(dish) || CatalogSelection.isEstimate(dish)) && type2Portion(dish) != null);
         detail.setAllergenScreening(allergens.screen(dish));
         return detail;
     }
 
+    private boolean supportsPreferences(Dish dish) {
+        return !dish.isPersonalRecipe() && !"personal".equals(dish.getCatalogUse());
+    }
+
+
     private DishDetailResponse reviewedDetail(Dish dish, boolean breakdown) {
         var detail = DishDetailResponse.fromEntity(dish, breakdown);
+        if (dish.isCatalogRecipe()) detail.setGiLevel(GiLevel.valueOf(glycemia.level(dish)));
         if (!dish.hasNinReferenceNutrition() && !dish.isTeamRecipe()) return detail;
         var review = glycemia.review(dish);
         detail.setEstimatedGi(review == null ? null : review.displayGi());
@@ -341,6 +324,10 @@ public class FoodCatalogService {
     @Transactional
     public void setUserDishPreference(Long userId, Long dishId, PreferenceType type) {
         Dish dish = visibleDish(userId, dishId);
+        if (!supportsPreferences(dish)) {
+            throw new BusinessRuleException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Không thể đánh dấu yêu thích hoặc không thích cho công thức cá nhân.");
+        }
         UserFoodPreference pref = preferenceRepository.findByUserIdAndDishId(userId, dishId)
                 .orElse(UserFoodPreference.builder()
                         .userId(userId)
@@ -354,21 +341,17 @@ public class FoodCatalogService {
 
     @Transactional(readOnly = true)
     public UserPreferenceResponse getUserPreferences(Long userId) {
-        List<UserFoodPreference> prefs = preferenceRepository.findByUserId(userId).stream()
-                .filter(p -> visibleTo(p.getDish(), userId)).toList();
-        List<DishDetailResponse> favorites = prefs.stream()
-                .filter(p -> p.getPreferenceType() == PreferenceType.FAVORITE)
-                .map(p -> DishDetailResponse.fromEntity(p.getDish(), false))
-                .toList();
-        List<DishDetailResponse> dislikes = prefs.stream()
-                .filter(p -> p.getPreferenceType() == PreferenceType.DISLIKE)
-                .map(p -> DishDetailResponse.fromEntity(p.getDish(), false))
-                .toList();
-        return UserPreferenceResponse.builder()
-                .userId(userId)
-                .favoriteDishes(favorites)
-                .dislikedDishes(dislikes)
-                .build();
+        List<String> favorites = new ArrayList<>();
+        List<String> disliked = new ArrayList<>();
+        for (var pref : preferenceRepository.findByUserId(userId)) {
+            var dish = pref.getDish();
+            if (!visibleTo(dish, userId) || !supportsPreferences(dish)) continue;
+            switch (pref.getPreferenceType()) {
+                case FAVORITE -> favorites.add(dish.getId().toString());
+                case DISLIKE -> disliked.add(dish.getId().toString());
+            }
+        }
+        return new UserPreferenceResponse(favorites, disliked);
     }
 
     private BigDecimal servingAmount(BigDecimal amount, BigDecimal multiplier) {
@@ -393,10 +376,12 @@ public class FoodCatalogService {
         BigDecimal adjChol = servingAmount(d.getCholesterolMg(), multiplier);
         BigDecimal adjGl = servingAmount(d.getGlycemicLoad(), multiplier);
 
-        TrafficLightBadge badge = reference || d.isTeamRecipe() || d.isPersonalRecipe() ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), adjGl);
+        TrafficLightBadge badge = reference || d.isTeamRecipe() || d.isPersonalRecipe() || d.isCatalogRecipe()
+                || d.getEstimatedGi() == null || adjGl == null ? null : TrafficLightBadge.evaluate(d.getEstimatedGi(), adjGl);
         boolean isGlExceeded = !reference && adjGl != null && adjGl.compareTo(new BigDecimal("20.0")) >= 0;
-        String warningMsg = d.isPersonalRecipe() ? "Dinh dưỡng ước tính từ công thức cá nhân. Chưa đủ dữ liệu để xác nhận mức độ phù hợp." :
-            d.isTeamRecipe() || reference ? null : isGlExceeded
+        String warningMsg = d.isCatalogRecipe() ? "Dinh dưỡng ước tính theo công thức. Chưa xác minh GI, GL và nhãn dị ứng." :
+                d.isPersonalRecipe() ? "Dinh dưỡng ước tính từ công thức cá nhân. Chưa đủ dữ liệu để xác nhận mức độ phù hợp." :
+                d.isTeamRecipe() || reference ? null : isGlExceeded
                 ? String.format("CẢNH BÁO: Nếu ăn %.1f khẩu phần này, tải lượng đường huyết (GL) tăng lên %s (>= 20), dễ gây tăng đường huyết sau ăn!", multiplier, adjGl)
                 : "Lượng đường huyết của khẩu phần này nằm trong ngưỡng an toàn.";
 
@@ -448,7 +433,7 @@ public class FoodCatalogService {
                             : "Thành phần công thức trùng với dị ứng đã lưu.")))
                     .cookingAdjustmentTips(List.of()).build();
         }
-        if (d.isTeamRecipe() || d.hasNinReferenceNutrition()) {
+        if (d.isCatalogRecipe() || d.isTeamRecipe() || d.hasNinReferenceNutrition()) {
             var screening = allergens.screen(d);
             Set<MedicalTag> avoid = Objects.requireNonNullElse(req.getPatientContraindications(), Set.of());
             Set<MedicalTag> conflicts = EnumSet.noneOf(MedicalTag.class);
@@ -487,10 +472,6 @@ public class FoodCatalogService {
             warnings.add("Hàm lượng Natri cao (" + d.getSodiumMg() + "mg).");
             tips.add("Giảm 50% lượng muối/nước mắm khi chế biến và hạn chế chan nước kho.");
         }
-        if (conflicts.contains(MedicalTag.HIGH_SATURATED_FAT)) {
-            warnings.add("Giàu chất béo bão hòa (" + d.getSaturatedFatG() + "g) hoặc Cholesterol (" + d.getCholesterolMg() + "mg).");
-            tips.add("Bỏ da/mỡ động vật và ưu tiên luộc hoặc hấp.");
-        }
 
         boolean isSafe = conflicts.isEmpty() && warnings.isEmpty();
         return SafetyCheckResponse.builder()
@@ -526,7 +507,9 @@ public class FoodCatalogService {
     public DishComparisonResponse compareTwoDishes(Long dish1Id, Long dish2Id) {
         Dish d1 = getDishOrThrow(dish1Id);
         Dish d2 = getDishOrThrow(dish2Id);
-        if (d1.isPersonalRecipe() || d2.isPersonalRecipe() || d1.isTeamRecipe() || d2.isTeamRecipe() || d1.hasNinReferenceNutrition() || d2.hasNinReferenceNutrition()) {
+        if (d1.isPersonalRecipe() || d2.isPersonalRecipe() || d1.isTeamRecipe() || d2.isTeamRecipe()
+                || d1.hasNinReferenceNutrition() || d2.hasNinReferenceNutrition()
+                || d1.getGlycemicLoad() == null || d2.getGlycemicLoad() == null) {
             var first = reviewedDetail(d1, false);
             var second = reviewedDetail(d2, false);
             BigDecimal carb1 = first.getNetCarbG(), carb2 = second.getNetCarbG();
@@ -566,6 +549,7 @@ public class FoodCatalogService {
 
         if (req.getUserId() != null) {
             for (UserFoodPreference pref : preferenceRepository.findByUserId(req.getUserId())) {
+                if (!supportsPreferences(pref.getDish())) continue;
                 if (pref.getPreferenceType() == PreferenceType.DISLIKE) {
                     mergedExcludedIds.add(pref.getDish().getId());
                 } else if (pref.getPreferenceType() == PreferenceType.FAVORITE) {
@@ -583,14 +567,16 @@ public class FoodCatalogService {
         Set<MedicalTag> avoid = Objects.requireNonNullElse(req.getExcludedMedicalTags(), Set.of());
         if (Boolean.TRUE.equals(req.getTeamRecipe())) {
             if (!Boolean.TRUE.equals(req.getGeneralReference()) || !Boolean.TRUE.equals(req.getType2Reference())) return List.of();
-            return dishRepository.findBySourceAndIsActiveTrue("NHOM_RECIPE").stream()
-                    .filter(selection::isType2)
+            return dishRepository.findPlanningRecipes().stream()
+                    .filter(d -> selection.isType2(d) || CatalogSelection.isEstimate(d))
                     .filter(d -> avoid.isEmpty() || allergens.screen(d).allows(avoid))
                     .filter(d -> !mergedExcludedIds.contains(d.getId()) && Collections.disjoint(d.getMedicalTags(), avoid)
-                            && (avoid.isEmpty() || !d.getIngredients().isEmpty())
                             && !Collections.disjoint(d.getMealSlots(), slots))
+                    .filter(d -> avoid.isEmpty() || (!d.getIngredients().isEmpty() && d.getIngredients().stream()
+                            .allMatch(item -> Collections.disjoint(item.getIngredient().getAllergenTags(), avoid))))
                     .map(d -> toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId())))
-                    .filter(Objects::nonNull).toList();
+                    .filter(Objects::nonNull)
+                    .filter(d -> d.getReferenceGi().compareTo(maxGi) <= 0).toList();
         }
         if (Boolean.TRUE.equals(req.getGeneralReference())) {
             boolean type2Reference = Boolean.TRUE.equals(req.getType2Reference());
@@ -625,7 +611,9 @@ public class FoodCatalogService {
     }
 
     boolean eligibleForType2(Dish dish) {
-        return dish.getCreatedByUserId() == null && !dish.getMealSlots().isEmpty() && type2Portion(dish) != null;
+        // Administrative approval still requires a published reference.
+        return !dish.isCatalogRecipe() && dish.getCreatedByUserId() == null
+                && !dish.getMealSlots().isEmpty() && type2Portion(dish) != null;
     }
 
     private static final Set<String> REQUIRED_NUTRIENTS = Set.of("energyKcal", "carbohydrateG", "proteinG",
@@ -633,10 +621,14 @@ public class FoodCatalogService {
 
     record Type2Portion(BigDecimal gi, long gl, long carb, long energy, long sodium, long cholesterol) {}
 
-    // A known zero is valid. NIN also uses numeric placeholders marked in missingFields.
+    private static final Set<String> WORKBOOK_ESTIMATES =
+            Set.of("REFERENCE_ESTIMATE", "WEIGHTED_ESTIMATE", "PROXY_ESTIMATE");
+
+    // Only use a workbook estimate in its own classification. GI 0 means not applicable.
     Type2Portion type2Portion(Dish dish) {
-        if (dish.getNutritionQualityJson() == null || (glycemia != null && glycemia.unresolvedGlucid(dish)) || (!dish.isTeamRecipe() && !dish.hasNinReferenceNutrition()))
-            return null;
+        if (dish.getNutritionQualityJson() == null || (glycemia != null && glycemia.unresolvedGlucid(dish))) return null;
+        boolean estimate = CatalogSelection.isEstimate(dish);
+        if (!estimate && !dish.isTeamRecipe() && !dish.hasNinReferenceNutrition()) return null;
         try {
             var quality = json.readTree(dish.getNutritionQualityJson());
             var missing = quality.path("missingFields");
@@ -647,25 +639,35 @@ public class FoodCatalogService {
                 }
             }
             var evidence = quality.path("glycemicEvidence");
+            if (estimate) {
+                if (!WORKBOOK_ESTIMATES.contains(evidence.path("status").asText(""))
+                        || dish.getEstimatedGi() == null || dish.getEstimatedGi().signum() <= 0
+                        || dish.getGlycemicLoad() == null || dish.getIngredients().isEmpty()) return null;
+                return portion(dish, dish.getEstimatedGi(), dish.getGlycemicLoad());
+            }
             var gi = evidence.path("reference").path("gi");
             var gl = evidence.path("screeningGl");
             if (!quality.path("type2ReferenceEligible").asBoolean(false)
                     || !"COMPARABLE_PUBLISHED_GI".equals(evidence.path("status").asText())
-                    || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() < 0
-                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) > 0 || gl.decimalValue().signum() < 0)
+                    || !gi.isNumber() || !gl.isNumber())
                 return null;
             if (dish.isTeamRecipe() && (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
                     || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
                     || dish.getGlycemicLoad().compareTo(gl.decimalValue()) != 0)) return null;
-            BigDecimal energy = dish.getCaloriesKcal();
-            if (energy == null || energy.signum() <= 0 || Arrays.asList(dish.getNetCarbG(), dish.getSodiumMg(),
-                    dish.getCholesterolMg(), dish.getFiberG(), dish.getProteinG(), dish.getFatG()).stream()
-                    .anyMatch(value -> value == null || value.signum() < 0)) return null;
-            return new Type2Portion(gi.decimalValue(), hundredths(gl.decimalValue()), hundredths(dish.getNetCarbG()),
-                    hundredths(energy), hundredths(dish.getSodiumMg()), hundredths(dish.getCholesterolMg()));
+            return portion(dish, gi.decimalValue(), gl.decimalValue());
         } catch (tools.jackson.core.JacksonException | ArithmeticException error) {
             return null;
         }
+    }
+
+    private static Type2Portion portion(Dish dish, BigDecimal gi, BigDecimal gl) {
+        BigDecimal energy = dish.getCaloriesKcal();
+        if (gi.signum() < 0 || gi.compareTo(BigDecimal.valueOf(50)) > 0 || gl.signum() < 0
+                || energy == null || energy.signum() <= 0 || Arrays.asList(dish.getNetCarbG(), dish.getSodiumMg(),
+                dish.getCholesterolMg(), dish.getFiberG(), dish.getProteinG(), dish.getFatG()).stream()
+                .anyMatch(value -> value == null || value.signum() < 0)) return null;
+        return new Type2Portion(gi, hundredths(gl), hundredths(dish.getNetCarbG()),
+                hundredths(energy), hundredths(dish.getSodiumMg()), hundredths(dish.getCholesterolMg()));
     }
 
     private static long hundredths(BigDecimal value) {
@@ -676,16 +678,16 @@ public class FoodCatalogService {
         var portion = type2Portion(dish);
         if (portion == null) return null;
         var candidate = toSolverDto(dish, favorite);
-        // Use the verified serving, including the GI-derived GL for NIN entries.
+        // Preserve the per-serving GI/GL pair, including estimates from the workbook.
         candidate.setGlX10(Math.round(portion.gl() / 10.0));
         candidate.setReferenceGi(portion.gi());
         candidate.setReferenceGlX100(portion.gl());
-        candidate.setSourceGlucidX100(portion.carb());
+        candidate.setSourceCarbsX100(portion.carb());
         candidate.setEnergyX100(portion.energy());
         candidate.setSodiumX100(portion.sodium());
         candidate.setCholesterolX100(portion.cholesterol());
         if (dish.getPrimaryIngredientGroup() == IngredientGroup.FRUIT && dish.servingCount() > 0) {
-            BigDecimal grams = dish.isTeamRecipe() ? dish.getIngredients().stream()
+            BigDecimal grams = dish.isTeamRecipe() || dish.isCatalogRecipe() ? dish.getIngredients().stream()
                     .filter(link -> link.getIngredient().getIngredientGroup() == IngredientGroup.FRUIT)
                     .map(DishIngredient::getRawWeightG).filter(Objects::nonNull)
                     .reduce(BigDecimal.ZERO, BigDecimal::add)
@@ -790,7 +792,7 @@ public class FoodCatalogService {
                 .validMealSlots(d.getMealSlots())
                 .caloriesX10(d.getCaloriesScaledX10())
                 .netCarbX10(d.getNetCarbScaledX10())
-                .sourceGlucidX100(d.hasNinReferenceNutrition() && d.reportedNutrient("carbohydrateG", d.getNetCarbG()) != null
+                .sourceCarbsX100(d.hasNinReferenceNutrition() && d.reportedNutrient("carbohydrateG", d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
                 .fiberX10(d.getFiberScaledX10())
                 .proteinX10(d.getProteinScaledX10())

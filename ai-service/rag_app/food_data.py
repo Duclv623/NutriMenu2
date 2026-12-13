@@ -227,6 +227,10 @@ class FoodCatalog:
                 record['aliases'] = list(aliases)
             seen=Counter((n.get('source_key',n['key']),n['unit'],n.get('parent_key','')) for n in record['nutrients'])
             for nutrient in record['nutrients']:
+                if nutrient['key'] == 'carbohydrate':
+                    nutrient['name'] = 'Carbs'
+                    if nutrient.get('name_en') in {'Glucid', 'Carbohydrate'}:
+                        nutrient['name_en'] = 'Carbs'
                 key=(nutrient.get('source_key',nutrient['key']),nutrient['unit'],nutrient.get('parent_key',''))
                 if seen[key]>1:
                     nutrient.update(value=None,quality_note='Nguồn có dòng trùng; xem dữ liệu gốc, không tự chọn giá trị.')
@@ -529,7 +533,7 @@ class FoodCatalog:
                     for q, key in zip(plan.nutrients, wanted, strict=True))]
                 for query,key in zip(plan.nutrients,wanted,strict=True):
                     if not any(n['key']==key or normalized(query) in normalized(n['name']) for n in shown):
-                        shown.append({'key':key,'name':query,'unit':'','value':None,'amount_value':None,
+                        shown.append({'key':key,'name':'Carbs' if key == 'carbohydrate' else query,'unit':'','value':None,'amount_value':None,
                                       'quality_note':'Không có trường tương ứng trong bản ghi nguồn.'})
                 item['display_nutrients']=shown
             else:
@@ -544,7 +548,7 @@ class FoodCatalog:
                 for key,unit in sorted(keys):
                     groups=[[n for n in i['nutrients'] if (n['key'],n['unit'].lower())==(key,unit)] for i in output['items']]
                     valid=all(len(group)==1 and group[0]['amount_value'] is not None for group in groups)
-                    name=next((group[0]['name'] for group in groups if group),{'fiber':'Chất xơ'}.get(key,key))
+                    name=next((group[0]['name'] for group in groups if group),{'fiber':'Chất xơ','carbohydrate':'Carbs'}.get(key,key))
                     output['totals'].append({'key':key,'name':name,'unit':unit,
                         'value':float(sum(Decimal(str(group[0]['amount_value'])) for group in groups)) if valid else None})
                 output['notes'].append('Tổng chỉ áp dụng các thực phẩm/khối lượng đã tra, không bao gồm gia vị hoặc dầu chưa khai báo.')

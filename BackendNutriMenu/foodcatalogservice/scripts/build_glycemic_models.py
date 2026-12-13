@@ -165,7 +165,9 @@ assert len(RESIDUAL) == sum(len(ids.split()) for ids in PROXIES.values())
 
 
 def read(name):
-    return json.loads((CATALOG / f"{name}.json").read_text(encoding="utf8"), parse_float=D)
+    fixtures = CATALOG.parents[2] / "test/resources"
+    folder = "legacy" if name in {"cooking-guides", "approved-dishes"} else "catalog"
+    return json.loads((fixtures / folder / f"{name}.json").read_text(encoding="utf8"), parse_float=D)
 
 
 def rounded(value, places):

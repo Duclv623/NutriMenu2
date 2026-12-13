@@ -42,7 +42,7 @@ public class DishIngredient {
                 recipeWeightG.divide(BigDecimal.valueOf(dish.servingCount()), 6, java.math.RoundingMode.HALF_UP);
     }
 
-    @Column(name = "source_amount_text", length = 500, insertable = false, updatable = false)
+    @Column(name = "source_amount_text", length = 500, updatable = false)
     private String sourceAmountText;
 
     @Column(name = "applied_yield_factor", precision = 5, scale = 3)

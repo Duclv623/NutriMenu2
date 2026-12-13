@@ -200,7 +200,7 @@ public class CheckedMealChangeService {
         item.setSnapshotFiberG(amount(dish.getFiberX10(), portions));
         if (dish.getEnergyX100() != null) {
             item.setSnapshotCaloriesKcal(portion(dish.getEnergyX100(), portions));
-            item.setSnapshotNetCarbG(portion(dish.getSourceGlucidX100(), portions));
+            item.setSnapshotNetCarbG(portion(dish.getSourceCarbsX100(), portions));
             item.setSnapshotGl(portion(dish.getReferenceGlX100(), portions));
             item.setSnapshotSodiumMg(portion(dish.getSodiumX100(), portions));
             item.setSnapshotCholesterolMg(portion(dish.getCholesterolX100(), portions));

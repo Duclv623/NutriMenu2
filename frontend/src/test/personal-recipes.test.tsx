@@ -26,7 +26,6 @@ const recipe = {
 
 async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
   const data = createDemoData();
-  const favorites = new Set<number>();
   const writes: { path: string; method: string; data?: PersonalRecipe }[] = [];
   sessionStorage.setItem("nutriguide.user", JSON.stringify({ id: "2", name: "An" }));
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
@@ -38,8 +37,7 @@ async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
       const meal = params.get("meal");
       const role = params.get("role");
       const content = foods.filter(food =>
-        (preference === "personal" ? food.catalogUse === "personal" :
-          preference === "favorite" && favorites.has(food.id)) &&
+        preference === "personal" && food.catalogUse === "personal" &&
         (meal === "all" || food.mealSlots.includes(meal!.toUpperCase())) &&
         (role === "all" || food.role === role));
       if (params.get("sort") === "energyKcal") content.sort((a, b) => a.energyKcal! - b.energyKcal!);
@@ -59,10 +57,6 @@ async function openLibrary(foods: Parameters<typeof toFood>[0][] = []) {
       const saved = { ...recipe, nameVi: body.nameVi, mealSlots: body.mealSlots, preparationSteps: body.preparationSteps };
       if (!url.endsWith("/preview")) foods = [...foods.filter(food => food.id !== saved.id), saved];
       return Response.json(saved);
-    }
-    if (url.includes("/dishes/31/favorite")) {
-      favorites.add(31);
-      return new Response(null, { status: 204 });
     }
     return Response.json([]);
   });
@@ -156,10 +150,11 @@ it("edits both legacy snack times as one snack and filters the saved recipe", as
   expect(screen.getByLabelText("Bữa tối")).not.toBeChecked();
 });
 
-it("loads only personal dishes, keeps original weights, edits, favorites and confirms deletion", async () => {
+it("allows editing and deleting personal recipes without offering preference buttons", async () => {
   const writes = await openLibrary([recipe, { ...recipe, id: 32, nameVi: "Món chung", catalogUse: "lookup" }]);
   await screen.findByText(recipe.nameVi);
   expect(screen.queryByText("Món chung")).toBeNull();
+  expect(within(screen.getByRole("article")).queryByRole("button", { name: /thích/i })).toBeNull();
   enter("Tìm công thức", "uc ga");
   enter("Lọc theo bữa", "dinner");
   await waitFor(() => expect(screen.queryByText(recipe.nameVi)).toBeNull());
@@ -172,14 +167,15 @@ it("loads only personal dishes, keeps original weights, edits, favorites and con
   enter("Tên món", "Gà hấp gừng");
   click("Xóa bước 2");
   click("Lưu công thức");
-  await screen.findByRole("dialog", { name: "Chi tiết món ăn" });
+  const detail = await screen.findByRole("dialog", { name: "Chi tiết món ăn" });
+  expect(within(detail).queryByRole("button", { name: /thích/i })).toBeNull();
   expect(writes[0]).toMatchObject({ method: "PUT", path: path + "/31", data: { preparationSteps: ["Rửa sạch"] } });
   click("Đóng");
-  fireEvent.click(await screen.findByRole("button", { name: "Yêu thích Gà hấp gừng" }));
-  await screen.findByRole("button", { name: "Bỏ yêu thích Gà hấp gừng" });
+  await screen.findByText("Gà hấp gừng");
   click("Yêu thích");
-  expect(await screen.findByText("Gà hấp gừng")).toBeVisible();
+  expect(await screen.findByText("0 kết quả")).toBeVisible();
   click("Không thích");
+  await screen.findByText("0 kết quả");
   expect(screen.queryByText("Gà hấp gừng")).toBeNull();
   click("Công thức của tôi");
   fireEvent.click(await screen.findByRole("button", { name: "Xóa công thức Gà hấp gừng" }));

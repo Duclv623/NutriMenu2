@@ -7,9 +7,11 @@ import { useApp } from "../../../store/UserDataProvider";
 import { localDate, number, uid } from "../../../utils";
 import type { CheckIn } from "../../../types";
 import { activityService } from "../../activity/services/activityService";
+import { reviewStage } from "../../activity/services/energyReview";
 
 export function TodayHealthCard() {
   const { userData: w, update, toast } = useApp();
+  const stage = reviewStage(w.profile.energyReviewStartedOn, localDate());
   const [glucose, setGlucose] = useState("");
   const [context, setContext] = useState("Lúc đói");
   const [weight, setWeight] = useState(String(w.profile.weight || ""));
@@ -70,6 +72,11 @@ export function TodayHealthCard() {
         </h2>
       </div>
       <p>Ghi lại số đo để theo dõi cùng các bữa ăn.</p>
+      {stage && (
+        <Link className={`text-link energy-review${stage === "due" ? " is-due" : ""}`} to="/theo-doi">
+          {stage === "due" ? "Đã qua 4 tuần, cần xem lại mục tiêu cân nặng" : "Xem tiến trình cân nặng sau 2 tuần"} →
+        </Link>
+      )}
       <form onSubmit={save} className="stack">
         <div className="glucose-inputs">
           <label>

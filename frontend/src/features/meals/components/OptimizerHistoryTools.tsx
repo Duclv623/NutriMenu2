@@ -75,7 +75,7 @@ export function OptimizerHistoryTools() {
                   number(analytics.avgDailyCaloriesKcal, 1) + " kcal",
                 ],
                 [
-                  "Carb thuần/ngày",
+                  "Carbs thuần/ngày",
                   number(analytics.avgDailyNetCarbG, 1) + " g",
                 ],
                 ["Chất xơ/ngày", number(analytics.avgDailyFiberG, 1) + " g"],

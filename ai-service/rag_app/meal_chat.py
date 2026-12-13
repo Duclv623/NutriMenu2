@@ -37,7 +37,7 @@ LABELS = {"BREAKFAST": "Bữa sáng", "LUNCH": "Bữa trưa", "SNACK": "Bữa ph
 ITEM_STATUS_QUERY = re.compile(r"\b(?:xem|liet ke) (?:cac )?mon (?:an )?(?:da khoa|dang khoa|da an|da duoc khoa)\b")
 ENGLISH_MEALS = {"BREAKFAST": "Breakfast", "LUNCH": "Lunch", "DINNER": "Dinner", "SNACK": "Snack"}
 ENGLISH_NUTRIENTS = {
-    "energy_kcal": "energy", "carbohydrate_g": "carbohydrate", "protein_g": "protein",
+    "energy_kcal": "energy", "carbohydrate_g": "Carbs", "protein_g": "protein",
     "fat_g": "fat", "fiber_g": "fiber", "sodium_mg": "sodium",
 }
 UNITS = {"g": "g", "ml": "ml", "serving": "suất"}
@@ -422,27 +422,30 @@ def error_reply(error, *, mock=False, payload=None, language="vi"):
     return MealReply(answers.get(error.code, error.message), payload, status="needs_clarification")
 
 
-def is_nin_glucid(item):
-    definition = item.carbohydrate_definition or ""
-    return definition.startswith("UNSPECIFIED_SOURCE_GLUCID") or (
-        not definition and any(source.startswith("Food Catalog: NIN_") for source in item.source_refs)
-    )
+def has_nin_carbs(definition, source_refs):
+    if definition:
+        return definition.startswith(("UNSPECIFIED_SOURCE_CARBS", "UNSPECIFIED_SOURCE_GLUCID"))
+    return any(source.startswith("Food Catalog: NIN_") for source in source_refs)
+
+
+def is_nin_carbs(item):
+    return has_nin_carbs(item.carbohydrate_definition, item.source_refs)
 
 
 def inline_label(label):
-    return label[0].lower() + label[1:]
+    return label if label.startswith("Carbs") else label[0].lower() + label[1:]
 
 
 def meal_nutrient(key, items):
     label, unit, pattern = NUTRIENTS[key]
-    if key == "carbohydrate_g" and any(is_nin_glucid(item) for item in items):
-        label = "Glucid theo nguồn NIN" if all(is_nin_glucid(item) for item in items) else "Carbohydrate (có Glucid theo nguồn NIN)"
+    if key == "carbohydrate_g" and any(is_nin_carbs(item) for item in items):
+        label = "Carbs theo nguồn NIN" if all(is_nin_carbs(item) for item in items) else "Carbs (gồm cả số liệu từ NIN)"
     return label, unit, pattern
 
 
 def english_nutrient(key, items):
-    if key == "carbohydrate_g" and any(is_nin_glucid(item) for item in items):
-        return "carbohydrate (includes glucid as reported by NIN)"
+    if key == "carbohydrate_g" and any(is_nin_carbs(item) for item in items):
+        return "Carbs as reported by NIN" if all(is_nin_carbs(item) for item in items) else "Carbs (includes NIN data)"
     return ENGLISH_NUTRIENTS[key]
 
 
@@ -1393,9 +1396,9 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         scope = "Tổng cả ngày" if change.whole_day else LABELS[item.meal_type]
         before_values, after_values = (plan.totals, proposal.plan.totals) if change.whole_day else (item.nutrients, replacement.nutrients)
         differences = [
-            f"{NUTRIENTS[key][0].lower()} từ {number(getattr(before_values, key))} xuống {number(getattr(after_values, key))} {NUTRIENTS[key][1]}"
+            f"{inline_label(NUTRIENTS[key][0])} từ {number(getattr(before_values, key))} xuống {number(getattr(after_values, key))} {NUTRIENTS[key][1]}"
             if getattr(after_values, key) < getattr(before_values, key)
-            else f"{NUTRIENTS[key][0].lower()} từ {number(getattr(before_values, key))} lên {number(getattr(after_values, key))} {NUTRIENTS[key][1]}"
+            else f"{inline_label(NUTRIENTS[key][0])} từ {number(getattr(before_values, key))} lên {number(getattr(after_values, key))} {NUTRIENTS[key][1]}"
             for key in fields if getattr(before_values, key) is not None and getattr(after_values, key) is not None
             and getattr(before_values, key) != getattr(after_values, key)
         ]

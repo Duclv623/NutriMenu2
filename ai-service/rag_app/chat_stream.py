@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from threading import Event
 from typing import Callable
 
+from rag_app.chat_language import carbs_text
 from rag_app.safety import classify
 
 
@@ -25,6 +26,7 @@ class ReplyStream:
 
     def prefix(self, text: str):
         self.check()
+        text = carbs_text(text)
         if text.startswith(self.text) and text != self.text:
             self.send({"type": "delta", "text": text[len(self.text):]})
             self.text = text

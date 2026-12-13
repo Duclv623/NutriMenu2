@@ -12,7 +12,7 @@ import java.util.Set;
 
 @Getter
 @Setter
-@JsonIgnoreProperties({"name", "age", "weightEnergy", "mealProfileIssue"})
+@JsonIgnoreProperties({"name", "age", "weightEnergy", "targetKcal", "mealProfileIssue", "energyFormula", "energyReviewStartedOn"})
 public class NutritionProfileRequestDTO {
     private LocalDate dateOfBirth;
     private String gender;
@@ -22,6 +22,11 @@ public class NutritionProfileRequestDTO {
     private String activityLevel;
     private String goal;
     private WeightPace weightPace;
+    private boolean compareLegacy;
+    private boolean acceptPercentageFormula;
+    private Boolean unintentionalWeightLoss;
+    private boolean gainReviewConfirmed;
+    private boolean restartEnergyReview;
     private Set<String> allergies = new LinkedHashSet<>();
     private Set<String> excludedFoods = new LinkedHashSet<>();
     private String preferences;

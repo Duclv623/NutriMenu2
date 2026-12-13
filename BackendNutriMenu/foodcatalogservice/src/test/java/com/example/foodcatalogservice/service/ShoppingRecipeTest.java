@@ -12,10 +12,10 @@ class ShoppingRecipeTest {
         var repo = mock(DishRepository.class);
         var service = new FoodCatalogService(repo, null, null, null, null, null, null, null, null);
         var ids = List.of(10L, 11L, 12L);
-        var own = Dish.builder().id(10L).code("NHOM_2008_GI").createdByUserId(7L)
+        var own = Dish.builder().id(10L).code("NM_ST_001").createdByUserId(7L)
                 .nameVi("Bếp nhà").isActive(false).recipeServings(1).build();
         var other = Dish.builder().id(11L).createdByUserId(9L).build();
-        var shared = Dish.builder().id(12L).code("NHOM_2008_GI").nameVi("Khoai lang").build();
+        var shared = Dish.builder().id(12L).code("NM_ST_001").nameVi("Cơm trắng").build();
         when(repo.findAllById(ids)).thenReturn(List.of(own, other, shared));
         var result = service.shoppingRecipes(7, ids);
         assertEquals(List.of(10L, 12L), result.stream().map(FoodCatalogService.ShoppingRecipe::id).toList());

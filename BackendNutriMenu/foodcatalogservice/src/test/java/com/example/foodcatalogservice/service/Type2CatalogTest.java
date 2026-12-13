@@ -33,7 +33,7 @@ class Type2CatalogTest {
         var selection = new CatalogSelection(null, json);
         var meals = new CatalogMealPolicy(json);
         Set<String> approved = new HashSet<>();
-        try (var stream = getClass().getResourceAsStream("/catalog/approved-dishes.json")) {
+        try (var stream = getClass().getResourceAsStream("/legacy/approved-dishes.json")) {
             json.readTree(stream).path("type2").forEach(item -> approved.add(item.asText()));
         }
         var repository = mock(DishRepository.class);
@@ -55,8 +55,10 @@ class Type2CatalogTest {
             return dishes;
         });
         new NinCatalogSeeder(repository, jdbc, json, meals).run();
+        assertEquals("UNSPECIFIED_SOURCE_CARBS", json.readTree(nin.getFirst().getNutritionQualityJson())
+                .path("carbohydrateDefinition").asText());
         new TeamRecipeSeeder(jdbc, json, ingredients, repository, meals).run();
-        when(repository.findBySourceAndIsActiveTrue("NHOM_RECIPE")).thenReturn(team);
+        when(repository.findPlanningRecipes()).thenReturn(team);
         when(repository.findNinCandidates(anySet(), eq(false), anySet())).thenReturn(nin);
         var library = new ArrayList<>(nin);
         library.addAll(team);
@@ -86,7 +88,7 @@ class Type2CatalogTest {
             assertEquals(dish.getRole() == DishRole.SNACK, dish.getValidMealSlots().contains(MealSlot.SNACK));
             assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(50)) <= 0);
             assertNotNull(dish.getReferenceGlX100());
-            assertNotNull(dish.getSourceGlucidX100());
+            assertNotNull(dish.getSourceCarbsX100());
             assertTrue(dish.getEnergyX100() > 0);
             assertNotNull(dish.getSodiumX100());
             assertNotNull(dish.getCholesterolX100());
@@ -97,7 +99,8 @@ class Type2CatalogTest {
                 candidates.stream().collect(Collectors.groupingBy(DishSolverDto::getRole, Collectors.counting())));
         assertEquals(16, candidates.stream().filter(d -> d.getCode().startsWith("NHOM_ASIA_")).count());
         var beans = candidates.stream().filter(d -> "NIN_BULK_VPF_000070".equals(d.getCode())).findFirst().orElseThrow();
-        assertEquals(664L, beans.getSourceGlucidX100());
+        assertEquals(664L, beans.getSourceCarbsX100());
+        assertEquals(664L, json.valueToTree(beans).path("sourceCarbsX100").asLong());
         assertEquals(145L, beans.getReferenceGlX100());
         for (var dish : team) {
             if (!dish.getCode().startsWith("NHOM_ASIA_")) continue;

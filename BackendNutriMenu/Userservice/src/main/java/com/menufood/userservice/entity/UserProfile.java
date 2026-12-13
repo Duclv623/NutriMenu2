@@ -52,6 +52,19 @@ public class UserProfile {
     @Column(name = "weight_pace", nullable = false, length = 12)
     private WeightPace weightPace = WeightPace.MODERATE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "energy_formula", nullable = false, length = 16)
+    private EnergyFormula energyFormula = EnergyFormula.PERCENT_V2;
+
+    @Column(name = "unintentional_weight_loss")
+    private Boolean unintentionalWeightLoss;
+
+    @Column(name = "gain_review_confirmed", nullable = false)
+    private boolean gainReviewConfirmed;
+
+    @Column(name = "energy_review_started_on")
+    private LocalDate energyReviewStartedOn;
+
     @Column(name = "target_weight", precision = 5, scale = 2)
     private BigDecimal targetWeight;
 

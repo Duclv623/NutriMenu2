@@ -505,7 +505,7 @@
       "sodium": 3.0,
       "cholesterol": 0.0,
       "available": 49.1,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_NUT"
       ]
@@ -933,7 +933,7 @@
       "sodium": 39.0,
       "cholesterol": 0.0,
       "available": 2.4,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -1527,7 +1527,7 @@
       "sodium": 17.0,
       "cholesterol": 0.0,
       "available": 12.4,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -1959,7 +1959,7 @@
       "sodium": 2.0,
       "cholesterol": 0.0,
       "available": 14.1,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2031,7 +2031,7 @@
       "sodium": 80.0,
       "cholesterol": 79.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2049,7 +2049,7 @@
       "sodium": 57.0,
       "cholesterol": 40.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2067,7 +2067,7 @@
       "sodium": 82.0,
       "cholesterol": 57.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2085,7 +2085,7 @@
       "sodium": 53.0,
       "cholesterol": 46.0,
       "available": 0.9,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2103,7 +2103,7 @@
       "sodium": 76.0,
       "cholesterol": 67.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2139,7 +2139,7 @@
       "sodium": 70.0,
       "cholesterol": 75.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2157,7 +2157,7 @@
       "sodium": 66.0,
       "cholesterol": 74.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2175,7 +2175,7 @@
       "sodium": 63.0,
       "cholesterol": 76.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2211,7 +2211,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2232,7 +2232,7 @@
       "sodium": 49.0,
       "cholesterol": 70.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2253,7 +2253,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2274,7 +2274,7 @@
       "sodium": 65.0,
       "cholesterol": 49.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2295,7 +2295,7 @@
       "sodium": 46.0,
       "cholesterol": 45.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2316,7 +2316,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2337,7 +2337,7 @@
       "sodium": 78.0,
       "cholesterol": 45.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2358,7 +2358,7 @@
       "sodium": 104.0,
       "cholesterol": 60.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2379,7 +2379,7 @@
       "sodium": null,
       "cholesterol": 600.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2400,7 +2400,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2421,7 +2421,7 @@
       "sodium": 52.0,
       "cholesterol": 50.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2443,7 +2443,7 @@
       "sodium": 110.0,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2464,7 +2464,7 @@
       "sodium": 26.0,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2486,7 +2486,7 @@
       "sodium": 160.0,
       "cholesterol": 406.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2507,7 +2507,7 @@
       "sodium": 453.0,
       "cholesterol": null,
       "available": 2.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2527,7 +2527,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 5.1,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2547,7 +2547,7 @@
       "sodium": 51.0,
       "cholesterol": 126.0,
       "available": 0.2,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2568,7 +2568,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 8.3,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2588,7 +2588,7 @@
       "sodium": 380.0,
       "cholesterol": 50.0,
       "available": 4.9,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2608,7 +2608,7 @@
       "sodium": 148.0,
       "cholesterol": 152.0,
       "available": 0.9,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2628,7 +2628,7 @@
       "sodium": 56.0,
       "cholesterol": 34.0,
       "available": 2.5,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_SEAFOOD"
       ]
@@ -2710,7 +2710,7 @@
       "sodium": 158.0,
       "cholesterol": 470.0,
       "available": 0.5,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_EGG"
       ]
@@ -2730,7 +2730,7 @@
       "sodium": 191.0,
       "cholesterol": 884.0,
       "available": 1.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_EGG"
       ]
@@ -2750,7 +2750,7 @@
       "sodium": 141.0,
       "cholesterol": 844.0,
       "available": 0.4,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_EGG"
       ]
@@ -2770,7 +2770,7 @@
       "sodium": 380.0,
       "cholesterol": 42.0,
       "available": 4.8,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_DAIRY"
       ]
@@ -2790,7 +2790,7 @@
       "sodium": 50.0,
       "cholesterol": 2.0,
       "available": 4.5,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_DAIRY"
       ]
@@ -2882,7 +2882,7 @@
       "sodium": 38758.0,
       "cholesterol": 0.0,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": []
     },
     {
@@ -2918,7 +2918,7 @@
       "sodium": 7720.0,
       "cholesterol": 0.0,
       "available": 3.6,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_FISH",
         "ALLERGEN_SEAFOOD"
@@ -2978,7 +2978,7 @@
       "sodium": 11.0,
       "cholesterol": 270.0,
       "available": 0.5,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_DAIRY"
       ]
@@ -2998,7 +2998,7 @@
       "sodium": null,
       "cholesterol": null,
       "available": 0.0,
-      "basis": "FCT2007_GLUCID_P10",
+      "basis": "FCT2007_CARBS_P10",
       "tags": [
         "ALLERGEN_NUT",
         "ALLERGEN_PEANUT"
@@ -6513,7 +6513,7 @@
         "gi": 66,
         "source": "https://doi.org/10.1079/BJN20061792",
         "locator": "Bahado-Singh 2006, pumpkin",
-        "limitation": "Mẫu bí đỏ gọt vỏ cắt khối, luộc 30 phút có GI 66. Công thức nhóm cắt lát và vớt khi vừa mềm. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 6,13 g carb khả dụng/100 g (mã 4003). Phép tính giả định giữ lại lượng carb này sau khi luộc và để ráo.",
+        "limitation": "Mẫu bí đỏ gọt vỏ cắt khối, luộc 30 phút có GI 66. Công thức nhóm cắt lát và vớt khi vừa mềm. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 6,13 g Carbs khả dụng/100 g (mã 4003). Phép tính giả định giữ lại lượng Carbs này sau khi luộc và để ráo.",
         "availableCarbG": 7.356
       },
       "gl": 4.85,
@@ -6596,7 +6596,7 @@
         "gi": 39,
         "source": "https://doi.org/10.2337/dc08-1239",
         "locator": "Atkinson 2008, bảng 1",
-        "limitation": "GI 39 là trung bình tham chiếu của cà rốt luộc trong bảng quốc tế. Độ dày lát và thời gian luộc có thể làm kết quả thay đổi. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 7,83 g carb khả dụng/100 g (mã 4007). Phép tính giả định giữ lại lượng carb này sau khi luộc và để ráo.",
+        "limitation": "GI 39 là trung bình tham chiếu của cà rốt luộc trong bảng quốc tế. Độ dày lát và thời gian luộc có thể làm kết quả thay đổi. Một khẩu phần dùng 120 g phần ăn được trước khi nấu × 7,83 g Carbs khả dụng/100 g (mã 4007). Phép tính giả định giữ lại lượng Carbs này sau khi luộc và để ráo.",
         "availableCarbG": 9.396
       },
       "gl": 3.66,
@@ -7135,7 +7135,7 @@
         "gi": 23.0,
         "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
         "locator": "Henry 2021, bảng 1, dòng 291",
-        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng Carbs khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
         "availableCarbG": 9.588
       },
       "gl": 2.21,
@@ -7218,7 +7218,7 @@
         "gi": 25.0,
         "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
         "locator": "Henry 2021, bảng 1, dòng 308",
-        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng Carbs khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
         "availableCarbG": 6.204
       },
       "gl": 1.55,
@@ -7757,7 +7757,7 @@
         "gi": 27.0,
         "source": "https://www.nature.com/articles/s41387-020-00145-w/tables/1",
         "locator": "Henry 2021, bảng 1, dòng 307",
-        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng carb khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
+        "limitation": "Ước tính từ khối lượng phần ăn được trước nấu, giả định giữ lượng Carbs khi luộc và để ráo. Thử nghiệm dùng glucose làm chuẩn, theo dõi 2 giờ trên 10 người khỏe mạnh, với phần thử cung cấp 10 g carbohydrate. Bảng không ghi giống và quy trình chuẩn bị chi tiết.",
         "availableCarbG": 4.32
       },
       "gl": 1.17,

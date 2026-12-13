@@ -18,7 +18,6 @@ import type {
   PlanItem,
 } from "../../../types";
 import {
-  carbohydrateLabel,
   dateLabel,
   number,
   itemNutrition,
@@ -277,12 +276,6 @@ export function ChatMealPlan({
   const emptyDay = day.planId ? days.find(entry => !entry.planId) : day;
   const plan = plans.find((entry) => entry.id === day.planId);
   const totals = plan ? planTotals(plan, foods) : null;
-  const carbBasis =
-    plan?.items.map(
-      (item) =>
-        item.carbohydrateDefinition ??
-        foods.find((food) => food.id === item.dishId)?.carbohydrateDefinition,
-    ) ?? [];
   return (
     <section className="chat-meal-plan" aria-labelledby={id}>
       <header className="chat-meal-plan-heading">
@@ -384,10 +377,7 @@ export function ChatMealPlan({
             {totals && (
               <details className="chat-meal-nutrition">
                 <summary>Xem tổng dinh dưỡng</summary>
-                <Nutrition
-                  value={totals}
-                  carbLabel={carbohydrateLabel(carbBasis)}
-                />
+                <Nutrition value={totals} />
               </details>
             )}
             {plan.id !== activePlanId && (

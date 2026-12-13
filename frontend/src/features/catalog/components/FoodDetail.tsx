@@ -1,7 +1,7 @@
-import { Clock3, Heart, Plus, ThumbsDown } from "lucide-react";
+import { Clock3, Heart, HeartCrack, Plus } from "lucide-react";
 import { useState } from "react";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
-import { dishChoices, dishGi, formatDishGi, isListedFood } from "../utils/catalogSelection";
+import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
@@ -9,6 +9,7 @@ import { chatDishRestrictionReasons } from "../../meals/services/mealChangeOptio
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
+  carbsText,
   number,
   ingredientAmount,
   isPublishedGiCode,
@@ -16,7 +17,6 @@ import {
   safeUrl,
   servingLabel,
   sourceNutritionNote,
-  carbohydrateLabel,
   itemNutrition,
   localDate,
 } from "../../../utils";
@@ -73,8 +73,7 @@ export function FoodDetail({
           <summary><h3>Khẩu phần trong thực đơn</h3> · {plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}
             {nutrients?.energyKcal != null && <> · {number(nutrients.energyKcal, 1)} kcal</>}
           </summary>
-          {nutrients && <Nutrition compact value={nutrients}
-            carbLabel={carbohydrateLabel([plannedItem.carbohydrateDefinition ?? food.carbohydrateDefinition])} />}
+          {nutrients && <Nutrition compact value={nutrients} />}
         </details>
       )}
       <FoodDetailContent key={food.id} food={food} onSelect={setSelectedId} />
@@ -86,7 +85,7 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
   const { userData, loadMealData, toast } = useApp();
   const favorite = userData.favorites.includes(food.id);
   const disliked = userData.disliked?.includes(food.id);
-  const { pending, save } = useFoodPreference();
+  const { pending, toggle } = useFoodPreference();
   const busy = pending.includes(food.id);
   const [generate, setGenerate] = useState(false);
   const restrictions = chatDishRestrictionReasons(food, userData.profile);
@@ -98,6 +97,7 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
       <div className="dish-overview-info">
         <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
+        {food.catalogUse === "estimate" && <Badge tone="neutral">Dinh dưỡng ước tính</Badge>}
         <h2>{food.name}</h2>
         {!!restrictions.length && <Alert>Chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
         {!restrictions.length && userData.profile.allergies.length > 0 && food.allergenScreening && (
@@ -107,10 +107,10 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
           <p>{food.cookingMethod && `${serviceLabel(food.cookingMethod)} · `}{food.recipeServings} khẩu phần · {food.householdUnitLabel} mỗi phần</p>
         ) : (food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
         {food.minutes != null && <p><Clock3 size={15} /> {food.minutes} phút</p>}
-        {!(food.catalogUse === "personal" && food.isHistoricalOnly) && <div className="actions">
+        {supportsFoodPreferences(food) && <div className="actions">
           <Button
             variant="secondary"
-            onClick={() => void save(food, favorite ? null : "favorite")}
+            onClick={() => void toggle(food, "favorite")}
             busy={busy}
             disabled={busy}
             aria-pressed={favorite}
@@ -121,13 +121,13 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
           </Button>
           {API_MODE === "api" && (
             <Button
-              variant="secondary"
-              disabled={busy || disliked}
-              onClick={() => void save(food, "dislike")}
+              variant={disliked ? "danger" : "secondary"}
+              disabled={busy}
+              onClick={() => void toggle(food, "dislike")}
               aria-pressed={!!disliked}
             >
-              <ThumbsDown size={17} />{" "}
-              {disliked ? "Đã đánh dấu không thích" : "Không thích"}
+              <HeartCrack size={17} aria-hidden="true" />
+              {disliked ? "Bỏ đánh dấu không thích" : "Không thích"}
             </Button>
           )}
           {canInclude && <Button onClick={() => void loadMealData().then(() => setGenerate(true)).catch((e: Error) => toast(e.message))}><Plus size={17} />Thêm vào thực đơn</Button>}
@@ -156,12 +156,13 @@ function FoodDetailContent({
       : ingredientAmount(item),
   }));
   let sourceAnnotations: string[] = [];
+  const workbookRecipe = food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING";
   let portionReviewNote = "";
   let portionSources: string[] = [];
   let referenceNutritionUrl: string | undefined;
   try {
     const quality = JSON.parse(food.nutritionQualityJson || "{}");
-    portionReviewNote = typeof quality.portionReviewNote === "string" ? quality.portionReviewNote : "";
+    portionReviewNote = typeof quality.portionReviewNote === "string" ? carbsText(quality.portionReviewNote) : "";
     portionSources = Array.isArray(quality.portionReviewSources) ? quality.portionReviewSources.filter((url: unknown) => typeof url === "string" && safeUrl(url)) : [];
     const reference = quality.perFieldEvidence?.sodiumMg;
     if (reference?.method === "SCALED_REFERENCE_COMPOSITION" && typeof reference.sourceUrl === "string") {
@@ -226,17 +227,20 @@ function FoodDetailContent({
       {food.description && food.description !== food.householdUnitLabel && <p>{food.description}</p>}
       {Object.values(food.nutrition).some(value => value != null) && <section className="dish-nutrition">
         <h3>{food.catalogUse === "personal" ? "Dinh dưỡng ước tính mỗi khẩu phần" : "Dinh dưỡng mỗi khẩu phần"}</h3>
-        <Nutrition knownOnly gi={formatDishGi(dishGi(food), food.giModeled)} value={food.nutrition} carbLabel={food.catalogUse === "personal" ? "Carbohydrate thuần" : carbohydrateLabel([food.carbohydrateDefinition])} />
+        <Nutrition knownOnly gi={formatDishGi(dishGi(food), food.giModeled)} value={food.nutrition} carbLabel={food.catalogUse === "personal" ? "Carbs thuần" : undefined} />
       </section>}
-      {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
+      {(workbookRecipe || isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
         <details className="dish-evidence">
-          <summary>Nguồn dữ liệu</summary>
+          <summary>{workbookRecipe ? "GI, GL và nguồn dữ liệu" : "Nguồn dữ liệu"}</summary>
           <div className="stack">
             <p>{food.recipeSource && `Mã món ${food.recipeSource}`}
               {food.sourceRecordId && food.sourceRecordId !== food.recipeSource && ` · Bản ghi ${food.sourceRecordId}`}</p>
             {!food.browseStudyReference && <p className="fineprint">
               {sourceNutritionNote(food)}
             </p>}
+            {workbookRecipe && food.estimatedGi != null && food.estimatedGi > 0 && food.glycemicLoad != null && (
+              <p className="fineprint">GI ước tính {number(food.estimatedGi, 2)} · GL ước tính {number(food.glycemicLoad, 2)} mỗi khẩu phần.</p>
+            )}
             {portionReviewNote && <p className="fineprint">{portionReviewNote}{" "}
               {portionSources.map((url, index) => (
                 <a key={url} href={safeUrl(url)} target="_blank" rel="noreferrer">
@@ -264,7 +268,7 @@ function FoodDetailContent({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
+                {workbookRecipe ? "Xem nguồn tham khảo" : isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
               </a>
             )}
           </div>

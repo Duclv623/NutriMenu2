@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 from collections import Counter
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -114,8 +115,9 @@ def legacy_optimizer_data(db):
 def check_snacks(ports):
     catalog = f"http://127.0.0.1:{ports[0]}"
     service = f"http://127.0.0.1:{ports[1]}"
-    for name in ("SNACK", "MORNING_SNACK", "AFTERNOON_SNACK"):
-        result = requests.get(catalog + "/api/v1/dishes", params={"slot": name}, timeout=15)
+    for name in ("snack", "SNACK", "MORNING_SNACK", "AFTERNOON_SNACK"):
+        result = requests.get(catalog + "/api/foods/search", params={"meal": name},
+                              headers={"Authorization": "Bearer 0"}, timeout=15)
         result.raise_for_status()
         dishes = result.json()["content"]
         assert dishes and all("SNACK" in d["mealSlots"] for d in dishes)
@@ -215,13 +217,10 @@ def run():
                         with psycopg.connect(
                             **admin, dbname=databases[0], autocommit=True
                         ) as db:
-                            nin, qa, team, pending = db.execute("""
-                                select count(*) filter(where nutrition_basis='NIN_SOURCE_PORTION'),
-                                       count(*) filter(where code like 'QA_%'),
-                                       count(*) filter(where source='NHOM_RECIPE'),
-                                       count(*) filter(where catalog_use is null)
+                            total, estimates = db.execute("""
+                                select count(*), count(*) filter(where catalog_use='estimate')
                                 from dishes""").fetchone()
-                            if nin == 1023 and qa >= 99 and team > 0 and pending == 0:
+                            if total == estimates == 690:
                                 return
                 except (requests.RequestException, psycopg.Error):
                     pass
@@ -231,35 +230,19 @@ def run():
         ready(0)
         ready(1)
         with psycopg.connect(**admin, dbname=databases[0], autocommit=True) as db:
-            rows = db.execute(
-                "select id,code from dishes where source='NHOM_RECIPE'"
-            ).fetchall()
-            identities = dict(rows)
-            source = json.loads(
-                (
-                    BACKEND
-                    / "foodcatalogservice/src/main/resources/catalog/team-recipes.json"
-                ).read_text("utf8")
-            )
-            authored = {r["code"]: r for r in source["dishes"]}
-            assert len(identities) == len(authored)
-            stored = db.execute("""select code, estimated_gi, glycemic_load, nutrition_quality_json
-                from dishes where source='NHOM_RECIPE'""").fetchall()
-            for code, gi, gl, quality in stored:
+            identities = dict(db.execute("select id,code from dishes").fetchall())
+            source = json.loads((BACKEND / "foodcatalogservice/src/main/resources/catalog/food-catalog-vi-qa.json")
+                                .read_text("utf8"))
+            authored = {row["code"]: row for row in source["dishes"]}
+            assert set(identities.values()) == set(authored)
+            for code, gi, gl, quality in db.execute("select code, estimated_gi, glycemic_load, nutrition_quality_json from dishes"):
                 recipe = authored[code]
-                ref = recipe["giReference"]
-                if ref is None:
-                    assert gi is None and gl is None, code
-                else:
-                    assert gi == ref["gi"] and float(gl) == recipe["gl"], code
-                    evidence = json.loads(quality)["glycemicEvidence"]["reference"]
-                    assert evidence == ref, code
-            # Recheck persistence after a second import, including junction and tag counts.
-            counts = lambda: (
-                db.execute("""select (select count(*) from ingredients where component_source is not null),
-                    (select count(*) from dish_ingredients di join dishes d on d.id=di.dish_id where d.source='NHOM_RECIPE'),
-                    (select count(*) from ingredient_allergens a join ingredients i on a.ingredient_id=i.id where i.component_source is not null)""").fetchone()
-            )
+                assert gi == Decimal(str(recipe["estimatedGi"])) and gl == Decimal(str(recipe["glycemicLoad"])), code
+                assert json.loads(quality) == json.loads(recipe["nutritionQualityJson"]), code
+            def counts():
+                return db.execute("""select (select count(*) from ingredients),
+                    (select count(*) from dish_ingredients),
+                    (select count(*) from ingredient_allergens)""").fetchone()
             before = counts()
             # The importer preserves previously saved rows. Wait for classification on restart
             # by marking a single test record as unclassified in the disposable database.
@@ -286,7 +269,7 @@ def run():
             assert (
                 dict(
                     db.execute(
-                        "select id,code from dishes where source='NHOM_RECIPE'"
+                        "select id,code from dishes"
                     ).fetchall()
                 )
                 == identities
@@ -302,10 +285,11 @@ def run():
         team = post(url, dict(q, teamRecipe=True))
         general = post(url, dict(q, type2Reference=False))
         assert not any(row["dishId"] in identities for row in nin + general)
-        assert len(nin) <= len(general)
-        for tag in sorted(set().union(*(p["tags"] for p in source["ingredients"]))):
+        assert not nin and not general
+        assert len(team) == 442
+        for tag in sorted(set().union(*(p["allergenTags"] for p in source["ingredients"]))):
             listed = post(url, dict(q, teamRecipe=True, excludedMedicalTags=[tag]))
-            expected = {row["code"] for row in team if tag not in authored[row["code"]]["tags"]}
+            expected = {row["code"] for row in team if tag not in authored[row["code"]]["medicalTags"]}
             assert {row["code"] for row in listed} == expected
         check_profile_plans(post, ports, q, nin, team)
     finally:
@@ -334,18 +318,18 @@ def check_profile_plans(post, ports, query, nin, team):
     response = requests.get(catalog + "/api/foods", headers=headers, timeout=30)
     response.raise_for_status()
     library = response.json()
-    for usage in ("type2", "lookup"):
+    for usage in ("type2", "lookup", "estimate"):
         assert {row["code"] for row in library if row["catalogUse"] == usage} == set(approved[usage])
     eligible = {row["code"] for row in library if row.get("type2PlanEligible")}
     assert {row["code"] for row in nin + team} == eligible
     for row in nin + team:
-        assert 0 <= row["referenceGi"] <= 50
+        assert 0 < row["referenceGi"] <= 50
         assert row["energyX100"] > 0
-        for key in ("sourceGlucidX100", "referenceGlX100", "proteinX10", "fatX10",
+        for key in ("sourceCarbsX100", "referenceGlX100", "proteinX10", "fatX10",
                     "fiberX10", "sodiumX100", "cholesterolX100"):
             assert row[key] >= 0
         assert not any(row[name] for name in ("sodiumUnavailable", "cholesterolUnavailable", "fiberUnavailable"))
-    print("PASS library and solver", len(approved["type2"]), "listed,", len(eligible), "eligible", flush=True)
+    print("PASS library and solver", len(approved["estimate"]), "listed,", len(eligible), "eligible", flush=True)
     body = {"date": "2032-06-01", "profileVersion": 1}
     for extra in ({"days": 3}, {"target": 1400}, {"targetProteinG": 95}, {"planningMode": "GENERAL_REFERENCE"}):
         r = requests.post(api, json={**body, **extra}, headers=headers, timeout=10)
@@ -385,6 +369,7 @@ def check_profile_plans(post, ports, query, nin, team):
                 r.raise_for_status()
                 assert len(r.json()) == days
                 for plan in r.json():
+                    assert all(int(item["dishId"]) in {d["dishId"] for d in pool} for item in plan["items"])
                     assert plan["target"] == 1600 and plan["planningMode"] == "COMBINED_TYPE2"
                     assert {item["meal"] for item in plan["items"]} == {"breakfast", "lunch", "dinner", "snack"}
                     assert abs(sum(item["nutrition"]["energyKcal"] for item in plan["items"]) - 1600) <= 160

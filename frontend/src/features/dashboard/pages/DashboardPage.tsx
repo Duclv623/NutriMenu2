@@ -24,7 +24,7 @@ import {
   localDate,
   mealProfileIssue,
   number,
-  planCarbohydrateLabel,
+  CARBS_LABEL,
   planUsesHistoricalData,
   itemNutrition,
   servingLabel,
@@ -272,7 +272,7 @@ export function DashboardPage() {
                 {(
                   [
                     [
-                      planCarbohydrateLabel(plan.items, w.foods),
+                      CARBS_LABEL,
                       consumed.netCarbG,
                       totals.netCarbG,
                       "carb",
@@ -330,7 +330,7 @@ export function DashboardPage() {
                   <h3>{info.name}</h3>
                   <span>
                     {group.length
-                      ? `${number(nutrition?.energyKcal)} kcal · ${number(nutrition?.netCarbG, 1)} g carb`
+                      ? `${number(nutrition?.energyKcal)} kcal · ${number(nutrition?.netCarbG, 1)} g ${CARBS_LABEL}`
                       : "Chưa có món"}
                   </span>
                 </div>

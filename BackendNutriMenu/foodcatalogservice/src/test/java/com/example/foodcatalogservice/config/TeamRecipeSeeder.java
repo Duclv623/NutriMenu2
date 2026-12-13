@@ -6,10 +6,8 @@ import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.CatalogMealPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -18,9 +16,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.math.BigDecimal;
 import java.util.*;
 
-@Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix="app.catalog", name="seed-enabled", havingValue="true", matchIfMissing=true)
 public class TeamRecipeSeeder implements CommandLineRunner {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
@@ -37,12 +33,6 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             seed = json.readTree(input);
         }
         jdbc.execute("SELECT pg_advisory_xact_lock(8132, 3)");
-        // Hibernate update does not relax NOT NULL on existing installations.
-        relax("ingredients", "total_carb_g", "fiber_g");
-        relax("dish_ingredients", "cooked_weight_g", "applied_yield_factor");
-        relax("dishes", "standard_serving_cooked_g", "total_carb_g", "fiber_g", "sodium_mg", "cholesterol_mg",
-                "purine_mg", "potassium_mg", "saturated_fat_g", "estimated_gi", "glycemic_load",
-                "fiber_scaled_x10","gl_scaled_x10","sodium_scaled_x10","cholesterol_scaled_x10");
 
         Map<String, Ingredient> byCode = new HashMap<>();
         Set<String> changedIngredients = new HashSet<>();
@@ -83,9 +73,6 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             ing.setFatG(num(row,"fat"));
             ing.setSodiumMg(num(row,"sodium"));
             ing.setGiValue(null);
-            ing.setPurineMg(null);
-            ing.setPotassiumMg(null);
-            ing.setSaturatedFatG(null);
             ing.setCholesterolMg(num(row,"cholesterol"));
             ing.getAllergenTags().clear();
             row.path("tags").forEach(tag -> ing.getAllergenTags().add(MedicalTag.valueOf(tag.asText())));
@@ -117,7 +104,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
             dish.setCaloriesKcal(num(row,"energy")); dish.setTotalCarbG(num(row,"total"));
             dish.setNetCarbG(num(row,"available")); dish.setProteinG(num(row,"protein"));
             dish.setFatG(num(row,"fat")); dish.setFiberG(num(row,"fiber")); dish.setSodiumMg(num(row,"sodium"));
-            dish.setPotassiumMg(null); dish.setCholesterolMg(num(row,"cholesterol")); dish.setPurineMg(null); dish.setSaturatedFatG(null);
+            dish.setCholesterolMg(num(row,"cholesterol"));
             dish.setEstimatedGi(num(row.path("giReference"),"gi")); dish.setGiLevel(GiLevel.fromValue(dish.getEstimatedGi()));
             dish.setGlycemicLoad(num(row,"gl"));
             dish.setStandardServingCookedG(null);
@@ -214,12 +201,6 @@ public class TeamRecipeSeeder implements CommandLineRunner {
                 "UPDATE dishes SET nutrition_quality_json=? WHERE id=? AND nutrition_quality_json=?",
                 updated, dish.getId(), dish.getNutritionQualityJson()) != 1)
             throw new IllegalStateException("Concurrent recipe update: " + dish.getCode());
-    }
-
-    private void relax(String table, String... columns) {
-        List<String> required=jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=? AND is_nullable='NO'",String.class,table);
-        for (String column : columns) if (required.contains(column))
-            jdbc.execute("ALTER TABLE "+table+" ALTER COLUMN "+column+" DROP NOT NULL");
     }
 
     private static BigDecimal num(JsonNode row,String key) {

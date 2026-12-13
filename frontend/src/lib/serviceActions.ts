@@ -78,9 +78,6 @@ const tags = [
   "HIGH_GI",
   "HIGH_GL",
   "HIGH_SODIUM",
-  "HIGH_SATURATED_FAT",
-  "HIGH_PURINE",
-  "HIGH_POTASSIUM",
   ...allergens,
   "VEGETARIAN",
 ];
@@ -179,7 +176,7 @@ const daily = [
     3500,
     0.1,
   ),
-  num("targetNetCarbG", "Mục tiêu carb thuần (g)", 220, 80, 350, 0.1),
+  num("targetNetCarbG", "Mục tiêu Carbs thuần (g)", 220, 80, 350, 0.1),
   num("targetProteinG", "Mục tiêu đạm (g)", 70, 35, 200, 0.1),
   num("targetFatG", "Mục tiêu chất béo (g)", 48.9, 20, 120, 0.1),
   num("maxGiAllowed", "GI tối đa", 50, 0, 100, 0.1),
@@ -247,15 +244,12 @@ const ingredient = [
   num("ediblePortionPct", "Phần ăn được (%)", 100, 0, 100, 0.1),
   ...[
     ["caloriesPer100g", "Năng lượng (kcal)"],
-    ["totalCarbG", "Carb tổng (g)"],
+    ["totalCarbG", "Carbs tổng (g)"],
     ["fiberG", "Chất xơ (g)"],
     ["proteinG", "Đạm (g)"],
     ["fatG", "Chất béo (g)"],
-    ["saturatedFatG", "Béo bão hòa (g)"],
     ["cholesterolMg", "Cholesterol (mg)"],
     ["sodiumMg", "Natri (mg)"],
-    ["potassiumMg", "Kali (mg)"],
-    ["purineMg", "Purin (mg)"],
     ["giValue", "GI"],
   ].map(([name, label]) =>
     num(name, label, 0, 0, name === "giValue" ? 100 : undefined, 0.01),
@@ -268,7 +262,7 @@ const coverage = [
   dishIds("excludedRecentDishIds", "Món cần loại"),
 ];
 const weights = [
-  num("weightCarbDeviation", "Trọng số sai lệch carb", 50),
+  num("weightCarbDeviation", "Trọng số sai lệch Carbs", 50),
   num("weightGlycemicLoad", "Trọng số GL", 30),
   num("weightCalorieDeviation", "Trọng số sai lệch năng lượng", 10),
   num("weightProteinFatDeviation", "Trọng số sai lệch đạm và béo", 8),
@@ -311,21 +305,12 @@ const settings = (
 ) => optimizer(method, "admin/optimizer/" + path, label, fields);
 
 export const serviceActions: Action[] = [
-  catalog("GET", "dishes", "Tìm món trong danh mục", [
-    keyword,
-    choice("?role", "Nhóm món", roles),
-    choice("?slot", "Bữa ăn", slots),
-    choice("?giLevel", "Mức GI", gi),
-    ...page,
-  ]),
-  catalog("GET", "dishes/{id}", "Xem chi tiết món", [dish()]),
-  catalog("POST", "users/me/dishes/{id}/favorite", "Đánh dấu yêu thích", [
-    dish(),
-  ]),
   catalog("POST", "users/me/dishes/{id}/dislike", "Đánh dấu không thích", [
     dish(),
   ]),
-  catalog("GET", "users/me/food-preferences", "Xem sở thích món ăn"),
+  catalog("DELETE", "users/me/dishes/{id}/dislike", "Bỏ đánh dấu không thích", [
+    dish(),
+  ]),
   catalog(
     "GET",
     "dishes/{id}/calculate-serving",
@@ -345,7 +330,6 @@ export const serviceActions: Action[] = [
     dish("?dish1", "Món thứ nhất"),
     dish("?dish2", "Món thứ hai"),
   ]),
-  catalog("POST", "users/me/custom-dishes", "Tạo món riêng", dishFields),
   catalog(
     "POST",
     "internal/dishes/candidates",
@@ -519,8 +503,8 @@ export const serviceActions: Action[] = [
   settings("PUT", "meal-templates/{id}", "Sửa cấu trúc bữa trong mẫu", [
     adminId,
     num("calorieRatioPct", "Tỷ lệ năng lượng (%)", 30, 0, 100, 0.1),
-    num("minNetCarbG", "Carb thuần tối thiểu (g)", 30, 0, undefined, 0.1),
-    num("maxNetCarbG", "Carb thuần tối đa (g)", 68, 0, undefined, 0.1),
+    num("minNetCarbG", "Carbs thuần tối thiểu (g)", 30, 0, undefined, 0.1),
+    num("maxNetCarbG", "Carbs thuần tối đa (g)", 68, 0, undefined, 0.1),
     num("maxGl", "GL tối đa", 24, 0, undefined, 0.1),
     bool("allowCompositeDish", "Cho phép món hỗn hợp"),
     num("reqMainStarch", "Số món tinh bột", 1),

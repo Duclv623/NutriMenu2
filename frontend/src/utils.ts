@@ -1,6 +1,7 @@
 import { allergenLabels, foodAllergenTag } from "./features/catalog/utils/foodLabels";
 import { shoppingRecipe } from "./features/shopping/rules";
 import { API_MODE } from "./lib/config";
+import { demoPaceOption } from "./features/profile/services/weightManagement";
 import type {
   CatalogNutrients,
   Food,
@@ -38,17 +39,10 @@ export function addDays(date: string, count: number) {
   d.setDate(d.getDate() + count);
   return localDate(d);
 }
-export function carbohydrateLabel(definitions: (string | null | undefined)[]): string {
-  const glucid = definitions.filter(value => value?.startsWith("UNSPECIFIED_SOURCE_GLUCID")).length;
-  if (!glucid) return "Carbohydrate";
-  return glucid === definitions.length ? "Glucid theo nguồn NIN" : "Carbohydrate (có Glucid theo nguồn NIN)";
-}
+export const CARBS_LABEL = "Carbs";
 
-export function planCarbohydrateLabel(items: PlanItem[], foods: Food[]): string {
-  return carbohydrateLabel(items.map(item =>
-    item.carbohydrateDefinition ?? foods.find(food => food.id === item.dishId)?.carbohydrateDefinition,
-  ));
-}
+// Older plans, catalog notes and chat history can still use the previous label.
+export const carbsText = (text: string) => text.replace(/\b(?:carb)?glucid\b/gi, CARBS_LABEL);
 
 export const number = (n: number | null | undefined, digits = 0) =>
   n === null || n === undefined || !Number.isFinite(n)
@@ -96,6 +90,8 @@ export function planUsesHistoricalData(plan: Plan, foods: Food[]) {
   );
 }
 export function sourceNutritionNote(food: Food) {
+  if (food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING")
+    return "Dinh dưỡng ước tính từ lượng nguyên liệu cho một khẩu phần. Hãy kiểm tra thành phần và nhãn dị ứng trước khi dùng.";
   if (food.nutritionBasis === "NHOM_RECIPE")
     return "Công thức của nhóm. Dinh dưỡng ước tính từ số gam nguyên liệu ăn được cho một khẩu phần, trước chế biến.";
   if (food.nutritionBasis === "NIN_SOURCE_PORTION")
@@ -221,7 +217,7 @@ export function mealProfileIssue(profile: Profile) {
     return "Chỉ hỗ trợ người mắc đái tháo đường típ 2 ổn định, đã xác nhận không có bệnh kèm trong hồ sơ. Nếu chưa rõ, hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.";
   if (!profile.confirmed)
     return "Hãy kiểm tra thông tin sức khỏe, dị ứng và thực phẩm không ăn, sau đó xác nhận và lưu hồ sơ.";
-  return "";
+  return demoPaceOption(profile, profile.weightPace ?? "MODERATE").unavailableReason ?? "";
 }
 export function assertEligible(profile: Profile) {
   const issue = mealProfileIssue(profile);

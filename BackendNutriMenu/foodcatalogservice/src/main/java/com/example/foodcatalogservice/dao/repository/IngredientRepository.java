@@ -19,10 +19,9 @@ public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
 
     String RECIPE_INGREDIENTS = """
         SELECT i FROM Ingredient i
-        WHERE i.componentSource IS NULL
+        WHERE (i.componentSource IS NULL OR (i.availableCarbG IS NOT NULL AND i.sourceFoodCode IS NOT NULL))
           AND i.totalCarbG IS NOT NULL AND i.fiberG IS NOT NULL
-          AND i.saturatedFatG IS NOT NULL AND i.sodiumMg IS NOT NULL
-          AND i.potassiumMg IS NOT NULL AND i.purineMg IS NOT NULL AND i.giValue IS NOT NULL
+          AND i.sodiumMg IS NOT NULL AND i.giValue IS NOT NULL
         """;
 
     @Query(RECIPE_INGREDIENTS + " AND i.id IN :ids")

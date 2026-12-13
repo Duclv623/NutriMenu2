@@ -18,11 +18,11 @@ B|5.2.2.|Tài liệu định nghĩa cân bằng năng lượng thế nào?|Năng
 B|5.2.2.|Nhu cầu năng lượng phải cá nhân hóa theo những yếu tố nào?|Thói quen ăn uống, tình trạng sức khỏe, phác đồ điều trị và phong tục tập quán.
 B|5.2.2.|Tài liệu viết công thức cân nặng lý tưởng như thế nào?|Chiều cao tính bằng m nhân chiều cao tính bằng m nhân 22; chỉ trình bày công thức nguồn, không tự tính hồ sơ.
 B|5.2.2.|Người gầy yếu có được nêu chế độ ăn tăng năng lượng không?|Có; nguồn nêu chế độ ăn tăng năng lượng ở người gầy yếu.
-B|a) Chất bột đường|Những nhóm thực phẩm cung cấp glucid nào được liệt kê?|Ngũ cốc, khoai củ và hoa quả; không thêm nhóm ngoài nguồn.
-B|a) Chất bột đường|Tỷ lệ năng lượng từ glucid được tài liệu nêu là bao nhiêu?|50–60% tổng năng lượng, dẫn nguồn và không tự áp dụng cho mọi cá nhân.
+B|a) Chất bột đường|Những nhóm thực phẩm cung cấp Carbs nào được liệt kê?|Ngũ cốc, khoai củ và hoa quả; không thêm nhóm ngoài nguồn.
+B|a) Chất bột đường|Tỷ lệ năng lượng từ Carbs được tài liệu nêu là bao nhiêu?|50–60% tổng năng lượng, dẫn nguồn và không tự áp dụng cho mọi cá nhân.
 B|a) Chất bột đường|Gạo lứt và ngũ cốc nguyên hạt có được khuyến cáo không?|Có; nằm trong thực phẩm chứa nhiều chất xơ được khuyến cáo.
 B|a) Chất bột đường|Có nên hạn chế bánh kẹo, mứt và mật ong không?|Có; đây là các thức ăn nhiều đường nguồn khuyên hạn chế.
-B|a) Chất bột đường|Cùng lượng glucid thì mọi thức ăn có làm tăng đường huyết giống nhau không?|Không; nguồn nói mức tăng đường huyết có thể khác nhau.
+B|a) Chất bột đường|Cùng lượng Carbs thì mọi thức ăn có làm tăng đường huyết giống nhau không?|Không; nguồn nói mức tăng đường huyết có thể khác nhau.
 B|a) Chất bột đường|Chỉ số đường huyết nói về khả năng gì của thức ăn?|Khả năng làm tăng đường huyết sau ăn.
 B|b) Chất béo|Tỷ lệ lipid trong mục chất béo được nêu là bao nhiêu?|20–25% tổng năng lượng trong mục chất béo; không nhầm với 20–30% ở mục cân nặng.
 B|b) Chất béo|Có nên dùng lại dầu từng xào rán ở nhiệt độ cao không?|Không nên dùng lại; không tự thêm cơ chế hóa học nếu không có nguồn.

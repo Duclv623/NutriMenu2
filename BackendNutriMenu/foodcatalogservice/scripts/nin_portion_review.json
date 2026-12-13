@@ -6,7 +6,7 @@
     "values": {
       "carbohydrateG": 1.4
     },
-    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000072.",
+    "note": "Lượng Carbs tính bằng gam theo bản ghi VPF-000072.",
     "sources": [
       "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
     ]
@@ -18,7 +18,7 @@
     "values": {
       "carbohydrateG": 5.4
     },
-    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000169.",
+    "note": "Lượng Carbs tính bằng gam theo bản ghi VPF-000169.",
     "sources": [
       "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
     ]
@@ -30,7 +30,7 @@
     "values": {
       "carbohydrateG": 4.5
     },
-    "note": "Glucid ghi bằng gam ở trường carbohydrate (Glucid) của bản ghi VPF-000179.",
+    "note": "Lượng Carbs tính bằng gam theo bản ghi VPF-000179.",
     "sources": [
       "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an"
     ]
@@ -42,7 +42,7 @@
     "values": {
       "carbohydrateG": 0.18
     },
-    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 56 g cá quả và 5 g nước mắm, mã 8022 và 13017.",
+    "note": "Carbs ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 56 g cá quả và 5 g nước mắm, mã 8022 và 13017.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_158.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -55,7 +55,7 @@
     "values": {
       "carbohydrateG": 0.26
     },
-    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 200 g thịt bò, 5 g dầu thực vật, 2 g muối và 5 g gừng, mã 7004, 6002, 13005 và 13003.",
+    "note": "Carbs ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 200 g thịt bò, 5 g dầu thực vật, 2 g muối và 5 g gừng, mã 7004, 6002, 13005 và 13003.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_167.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -68,7 +68,7 @@
     "values": {
       "carbohydrateG": 0.27
     },
-    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 100 g thịt thăn và 7,5 g nước mắm, mã tham chiếu 7017 và 13017.",
+    "note": "Carbs ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 100 g thịt thăn và 7,5 g nước mắm, mã tham chiếu 7017 và 13017.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_173.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -81,7 +81,7 @@
     "values": {
       "carbohydrateG": 0.0
     },
-    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 90 g chân giò, mã 7032.",
+    "note": "Carbs ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 90 g chân giò, mã 7032.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_207.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -94,7 +94,7 @@
     "values": {
       "carbohydrateG": 0.0
     },
-    "note": "Glucid ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 40 g thịt nạc vai, mã tham chiếu thịt lợn nạc 7017.",
+    "note": "Carbs ước tính theo lượng nguyên liệu trong ảnh của Viện và Bảng thành phần thực phẩm Việt Nam 2007. Khẩu phần gồm 40 g thịt nạc vai, mã tham chiếu thịt lợn nạc 7017.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_210.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -107,7 +107,7 @@
     "values": {
       "carbohydrateG": 0
     },
-    "note": "Glucid ước tính cho thịt luộc nguyên chất theo mã 7013 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm.",
+    "note": "Carbs ước tính cho thịt luộc nguyên chất theo mã 7013 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -119,7 +119,7 @@
     "values": {
       "carbohydrateG": 0
     },
-    "note": "Glucid ước tính cho thịt luộc nguyên chất theo mã 7028 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm. Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
+    "note": "Carbs ước tính cho thịt luộc nguyên chất theo mã 7028 của Bảng thành phần thực phẩm Việt Nam 2007 (0 g/100 g thịt). Áp dụng cho phần thịt không kèm nước chấm. Dinh dưỡng và khẩu phần trong ứng dụng tính theo 1/5 phần trên ảnh nguồn.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ],
@@ -138,7 +138,7 @@
       "fatG": 8.19,
       "carbohydrateG": 6.22
     },
-    "note": "Ảnh nguồn ghi 168 kcal, 250 g bí đao, 60 g sườn bỏ xương, 5 g hành lá và 1 g muối. Đạm, béo và glucid ước tính từ khối lượng đó theo mã 4002, 7053, 4038 và 13005 trong bảng Việt Nam 2007. Lipid của bí đao và hành lá dùng USDA SR Legacy 170069 và 170005.",
+    "note": "Ảnh nguồn ghi 168 kcal, 250 g bí đao, 60 g sườn bỏ xương, 5 g hành lá và 1 g muối. Đạm, béo và Carbs ước tính từ khối lượng đó theo mã 4002, 7053, 4038 và 13005 trong bảng Việt Nam 2007. Lipid của bí đao và hành lá dùng USDA SR Legacy 170069 và 170005.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_133.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf",
@@ -159,7 +159,7 @@
       "fatG": 3.12,
       "carbohydrateG": 0
     },
-    "note": "Ảnh ghi 110 kcal cho 120 g cá trắm cỏ và 2 g muối. Các nhãn đạm, béo và glucid trong bản nhập bị lệch. Ước tính lại từ mã 8029 và 13005 trong bảng Việt Nam 2007, với 17 g đạm, 2,6 g béo và 0 g glucid trên 100 g cá ăn được.",
+    "note": "Ảnh ghi 110 kcal cho 120 g cá trắm cỏ và 2 g muối. Các nhãn đạm, béo và Carbs trong bản nhập bị lệch. Ước tính lại từ mã 8029 và 13005 trong bảng Việt Nam 2007, với 17 g đạm, 2,6 g béo và 0 g Carbs trên 100 g cá ăn được.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_161.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -174,7 +174,7 @@
       "energyKcal": 272,
       "carbohydrateG": 28.8
     },
-    "note": "Glucid ước tính theo cân bằng năng lượng của phần cháo. Từ 272 kcal, 11,8 g đạm và 12,2 g béo, hệ số 4–9–4 cho (272 − 4 × 11,8 − 9 × 12,2) / 4 = 28,75 g, làm tròn 28,8 g. Giá trị trùng với dòng 28,8 g thiếu nhãn trong dữ liệu Viện. Đây là ước tính, có sai số do làm tròn và chất xơ.",
+    "note": "Carbs ước tính theo cân bằng năng lượng của phần cháo. Từ 272 kcal, 11,8 g đạm và 12,2 g béo, hệ số 4–9–4 cho (272 − 4 × 11,8 − 9 × 12,2) / 4 = 28,75 g, làm tròn 28,8 g. Giá trị trùng với dòng 28,8 g thiếu nhãn trong dữ liệu Viện. Đây là ước tính, có sai số do làm tròn và chất xơ.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/21/screenshot_70.webp",
       "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an",
@@ -188,7 +188,7 @@
     "values": {
       "fatG": 0.0
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5001 (0.0/7.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5001 (0.0/7.3 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -200,7 +200,7 @@
     "values": {
       "fatG": 0.1
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5002 (0.1/8.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5002 (0.1/8.3 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -212,7 +212,7 @@
     "values": {
       "fatG": 0.0
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5013 (0.0/4.2 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5013 (0.0/4.2 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -224,7 +224,7 @@
     "values": {
       "fatG": 0.08
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5017 (0.1/7.6 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5017 (0.1/7.6 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -236,7 +236,7 @@
     "values": {
       "fatG": 0.08
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5035 (0.1/10.9 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5035 (0.1/10.9 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -248,7 +248,7 @@
     "values": {
       "fatG": 0.16
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5037 (0.2/16.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5037 (0.2/16.3 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -260,7 +260,7 @@
     "values": {
       "fatG": 0.32
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5047 (0.3/8.3 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5047 (0.3/8.3 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -272,7 +272,7 @@
     "values": {
       "fatG": 0.16
     },
-    "note": "Chất béo ước tính từ tỷ lệ lipid/glucid của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5051 (0.2/11.0 g trên 100 g phần ăn được), nhân với glucid khẩu phần NIN. Giống và độ chín có thể khác.",
+    "note": "Chất béo ước tính từ tỷ lệ lipid/Carbs của cùng loại quả tươi trong bảng Việt Nam 2007, mã 5051 (0.2/11.0 g trên 100 g phần ăn được), nhân với Carbs khẩu phần NIN. Giống và độ chín có thể khác.",
     "sources": [
       "/api/chatbot/documents/vtn-fct-2007/pdf"
     ]
@@ -332,7 +332,7 @@
     "values": {
       "carbohydrateG": 1.97
     },
-    "note": "Glucid ước tính cho 100 g thịt ba chỉ, 1,8 g đường, 5 g nước mắm và 1 g muối. Bảng Việt Nam 2007 ghi 99,3 g glucid/100 g đường và 3,6 g/100 g nước mắm. Mã 7018, 12014, 13017 và 13005.",
+    "note": "Carbs ước tính cho 100 g thịt ba chỉ, 1,8 g đường, 5 g nước mắm và 1 g muối. Bảng Việt Nam 2007 ghi 99,3 g Carbs/100 g đường và 3,6 g/100 g nước mắm. Mã 7018, 12014, 13017 và 13005.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/11/screenshot_170.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -345,7 +345,7 @@
     "values": {
       "carbohydrateG": 0
     },
-    "note": "Ảnh ghi 100 g cá rô phi, 15 g dầu thực vật và 0,5 g muối. Cả ba nguyên liệu có 0 g glucid/100 g trong bảng Việt Nam 2007, mã 8024, 6002 và 13005. Ước tính chỉ áp dụng cho công thức này.",
+    "note": "Ảnh ghi 100 g cá rô phi, 15 g dầu thực vật và 0,5 g muối. Cả ba nguyên liệu có 0 g Carbs/100 g trong bảng Việt Nam 2007, mã 8024, 6002 và 13005. Ước tính chỉ áp dụng cho công thức này.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2025/12/12/screenshot_235.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf"
@@ -371,7 +371,7 @@
     "values": {
       "fatG": 1.29
     },
-    "note": "Ảnh ghi quả vú sữa 150 g. Dùng phần ăn được 78% theo mã 5054 của bảng Việt Nam 2007 (117 g), phù hợp với 11 g glucid của phần Viện. Ước tính lipid từ mẫu vú sữa xanh E085 của PhilFCT, 1,1 g/100 g phần ăn được. Chưa xác minh giống của quả trong ảnh.",
+    "note": "Ảnh ghi quả vú sữa 150 g. Dùng phần ăn được 78% theo mã 5054 của bảng Việt Nam 2007 (117 g), phù hợp với 11 g Carbs của phần Viện. Ước tính lipid từ mẫu vú sữa xanh E085 của PhilFCT, 1,1 g/100 g phần ăn được. Chưa xác minh giống của quả trong ảnh.",
     "sources": [
       "https://viendinhduong.vn/storage/app/uploads/public/2026/02/06/screenshot_287.webp",
       "/api/chatbot/documents/vtn-fct-2007/pdf",

@@ -35,8 +35,29 @@ class CatalogSearchTest {
         return new CatalogSearch.Filters(keyword, "all", "all", "all", "all", "name", page, 12);
     }
 
+    // These checks use the original 352 reviewed variants. Keep the workbook seed
+    // and the later Asian recipes out of their counts within the test transaction.
+    private void useLegacyCatalog() throws Exception {
+        jdbc.update("UPDATE dishes SET catalog_use='reserve' WHERE catalog_use='estimate'");
+        // Shared ingredient codes have different nutrients in the two datasets.
+        jdbc.update("UPDATE ingredients SET vfc_code='WORKBOOK_' || vfc_code WHERE starts_with(vfc_code, 'NHOM_')");
+        new com.example.foodcatalogservice.config.NinCatalogSeeder(dishes, jdbc, json, meals).run();
+        new com.example.foodcatalogservice.config.TeamRecipeSeeder(jdbc, json, ingredients, dishes, meals).run();
+        em.flush();
+        em.clear();
+        try (var input = new ClassPathResource("legacy/approved-dishes.json").getInputStream()) {
+            var approved = json.readTree(input).path("type2");
+            var codes = new java.util.ArrayList<Object[]>();
+            for (var code : approved) {
+                if (!code.asText().startsWith("NHOM_ASIA_")) codes.add(new Object[]{code.asText()});
+            }
+            jdbc.batchUpdate("UPDATE dishes SET catalog_use='type2' WHERE code=?", codes);
+        }
+    }
+
     @Test
     void dishDetailsExposeOneGiAndKeepModelsOutOfPlanning() throws Exception {
+        useLegacyCatalog();
         var rows = catalog.getFoodLibrary(800L).stream().filter(d -> "type2".equals(d.getCatalogUse())).toList();
         assertEquals(352, rows.size());
         assertEquals(319, rows.stream().filter(d -> d.getEstimatedGi() != null).map(d -> d.getNameVi()).distinct().count());
@@ -80,9 +101,9 @@ class CatalogSearchTest {
         request.setTeamRecipe(true);
         candidates.addAll(catalog.getCandidateDishesForSolver(request));
         assertTrue(candidates.stream().noneMatch(d -> "NIN_BULK_VPF_000193".equals(d.getCode())));
-        var phoCandidate = candidates.stream().filter(d -> d.getDishId().equals(pho.getId())).findFirst().orElseThrow();
-        assertNull(phoCandidate.getReferenceGi());
-        assertNull(phoCandidate.getReferenceGlX100());
+        // The V1 solver excludes dishes without a published planning GI and GL.
+        assertFalse(pho.isType2PlanEligible());
+        assertTrue(candidates.stream().noneMatch(d -> d.getDishId().equals(pho.getId())));
 
         var export = System.getenv("TEST_CANDIDATE_DIRECTORY");
         if (export != null) {
@@ -108,7 +129,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void screeningMatchesSolverAndSearchForTofuAndMixedAllergies() {
+    void screeningMatchesSolverAndSearchForTofuAndMixedAllergies() throws Exception {
+        useLegacyCatalog();
         var profile = new DietaryProfile(Set.of("Trứng", "Hải sản"), Set.of());
         assertEquals(117, search.search(800L, options("", 0), profile).total());
         var rows = search.search(800L, options("đậu phụ", 0), profile);
@@ -127,9 +149,12 @@ class CatalogSearchTest {
         var request = CandidateFilterRequest.builder().generalReference(true).type2Reference(true)
                 .excludedMedicalTags(Set.of(MedicalTag.ALLERGEN_EGG, MedicalTag.ALLERGEN_SEAFOOD)).build();
         var candidates = catalog.getCandidateDishesForSolver(request);
-        assertEquals(tofu, candidates.stream().map(d -> d.getNameVi()).filter(n -> n.startsWith("Đậu phụ"))
-                .collect(Collectors.toSet()));
-        assertTrue(candidates.stream().anyMatch(d -> d.getNameVi().equals("Cháo gà")));
+        var expected = catalog.getFoodLibrary(800L).stream()
+                .filter(d -> "NIN_SOURCE_PORTION".equals(d.getNutritionBasis()) && d.isType2PlanEligible())
+                .filter(d -> d.getAllergenScreening().allows(request.getExcludedMedicalTags()))
+                .map(d -> d.getId()).collect(Collectors.toSet());
+        assertFalse(expected.isEmpty());
+        assertEquals(expected, candidates.stream().map(d -> d.getDishId()).collect(Collectors.toSet()));
         request.setExcludedMedicalTags(Set.of(MedicalTag.ALLERGEN_SOY));
         assertFalse(catalog.getCandidateDishesForSolver(request).stream().anyMatch(d -> d.getNameVi().startsWith("Đậu phụ")));
         request.setExcludedMedicalTags(Set.of(MedicalTag.HIGH_SODIUM));
@@ -137,7 +162,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void eachProfileLabelFiltersBothCandidateSourcesBeforeNameGrouping() {
+    void eachProfileLabelFiltersBothCandidateSourcesBeforeNameGrouping() throws Exception {
+        useLegacyCatalog();
         var library = catalog.getFoodLibrary(800L).stream().filter(d -> "type2".equals(d.getCatalogUse())).toList();
         assertEquals(8, CatalogSearch.ALLERGENS.size());
         for (var entry : CatalogSearch.ALLERGENS.entrySet()) {
@@ -159,7 +185,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void allApprovedVersionsHaveScreeningAndUncertainIngredientsStayBlocked() {
+    void allApprovedVersionsHaveScreeningAndUncertainIngredientsStayBlocked() throws Exception {
+        useLegacyCatalog();
         var dishes = catalog.getFoodLibrary(800L).stream().filter(d -> "type2".equals(d.getCatalogUse())).toList();
         assertEquals(352, dishes.size());
         assertEquals(326, search.search(800L, options("", 0), null).total());
@@ -178,7 +205,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void incompleteTeamRecipeCannotPassByLosingAnIngredient() {
+    void incompleteTeamRecipeCannotPassByLosingAnIngredient() throws Exception {
+        useLegacyCatalog();
         var soup = dishes.findByCode("NHOM_4001_SOUP").orElseThrow();
         var egg = Set.of(MedicalTag.ALLERGEN_EGG);
         assertTrue(allergens.screen(soup).allows(egg));
@@ -188,7 +216,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void missingSourceAndMalformedQualityCannotClearAnAllergy() {
+    void missingSourceAndMalformedQualityCannotClearAnAllergy() throws Exception {
+        useLegacyCatalog();
         var tofu = dishes.findByCode("NIN_BULK_VPF_000072").orElseThrow();
         var egg = Set.of(MedicalTag.ALLERGEN_EGG);
         assertTrue(allergens.screen(tofu).allows(egg));
@@ -209,7 +238,8 @@ class CatalogSearchTest {
     }
 
     @Test
-    void oilUncertaintyIsSpecificAndSourceFindingsAccumulate() {
+    void oilUncertaintyIsSpecificAndSourceFindingsAccumulate() throws Exception {
+        useLegacyCatalog();
         var fried = dishes.findByCode("NIN_BULK_VPF_000124").orElseThrow();
         var screening = allergens.screen(fried);
         assertTrue(screening.allows(Set.of(MedicalTag.ALLERGEN_EGG)));
@@ -254,15 +284,64 @@ class CatalogSearchTest {
         var snack = new CatalogSearch.Filters("", "SNACK", "snack", "all", "all", "energyKcal", 0, 12);
         var rows = search.search(800L, snack, null).content();
         assertFalse(rows.isEmpty());
+        for (String meal : Set.of("SNACK", "MORNING_SNACK", "AFTERNOON_SNACK")) {
+            var legacy = new CatalogSearch.Filters("", "SNACK", meal, "all", "all", "energyKcal", 0, 12);
+            assertEquals(rows.stream().map(d -> d.getId()).toList(),
+                    search.search(800L, legacy, null).content().stream().map(d -> d.getId()).toList());
+        }
         for (int i = 1; i < rows.size(); i++)
             assertTrue(rows.get(i-1).getEnergyKcal().compareTo(rows.get(i).getEnergyKcal()) <= 0);
+    }
+
+    @Test
+    void oldMarksOnPersonalRecipesNeverAppearInPreferenceTabs() {
+        var id = search.search(800L, options("", 0), null).content().getFirst().getId();
+        jdbc.update("UPDATE dishes SET created_by_user_id=800, catalog_use='personal' WHERE id=?", id);
+        jdbc.update("INSERT INTO user_food_preferences(user_id,dish_id,preference_type) VALUES (?,?,?)",
+                800L, id, "FAVORITE");
+        for (String preference : Set.of("favorite", "dislike")) {
+            jdbc.update("UPDATE user_food_preferences SET preference_type=? WHERE user_id=800 AND dish_id=?",
+                    preference.toUpperCase(java.util.Locale.ROOT), id);
+            var filters = new CatalogSearch.Filters("", "all", "all", "all", preference, "name", 0, 12);
+            assertEquals(0, search.search(800L, filters, null).total());
+        }
+        var personal = new CatalogSearch.Filters("", "all", "all", "all", "personal", "name", 0, 12);
+        assertEquals(1, search.search(800L, personal, null).total());
+    }
+
+    @Test
+    void retireNutrientsKeepsOtherValuesAndTagsOnRepeatUpgrade() throws Exception {
+        for (var table : java.util.List.of("ingredients", "dishes")) {
+            jdbc.execute("CREATE TEMP TABLE " + table + " (id bigint, fat_g numeric, cholesterol_mg numeric, "
+                    + "saturated_fat_g numeric, potassium_mg numeric, purine_mg numeric) ON COMMIT DROP");
+            jdbc.update("INSERT INTO " + table + " VALUES (1, 9, 180, 2, 125, 15)");
+        }
+        jdbc.execute("""
+                CREATE TEMP TABLE dish_medical_tags (dish_id bigint, medical_tag varchar(30)
+                    CHECK (medical_tag IN ('HIGH_SATURATED_FAT','HIGH_SODIUM','HIGH_PURINE'))) ON COMMIT DROP
+                """);
+        jdbc.execute("CREATE TEMP TABLE ingredient_allergens (ingredient_id bigint, allergen_tag varchar(30)) ON COMMIT DROP");
+        jdbc.update("INSERT INTO dish_medical_tags VALUES (1,'HIGH_SATURATED_FAT'), (1,'HIGH_SODIUM'), (1,'HIGH_PURINE')");
+        jdbc.update("INSERT INTO ingredient_allergens VALUES (1,'HIGH_POTASSIUM'), (1,'ALLERGEN_FISH')");
+
+        var migration = new ClassPathResource("db/retire-nutrients.sql").getContentAsString(StandardCharsets.UTF_8);
+        jdbc.execute(migration);
+        jdbc.execute(migration);
+        for (var table : java.util.List.of("ingredients", "dishes")) {
+            var row = jdbc.queryForMap("SELECT * FROM " + table);
+            assertEquals(Set.of("id", "fat_g", "cholesterol_mg"), row.keySet());
+            assertEquals(9, ((Number) row.get("fat_g")).intValue());
+            assertEquals(180, ((Number) row.get("cholesterol_mg")).intValue());
+        }
+        assertEquals("HIGH_SODIUM", jdbc.queryForObject("SELECT medical_tag FROM dish_medical_tags", String.class));
+        assertEquals("ALLERGEN_FISH", jdbc.queryForObject("SELECT allergen_tag FROM ingredient_allergens", String.class));
     }
 
     @Test
     void migratedPersonalSnackAppearsOnceAndOnlyForItsOwner() throws Exception {
         var id = jdbc.queryForObject("""
                 SELECT id FROM dishes WHERE is_active AND created_by_user_id IS NULL
-                AND dish_role='SNACK' AND catalog_use IN ('lookup','type2') ORDER BY id LIMIT 1
+                AND dish_role='SNACK' AND catalog_use IN ('lookup','type2','estimate') ORDER BY id LIMIT 1
                 """, Long.class);
         jdbc.update("UPDATE dishes SET created_by_user_id=800, catalog_use='personal' WHERE id=?", id);
         // Shadow the seeded table with its old schema for this transaction only.
@@ -287,13 +366,13 @@ class CatalogSearchTest {
 
     @Test
     void importNeverOverridesAdminAndPrivateDishesRemainPrivate() {
-        var row = search.admin("QA_PR_HEO_AP_CHAO", "reserve", 0, 5).content().getFirst();
+        var row = search.admin("NM_PR_001", "estimate", 0, 5).content().getFirst();
         assertThrows(BusinessRuleException.class, () -> search.classify(row.id(), "type2"));
-        assertEquals("lookup", search.classify(row.id(), "lookup").catalogUse());
+        assertEquals("reserve", search.classify(row.id(), "reserve").catalogUse());
         // Flush the pending JPA change before simulating another startup.
         dishes.flush();
         selection.initializeUnclassified();
-        assertEquals(1, search.admin(row.code(), "lookup", 0, 5).total());
+        assertEquals(1, search.admin(row.code(), "reserve", 0, 5).total());
         jdbc.update("UPDATE dishes SET created_by_user_id=800, catalog_use='personal', name_normalized='monriengtest' WHERE id=?", row.id());
         assertEquals(1, search.search(800, options("monriengtest", 0), null).total());
         assertEquals(0, search.search(801, options("monriengtest", 0), null).total());
@@ -304,12 +383,83 @@ class CatalogSearchTest {
     }
 
     @Autowired com.example.foodcatalogservice.dao.repository.DishRepository dishes;
-    @Autowired com.example.foodcatalogservice.config.NinCatalogSeeder nin;
-    @Autowired com.example.foodcatalogservice.config.TeamRecipeSeeder recipes;
+    @Autowired com.example.foodcatalogservice.dao.repository.IngredientRepository ingredients;
+    @Autowired CatalogMealPolicy meals;
+    @Autowired com.example.foodcatalogservice.config.CatalogDataSeederConfig seeder;
     @Autowired jakarta.persistence.EntityManager em;
 
     @Test
+    void workbookImportKeepsQuantitiesStepsAndMealSlotsAcrossRestarts() throws Exception {
+        seeder.seedWorkbookCatalog().run();
+        em.flush();
+        em.clear();
+        assertEquals(554, ingredients.count());
+        assertEquals(690, dishes.count());
+        assertEquals(690, search.admin("", "estimate", 0, 1).total());
+        assertEquals(0, search.admin("", "lookup", 0, 1).total());
+        assertEquals(3122, jdbc.queryForObject("SELECT count(*) FROM dish_ingredients", Integer.class));
+        assertEquals(1781, jdbc.queryForObject("SELECT count(*) FROM dish_preparation_steps", Integer.class));
+        assertEquals(1357, jdbc.queryForObject("SELECT count(*) FROM dish_meal_slots", Integer.class));
+        assertEquals(1297, jdbc.queryForObject("SELECT count(*) FROM dish_medical_tags", Integer.class));
+        assertEquals("Trứng gà", ingredients.findByVfcCode("NHOM_FCT2007_9001").orElseThrow().getNameVi());
+        assertEquals("Trứng gà ta", ingredients.findByVfcCode("NHOM_NIN_9001").orElseThrow().getNameVi());
+        assertEquals(554, ingredients.searchRecipeIngredients("", org.springframework.data.domain.Pageable.unpaged()).size());
+        var pho = catalog.libraryDetail(dishes.findByCode("NM_CO_002").orElseThrow());
+        assertEquals(Set.of(MealSlot.BREAKFAST, MealSlot.LUNCH, MealSlot.DINNER), pho.getMealSlots());
+        assertEquals("catalog_recipe", pho.getPreparationGuideKind());
+        assertFalse(pho.getPreparationSteps().isEmpty());
+        assertTrue(pho.isType2PlanEligible());
+        assertEquals("estimate", pho.getCatalogUse());
+        assertFalse(json.readTree(pho.getNutritionQualityJson()).path("type2ReferenceEligible").asBoolean());
+        assertEquals(42137, pho.getEnergyKcal().movePointRight(2).intValueExact());
+        var rice = dishes.findByCode("NM_ST_001").orElseThrow().getIngredients().getFirst();
+        assertEquals("NHOM_NIN_1004", rice.getIngredient().getVfcCode());
+        assertEquals("Gạo tẻ trắng (65 g đề xuất)", rice.getSourceAmountText());
+        assertEquals(65, rice.getRawWeightG().intValueExact());
+        var chicken = dishes.findByCode("NM_PR_001").orElseThrow();
+        assertEquals(431, chicken.getEstimatedGi().movePointRight(1).intValueExact());
+        assertEquals(4L, chicken.getGlScaledX10());
+        assertNull(catalog.calculateDynamicServing(chicken.getId(), java.math.BigDecimal.ONE).getAdjustedBadge());
+    }
+
+    @Test
+    void estimatedRecipesRespectGiAllergiesAndClassification() {
+        var request = com.example.foodcatalogservice.dto.request.CandidateFilterRequest.builder()
+                .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build();
+        var candidates = catalog.getCandidateDishesForSolver(request);
+        assertEquals(442, candidates.size());
+        assertTrue(candidates.stream().allMatch(d -> d.getCode().startsWith("NM_")
+                && d.getReferenceGi().signum() > 0 && d.getReferenceGi().intValue() <= 50
+                && d.getReferenceGlX100() != null && !d.getRawIngredientsPerServing().isEmpty()));
+        var pho = candidates.stream().filter(d -> "NM_CO_002".equals(d.getCode())).findFirst().orElseThrow();
+        assertEquals(2015L, pho.getReferenceGlX100());
+        assertEquals(5026L, pho.getSourceCarbsX100());
+        assertEquals(42137L, pho.getEnergyX100());
+        var egg = dishes.findByCode("NM_PR_026").orElseThrow();
+        assertFalse(catalog.libraryDetail(egg).isType2PlanEligible());
+        search.classify(pho.getDishId(), "lookup");
+        request.setExcludedMedicalTags(Set.of(com.example.foodcatalogservice.entity.enums.MedicalTag.ALLERGEN_FISH));
+        var filtered = catalog.getCandidateDishesForSolver(request);
+        assertFalse(filtered.isEmpty());
+        assertTrue(filtered.size() < candidates.size() - 1);
+        assertTrue(filtered.stream().noneMatch(d -> d.getDishId().equals(pho.getDishId())));
+        for (var candidate : filtered) {
+            var dish = dishes.findById(candidate.getDishId()).orElseThrow();
+            assertTrue(java.util.Collections.disjoint(dish.getMedicalTags(), request.getExcludedMedicalTags()));
+        }
+    }
+
+    @Test
     void reimportKeepsManualEditsAndScalesTheOriginalPortionOnlyOnce() throws Exception {
+        // Load the original recipes only in this rollback-only test. Their ingredient
+        // names differ from those in the workbook despite sharing these VFC codes.
+        jdbc.update("UPDATE ingredients SET vfc_code='TEST_' || vfc_code WHERE vfc_code IN ('NHOM_NIN_4007','NHOM_NIN_4036')");
+        var nin = new com.example.foodcatalogservice.config.NinCatalogSeeder(dishes, jdbc, json, meals);
+        var recipes = new com.example.foodcatalogservice.config.TeamRecipeSeeder(jdbc, json, ingredients, dishes, meals);
+        nin.run();
+        recipes.run();
+        em.flush();
+        em.clear();
         String bean = "NIN_BULK_VPF_000070";
         String carrot = "NHOM_4007_BOILED";
         String sprouts = "NHOM_4036_BOILED";

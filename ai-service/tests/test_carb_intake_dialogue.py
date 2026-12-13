@@ -1,4 +1,4 @@
-"""Regression coverage for the reported glucid-per-meal refusal."""
+"""Regression coverage for the reported Carbs-per-meal refusal."""
 import json
 import os
 from pathlib import Path
@@ -41,7 +41,7 @@ def test_distinct_terms_do_not_expand_to_carbohydrate(term):
 
 
 def plan(**updates):
-    return ResponsePlan(strategy='evidence_rag', goal='explanation', focus='Nhu cầu glucid.', **updates)
+    return ResponsePlan(strategy='evidence_rag', goal='explanation', focus='Nhu cầu Carbs.', **updates)
 
 
 @pytest.mark.parametrize('context,expected,absent', [
@@ -49,7 +49,7 @@ def plan(**updates):
     (' Tôi ăn 3 bữa chính mỗi ngày.', 'mục tiêu', 'mấy bữa'),
     (' Mục tiêu của tôi là 1800 kcal/ngày.', 'mấy bữa', 'mục tiêu'),
     (' Tôi chưa có mục tiêu, ăn 3 bữa chính mỗi ngày.', '', None),
-    (' Tôi có mục tiêu 180 g glucid/ngày và ăn 3 bữa chính.', '', None),
+    (' Tôi có mục tiêu 180 g Carbs/ngày và ăn 3 bữa chính.', '', None),
 ])
 def test_ask_only_missing_carb_context(context, expected, absent):
     result = constrain_plan(plan(), QUESTION + context)
@@ -94,7 +94,8 @@ def test_verified_partial_answer_and_clarification_are_both_returned(system, cor
     result = system.client.post('/api/chat', json={'message': QUESTION}).json()
     assert result['status'] == 'answered' and result['response_strategy'] == 'evidence_rag'
     assert result['citations'][0]['source_id'] == 'byt5481-nutrition'
-    assert '50–60%' in result['answer'] and result['clarification_question']
+    assert 'Carbs chiếm 50–60%' in result['answer']
+    assert 'mục tiêu Carbs' in result['clarification_question']
     assert not system.provider.policy_calls
 
 

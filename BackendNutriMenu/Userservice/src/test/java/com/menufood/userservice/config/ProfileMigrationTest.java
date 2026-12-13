@@ -53,10 +53,12 @@ class ProfileMigrationTest {
             current().migrate();
             assertEquals(0, current().migrate().migrationsExecuted);
             current().validate();
-            assertEquals("10", current().info().current().getVersion().getVersion());
+            assertEquals("11", current().info().current().getVersion().getVersion());
             assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_schema=?"
                     + " AND table_name='users' AND column_name LIKE 'registration_otp_%'", Integer.class, schema));
             if (checksum != null) {
+                assertEquals("FIXED_V1", jdbc.queryForObject(
+                        "SELECT energy_formula FROM " + profiles + " WHERE user_id=?", String.class, id));
                 assertEquals(checksum, jdbc.queryForObject("SELECT checksum FROM " + history + " WHERE version='8'", Integer.class));
                 assertEquals(weight ? "GRADUAL" : "MODERATE", jdbc.queryForObject(
                         "SELECT weight_pace FROM " + profiles + " WHERE user_id=?", String.class, id));

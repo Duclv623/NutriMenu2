@@ -15,7 +15,10 @@ const state = createDemoData();
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
 vi.mock("../store/UserDataProvider", () => ({ useApp: () => ({ userData: state, update: vi.fn(), toast: vi.fn() }) }));
 
-const read = (file: string) => JSON.parse(readFileSync(resolve("../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog", file), "utf8"));
+const resource = (path: string) => JSON.parse(readFileSync(resolve("../BackendNutriMenu/foodcatalogservice/src", path), "utf8"));
+const read = (file: string) => resource("test/resources/" +
+  (["approved-dishes.json", "cooking-guides.json"].includes(file) ? "legacy/" : "catalog/") + file);
+const current = (file: string) => resource("main/resources/catalog/" + file);
 const approved: { type2: string[]; lookup: string[] } = read("approved-dishes.json");
 const guides: Record<string, { ingredients: CookingIngredients; steps: string[] }> = read("cooking-guides.json");
 type RecordName = {
@@ -40,8 +43,9 @@ const dishes = records.map((row, index): Parameters<typeof toFood>[0] => ({
   householdUnitLabel: "phần theo nguồn", standardServingCookedG: null, mealSlots: ["LUNCH"],
   medicalTags: [], recipePreparation: row.prep,
   recipeBreakdown: (row.lines ?? []).map(line => ({ ingredientId: Number(line.code), ingredientNameVi: teamNames.get(line.code)!, rawWeightG: line.grams })),
-  preparationSteps: [],
-  preparationGuideKind: "method_based",
+  preparationSteps: guides[row.code]?.steps ?? [],
+  cookingIngredients: guides[row.code]?.ingredients,
+  preparationGuideKind: guides[row.code] ? "catalog_recipe" : "method_based",
   glycemicReview: glycemicReviews[row.code],
   minServingScaledX2: 1, stepServingScaledX2: 1, maxServingScaledX2: 2,
   energyKcal: index + 1, netCarbG: null, proteinG: null, fatG: null, fiberG: null, sodiumMg: null,
@@ -115,7 +119,7 @@ it("shows a single GI field only in dish details and keeps GI filters working", 
 });
 
 it("shows only the modeled GI in the existing detail field for all six tofu dishes", () => {
-  const models = read("glycemic-models.json");
+  const models = current("glycemic-models.json");
   state.foods = dishes.filter(d => d.catalogUse === "type2" && d.nameVi.startsWith("Đậu phụ"))
     .map(d => toFood({ ...d, glycemicReview: undefined, estimatedGi: models[d.code].gi, giModeled: true }));
   expect(state.foods).toHaveLength(6);
@@ -144,7 +148,7 @@ it("uses the catalog GI field and keeps it out of the portion calculator", () =>
 });
 
 it("provides usable ingredient quantities and distinct ordered steps for every public version", () => {
-  expect(new Set(Object.keys(guides))).toEqual(new Set(approved.type2));
+  expect(new Set(Object.keys(guides))).toEqual(new Set([...approved.type2, ...approved.lookup]));
   for (const food of foods.filter(isListedFood)) {
     const cooking = food.cookingIngredients!;
     expect(cooking).toEqual(guides[food.recipeSource!].ingredients);
@@ -161,6 +165,53 @@ it("provides usable ingredient quantities and distinct ordered steps for every p
   }
 });
 
+it("links only the 690 workbook recipes to the current catalog and meal planner", () => {
+  const classifications = current("approved-dishes.json");
+  const steps = current("cooking-guides.json");
+  const workbook: {
+    ingredients: { vfcCode: string }[];
+    dishes: { code: string; catalogUse: string; nutritionQualityJson: string; recipeItems: { ingredientCode: string; rawWeightG: number }[] }[];
+  } = current("food-catalog-vi-qa.json");
+  const codes = new Set(workbook.ingredients.map(row => row.vfcCode));
+  expect(codes.size).toBe(554);
+  expect(workbook.dishes).toHaveLength(690);
+  expect(classifications.type2).toEqual([]);
+  expect(classifications.lookup).toEqual([]);
+  expect(new Set(Object.keys(steps))).toEqual(new Set(classifications.estimate));
+  expect(new Set(workbook.dishes.map(row => row.code))).toEqual(new Set(classifications.estimate));
+  for (const dish of workbook.dishes) {
+    expect(dish.catalogUse).toBe("estimate");
+    expect(JSON.parse(dish.nutritionQualityJson).type2ReferenceEligible).toBe(false);
+    expect(steps[dish.code].steps.length).toBeGreaterThan(0);
+    expect(dish.recipeItems.length).toBeGreaterThan(0);
+    expect(dish.recipeItems.every(item => codes.has(item.ingredientCode) && item.rawWeightG > 0)).toBe(true);
+  }
+});
+
+it("offers estimates only for an eligible slot and keeps them separate from published GI", () => {
+  const food = toFood({
+    ...dishes[0], id: 102, nameVi: "Phở gà", code: "NM_CO_002", role: "COMPOSITE_DISH",
+    catalogUse: "estimate", type2PlanEligible: true, nutritionBasis: "INGREDIENT_SUM_PER_SERVING",
+    mealSlots: ["BREAKFAST", "LUNCH", "DINNER"], estimatedGi: 40.1, glycemicLoad: 20.15,
+    nutritionQualityJson: JSON.stringify({ type2ReferenceEligible: false, glycemicEvidence: { status: "WEIGHTED_ESTIMATE" } }),
+    recipeBreakdown: [{ingredientId: 7, ingredientNameVi: "Thịt gà", rawWeightG: 80}],
+    glycemicReview: undefined, cookingIngredients: undefined, preparationSteps: [],
+  });
+  const profile = { ...state.profile, allergies: [], excludedFoods: [] };
+  expect(food.type2GiReference).toBeUndefined();
+  expect(food.ingredientBasis).toBe("raw");
+  expect(canIncludePlanDish(food, profile)).toBe(true);
+  expect(canIncludePlanDish({ ...food, type2PlanEligible: false }, profile)).toBe(false);
+  expect(canIncludePlanDish({ ...food, catalogUse: "lookup" }, profile)).toBe(false);
+  expect(canIncludePlanDish(food, { ...profile, excludedFoods: ["Thịt gà"] })).toBe(false);
+  expect(canReplacePlanDish(food, "COMBINED_TYPE2", "dinner", profile)).toBe(false);
+  state.foods = [food];
+  library();
+  fireEvent.click(screen.getByRole("button", { name: "Phở gà" }));
+  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
+  expect(screen.getByText(/GI ước tính 40,1.*GL ước tính 20,15/)).toBeVisible();
+});
+
 it("preserves a recipe supplied by the API and keeps personal recipes separate", () => {
   const dish = dishes.find(row => row.code === "NIN_BULK_HAN_111022")!;
   const steps = ["Rửa nguyên liệu.", "Nấu theo công thức đã cập nhật."];
@@ -168,12 +219,12 @@ it("preserves a recipe supplied by the API and keeps personal recipes separate",
   const updated = toFood({ ...dish, preparationGuideKind: "catalog_recipe", preparationSteps: steps, cookingIngredients: ingredients });
   expect(updated.steps).toEqual(steps);
   expect(updated.cookingIngredients).toEqual(ingredients);
-  const personal = toFood({ ...dish, createdByUserId: 10, catalogUse: "personal", recipePreparation: "Hấp chín." });
+  const personal = toFood({ ...dish, cookingIngredients: undefined, preparationSteps: [], createdByUserId: 10, catalogUse: "personal", recipePreparation: "Hấp chín." });
   expect(personal.cookingIngredients).toBeUndefined();
   expect(personal.steps).toEqual(["Hấp chín."]);
 });
 
-it("lists 342 public names while retaining IDs for all 1160 records and distinguishing personal recipes", () => {
+it("retains the 342 reviewed names in the reference dataset and distinguishes personal recipes", () => {
   const publicFoods = foods.filter(isListedFood);
   expect(publicFoods).toHaveLength(368);
   expect(foods.filter(food => !isListedFood(food))).toHaveLength(792);
@@ -217,6 +268,19 @@ it("shows one detail view for a shared name and opens the recipe matching the me
   }
 });
 
+it("shows Carbs with the same serving value on a NIN dish card and in its nutrition table", () => {
+  const food = foods.find(f => f.recipeSource === "NIN_BULK_VPF_000287")!;
+  state.foods = [{ ...food, nutrition: { ...food.nutrition, netCarbG: 17.76 },
+    nutritionQualityJson: JSON.stringify({ portionReviewNote: "17,76 g Glucid theo nguồn NIN." }) }];
+  library();
+  expect(screen.getByLabelText("Dinh dưỡng mỗi khẩu phần")).toHaveTextContent("Carbs 17,8 g");
+  fireEvent.click(screen.getByRole("button", { name: food.name }));
+  const label = within(screen.getByRole("dialog")).getByText("Carbs", { selector: "dt" });
+  expect(label.nextElementSibling).toHaveTextContent("17,8 g");
+  expect(screen.getByRole("dialog")).toHaveTextContent("17,76 g Carbs theo nguồn NIN.");
+  expect(screen.getByRole("dialog")).not.toHaveTextContent(/glucid/i);
+});
+
 it("shows meal tags and nutrition below the photo and zooms photos from both views", () => {
   const food = foods.find(f => f.recipeSource === "NHOM_4030_PEANUT")!;
   state.foods = [{ ...food, meals: ["breakfast"], nutrition: {
@@ -224,11 +288,11 @@ it("shows meal tags and nutrition below the photo and zooms photos from both vie
   } }];
   library();
   const card = within(screen.getByRole("article"));
-  expect(card.queryByText(/Carb (thấp|trung bình|cao)/)).toBeNull();
+  expect(card.queryByText(/Carbs? (thấp|trung bình|cao)/)).toBeNull();
   expect(card.getByText("Bữa sáng")).toBeVisible();
   const summary = card.getByLabelText("Dinh dưỡng mỗi khẩu phần");
   expect(summary).toHaveTextContent("137 kcal");
-  expect(summary).toHaveTextContent("Carb 0,4 g");
+  expect(summary).toHaveTextContent("Carbs 0,4 g");
   expect(summary).toHaveTextContent("Đạm 22,8 g");
   const zoom = `Phóng to ảnh ${food.name}`;
   fireEvent.click(card.getByRole("button", { name: zoom }));

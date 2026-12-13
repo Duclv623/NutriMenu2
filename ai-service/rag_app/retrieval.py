@@ -170,12 +170,12 @@ class Retriever:
                 allowed = matching
         # A request naming a subsection needs evidence from that subsection.
         # This preserves distinctions when overview and detail give different ranges.
-        heading = re.search(r"\bmuc (chat beo|nang luong|chat dam|glucid|protein|protid|lipid|chat xo)\b", query_folded)
+        heading = re.search(r"\bmuc (chat beo|nang luong|chat dam|glucid|carbs?|protein|protid|lipid|chat xo)\b", query_folded)
         # "Mức năng lượng" describes an amount; only "mục" names a heading.
         level_request = re.search(r'\bmức\s+', unicodedata.normalize('NFC', query).lower())
         if heading and not level_request:
             label = heading.group(1)
-            aliases = {"lipid": "chat beo", "protein": "chat dam", "protid": "chat dam"}
+            aliases = {"lipid": "chat beo", "protein": "chat dam", "protid": "chat dam", "carb": "glucid", "carbs": "glucid"}
             matching = {i for i in allowed if aliases.get(label, label) in fold(self.chunks[i].section)}
             if matching:
                 allowed = matching

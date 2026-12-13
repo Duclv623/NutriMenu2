@@ -1,6 +1,7 @@
 package com.example.mealoptimizerservice.dto;
 
 import com.example.mealoptimizerservice.entity.enums.*;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import lombok.*;
 import java.math.BigDecimal;
 import java.util.*;
@@ -19,7 +20,8 @@ public class DishSolverDto {
     private Set<MealSlot> validMealSlots;
     private long caloriesX10;
     private long netCarbX10;
-    private Long sourceGlucidX100;
+    @JsonAlias("sourceGlucidX100")
+    private Long sourceCarbsX100;
     private Long referenceGlX100;
     private BigDecimal referenceGi;
 
@@ -37,7 +39,7 @@ public class DishSolverDto {
     public boolean supportsType2(BigDecimal maxGi) {
         return dishId != null && role != null && minServingX2 > 0 && maxServingX2 >= minServingX2
                 && stepServingX2 > 0 && validMealSlots != null && !validMealSlots.isEmpty()
-                && sourceGlucidX100 != null && sourceGlucidX100 >= 0
+                && sourceCarbsX100 != null && sourceCarbsX100 >= 0
                 && referenceGi != null && referenceGi.signum() >= 0
                 && referenceGi.compareTo(maxGi.min(BigDecimal.valueOf(50))) <= 0
                 && referenceGlX100 != null && referenceGlX100 >= 0

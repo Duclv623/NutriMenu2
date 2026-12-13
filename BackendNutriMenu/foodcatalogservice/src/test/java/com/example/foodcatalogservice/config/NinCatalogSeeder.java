@@ -7,10 +7,8 @@ import com.example.foodcatalogservice.service.CatalogMealPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -25,9 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Slf4j
-@Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.catalog", name = "seed-enabled", havingValue = "true", matchIfMissing = true)
 public class NinCatalogSeeder implements CommandLineRunner {
     private static final String SOURCE_URL = "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-mon-an";
     private final DishRepository dishes;
@@ -66,7 +62,6 @@ public class NinCatalogSeeder implements CommandLineRunner {
         Set<MealSlot> slots = meals.forCatalog(row.nameVi(), role);
         List<String> missing = new ArrayList<>();
         var quality = json.createObjectNode();
-        quality.put("carbohydrateDefinition", "UNSPECIFIED_SOURCE_GLUCID");
         quality.putObject("glycemicEvidence").put("status", "UNAVAILABLE");
         quality.put("planningRoleInferred", role != null);
         quality.put("ingredientsComplete", false);
@@ -151,6 +146,7 @@ public class NinCatalogSeeder implements CommandLineRunner {
     }
 
     private void portionNotes(ObjectNode quality, NinDish row) {
+        quality.put("carbohydrateDefinition", "UNSPECIFIED_SOURCE_CARBS");
         if (row.portionReview() == null && row.supplement() == null) return;
         var notes = new ArrayList<String>();
         var sources = new java.util.LinkedHashSet<String>();

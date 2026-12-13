@@ -17,6 +17,8 @@ import { useApp } from "../../../store/UserDataProvider";
 import type { Food, PlanItem } from "../../../types";
 import {
   addDays,
+  CARBS_LABEL,
+  carbsText,
   dateLabel,
   downloadFile,
   localDate,
@@ -80,6 +82,9 @@ export function MealPlannerPage() {
   const teamRecipe = plan?.planningMode === "TEAM_TYPE2_REFERENCE";
   const type2Reference = teamRecipe || plan?.planningMode === "TYPE2_REFERENCE" || plan?.planningMode === "COMBINED_TYPE2";
   const usesSourcePortions = type2Reference || plan?.planningMode === "GENERAL_REFERENCE";
+  const carbsLabel = teamRecipe
+    ? `${CARBS_LABEL} khả dụng ước tính`
+    : usesSourcePortions ? `${CARBS_LABEL} theo nguồn` : CARBS_LABEL;
   const stale = plan && plan.profileVersion !== w.profile.version;
   const hasSkipped = !!plan?.skippedItems?.length;
   const rejected =
@@ -178,8 +183,8 @@ export function MealPlannerPage() {
                 .join("\n")
           : heading;
       }),
-      `\nTổng: ${number(totals.energyKcal)} kcal; ${teamRecipe ? "Carb khả dụng ước tính" : usesSourcePortions ? "Glucid theo nguồn" : "Carb"} ${number(totals.netCarbG, 1)} g; Đạm ${number(totals.proteinG, 1)} g; Béo ${number(totals.fatG, 1)} g; Xơ ${number(totals.fiberG, 1)} g; Natri ${number(totals.sodiumMg)} mg.`,
-      ...plan.notes,
+      `\nTổng: ${number(totals.energyKcal)} kcal; ${carbsLabel} ${number(totals.netCarbG, 1)} g; Đạm ${number(totals.proteinG, 1)} g; Béo ${number(totals.fatG, 1)} g; Xơ ${number(totals.fiberG, 1)} g; Natri ${number(totals.sodiumMg)} mg.`,
+      ...plan.notes.map(carbsText),
     ];
     downloadFile(`thuc-don-${date}.txt`, lines.join("\n"));
   }
@@ -296,7 +301,7 @@ export function MealPlannerPage() {
         </Empty>
       ) : rejected ? (
         <Alert error>
-          {solverLabels[plan.solverStatus]}. {plan.notes.join(" ")} Hệ thống giữ
+          {solverLabels[plan.solverStatus]}. {plan.notes.map(carbsText).join(" ")} Hệ thống giữ
           nguyên các giới hạn bắt buộc. Bạn có thể thay đổi sở thích và thử lại.
         </Alert>
       ) : (
@@ -308,16 +313,17 @@ export function MealPlannerPage() {
                   const items = plan.items.filter((i) => i.meal === meal);
                   if (!items.length) return null;
                   const mealTotal = planNutrition(plan, w.foods, meal);
+                  const carbsLimit = meal === "snack" ? plan.snackCarbsLimitG : plan.mainMealCarbsLimitG;
                   return (
                     <section className="panel meal-panel" key={meal}>
                       <div className="meal-panel-heading">
                         <div>
                           <div>
                             <h3>{MEALS[meal].name}</h3>
-                            {type2Reference && plan.mainMealGlucidLimitG != null && (
+                            {type2Reference && carbsLimit != null && (
                               <span>
-                                {number(mealTotal?.netCarbG, 2)} g glucid · Giới hạn{" "}
-                                {number(meal === "snack" ? plan.snackGlucidLimitG : plan.mainMealGlucidLimitG)} g
+                                {number(mealTotal?.netCarbG, 2)} g {CARBS_LABEL} · Giới hạn{" "}
+                                {number(carbsLimit)} g
                               </span>
                             )}
                             {API_MODE === "demo" && (
@@ -371,7 +377,7 @@ export function MealPlannerPage() {
                                 </p>
                                 <div className="mini-macros">
                                   <span>
-                                    {usesSourcePortions ? "Glucid" : "Carb"}{" "}
+                                    {CARBS_LABEL}{" "}
                                     <strong>
                                       {number(nutrients?.netCarbG, 1)}{" "}
                                       g
@@ -392,6 +398,12 @@ export function MealPlannerPage() {
                                     </strong>
                                   </span>
                                 </div>
+                                {type2Reference && food?.catalogUse === "estimate" && food.estimatedGi != null && food.estimatedGi > 0 && (
+                                  <small className="fineprint">
+                                    GI ước tính {number(food.estimatedGi, 1)}
+                                    {item.glycemicLoad != null && <> · GL ước tính {number(item.glycemicLoad, 2)}</>}
+                                  </small>
+                                )}
                                 {type2Reference && food?.type2GiReference && (
                                   <small className="fineprint">
                                     GI tham chiếu {number(food.type2GiReference.gi, 1)}
@@ -508,7 +520,7 @@ export function MealPlannerPage() {
                 <span className="eyebrow">TỔNG DINH DƯỠNG</span>
                 <h2>Cả ngày của bạn</h2>
                 {totals && <Nutrition value={totals} compact
-                  carbLabel={teamRecipe ? "Carb khả dụng ước tính" : usesSourcePortions ? "Glucid theo nguồn" : undefined} />}
+                  carbLabel={carbsLabel} />}
                 <div className="summary-target">
                   <span>Mục tiêu năng lượng</span>
                   <strong>{number(plan.target)} kcal</strong>
@@ -551,7 +563,7 @@ export function MealPlannerPage() {
             </aside>
           </div>
           {plan.notes.map((note) => (
-            <Alert key={note}>{note}</Alert>
+            <Alert key={note}>{carbsText(note)}</Alert>
           ))}
         </>
       )}

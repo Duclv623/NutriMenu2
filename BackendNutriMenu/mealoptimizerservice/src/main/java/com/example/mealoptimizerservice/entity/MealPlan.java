@@ -33,8 +33,11 @@ public class MealPlan {
     private boolean teamRecipe;
     @Column(nullable = false, columnDefinition = "boolean default false")
     private boolean combinedType2;
-    private Integer mainMealGlucidLimitG;
-    private Integer snackGlucidLimitG;
+    // Reuse the old logical names so Hibernate maps historical limits to the same columns.
+    @Column(name = "mainMealGlucidLimitG")
+    private Integer mainMealCarbsLimitG;
+    @Column(name = "snackGlucidLimitG")
+    private Integer snackCarbsLimitG;
     @Builder.Default
     @Column(name = "template_code", length = 50)
     @ColumnDefault("'STANDARD_4_MEALS'")

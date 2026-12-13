@@ -5,7 +5,7 @@ import time
 from collections import OrderedDict
 from uuid import uuid4
 
-from rag_app.chat_language import ENGLISH_WARNINGS, reply_language
+from rag_app.chat_language import ENGLISH_WARNINGS, carbs_text, reply_language
 from rag_app.chroma_index import ChromaIndexError
 from rag_app.config import Settings
 from rag_app.conversation import (
@@ -31,7 +31,7 @@ from rag_app.domain import ChatRequest, ChatResponse, Citation, GeneratedAnswer,
 from rag_app.energy_reference import is_daily_energy_question, reference_reply
 from rag_app.food_data import food_hits, format_energy_comparison, get_catalog
 from rag_app.history_store import HistoryStoreError, record_meal_confirmation
-from rag_app.meal_chat import handle_meal_chat, meal_action, pending_meal, saved_day_nutrition
+from rag_app.meal_chat import handle_meal_chat, has_nin_carbs, meal_action, pending_meal, saved_day_nutrition
 from rag_app.meal_requests import catalog_discovery_terms, dish_search_terms
 from rag_app.meal_gateway import MealServiceError, create_meal_gateway
 from rag_app.meal_models import MealContext
@@ -730,15 +730,12 @@ class ChatService:
                     response.warnings.extend(limitations)
                 selected = set(payload.get("selectedItemIds") or [])
                 if "carbohydrate_g" in payload.get("nutrientKeys", []) and any(
-                    (item.get("carbohydrateDefinition") or "").startswith("UNSPECIFIED_SOURCE_GLUCID")
-                    or (not item.get("carbohydrateDefinition") and any(
-                        source.startswith("Food Catalog: NIN_") for source in item.get("sourceRefs", [])
-                    ))
+                    has_nin_carbs(item.get("carbohydrateDefinition"), item.get("sourceRefs", []))
                     for item in payload["plan"]["items"] if not selected or item["id"] in selected
                 ):
                     response.warnings.append(
-                        "NIN glucid values use the source's definition. Total or net carbohydrate is unspecified."
-                        if english else "Glucid theo nguồn NIN được giữ theo số liệu nguồn, chưa xác định là carb tổng hay carb thuần."
+                        "NIN does not specify whether its Carbs values are total or net."
+                        if english else "Nguồn NIN chưa xác định lượng Carbs được ghi là Carbs tổng hay Carbs thuần."
                     )
             if meal_reply.cancel_pending:
                 response.meal_edit_cancelled = True
@@ -927,8 +924,9 @@ class ChatService:
                 else:
                     amount = f"{nutrient['amount_value']:g}".replace('.', ',')
                     requested_amount = f"{item['requested_amount']:g}".replace('.', ',')
+                    label = "Carbs" if nutrient["key"] == "carbohydrate" else nutrient["name"].lower()
                     response.answer = (f"{requested_amount} {item['requested_unit']} {item['name']} có {amount} "
-                                       f"{nutrient['unit']} {nutrient['name'].lower()} theo bản ghi này. [C1]")
+                                       f"{nutrient['unit']} {label} theo bản ghi này. [C1]")
                     response.status = 'answered'
                 if item.get('assumptions'):
                     response.answer += " " + " ".join(item['assumptions'])
@@ -1180,6 +1178,10 @@ class ChatService:
                 if re.search(r'\b(?:pho|bun|chao|sup|mien|hu tieu)\b', topic) else
                 'Bạn thường uống cỡ cốc/hộp bao nhiêu ml mỗi lần?' if 'uong' in fold(query) else
                 'Bạn thường ăn một phần cỡ nào (cỡ bát/đĩa hoặc lượng bạn thường lấy)?')
+        response.answer = carbs_text(response.answer)
+        if response.clarification_question:
+            response.clarification_question = carbs_text(response.clarification_question)
+        response.warnings = [carbs_text(warning) for warning in response.warnings]
         if response.clarification_question and (
             response.clarification_question.strip() in response.answer
             or response.status == "answered" and response.answer.rstrip().endswith("?")

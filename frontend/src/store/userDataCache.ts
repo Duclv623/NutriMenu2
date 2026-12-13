@@ -1,7 +1,8 @@
 import type { Profile, UserData } from "../types";
 
-export const DATA_RESOURCES = ["profile", "foods", "plans", "favorites", "disliked", "checkIns", "checkedShopping", "pantry", "capabilities"] as const;
+export const DATA_RESOURCES = ["profile", "foods", "plans", "preferences", "checkIns", "checkedShopping", "pantry", "capabilities"] as const;
 export type DataResource = typeof DATA_RESOURCES[number];
+export type ResourceData = UserData & { preferences: Required<Pick<UserData, "favorites" | "disliked">> };
 export type UserDataCache = {
   owner: string | null;
   data: UserData;
@@ -27,7 +28,7 @@ export function resourcesForPage(path: string, profile?: Profile): DataResource[
   const catalog = meals || tracking || ["/mon-an", "/yeu-thich", "/quan-tri"].includes(path);
   const keys: DataResource[] = ["profile"];
   if (meals || tracking || path === "/quan-tri") keys.push("foods");
-  if (catalog && !tracking && path !== "/tro-ly") keys.push("favorites", "disliked");
+  if (catalog && !tracking && path !== "/tro-ly") keys.push("preferences");
   if (meals || tracking) keys.push("plans");
   if (meals && !dashboard) keys.push("capabilities");
   if (tracking || dashboard) keys.push("checkIns");
@@ -46,16 +47,21 @@ export function resourceIsFresh(cache: UserDataCache, key: DataResource) {
   const maxAge = key === "foods" ? 5 * 60_000 : 30_000;
   return cache.loaded.has(key) && Date.now() - (cache.updatedAt.get(key) ?? 0) < maxAge;
 }
-export function applyResource<K extends DataResource>(cache: UserDataCache, key: K, value: UserData[K]) {
+export function applyResource<K extends DataResource>(cache: UserDataCache, key: K, value: ResourceData[K]) {
   if (key === "foods") {
     const foods = value as UserData["foods"];
     const incoming = new Set(foods.map(food => food.id));
     const referenced = new Set(cache.data.plans.flatMap(plan => plan.items.map(item => item.dishId)));
     const historical = cache.data.foods.filter(food => referenced.has(food.id) && !incoming.has(food.id))
       .map(food => ({ ...food,catalogSelectable: false,isHistoricalOnly: true }));
-    value = [...foods, ...historical] as UserData[K];
+    value = [...foods, ...historical] as ResourceData[K];
   }
-  cache.data = { ...cache.data, [key]: value };
+  if (key === "preferences") {
+    const { favorites, disliked } = value as ResourceData["preferences"];
+    cache.data = { ...cache.data, favorites, disliked };
+  } else {
+    cache.data = { ...cache.data, [key]: value };
+  }
   if (key === "plans") {
     const plans = value as UserData["plans"];
     cache.data.completedMeals = plans.flatMap(plan => plan.items.filter(item => item.completed).map(item => `${plan.id}:${item.id}`));
@@ -66,7 +72,10 @@ export function applyResource<K extends DataResource>(cache: UserDataCache, key:
 // A successful local/server mutation must win over any older read still in flight.
 export function updateCachedUserData(cache: UserDataCache, next: UserData) {
   for (const key of DATA_RESOURCES) {
-    if (next[key] !== cache.data[key] || (key === "plans" && next.completedMeals !== cache.data.completedMeals)) {
+    const changed = key === "preferences"
+      ? next.favorites !== cache.data.favorites || next.disliked !== cache.data.disliked
+      : next[key] !== cache.data[key] || (key === "plans" && next.completedMeals !== cache.data.completedMeals);
+    if (changed) {
       cache.versions.set(key, (cache.versions.get(key) ?? 0) + 1);
       cache.loaded.add(key);
       cache.updatedAt.set(key, Date.now());

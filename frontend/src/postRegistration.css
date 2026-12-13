@@ -479,7 +479,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .pace-choices {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   margin-bottom: 8px;
 }
 .pace-choices .choice-content {
@@ -488,6 +488,27 @@
 .pace-choices .choice-content small {
   font-size: 0.75rem;
 }
+.pace-change {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pace-limit, .energy-legacy, .energy-review {
+  border-radius: 10px;
+  background: var(--surface-highlight);
+  padding: 12px;
+}
+.energy-review.is-due {
+  border-inline-start: 4px solid var(--brand);
+}
+.gain-answers, .gain-answers label {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 12px;
+}
+.gain-answers label { min-height: 44px; cursor: pointer; }
+.gain-answers input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
 .pace-kcal {
   color: var(--brand-dark);
   font-size: 1rem;

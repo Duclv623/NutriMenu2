@@ -1,5 +1,6 @@
 import type { Food, MealType, Profile, UserData } from "../types";
 import { localDate } from "../utils";
+import { estimateWeightEnergy } from "../features/profile/services/weightManagement";
 
 export const MEALS: Record<MealType, { name: string; time: string }> = {
   breakfast: { name: "Bữa sáng", time: "07:00" },
@@ -333,12 +334,13 @@ export const foods: Food[] = definitions.map(
   }),
 );
 export const initialProfile: Profile = {
+  energyFormula: "PERCENT_V2",
   name: "Minh Anh",
   age: 42,
   gender: "female",
   height: 160,
   weight: 62,
-  targetWeight: 60,
+  targetWeight: 62,
   activityLevel: "light",
   goal: "maintain",
   allergies: [],
@@ -352,8 +354,9 @@ export const initialProfile: Profile = {
 };
 export function createDemoData(name = "Minh Anh"): UserData {
   const date = localDate();
+  const profile = { ...initialProfile, name, energyReviewStartedOn: date };
   return {
-    profile: { ...initialProfile, name },
+    profile,
     foods,
     favorites: ["com-ga", "pho-ga", "dau-hu"],
     plans: [
@@ -364,7 +367,7 @@ export function createDemoData(name = "Minh Anh"): UserData {
         version: 1,
         solverStatus: "NOT_RUN",
         dataMode: "demo",
-        target: 1800,
+        target: estimateWeightEnergy(profile)!.targetKcal,
         notes: ["Thực đơn minh họa; chưa chạy bộ tối ưu CP-SAT."],
         createdAt: new Date().toISOString(),
         items: [

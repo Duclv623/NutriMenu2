@@ -47,6 +47,16 @@ def test_only_echoes_supported_backend_energy(status, age, target, expected):
     assert "lý tưởng" not in result.answer
 
 
+@pytest.mark.parametrize("target,detail", [
+    (1875, "trừ 331"), (2427, "cộng 221"), (2206, "bằng mức duy trì"), (1806, "trừ 400"),
+])
+def test_explains_the_saved_gap_without_recalculating_a_target(target, detail):
+    energy = WeightEnergy(bmr_kcal=1604, maintenance_kcal=2206, target_kcal=target)
+    result = reference_reply(NutritionProfile(profile_version=3, age=40, scope_status="eligible", weight_energy=energy))
+    assert result.status == "answered"
+    assert f"{target} kcal/ngày" in result.answer and detail in result.answer
+
+
 def test_meal_total_and_food_composition_keep_their_existing_routes(system):
     service = system.app.state.service
     service.meals = MockMealGateway()

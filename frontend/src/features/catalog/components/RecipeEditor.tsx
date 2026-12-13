@@ -12,7 +12,7 @@ import "./recipes.css";
 function RecipePreview({ value }: { value: CatalogNutrients }) {
   return <section className="recipe-preview" aria-live="polite">
     <h3>Dinh dưỡng ước tính mỗi khẩu phần</h3>
-    <Nutrition value={value} carbLabel="Carbohydrate thuần" />
+    <Nutrition value={value} carbLabel="Carbs thuần" />
   </section>;
 }
 

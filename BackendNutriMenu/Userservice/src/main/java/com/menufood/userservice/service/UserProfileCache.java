@@ -32,7 +32,8 @@ public class UserProfileCache {
             String value = redis.opsForValue().get(PREFIX + userId);
             if (value == null) return Optional.empty();
             var profile = json.readValue(value, UserProfileResponseDTO.class);
-            if (profile != null && userId.equals(profile.getUserId()) && version.equals(profile.getVersion())
+            if (profile != null && profile.getEnergyFormula() != null
+                    && userId.equals(profile.getUserId()) && version.equals(profile.getVersion())
                     && profile.getDateOfBirth() != null
                     && profile.getAge() == Period.between(profile.getDateOfBirth(), LocalDate.now()).getYears()) {
                 return Optional.of(profile);

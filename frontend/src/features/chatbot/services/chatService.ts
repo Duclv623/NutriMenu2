@@ -1,5 +1,6 @@
 import { ApiError, json, request } from "../../../lib/api";
-import type { Conversation, MealResult } from "../../../types";
+import type { Conversation, MealResult, Profile } from "../../../types";
+import { estimateWeightEnergy } from "../../profile/services/weightManagement";
 import { localDate, uid } from "../../../utils";
 type PlanReference = { planId: string; version: number };
 export type MealReceipt = PlanReference & {
@@ -265,13 +266,23 @@ export function ragDocumentUrl(value?: string) {
 export function demoReply(
   message: string,
   conversation: Conversation,
+  profile: Profile,
 ): ChatResponse {
+  const query = message.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+  const dailyEnergy = /\b(ngay|daily)\b/.test(query) && /\b(calo|kcal|calorie|nang luong)\b/.test(query)
+    && /\b(bao nhieu|nhu cau)\b/.test(query)
+    && !/\b(thuc don|thuc pham|dot|tieu hao|bmr|tdee|bua phu|tap luyen)\b|\d+\s*(g|gram|gam|ml)\b/.test(query);
+  const energy = dailyEnergy && estimateWeightEnergy(profile);
   // Không mô phỏng tư vấn y khoa hay bịa nguồn dẫn khi chưa nối RAG.
   return {
     session_id: conversation.id,
     message_id: uid(),
     citations: [],
     warnings: [],
-    answer: `Bạn vừa hỏi: “${message}”.\n\nBạn đang dùng hội thoại mẫu. Trợ lý trực tuyến chưa được bật nên chưa thể trả lời câu hỏi này.`,
+    answer: dailyEnergy
+      ? energy
+        ? `Theo hồ sơ minh họa đã lưu, mục tiêu tham khảo là ${energy.targetKcal} kcal/ngày. Mức duy trì ước tính là ${energy.maintenanceKcal} kcal/ngày.`
+        : "Chưa có mục tiêu năng lượng phù hợp. Hãy kiểm tra số đo và các xác nhận sức khỏe trong hồ sơ minh họa."
+      : `Bạn vừa hỏi: “${message}”.\n\nBạn đang dùng hội thoại mẫu. Trợ lý trực tuyến chưa được bật nên chưa thể trả lời câu hỏi này.`,
   };
 }

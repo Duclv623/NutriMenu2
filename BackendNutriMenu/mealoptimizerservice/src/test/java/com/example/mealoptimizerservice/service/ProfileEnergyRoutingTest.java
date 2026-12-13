@@ -10,6 +10,8 @@ import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
 import com.example.mealoptimizerservice.mapper.MealPlanMapper;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.core.JacksonException;
@@ -47,8 +49,10 @@ class ProfileEnergyRoutingTest {
         verifyNoInteractions(optimizer);
     }
 
-    @Test void dailyAndWeeklyUseTheSameSavedTargetAndType2Filters() {
-        when(accounts.account("token")).thenReturn(account(new WeightEnergy(1806), 3));
+    @ParameterizedTest
+    @CsvSource({"1806,248.3,79.0,55.2", "1875,257.8,82.0,57.3", "2427,333.7,106.2,74.2"})
+    void dailyAndWeeklyUseTheSameSavedTargetAndType2Filters(int target, BigDecimal carbs, BigDecimal protein, BigDecimal fat) {
+        when(accounts.account("token")).thenReturn(account(new WeightEnergy(target), 3));
         var result = new MealPlanResponse();
         when(optimizer.generateOptimalDailyMealPlan(eq(7L), any())).thenReturn(result);
         when(optimizer.generateWeeklyMealPlans(eq(7L), any())).thenReturn(Collections.nCopies(7, result));
@@ -62,10 +66,10 @@ class ProfileEnergyRoutingTest {
             assertEquals(date, input.getPlanDate());
             assertEquals(3L, input.getSourceProfileVersion());
             assertTrue(input.isGeneralReference() && input.isCombinedType2());
-            assertEquals(1806, input.getTargetCaloriesKcal().intValueExact());
-            assertEquals(new BigDecimal("248.3"), input.getTargetNetCarbG());
-            assertEquals(new BigDecimal("79.0"), input.getTargetProteinG());
-            assertEquals(new BigDecimal("55.2"), input.getTargetFatG());
+            assertEquals(target, input.getTargetCaloriesKcal().intValueExact());
+            assertEquals(carbs, input.getTargetNetCarbG());
+            assertEquals(protein, input.getTargetProteinG());
+            assertEquals(fat, input.getTargetFatG());
             assertEquals(Set.of(MedicalTag.ALLERGEN_FISH, MedicalTag.HIGH_GI, MedicalTag.HIGH_GL),
                     input.getPatientContraindications());
         }
@@ -109,6 +113,21 @@ class ProfileEnergyRoutingTest {
         assertEquals(2, result.profileVersion());
         assertEquals(1650, result.target().intValueExact());
         verifyNoInteractions(optimizer);
+    }
+
+    @Test void historicalLimitsUseCarbsInPlanResponses() {
+        var legacy = com.example.mealoptimizerservice.entity.MealPlan.builder()
+                .id(19L).version(0L).userId(7L).planDate(date)
+                .solverStatus(com.example.mealoptimizerservice.entity.enums.SolverRunStatus.FEASIBLE)
+                .mainMealCarbsLimitG(60).snackCarbsLimitG(15).build();
+        var json = JsonMapper.builder().build();
+        var response = new MealPlanMapper(json).toResponse(account(null, 3),
+                MealPlanResponse.fromEntity(legacy, null, List.of()));
+        var result = json.valueToTree(response);
+        assertEquals("TYPE2_REFERENCE", response.planningMode());
+        assertEquals(60, result.path("mainMealCarbsLimitG").asInt());
+        assertEquals(15, result.path("snackCarbsLimitG").asInt());
+        assertTrue(response.notes().getFirst().contains("giới hạn Carbs"));
     }
 
     @Test void onlyOneOrSevenDaysAndNoManualTargets() {
