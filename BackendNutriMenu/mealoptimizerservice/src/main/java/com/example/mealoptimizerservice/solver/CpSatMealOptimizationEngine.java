@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -28,7 +27,6 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class CpSatMealOptimizationEngine {
     private static final int PERSONAL_SEARCH_SECONDS = 3;
-    private static final int WEEKLY_SEARCH_LIMIT_SECONDS = 8;
 
     @Data
     @Builder(toBuilder = true)
@@ -52,7 +50,9 @@ public class CpSatMealOptimizationEngine {
         private SolverWeightProfile weightProfile;
         private boolean enableRandomPerturbation;
         private boolean combinedType2;
-        private boolean weeklyDay;
+        private WeeklySearch weeklySearch;
+        private java.time.LocalDate weeklyDate;
+        public boolean isWeeklyDay() { return weeklySearch != null; }
         @Builder.Default
         private EnergyPolicy energyPolicy = EnergyPolicy.FLEXIBLE;
         private Long includeDishId;
@@ -166,6 +166,7 @@ public class CpSatMealOptimizationEngine {
         LinearExprBuilder totalSodium = LinearExpr.newBuilder();
         LinearExprBuilder totalCholesterol = LinearExpr.newBuilder();
         LinearExprBuilder totalPrefScore = LinearExpr.newBuilder();
+        LinearExprBuilder unwanted = LinearExpr.newBuilder();
 
         for (var entry : choices.entrySet()) {
             var meal = LinearExpr.newBuilder();
@@ -194,6 +195,8 @@ public class CpSatMealOptimizationEngine {
                     totalCholesterol.addTerm(pick, half * dish.getCholesterolX10());
                 }
                 totalPrefScore.addTerm(pick, portion.score());
+                if (ctx.isWeeklyDay() && dish.getPreference() == DishSolverDto.Preference.DISLIKE
+                        && !dish.getDishId().equals(ctx.getIncludeDishId())) unwanted.add(pick);
             }
         }
 
@@ -223,10 +226,11 @@ public class CpSatMealOptimizationEngine {
         IntVar calOver = model.newIntVar(0, 5000 * energyScale, "cal_over");
         IntVar calUnder = model.newIntVar(0, 5000 * energyScale, "cal_under");
         LinearExprBuilder energyCost = LinearExpr.newBuilder();
+        IntVar saved = null;
         if (ctx.isCombinedType2()) {
             var policy = ctx.getEnergyPolicy();
             model.addGreaterOrEqual(exactEnergy, policy.minimumX200(ctx.getTargetCaloriesKcal()));
-            var saved = model.newIntVar(policy.minimumX200(ctx.getTargetCaloriesKcal()),
+            saved = model.newIntVar(policy.minimumX200(ctx.getTargetCaloriesKcal()),
                     policy.maximumX200(ctx.getTargetCaloriesKcal()), "saved_energy_x200");
             model.addEquality(saved, roundedEnergy);
             model.addEquality(LinearExpr.newBuilder().add(saved).add(calUnder).addTerm(calOver, -1), targetEnergy);
@@ -304,11 +308,12 @@ public class CpSatMealOptimizationEngine {
         boolean weekly = ctx.isCombinedType2() && ctx.isWeeklyDay();
         // Leave time for the native solver to return and for us to read its solution.
         double remaining = deadline == Long.MAX_VALUE ? Double.POSITIVE_INFINITY
-                : (deadline - System.nanoTime()) / 1_000_000_000.0 - (weekly ? 0.5 : 0);
+                : (deadline - System.nanoTime()) / 1_000_000_000.0;
+        if (weekly) remaining -= Math.min(0.5, remaining * 0.08);
         if (remaining <= 0 || Thread.currentThread().isInterrupted()) {
             throw new java.util.concurrent.CancellationException("Solver deadline reached");
         }
-        double solveBudget = weekly ? WEEKLY_SEARCH_LIMIT_SECONDS
+        double solveBudget = weekly ? ctx.getWeeklySearch().searchMs() / 1000.0
                 : ctx.isCombinedType2() ? PERSONAL_SEARCH_SECONDS : wp.getMaxTimeSeconds();
         solver.getParameters().setMaxTimeInSeconds(Math.min(solveBudget, remaining));
         solver.getParameters().setNumSearchWorkers(wp.getNumSearchWorkers());
@@ -318,8 +323,7 @@ public class CpSatMealOptimizationEngine {
         }
 
         CpSolverStatus status = weekly
-                ? solveWeeklyDay(solver, model, new CompletableFuture<Void>()
-                        .completeOnTimeout(null, PERSONAL_SEARCH_SECONDS, TimeUnit.SECONDS))
+                ? ctx.getWeeklySearch().solve(solver, model, saved, targetEnergy, unwanted.build())
                 : solver.solve(model);
         long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
         if (status == CpSolverStatus.UNKNOWN) {
@@ -376,25 +380,6 @@ public class CpSatMealOptimizationEngine {
                         .totalDecisionVariables(totalDecisionVars)
                         .build())
                 .build();
-    }
-
-    // Keep the same search and objective. Stop at the usual budget if we have a
-    // solution, or when the first feasible solution arrives during extra time.
-    static CpSolverStatus solveWeeklyDay(CpSolver solver, CpModel model, CompletableFuture<Void> normalBudget) {
-        var firstSolution = new CompletableFuture<Void>();
-        var stop = CompletableFuture.allOf(firstSolution, normalBudget).thenRun(solver::stopSearch);
-        var callback = new CpSolverSolutionCallback() {
-            @Override public void onSolutionCallback() {
-                firstSolution.complete(null);
-            }
-        };
-        try {
-            return solver.solve(model, callback);
-        } finally {
-            stop.cancel(false);
-            normalBudget.cancel(false);
-            callback.delete();
-        }
     }
 
     private record Portion(DishSolverDto dish, int half, Literal pick, int score) {}

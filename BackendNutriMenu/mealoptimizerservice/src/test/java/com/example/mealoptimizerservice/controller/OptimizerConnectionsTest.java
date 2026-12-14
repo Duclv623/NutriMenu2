@@ -26,10 +26,10 @@ class OptimizerConnectionsTest {
     private final MealSlotTemplateRepository templates = mock(MealSlotTemplateRepository.class);
     private final MealPlanRepository plans = mock(MealPlanRepository.class);
     private final MealAccountClient accounts = mock(MealAccountClient.class);
-    private final MealOptimizerService optimizer = new MealOptimizerService(null, null, plans, null, null, null, null);
+    private final MealOptimizerService optimizer = new MealOptimizerService(null, null, plans, null, null, null, null, null);
     private final MockMvc api = MockMvcBuilders.standaloneSetup(
             new MealPlanController(null, accounts, optimizer),
-            new AdminOptimizerController(optimizer, new SolverConfigurationService(null, templates, null)))
+            new AdminOptimizerController(optimizer, new SolverConfigurationService(null, templates)))
             .setControllerAdvice(new GlobalExceptionHandler()).build();
     private static final String TEMPLATE = "/api/v1/admin/optimizer/meal-templates/42";
 

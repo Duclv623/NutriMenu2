@@ -71,6 +71,8 @@ public class ReplacementService {
         var targets = plan.getItems().stream().filter(i -> request.itemId() == null || i.getId().equals(request.itemId()))
                 .filter(i -> !Boolean.TRUE.equals(i.getIsLocked()) && i.getStatus() != MealItemStatus.COMPLETED).toList();
         if (targets.isEmpty()) return List.of();
+        var neighbors = MealRepetitionPolicy.load(plans, account.serviceUserId(), plan.getPlanDate(), 1)
+                .around(plan.getPlanDate());
         var tags = meals.allergyTags(account.profile());
         var policy = new MealEditPolicy(plan.getVersion(), meals.exclusions(token, account.profile()), tags)
                 .withRecordedFilters(plan);
@@ -82,7 +84,8 @@ public class ReplacementService {
         var result = new ArrayList<Option>();
         for (var target : targets) result.addAll(rank(target, candidates, request.intent(), plan.getItems(),
                 tags.contains(MedicalTag.ALLERGEN_SEAFOOD),
-                (dish, half) -> dayAllows(plan, target, dish, half, byId)));
+                (dish, half) -> neighbors.permits(target.getDishId(), dish.getDishId())
+                        && dayAllows(plan, target, dish, half, byId)));
         result.sort(ORDER);
         return result;
     }

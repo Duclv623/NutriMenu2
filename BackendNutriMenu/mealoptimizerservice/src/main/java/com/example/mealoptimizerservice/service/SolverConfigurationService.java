@@ -1,11 +1,9 @@
 package com.example.mealoptimizerservice.service;
 
-import com.example.mealoptimizerservice.entity.CuratedFallbackPlan;
 import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.SolverWeightProfile;
 import com.example.mealoptimizerservice.dto.request.UpdateMealTemplateRequest;
 import com.example.mealoptimizerservice.exception.ResourceNotFoundException;
-import com.example.mealoptimizerservice.dao.repository.CuratedFallbackPlanRepository;
 import com.example.mealoptimizerservice.dao.repository.MealSlotTemplateRepository;
 import com.example.mealoptimizerservice.dao.repository.SolverWeightProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +18,6 @@ import java.util.Objects;
 public class SolverConfigurationService {
     private final SolverWeightProfileRepository profileRepo;
     private final MealSlotTemplateRepository templateRepo;
-    private final CuratedFallbackPlanRepository fallbackRepo;
 
     @Transactional(readOnly = true)
     public List<SolverWeightProfile> getAllWeightProfiles() {
@@ -83,15 +80,5 @@ public class SolverConfigurationService {
         if (req.reqSoup() != null) tpl.setReqSoup(req.reqSoup());
         if (req.reqSnack() != null) tpl.setReqSnack(req.reqSnack());
         return templateRepo.save(tpl);
-    }
-
-    @Transactional
-    public CuratedFallbackPlan createCuratedFallbackPlan(CuratedFallbackPlan plan) {
-        return fallbackRepo.save(plan);
-    }
-
-    @Transactional(readOnly = true)
-    public List<CuratedFallbackPlan> getAllCuratedFallbackPlans() {
-        return fallbackRepo.findAllByOrderByTargetCalorieLevelAsc();
     }
 }

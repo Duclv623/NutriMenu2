@@ -3,6 +3,7 @@ package com.example.mealoptimizerservice.service;
 import com.example.mealoptimizerservice.client.*;
 import com.example.mealoptimizerservice.controller.*;
 import com.example.mealoptimizerservice.dto.DishSolverDto;
+import com.example.mealoptimizerservice.dto.response.MealPlanItemResponse;
 import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO;
 import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO.*;
 import com.example.mealoptimizerservice.entity.MealPlanItem;
@@ -21,6 +22,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class MealInsightsTest {
+    @Test void servingMultiplierFollowsTheStoredHalfPortionsInEveryResponse() {
+        var item = MealPlanItem.builder().servingScaledX2(1).build();
+        assertEquals(new BigDecimal("0.5"), MealPlanItemResponse.fromEntity(item).getServingMultiplier());
+        item.setServingScaledX2(2);
+        assertEquals(ONE, item.getServingMultiplier());
+        item.setServingScaledX2(3);
+        var response = MealPlanItemResponse.fromEntity(item);
+        assertEquals(3, response.getServingScaledX2());
+        assertEquals(new BigDecimal("1.5"), response.getServingMultiplier());
+    }
+
     private final ObjectMapper json = new ObjectMapper();
     private final MealAccountClient accounts = mock(MealAccountClient.class);
     private final PersonalMealPlanService meals = mock(PersonalMealPlanService.class);
@@ -156,12 +168,43 @@ class MealInsightsTest {
                 Set.of("Hải sản"), Set.of(), true, false, false, true, 3, new MealAccountClient.WeightEnergy(1800));
         when(accounts.account(TOKEN)).thenReturn(new MealAccountClient.MealAccount(7, profile, Map.of()));
         var service = new PersonalMealPlanService(accounts, catalog, null, null, null, null, null, null);
-        assertThrows(OptimizerBusinessException.class, () -> service.generationOptions(TOKEN, 2));
+        assertThrows(OptimizerBusinessException.class, () -> service.generationOptions(TOKEN, 2, null));
         verifyNoInteractions(catalog);
         when(catalog.combinedType2Candidates(eq(7L), any(), eq(Set.of(MedicalTag.ALLERGEN_SEAFOOD, MedicalTag.ALLERGEN_FISH)),
                 eq(Set.of()), eq(EnumSet.allOf(MealSlot.class)), eq(false)))
                 .thenReturn(List.of(DishSolverDto.builder().dishId(41L).build()));
-        assertEquals(List.of("41"), service.generationOptions(TOKEN, 3));
+        assertEquals(List.of("41"), service.generationOptions(TOKEN, 3, null).ids());
+    }
+
+    @Test void optionsRespectCalendarDaysAndSkipLegacyAndSkippedItems() {
+        var profile = new MealAccountClient.Profile(40, "male", null, null, "light", "maintain",
+                Set.of(), Set.of(), true, false, false, true, 3, new MealAccountClient.WeightEnergy(1800));
+        when(accounts.account(TOKEN)).thenReturn(new MealAccountClient.MealAccount(7, profile, Map.of()));
+        var plans = mock(com.example.mealoptimizerservice.dao.repository.MealPlanRepository.class);
+        var service = new PersonalMealPlanService(accounts, catalog, null, null, plans, null, null, null);
+        var items = new ArrayList<MealPlanItem>();
+        for (var role : DishRole.values()) {
+            items.add(MealPlanItem.builder().dishId(1L + items.size()).catalogDish(true)
+                    .dishRole(role).status(MealItemStatus.MODIFIED).build());
+        }
+        items.add(MealPlanItem.builder().dishId(80L).catalogDish(true).dishRole(DishRole.SOUP).status(MealItemStatus.SKIPPED).build());
+        items.add(MealPlanItem.builder().dishId(81L).catalogDish(false).dishRole(DishRole.PROTEIN_DISH).build());
+        items.add(MealPlanItem.builder().dishId(82L).catalogDish(true).dishRole(DishRole.SOUP).status(MealItemStatus.COMPLETED).build());
+        var future = com.example.mealoptimizerservice.entity.MealPlan.builder().planDate(DATE.plusDays(2)).items(items).build();
+        when(plans.findScheduleWithItems(7L, DATE.minusDays(2), DATE.plusDays(2))).thenReturn(List.of(future));
+        when(catalog.combinedType2Candidates(eq(7L), any(), anySet(), anySet(), anySet(), eq(false)))
+                .thenReturn(items.stream().map(i -> DishSolverDto.builder().dishId(i.getDishId()).role(i.getDishRole()).build()).toList());
+        var result = service.generationOptions(TOKEN, 3, DATE);
+        for (var item : items) {
+            boolean blocked = item.getCatalogDish() && item.getStatus() != MealItemStatus.SKIPPED &&
+                    Set.of(DishRole.SOUP, DishRole.PROTEIN_DISH, DishRole.COMPOSITE_DISH).contains(item.getDishRole());
+            assertEquals(!blocked, result.ids().contains(item.getDishId().toString()));
+            assertEquals(blocked ? DATE.plusDays(2) : null, result.conflicts().get(item.getDishId().toString()));
+        }
+        var history = MealRepetitionPolicy.load(plans, 7, DATE, 1);
+        assertTrue(history.around(DATE.minusDays(1)).ids().isEmpty());
+        assertTrue(history.around(DATE).permits(82L, 82L));
+        assertFalse(history.around(DATE).permits(80L, 82L));
     }
 
     @Test void acceptsTheEditorsPartialIntentAndFiltersExactServingFactors() {
@@ -169,7 +212,7 @@ class MealInsightsTest {
                 {"baseVersion":3,"profileVersion":1,"itemId":"1","intent":{"keepDish":true,"servingFactor":0.5}}
                 """, ReplacementService.Request.class);
         var item = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
-                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310)).build();
+                .mealSlot(MealSlot.LUNCH).servingScaledX2(2).snapshotCaloriesKcal(valueOf(310)).build();
         var dish = DishSolverDto.builder().dishId(2L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
                 .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1)
                 .caloriesX10(3000L).proteinX10(200L).fatX10(60L).fiberX10(5L).glX10(10L)
@@ -181,7 +224,7 @@ class MealInsightsTest {
 
     @Test void ranksOnlyMatchingRolesAndAllowedServings() {
         var target = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
-                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310))
+                .mealSlot(MealSlot.LUNCH).servingScaledX2(2).snapshotCaloriesKcal(valueOf(310))
                 .snapshotFatG(TEN).build();
         var chicken = DishSolverDto.builder().dishId(3L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
                 .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1)
@@ -208,7 +251,7 @@ class MealInsightsTest {
 
     @Test void omitsADishAlreadyUsedElsewhereInTheDay() {
         var target = MealPlanItem.builder().id(1L).dishId(2L).dishRole(DishRole.PROTEIN_DISH)
-                .mealSlot(MealSlot.LUNCH).servingMultiplier(ONE).snapshotCaloriesKcal(valueOf(310)).build();
+                .mealSlot(MealSlot.LUNCH).servingScaledX2(2).snapshotCaloriesKcal(valueOf(310)).build();
         var used = MealPlanItem.builder().id(3L).dishId(4L).mealSlot(MealSlot.DINNER).build();
         var dish = DishSolverDto.builder().dishId(4L).role(DishRole.PROTEIN_DISH).nameVi("Gà luộc")
                 .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(1).maxServingX2(6).stepServingX2(1).build();

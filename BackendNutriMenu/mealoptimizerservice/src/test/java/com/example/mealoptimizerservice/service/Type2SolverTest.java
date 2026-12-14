@@ -1,6 +1,8 @@
 package com.example.mealoptimizerservice.service;
 
 import com.example.mealoptimizerservice.client.FoodCatalogIntegrationClient;
+import com.example.mealoptimizerservice.client.MealAccountClient;
+import com.example.mealoptimizerservice.config.WeeklySettings;
 import com.example.mealoptimizerservice.dao.repository.*;
 import com.example.mealoptimizerservice.dto.DishSolverDto;
 import com.example.mealoptimizerservice.dto.request.*;
@@ -30,8 +32,12 @@ class Type2SolverTest {
     private final FoodCatalogIntegrationClient catalog = mock(FoodCatalogIntegrationClient.class);
     private final ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
     private final CpSatMealOptimizationEngine engine = new CpSatMealOptimizationEngine();
+    private static WeeklySettings settings(String strategy) {
+        return new WeeklySettings(WeeklySettings.Strategy.valueOf(strategy), 3, 700, 3000, 8000, 10000, 15000);
+    }
     private final MealOptimizerService optimizer = new MealOptimizerService(weights, templates, plans,
-            mock(SolverAuditLogRepository.class), catalog, engine, executor);
+            mock(SolverAuditLogRepository.class), catalog, engine, executor,
+            settings(System.getProperty("weekly.testStrategy", "PARALLEL_EARLY_STOP")));
     private final GenerateDailyMealRequest day = GenerateDailyMealRequest.builder()
             .planDate(LocalDate.of(2030, 1, 1)).generalReference(true).combinedType2(true)
             .enableRandomPerturbation(false).includeDishId(2L).sourceProfileVersion(1L).build();
@@ -49,6 +55,9 @@ class Type2SolverTest {
     }
 
     @BeforeEach void setup() {
+        executor.setCorePoolSize(4);
+        executor.setMaxPoolSize(8);
+        executor.setQueueCapacity(30);
         executor.initialize();
         dishes.add(dish(1, MAIN_STARCH));
         dishes.add(dish(2, SNACK));
@@ -84,10 +93,7 @@ class Type2SolverTest {
 
     @AfterEach void close() { executor.shutdown(); }
 
-    // Opt-in timing run with the actual DTOs exported by CatalogSearchTest, without user data.
-    @Test
-    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "energy.benchmark", matches = "true")
-    void measureWorkbookDaysAndWeeks() {
+    private Set<Long> loadWorkbook() {
         var fixture = new java.io.File("../foodcatalogservice/target/energy-candidates.json");
         dishes.clear();
         dishes.addAll(Arrays.asList(new tools.jackson.databind.ObjectMapper().readValue(fixture, DishSolverDto[].class)));
@@ -100,6 +106,72 @@ class Type2SolverTest {
         }
         when(weights.findFirstByIsDefaultTrue()).thenReturn(Optional.of(SolverWeightProfile.builder()
                 .weightCarbDeviation(60L).weightGlycemicLoad(35L).weightFiberBonus(18L).build()));
+        return disliked;
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "weekly.benchmark", matches = "true")
+    void measureWeeklyStrategies() {
+        var disliked = loadWorkbook();
+        var os = (com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean();
+        int failures = 0;
+        for (int run = 0; run <= Integer.getInteger("weekly.runs", 5); run++) {
+            for (int target : run == 0 ? new int[]{2306} : new int[]{1400,1800,2000,2306,2600,2800,3500}) {
+                var request = day.toBuilder().includeDishId(null).targetCaloriesKcal(BigDecimal.valueOf(target))
+                        .enableRandomPerturbation(true).targetNetCarbG(grams(target, .55, 4))
+                        .targetProteinG(grams(target, .175, 4)).targetFatG(grams(target, .275, 9)).build();
+                System.out.printf("BEGIN_WEEK %d %d%n", run, target);
+                long start = System.nanoTime(), cpu = os.getProcessCpuTime();
+                try {
+                    var results = optimizer.generateWeeklyMealPlans(7L, request);
+                    var elapsed = (System.nanoTime() - start) / 1_000_000;
+                    assertEquals(7, results.size());
+                    var last = new ArrayDeque<Set<Long>>();
+                    for (var result : results) {
+                        var energy = result.getActualCaloriesKcal();
+                        assertTrue(energy.compareTo(result.getMinEnergyKcal()) >= 0 && energy.compareTo(result.getMaxEnergyKcal()) <= 0);
+                        assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
+                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) < 0);
+                        assertTrue(result.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
+                        assertEquals(4, result.getMealsBySlot().size());
+                        double outside = 0;
+                        int count = 0;
+                        var avoid = new HashSet<Long>();
+                        for (var slot : result.getMealsBySlot().entrySet()) {
+                            var range = EnergyPolicy.preferredShare(slot.getKey());
+                            double kcal = 0;
+                            for (var item : slot.getValue()) {
+                                kcal += item.getCaloriesKcal().doubleValue();
+                                if (disliked.contains(item.getDishId())) count++;
+                                if (Set.of(PROTEIN_DISH, COMPOSITE_DISH, SOUP).contains(item.getDishRole())) avoid.add(item.getDishId());
+                            }
+                            outside += Math.max(0, Math.max(energy.doubleValue()*range.minPct()/100-kcal, kcal-energy.doubleValue()*range.maxPct()/100));
+                        }
+                        for (var past : last) assertTrue(Collections.disjoint(avoid, past));
+                        last.add(avoid);
+                        if (last.size() > 2) last.removeFirst();
+                        System.out.printf(Locale.ROOT, "BENCH_DAY %d %d %s %.2f %d %.2f %.2f %.2f %.2f %d%n",
+                                run, target, result.getPlanDate(), energy, count, outside,
+                                result.getActualNetCarbG().subtract(request.getTargetNetCarbG()).abs(),
+                                result.getActualProteinG().subtract(request.getTargetProteinG()).abs(),
+                                result.getActualFatG().subtract(request.getTargetFatG()).abs(), result.getSolveTimeMs());
+                    }
+                    System.out.printf("BENCH_WEEK %d %d %d %d %d%n", run, target, elapsed,
+                            (os.getProcessCpuTime()-cpu)/1_000_000, java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed()/1048576);
+                } catch (OptimizerBusinessException e) {
+                    failures++;
+                    System.out.printf("BENCH_FAILED %d %d %s %s%n", run, target, e.getStatus(), e.getMessage());
+                }
+            }
+        }
+        assertEquals(0, failures);
+    }
+
+    // Opt-in timing run with the actual DTOs exported by CatalogSearchTest, without user data.
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "energy.benchmark", matches = "true")
+    void measureWorkbookDaysAndWeeks() {
+        var disliked = loadWorkbook();
         int attempts = 0, successes = 0;
         for (int target : new int[]{3500, 2306, 1400, 1800, 2000, 2600, 2800}) {
             if (Integer.getInteger("energy.target", target) != target) continue;
@@ -328,6 +400,7 @@ class Type2SolverTest {
         }
         verify(plans).saveAllAndFlush(anyList());
         verify(catalog, times(1)).combinedType2Candidates(eq(7L), any(), anySet(), eq(Set.of(15L)), anySet(), eq(false));
+        verify(plans).findScheduleWithItems(7L, day.getPlanDate().minusDays(2), day.getPlanDate().plusDays(8));
         verifyNoMoreInteractions(plans);
     }
 
@@ -337,13 +410,14 @@ class Type2SolverTest {
         assertEquals(422, error.getStatus().value());
         assertTrue(error.getMessage().contains("2030-01-03"));
         assertTrue(error.getMessage().contains("món đạm"));
-        verifyNoInteractions(plans);
+        verify(plans, never()).saveAndFlush(any());
+        verify(plans, never()).saveAllAndFlush(anyList());
     }
 
     @Test void timeoutOnTheLastDayDoesNotSaveTheFirstSix() {
         var solver = spy(engine);
         var service = new MealOptimizerService(weights, templates, plans,
-                mock(SolverAuditLogRepository.class), catalog, solver, executor);
+                mock(SolverAuditLogRepository.class), catalog, solver, executor, settings("SEQUENTIAL"));
         var calls = new java.util.concurrent.atomic.AtomicInteger();
         doAnswer(call -> {
             CpSatMealOptimizationEngine.SolverInputContext input = call.getArgument(0);
@@ -355,13 +429,14 @@ class Type2SolverTest {
         assertEquals(503, error.getStatus().value());
         assertTrue(error.getMessage().contains("2030-01-07 (ngày 7/7)"));
         assertTrue(error.getMessage().contains("hết thời gian"));
-        verifyNoInteractions(plans);
+        verify(plans, never()).saveAndFlush(any());
+        verify(plans, never()).saveAllAndFlush(anyList());
     }
 
     @Test void invalidModelAndTimeoutHaveDifferentMessagesAndNeverSaveAWeek() {
         var solver = mock(CpSatMealOptimizationEngine.class);
         var service = new MealOptimizerService(weights, templates, plans,
-                mock(SolverAuditLogRepository.class), catalog, solver, executor);
+                mock(SolverAuditLogRepository.class), catalog, solver, executor, settings("SEQUENTIAL"));
         when(solver.solveOptimalMealPlan(any(), anyLong()))
                 .thenReturn(CpSatMealOptimizationEngine.SolverExecutionResult.builder()
                         .status(SolverRunStatus.MODEL_INVALID)
@@ -375,13 +450,168 @@ class Type2SolverTest {
         assertEquals(503, timeout.getStatus().value());
         assertTrue(timeout.getMessage().contains("hết thời gian"));
         assertTrue(timeout.getMessage().contains("2030-01-01"));
-        verifyNoInteractions(plans);
+        verify(plans, never()).saveAndFlush(any());
+        verify(plans, never()).saveAllAndFlush(anyList());
     }
 
     @Test void cannotFillSnackWithAMainDishEvenIfMislabeled() {
         dishes.get(1).setRole(PROTEIN_DISH);
         rejected();
-        verifyNoInteractions(plans);
+        verify(plans, never()).saveAndFlush(any());
+        verify(plans, never()).saveAllAndFlush(anyList());
+    }
+
+    private MealPlan neighbor(int offset, long... ids) {
+        return MealPlan.builder().planDate(day.getPlanDate().plusDays(offset))
+                .items(Arrays.stream(ids).mapToObj(id -> MealPlanItem.builder().dishId(id)
+                        .dishRole(PROTEIN_DISH).catalogDish(true).build()).toList()).build();
+    }
+
+    @Test void existingPlanInTheMiddleRejectsTheWholeWeekBeforeFetchingFood() {
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(neighbor(3)));
+        var conflict = assertThrows(OptimizerBusinessException.class, () -> optimizer.generateWeeklyMealPlans(7L, day));
+        assertEquals(409, conflict.getStatus().value());
+        assertTrue(conflict.getMessage().contains("2030-01-04"));
+        verifyNoInteractions(catalog, weights, templates);
+        verify(plans, never()).saveAllAndFlush(anyList());
+    }
+
+    @Test void aPinnedDishCannotBypassEitherSideOfTheCalendar() {
+        for (int offset : List.of(-2, -1, 1, 2)) {
+            when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(neighbor(offset, 6L)));
+            var request = day.toBuilder().includeDishId(6L).build();
+            var error = assertThrows(OptimizerBusinessException.class, () -> optimizer.generateOptimalDailyMealPlan(7L, request));
+            assertEquals(422, error.getStatus().value());
+            assertTrue(error.getMessage().contains(day.getPlanDate().plusDays(offset)
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
+        }
+        verify(plans, never()).saveAndFlush(any());
+    }
+
+    @Test void allStrategiesFilterBothWeekBoundariesWithoutSavingTemporaryExclusions() {
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(neighbor(-2, 6L),
+                neighbor(-1, 7L), neighbor(7, 8L), neighbor(8, 9L)));
+        day.setExcludedDishIds(Set.of(15L));
+        for (var strategy : WeeklySettings.Strategy.values()) {
+            var service = new MealOptimizerService(weights, templates, plans,
+                    mock(SolverAuditLogRepository.class), catalog, engine, executor, settings(strategy.name()));
+            var result = service.generateWeeklyMealPlans(7L, day);
+            for (int i = 0; i < 7; i++) {
+                var ids = result.get(i).getMealsBySlot().values().stream().flatMap(Collection::stream)
+                        .map(item -> item.getDishId()).toList();
+                if (i == 0) assertFalse(ids.contains(6L));
+                if (i <= 1) assertFalse(ids.contains(7L));
+                if (i >= 5) assertFalse(ids.contains(8L));
+                if (i == 6) assertFalse(ids.contains(9L));
+            }
+        }
+        verify(plans, times(3)).saveAllAndFlush(argThat((List<MealPlan> week) ->
+                week.size() == 7 && week.stream().allMatch(p -> p.getExcludedDishIds().equals(Set.of(15L)))));
+    }
+
+    @Test void failedLaterWaveRetriesFromDayOneWithTheOriginalCalendar() {
+        var solver = spy(engine);
+        var service = new MealOptimizerService(weights, templates, plans,
+                mock(SolverAuditLogRepository.class), catalog, solver, executor, settings("PARALLEL"));
+        var firstAttempt = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var dayOneCount = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            CpSatMealOptimizationEngine.SolverInputContext input = call.getArgument(0);
+            if (input.getWeeklyDate().equals(day.getPlanDate())) dayOneCount.incrementAndGet();
+            if (input.getWeeklyDate().equals(day.getPlanDate().plusDays(1)) && firstAttempt.getAndSet(false))
+                return CpSatMealOptimizationEngine.SolverExecutionResult.builder().status(SolverRunStatus.INFEASIBLE)
+                        .breakdown(com.example.mealoptimizerservice.dto.MathematicalBreakdownDto.builder().build()).build();
+            return call.callRealMethod();
+        }).when(solver).solveOptimalMealPlan(any(), anyLong());
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(neighbor(-1, 6L)));
+        var week = service.generateWeeklyMealPlans(7L, day);
+        assertEquals(7, week.size());
+        assertEquals(2, dayOneCount.get());
+        assertTrue(week.getFirst().getMealsBySlot().values().stream().flatMap(Collection::stream)
+                .noneMatch(i -> i.getDishId().equals(6L)));
+        verify(plans).saveAllAndFlush(anyList());
+        verify(catalog).combinedType2Candidates(anyLong(), any(), anySet(), anySet(), anySet(), anyBoolean());
+    }
+
+    @Test void changedNeighborsInvalidatePreviewEvenWhenAnotherDishWasEdited() {
+        optimizer.generateOptimalDailyMealPlan(7L, day);
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var original = plan.getItems().stream().filter(i -> i.getDishRole() == PROTEIN_DISH).findFirst().orElseThrow();
+        dishes.add(dish(100, PROTEIN_DISH));
+        var input = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(original.getId())
+                .newDishId(100L).newServingScaledX2(2).build();
+        var oldRepeat = neighbor(-1, original.getDishId());
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(oldRepeat));
+        var preview = changes.preview(7L, 42L, input);
+        input.setPreviewSignature(preview.getChangeSignature());
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(oldRepeat, neighbor(2, 900L)));
+        assertEquals(409, assertThrows(OptimizerBusinessException.class, () -> changes.apply(7L, 42L, input)).getStatus().value());
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(List.of(oldRepeat, neighbor(2, 100L)));
+        assertEquals(409, assertThrows(OptimizerBusinessException.class, () -> changes.apply(7L, 42L, input)).getStatus().value());
+        assertEquals(422, assertThrows(OptimizerBusinessException.class, () -> changes.preview(7L, 42L, input)).getStatus().value());
+        assertEquals(0L, plan.getVersion());
+    }
+
+    @Test void repeatedDishCanKeepItsIdButReplacementsCannotCreateNewRepeats() {
+        optimizer.generateOptimalDailyMealPlan(7L, day);
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        plan.setEnergyPolicyVersion(null);
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        var target = plan.getItems().stream().filter(i -> i.getDishRole() == PROTEIN_DISH).findFirst().orElseThrow();
+        var original = dishes.stream().filter(d -> d.getDishId().equals(target.getDishId())).findFirst().orElseThrow();
+        original.setMinServingX2(1);
+        dishes.add(dish(100, PROTEIN_DISH));
+        dishes.add(dish(101, PROTEIN_DISH));
+        when(plans.findScheduleWithItems(eq(7L), any(), any())).thenReturn(
+                List.of(neighbor(-2, target.getDishId(), 100L)));
+        var accounts = mock(MealAccountClient.class);
+        var profile = new MealAccountClient.Profile(40, "male", null, null, "light", "maintain",
+                Set.of(), Set.of(), true, false, false, true, 1L, new MealAccountClient.WeightEnergy(1600));
+        when(accounts.account("token")).thenReturn(new MealAccountClient.MealAccount(7L, profile, Map.of()));
+        var personal = new PersonalMealPlanService(accounts, catalog, optimizer, null, plans, null, null, null);
+        var replacements = new ReplacementService(accounts, personal, plans, catalog);
+        var intent = new ReplacementService.Intent(false, false, false, null, null, null, null, null, null);
+        var options = replacements.options("token", 42L, new ReplacementService.Request(1, 1, target.getId(), intent));
+        var ids = options.stream().map(ReplacementService.Option::dishId).toList();
+        assertFalse(ids.contains("100"));
+        assertTrue(ids.contains("101"));
+        assertTrue(ids.contains(target.getDishId().toString()));
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var input = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(target.getId())
+                .newDishId(target.getDishId()).newServingScaledX2(1).build();
+        var preview = changes.preview(7L, 42L, input);
+        input.setPreviewSignature(preview.getChangeSignature());
+        assertTrue(changes.apply(7L, 42L, input).isValidationPassed());
+        assertEquals(1, target.getServingScaledX2());
+    }
+
+    @Test void globalTimeoutCancelsTheBatchAndDoesNotRetryOrPersist() throws Exception {
+        var solver = mock(CpSatMealOptimizationEngine.class);
+        var settings = new WeeklySettings(WeeklySettings.Strategy.PARALLEL_EARLY_STOP, 3, 700, 3000, 8000, 10000, 300);
+        var service = new MealOptimizerService(weights, templates, plans,
+                mock(SolverAuditLogRepository.class), catalog, solver, executor, settings);
+        var cancelled = new java.util.concurrent.CountDownLatch(3);
+        when(solver.solveOptimalMealPlan(any(), anyLong())).thenAnswer(call -> {
+            try {
+                Thread.sleep(10000);
+                throw new AssertionError("A cancelled worker was left running");
+            } finally {
+                cancelled.countDown();
+            }
+        });
+        var error = assertThrows(OptimizerBusinessException.class, () -> service.generateWeeklyMealPlans(7L, day));
+        assertEquals(503, error.getStatus().value());
+        assertTrue(cancelled.await(2, java.util.concurrent.TimeUnit.SECONDS));
+        verify(solver, times(3)).solveOptimalMealPlan(any(), anyLong());
+        verify(plans, never()).saveAllAndFlush(anyList());
     }
 
     @Test void previewAndApplyRecheckEveryPortionAndSignature() {

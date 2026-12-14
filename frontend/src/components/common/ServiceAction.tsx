@@ -19,8 +19,7 @@ type RecipeRow = {
   rawWeightG: string;
   isMainIngredient: boolean;
 };
-type CuratedRow = { mealSlot: string; dishId: string; servingMultiplier: string };
-type FieldValue = string | string[] | RecipeRow[] | CuratedRow[];
+type FieldValue = string | string[] | RecipeRow[];
 type Values = Record<string, FieldValue>;
 export type ActionData = Record<string, unknown>;
 
@@ -345,105 +344,6 @@ function RecipeField({
   );
 }
 
-const newCuratedRow = (): CuratedRow => ({
-  mealSlot: "",
-  dishId: "",
-  servingMultiplier: "1",
-});
-
-function CuratedField({
-  rows,
-  update,
-  slots,
-  foods,
-}: {
-  rows: CuratedRow[];
-  update: (rows: CuratedRow[]) => void;
-  slots: string[];
-  foods: UserData["foods"];
-}) {
-  const edit = (index: number, patch: Partial<CuratedRow>) =>
-    update(
-      rows.map((row, position) =>
-        position === index ? { ...row, ...patch } : row,
-      ),
-    );
-  const listed = foods.filter((food) => isListedFood(food) && food.catalogUse !== "lookup" && food.catalogUse !== "personal");
-  return (
-    <div className="stack">
-      {rows.map((row, index) => (
-        <div className="service-recipe-row" key={index}>
-          <label>
-            Bữa ăn
-            <select
-              value={row.mealSlot}
-              required
-              onChange={(event) =>
-                edit(index, { mealSlot: event.target.value })
-              }
-            >
-              <option value="">Chọn bữa ăn</option>
-              {slots.map((slot) => (
-                <option key={slot} value={slot}>
-                  {serviceLabel(slot)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Món ăn
-            <select
-              value={row.dishId}
-              required
-              onChange={(event) => edit(index, { dishId: event.target.value })}
-            >
-              <option value="">Chọn món ăn</option>
-              {listed.map((food) => (
-                <option key={food.id} value={food.id}>
-                  {food.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Khẩu phần
-            <input
-              type="number"
-              min={0.5}
-              max={4}
-              step={0.5}
-              required
-              value={row.servingMultiplier}
-              onChange={(event) =>
-                edit(index, { servingMultiplier: event.target.value })
-              }
-            />
-          </label>
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={rows.length === 1}
-            onClick={() =>
-              update(rows.filter((_, position) => position !== index))
-            }
-          >
-            Bỏ món
-          </Button>
-        </div>
-      ))}
-      <div>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => update([...rows, newCuratedRow()])}
-        >
-          Thêm món
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 function JsonImport({
   field,
   value,
@@ -514,18 +414,6 @@ function inputField(
       <fieldset key={field.name} className="service-form-wide">
         <legend>{field.label}</legend>
         <RecipeField rows={value as RecipeRow[]} update={update} />
-      </fieldset>
-    );
-  if (field.kind === "curated")
-    return (
-      <fieldset key={field.name} className="service-form-wide">
-        <legend>{field.label}</legend>
-        <CuratedField
-          rows={value as CuratedRow[]}
-          update={update}
-          slots={field.options ?? []}
-          foods={workspace.foods}
-        />
       </fieldset>
     );
   if (field.kind === "json")
@@ -702,13 +590,11 @@ function initialValues(action: Action) {
       field.name,
       field.kind === "date"
         ? localDate()
-        : field.kind === "curated"
-          ? [newCuratedRow()]
-          : field.kind === "recipe"
-            ? [newRecipeRow()]
-            : field.kind === "multi" || field.kind === "dishIds"
-              ? []
-              : field.initial || "",
+        : field.kind === "recipe"
+          ? [newRecipeRow()]
+          : field.kind === "multi" || field.kind === "dishIds"
+            ? []
+            : field.initial || "",
     ]),
   ) as Values;
 }
@@ -721,12 +607,6 @@ function numberId(text: string) {
 }
 
 function serializeValue(field: Field, raw: FieldValue) {
-  if (field.kind === "curated")
-    return (raw as CuratedRow[]).map((row) => ({
-      mealSlot: row.mealSlot,
-      dishId: numberId(row.dishId),
-      servingScaledX2: Number(row.servingMultiplier) * 2,
-    }));
   if (field.kind === "recipe")
     return (raw as RecipeRow[]).map((row) => ({
       ingredientId: numberId(row.ingredientId),

@@ -2,7 +2,9 @@
 
 ## Dữ liệu khởi tạo
 
-Khi `CATALOG_SEED_ENABLED=true` (mặc định), dịch vụ nạp [danh mục NutriMenu](src/main/resources/catalog/food-catalog-vi-qa.json) từ hai bảng Excel. Bộ hiện tại có 554 nguyên liệu, 690 món thuộc 6 nhóm, 3.122 liên kết và 1.781 [bước nấu](src/main/resources/catalog/cooking-guides.json). Các liên kết dùng mã VFC đầy đủ. Khẩu phần, nhãn, bữa ăn và số liệu dinh dưỡng lấy từ Excel. Dịch vụ tự sinh ID, tên chuẩn hóa và các giá trị nhân 10.
+Khi `CATALOG_SEED_ENABLED=true` (mặc định), dịch vụ nạp [danh mục NutriMenu](src/main/resources/catalog/food-catalog-vi-qa.json) từ hai bảng Excel. Bộ hiện tại có 554 nguyên liệu, 690 món thuộc 6 nhóm, 3.122 liên kết và 1.781 [bước nấu](src/main/resources/catalog/cooking-guides.json). Các liên kết dùng mã VFC đầy đủ. Khẩu phần, nhãn, bữa ăn và số liệu dinh dưỡng lấy từ Excel. Dịch vụ tự sinh ID và chuẩn hóa tên món.
+
+Khi tạo `DishSolverDto`, dịch vụ nhân từng giá trị dinh dưỡng mỗi suất với 10 và làm tròn thành số nguyên theo `HALF_UP`. Khi khởi động, [script nâng cấp](src/main/resources/db/retire-scaled-nutrients.sql) xóa 8 cột `*_scaled_x10` cũ của bảng `dishes`. Các giá trị gốc và các trường X10 trong API vẫn được giữ nguyên. Khi nâng cấp, dừng các tiến trình Food Catalog phiên bản cũ dùng chung database trước khi chạy phiên bản mới.
 
 Cả 690 món mang nhãn `estimate` trong [phân loại](src/main/resources/catalog/approved-dishes.json) để bộ gợi ý xét các giá trị ước tính. Bản Excel gốc giữ nguyên `lookup`. Hệ thống giữ `type2ReferenceEligible=false` theo dữ liệu nguồn. Nhãn dị ứng chưa được xác minh. Người dùng cần kiểm tra từng sản phẩm và nguy cơ tiếp xúc chéo.
 

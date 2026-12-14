@@ -18,7 +18,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
+import com.example.mealoptimizerservice.config.WeeklySettings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -32,18 +32,60 @@ class MealAssignmentSolverTest {
     void weeklySearchStopsOnlyAfterBothTheNormalBudgetAndASolution(boolean solutionFirst) {
         var solver = mock(CpSolver.class);
         var model = new CpModel();
-        var budget = new CompletableFuture<Void>();
+        var search = new WeeklySearch(new WeeklySettings(WeeklySettings.Strategy.PARALLEL, 3, 700, 3000, 8000, 10000, 15000));
         when(solver.solve(eq(model), any(CpSolverSolutionCallback.class))).thenAnswer(call -> {
-            CpSolverSolutionCallback callback = call.getArgument(1);
-            if (solutionFirst) callback.onSolutionCallback();
-            else budget.complete(null);
+            if (solutionFirst) search.incumbent(50, 100, 100, 0);
+            else search.timer(true);
             verify(solver, never()).stopSearch();
-            if (solutionFirst) budget.complete(null);
-            else callback.onSolutionCallback();
+            if (solutionFirst) search.timer(true);
+            else search.incumbent(50, 100, 100, 0);
             verify(solver).stopSearch();
             return CpSolverStatus.FEASIBLE;
         });
-        assertEquals(CpSolverStatus.FEASIBLE, CpSatMealOptimizationEngine.solveWeeklyDay(solver, model, budget));
+        assertEquals(CpSolverStatus.FEASIBLE, search.solve(solver, model, model.newConstant(100), 100, model.newConstant(0)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {228294, 232906, 228293, 232907, 235212})
+    void timedStopRechecksTheCurrentRoundedEnergyAndDislikes(long energy) {
+        var solver = mock(CpSolver.class);
+        var model = new CpModel();
+        var search = new WeeklySearch(new WeeklySettings(WeeklySettings.Strategy.PARALLEL_EARLY_STOP,
+                3, 700, 3000, 8000, 10000, 15000));
+        when(solver.solve(eq(model), any(CpSolverSolutionCallback.class))).thenAnswer(call -> {
+            search.incumbent(80, energy, 230600, 0);
+            verify(solver, never()).stopSearch();
+            search.timer(false);
+            if (Math.abs(energy - 230600) > 2306) {
+                verify(solver, never()).stopSearch();
+                search.incumbent(1000, 230600, 230600, 1);
+                verify(solver, never()).stopSearch();
+                search.incumbent(1200, 230600, 230600, 0);
+            }
+            verify(solver).stopSearch();
+            assertEquals("early", search.reason());
+            assertEquals(80L, search.firstMs());
+            return CpSolverStatus.FEASIBLE;
+        });
+        search.solve(solver, model, model.newConstant(energy), 230600, model.newConstant(0));
+    }
+
+    @Test void laterDislikedIncumbentReplacesEarlierGoodOneBeforeAlarm() {
+        var solver = mock(CpSolver.class);
+        var model = new CpModel();
+        var search = new WeeklySearch(new WeeklySettings(WeeklySettings.Strategy.PARALLEL_EARLY_STOP,
+                3, 700, 3000, 8000, 10000, 15000));
+        when(solver.solve(eq(model), any(CpSolverSolutionCallback.class))).thenAnswer(call -> {
+            search.incumbent(80, 230600, 230600, 0);
+            search.incumbent(100, 230600, 230600, 1);
+            search.timer(false);
+            verify(solver, never()).stopSearch();
+            search.timer(true);
+            verify(solver).stopSearch();
+            assertEquals("normal", search.reason());
+            return CpSolverStatus.FEASIBLE;
+        });
+        search.solve(solver, model, model.newConstant(230600), 230600, model.newConstant(1));
     }
 
     @Test
@@ -53,7 +95,9 @@ class MealAssignmentSolverTest {
         model.addEquality(pick, 1);
         var solver = new CpSolver();
         solver.getParameters().setCpModelPresolve(false).setMaxTimeInSeconds(1);
-        var status = CpSatMealOptimizationEngine.solveWeeklyDay(solver, model, CompletableFuture.completedFuture(null));
+        var search = new WeeklySearch(new WeeklySettings(WeeklySettings.Strategy.PARALLEL, 3, 700, 3000, 8000, 10000, 15000));
+        search.timer(true);
+        var status = search.solve(solver, model, pick, 1, model.newConstant(0));
         assertTrue(status == CpSolverStatus.FEASIBLE || status == CpSolverStatus.OPTIMAL);
         assertTrue(solver.booleanValue(pick));
     }

@@ -5,7 +5,7 @@ DECLARE
     check_name text;
 BEGIN
     PERFORM pg_advisory_xact_lock(8132, 5);
-    FOREACH tbl IN ARRAY ARRAY['meal_slot_templates', 'meal_plan_items', 'curated_fallback_items'] LOOP
+    FOREACH tbl IN ARRAY ARRAY['meal_slot_templates', 'meal_plan_items'] LOOP
         check_name := tbl || '_meal_slot_check';
         IF to_regclass(tbl) IS NULL OR EXISTS (
             SELECT 1 FROM pg_constraint

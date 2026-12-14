@@ -52,8 +52,10 @@ public class MealPlanItem {
     @Column(name = "serving_scaled_x2", nullable = false)
     private Integer servingScaledX2;
 
-    @Column(name = "serving_multiplier", nullable = false, precision = 4, scale = 2)
-    private BigDecimal servingMultiplier;
+    @Transient
+    public BigDecimal getServingMultiplier() {
+        return servingScaledX2 == null ? null : BigDecimal.valueOf(servingScaledX2).divide(BigDecimal.valueOf(2));
+    }
 
     @Column(name = "household_unit_display", length = 150)
     private String householdUnitDisplay;

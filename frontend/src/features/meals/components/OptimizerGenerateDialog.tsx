@@ -71,9 +71,10 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
   const nextStart = start && availableStart(plans, start, days);
   const conflict = nextStart !== start;
   const load = useCallback((signal: AbortSignal) =>
-    mealPlanService.generationOptions(profile.version, signal), [profile.version]);
-  const options = useApiResource(!demo && !issue ? load : null);
-  const ids = new Set(options.data);
+    mealPlanService.generationOptions(profile.version, start, signal), [profile.version, start]);
+  const options = useApiResource(!demo && !issue && start ? load : null);
+  const ids = new Set(options.data?.ids);
+  const repeatedOn = options.data?.conflicts[dishId];
   const choices = dishChoices(foods.filter(food => ids.has(food.id)));
   const selectedDish = choices.some(([id]) => id === dishId) ? dishId : "";
 
@@ -152,9 +153,12 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
             <span className="fineprint">7 ngày liên tiếp đến hết {dateLabel(addDays(start, 6))}.</span>
           )}
           {options.error && <Alert error>{options.error} <Button type="button" onClick={options.retry}>Thử lại</Button></Alert>}
-          {!demo && !options.error && !options.data && <p role="status">Đang tải món có thể chọn…</p>}
+          {!demo && start && !options.error && !options.data && <p role="status">Đang tải món có thể chọn…</p>}
           {unavailable && options.data && (
-            <Alert error>Món đã chọn không còn phù hợp với hồ sơ hiện tại.{" "}
+            <Alert error>
+              {repeatedOn
+                ? "Món đã chọn đã có trong thực đơn ngày " + dateLabel(repeatedOn) + ". Hãy chọn ngày cách ít nhất 3 ngày hoặc bỏ lựa chọn."
+                : "Món đã chọn không còn phù hợp với hồ sơ hiện tại."}{" "}
               <Button type="button" onClick={() => setDishId("")}>Bỏ lựa chọn</Button>
             </Alert>
           )}

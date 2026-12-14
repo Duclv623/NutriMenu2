@@ -96,20 +96,49 @@ def legacy_optimizer_data(db):
         INSERT INTO meal_slot_templates (template_code,meal_slot,calorie_ratio_pct,min_net_carb_g,max_net_carb_g,
             max_gl,allow_composite_dish,req_main_starch,req_protein_dish,req_veggie_dish,req_soup,req_snack)
         VALUES ('STANDARD_4_MEALS','MORNING_SNACK',5,8,25,8,false,0,0,0,0,1)""")
-    legacy_slot_check(db, "curated_fallback_items", """
-        INSERT INTO curated_fallback_plans (title_vi,target_calorie_level) VALUES ('Test',1600);
-        INSERT INTO curated_fallback_items (curated_plan_id,meal_slot,dish_id,serving_scaled_x2)
-        SELECT id,'MORNING_SNACK',17,2 FROM curated_fallback_plans""")
     legacy_slot_check(db, "meal_plan_items", """
         INSERT INTO meal_plans (user_id,plan_date,target_calories_kcal,target_net_carb_g,target_protein_g,
             target_fat_g,actual_calories_kcal,actual_net_carb_g,actual_protein_g,actual_fat_g,solver_status)
         VALUES (1000,'2020-01-01',1600,220,70,49,160,20,10,4,'FEASIBLE');
         INSERT INTO meal_plan_items (meal_plan_id,meal_slot,dish_id,dish_code,dish_name_vi,dish_role,ingredient_group,
-            serving_scaled_x2,serving_multiplier,snapshot_calories_kcal,snapshot_net_carb_g,snapshot_protein_g,
+            serving_scaled_x2,snapshot_calories_kcal,snapshot_net_carb_g,snapshot_protein_g,
             snapshot_fat_g,status,is_locked)
-        SELECT id,slot,dish,slot,slot,'SNACK','FRUIT',1,0.5,80,10,5,2,state,false
+        SELECT id,slot,dish,slot,slot,'SNACK','FRUIT',1,80,10,5,2,state,false
         FROM meal_plans CROSS JOIN (VALUES ('MORNING_SNACK',17,'COMPLETED'),
                                            ('AFTERNOON_SNACK',18,'PLANNED')) AS old(slot,dish,state)""")
+
+
+def check_derived_columns(db, table, columns, *, recreate=False):
+    # Exercise both a fresh installation and a restart with the former NOT NULL columns.
+    present = db.execute("""
+        SELECT column_name FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = %s AND column_name = ANY(%s)
+        """, (table, list(columns))).fetchall()
+    assert not present, present
+    if recreate:
+        for name, expression in columns.items():
+            data_type = sql.SQL("bigint" if table == "dishes" else "numeric(4,2)")
+            db.execute(sql.SQL("ALTER TABLE {} ADD COLUMN {} {}").format(
+                sql.Identifier(table), sql.Identifier(name), data_type))
+            db.execute(sql.SQL("UPDATE {} SET {} = {}").format(
+                sql.Identifier(table), sql.Identifier(name), expression))
+            if name in {"calories_scaled_x10", "net_carb_scaled_x10", "protein_scaled_x10",
+                        "fat_scaled_x10", "serving_multiplier"}:
+                db.execute(sql.SQL("ALTER TABLE {} ALTER COLUMN {} SET NOT NULL").format(
+                    sql.Identifier(table), sql.Identifier(name)))
+
+
+def check_inconsistent_portion(db):
+    migration = BACKEND / "mealoptimizerservice/src/main/resources/db/retire-serving-multiplier.sql"
+    try:
+        with db.transaction(force_rollback=True):
+            db.execute("UPDATE meal_plan_items SET serving_multiplier=1 WHERE serving_scaled_x2=1")
+            db.execute(migration.read_text("utf-8"))
+    except psycopg.errors.RaiseException as error:
+        assert "inconsistent serving multipliers" in str(error), error
+    else:
+        raise AssertionError("Migration accepted conflicting historical portions")
+    print("PASS migration rejected conflicting historical portions", flush=True)
 
 
 def check_snacks(ports):
@@ -124,11 +153,10 @@ def check_snacks(ports):
     templates = requests.get(service + "/api/v1/admin/optimizer/meal-templates", timeout=10).json()
     assert len(templates) == 4 and {t["mealSlot"]: t["calorieRatioPct"] for t in templates} == {
         "BREAKFAST": 30, "LUNCH": 30, "SNACK": 10, "DINNER": 30}
-    curated = requests.get(service + "/api/v1/admin/optimizer/curated-plans", timeout=10).json()
-    assert curated[0]["entries"][0]["mealSlot"] == "SNACK"
     history = requests.get(service + "/api/meal-plans", headers={"Authorization": "Bearer 0"}, timeout=15).json()
     old = next(p for p in history if p["date"] == "2020-01-01")
     assert len(old["items"]) == 2
+    assert all(i["servingMultiplier"] == 0.5 for i in old["items"])
     assert {(i["meal"], i["dishId"], i["completed"], i["nutrition"]["energyKcal"]) for i in old["items"]} == {
         ("snack", "17", True, 80), ("snack", "18", False, 80)}
     print("PASS single snack, old aliases, templates and historical items", flush=True)
@@ -256,13 +284,32 @@ def run():
                 UPDATE dish_meal_slots SET meal_slot='MORNING_SNACK' WHERE meal_slot='SNACK';
                 INSERT INTO dish_meal_slots (dish_id,meal_slot)
                 SELECT dish_id,'AFTERNOON_SNACK' FROM dish_meal_slots WHERE meal_slot='MORNING_SNACK'""")
+            scaled = {
+                name + "_scaled_x10": sql.SQL("round({} * 10)").format(sql.Identifier(source_name))
+                for name, source_name in (
+                    ("calories", "calories_kcal"), ("net_carb", "net_carb_g"), ("fiber", "fiber_g"),
+                    ("protein", "protein_g"), ("fat", "fat_g"), ("gl", "glycemic_load"),
+                    ("sodium", "sodium_mg"), ("cholesterol", "cholesterol_mg"),
+                )
+            }
+            portions = {"serving_multiplier": sql.SQL("serving_scaled_x2 / 2.0")}
+            check_derived_columns(db, "dishes", scaled, recreate=True)
+            before_upgrade = {
+                row[0]: row[1:] for row in db.execute(sql.SQL("SELECT id, {} FROM dishes").format(
+                    sql.SQL(", ").join(map(sql.Identifier, scaled))))
+            }
             with psycopg.connect(**admin, dbname=databases[1]) as meal_db:
                 legacy_optimizer_data(meal_db)
+                check_derived_columns(meal_db, "meal_plan_items", portions, recreate=True)
+                check_inconsistent_portion(meal_db)
             processes[0] = start(0)
             processes[1] = start(1)
             ready(0)
             ready(1)
             assert db.execute("SELECT dish_id FROM dish_meal_slots WHERE meal_slot='SNACK' ORDER BY dish_id").fetchall() == snack_ids
+            check_derived_columns(db, "dishes", scaled)
+            with psycopg.connect(**admin, dbname=databases[1]) as meal_db:
+                check_derived_columns(meal_db, "meal_plan_items", portions)
             check_snacks(ports)
             after = counts()
             assert before == after, (before, after)
@@ -287,6 +334,12 @@ def run():
         assert not any(row["dishId"] in identities for row in nin + general)
         assert not nin and not general
         assert len(team) == 442
+        solver_fields = ("caloriesX10", "netCarbX10", "fiberX10", "proteinX10", "fatX10", "glX10",
+                         "sodiumX10", "cholesterolX10")
+        for candidate in team:
+            values = tuple(candidate[key] for key in solver_fields)
+            assert values == before_upgrade[candidate["dishId"]], candidate["code"]
+        print("PASS all eight scaled nutrients match the legacy columns for", len(team), "candidates", flush=True)
         for tag in sorted(set().union(*(p["allergenTags"] for p in source["ingredients"]))):
             listed = post(url, dict(q, teamRecipe=True, excludedMedicalTags=[tag]))
             expected = {row["code"] for row in team if tag not in authored[row["code"]]["medicalTags"]}

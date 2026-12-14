@@ -455,7 +455,7 @@ export const profileService = {
         dishes.saveAll(newDishes);
         log.info(&quot;NIN catalog: {} source dishes, {} inserted, {} with a planning role in the seed&quot;,
                 source.length, newDishes.size(), Arrays.stream(source).filter(row -&gt; row.role() != null).count());
-    }</code></pre></details><details class="codebox"><summary><code>config/TeamRecipeSeeder.java</code> · run() · L32–152</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/config/TeamRecipeSeeder.java">Mở tệp Java trong repo</a> · <a href="#src-TeamRecipeSeeder">Xem cả tệp trong tài liệu</a></div><pre><code data-java="config/TeamRecipeSeeder.java" data-first="32" data-last="152">    @Override
+    }</code></pre></details><details class="codebox"><summary><code>config/TeamRecipeSeeder.java</code> · run() · L32–151</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/config/TeamRecipeSeeder.java">Mở tệp Java trong repo</a> · <a href="#src-TeamRecipeSeeder">Xem cả tệp trong tài liệu</a></div><pre><code data-java="config/TeamRecipeSeeder.java" data-first="32" data-last="151">    @Override
     @Transactional
     public void run(String... args) throws Exception {
         JsonNode seed;
@@ -467,8 +467,7 @@ export const profileService = {
         relax(&quot;ingredients&quot;, &quot;total_carb_g&quot;, &quot;fiber_g&quot;);
         relax(&quot;dish_ingredients&quot;, &quot;cooked_weight_g&quot;, &quot;applied_yield_factor&quot;);
         relax(&quot;dishes&quot;, &quot;standard_serving_cooked_g&quot;, &quot;total_carb_g&quot;, &quot;fiber_g&quot;, &quot;sodium_mg&quot;, &quot;cholesterol_mg&quot;,
-                &quot;estimated_gi&quot;, &quot;glycemic_load&quot;,
-                &quot;fiber_scaled_x10&quot;,&quot;gl_scaled_x10&quot;,&quot;sodium_scaled_x10&quot;,&quot;cholesterol_scaled_x10&quot;);
+                &quot;estimated_gi&quot;, &quot;glycemic_load&quot;);
 
         Map&lt;String, Ingredient&gt; byCode = new HashMap&lt;&gt;();
         Set&lt;String&gt; changedIngredients = new HashSet&lt;&gt;();
@@ -2486,7 +2485,10 @@ public class PersonalRecipeRequest {
         return recipeWeightG == null ? rawWeightG :
                 recipeWeightG.divide(BigDecimal.valueOf(dish.servingCount()), 6, java.math.RoundingMode.HALF_UP);
     }</code></pre></details><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -2512,9 +2514,8 @@ public class PersonalRecipeRequest {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -2598,8 +2599,6 @@ public class PersonalRecipeRequest {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details></li>
 <li><strong>service → dto · Lưu và trả chi tiết</strong><p>save chuẩn bị công thức rồi lưu bằng DishRepository trong một transaction. DTO trả recipeServings, recipeBreakdown và preparationSteps của người dùng. Công thức cá nhân có solverEligible=false.</p><details class="codebox"><summary><code>service/PersonalRecipeService.java</code> · save() · L38–42</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a> · <a href="#src-PersonalRecipeService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/PersonalRecipeService.java" data-first="38" data-last="42">    @Transactional
     public DishDetailResponse save(long userId, Long id, PersonalRecipeRequest request) {
@@ -2871,7 +2870,10 @@ public class PersonalRecipeRequest {
         return recipeWeightG == null ? rawWeightG :
                 recipeWeightG.divide(BigDecimal.valueOf(dish.servingCount()), 6, java.math.RoundingMode.HALF_UP);
     }</code></pre></details><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -2897,9 +2899,8 @@ public class PersonalRecipeRequest {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -2983,8 +2984,6 @@ public class PersonalRecipeRequest {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details></li>
 <li><strong>service → dto · Trả kết quả xem trước</strong><p>preview chạy trong giao dịch chỉ đọc, tạo DTO từ món tạm và không gọi save. DTO trả recipeServings, recipeBreakdown và preparationSteps của người dùng. Công thức cá nhân có solverEligible=false.</p><details class="codebox"><summary><code>service/PersonalRecipeService.java</code> · preview() · L33–36</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a> · <a href="#src-PersonalRecipeService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/PersonalRecipeService.java" data-first="33" data-last="36">    @Transactional(readOnly = true)
     public DishDetailResponse preview(long userId, PersonalRecipeRequest request) {
@@ -3179,7 +3178,7 @@ public class PersonalRecipeRequest {
         return dishes.findById(id)
                 .filter(d -&gt; d.isPersonalRecipe() &amp;&amp; d.getCreatedByUserId() == userId &amp;&amp; Boolean.TRUE.equals(d.getIsActive()))
                 .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Không tìm thấy công thức.&quot;));
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · isPersonalRecipe() · L39–41</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="39" data-last="41">    public boolean isPersonalRecipe() {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · isPersonalRecipe() · L44–46</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="44" data-last="46">    public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
     }</code></pre></details></li>
 <li><strong>service → dao · Xác thực nguyên liệu và bữa</strong><p><code>prepare</code> từ chối AS_TESTED, ID nguyên liệu lặp hoặc nằm ngoài <a href="#library-ingredients">danh mục tính dinh dưỡng</a>. Chỉ chấp nhận URL ảnh HTTP hoặc HTTPS có tên máy chủ nếu gửi ảnh. Bữa sáng và bữa phụ phải đứng riêng. Trưa và tối có thể đi cùng nhau.</p><details class="codebox"><summary><code>service/PersonalRecipeService.java</code> · prepare() · L67–119</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a> · <a href="#src-PersonalRecipeService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/PersonalRecipeService.java" data-first="67" data-last="119">    private Dish prepare(Dish dish, PersonalRecipeRequest request) {
@@ -3264,7 +3263,10 @@ public class PersonalRecipeRequest {
         return recipeWeightG == null ? rawWeightG :
                 recipeWeightG.divide(BigDecimal.valueOf(dish.servingCount()), 6, java.math.RoundingMode.HALF_UP);
     }</code></pre></details><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -3290,9 +3292,8 @@ public class PersonalRecipeRequest {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -3376,8 +3377,6 @@ public class PersonalRecipeRequest {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details></li>
 <li><strong>service → dto · Lưu và trả chi tiết</strong><p>save chuẩn bị công thức rồi lưu bằng DishRepository trong một transaction. DTO trả recipeServings, recipeBreakdown và preparationSteps của người dùng. Công thức cá nhân có solverEligible=false.</p><details class="codebox"><summary><code>service/PersonalRecipeService.java</code> · save() · L38–42</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a> · <a href="#src-PersonalRecipeService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/PersonalRecipeService.java" data-first="38" data-last="42">    @Transactional
     public DishDetailResponse save(long userId, Long id, PersonalRecipeRequest request) {
@@ -3507,7 +3506,7 @@ export const foodService = {
         return dishes.findById(id)
                 .filter(d -&gt; d.isPersonalRecipe() &amp;&amp; d.getCreatedByUserId() == userId &amp;&amp; Boolean.TRUE.equals(d.getIsActive()))
                 .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Không tìm thấy công thức.&quot;));
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · isPersonalRecipe() · L39–41</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="39" data-last="41">    public boolean isPersonalRecipe() {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · isPersonalRecipe() · L44–46</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="44" data-last="46">    public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
     }</code></pre></details></li>
 <li><strong>service → dao · Ẩn món và xóa sở thích</strong><p>Trong cùng giao dịch, service đặt isActive=false rồi gọi deleteByDishId. Món vẫn tồn tại để chủ sở hữu xem qua <a href="#library-historicalFood">historical=true</a>.</p><details class="codebox"><summary><code>service/PersonalRecipeService.java</code> · delete() · L44–49</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a> · <a href="#src-PersonalRecipeService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/PersonalRecipeService.java" data-first="44" data-last="49">    @Transactional
@@ -3827,7 +3826,7 @@ public class RecipeIngredientDto {
     }</code></pre></details><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · getDishOrThrow() · L658–661</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="658" data-last="661">    private Dish getDishOrThrow(Long dishId) {
         return dishRepository.findById(dishId)
                 .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Không tìm thấy món ăn ID: &quot; + dishId));
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details><details class="codebox"><summary><code>entity/enums/TrafficLightBadge.java</code> · evaluate() · L10–18</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/enums/TrafficLightBadge.java">Mở tệp Java trong repo</a> · <a href="#src-TrafficLightBadge">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/enums/TrafficLightBadge.java" data-first="10" data-last="18">    public static TrafficLightBadge evaluate(BigDecimal gi, BigDecimal gl) {
@@ -4245,7 +4244,7 @@ public enum MedicalTag {
     }</code></pre></details><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · getDishOrThrow() · L658–661</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="658" data-last="661">    private Dish getDishOrThrow(Long dishId) {
         return dishRepository.findById(dishId)
                 .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Không tìm thấy món ăn ID: &quot; + dishId));
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · hasNinReferenceNutrition() · L255–257</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="255" data-last="257">    public boolean hasNinReferenceNutrition() {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · hasNinReferenceNutrition() · L219–221</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="219" data-last="221">    public boolean hasNinReferenceNutrition() {
         return NIN_SOURCE_PORTION.equals(nutritionBasis);
     }</code></pre></details><details class="codebox"><summary><code>entity/enums/TrafficLightBadge.java</code> · evaluate() · L10–18</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/enums/TrafficLightBadge.java">Mở tệp Java trong repo</a> · <a href="#src-TrafficLightBadge">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/enums/TrafficLightBadge.java" data-first="10" data-last="18">    public static TrafficLightBadge evaluate(BigDecimal gi, BigDecimal gl) {
         if (gi.compareTo(new BigDecimal(&quot;70.0&quot;)) &gt;= 0 || gl.compareTo(new BigDecimal(&quot;20.0&quot;)) &gt;= 0) {
@@ -4614,7 +4613,7 @@ public class RecipeIngredientDto {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -5646,8 +5645,11 @@ public class CascadeRecalculationResponse {
     private int affectedDishesCount;
     private List&lt;String&gt; updatedDishCodes;
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -5673,9 +5675,8 @@ public class CascadeRecalculationResponse {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -5759,8 +5760,6 @@ public class CascadeRecalculationResponse {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -5778,22 +5777,11 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · Ingredient sau cập nhật. Service đã duyệt và tính lại các công thức có thể sửa trong transaction.</p></div>
 <h4>Nhánh lỗi</h4><p>404 khi không có nguyên liệu, 409 với nguyên liệu có componentSource. Nếu engine từ chối một món (422), transaction cập nhật cũng bị ảnh hưởng.</p>
@@ -6472,8 +6460,11 @@ public class CascadeRecalculationResponse {
     private int affectedDishesCount;
     private List&lt;String&gt; updatedDishCodes;
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -6499,9 +6490,8 @@ public class CascadeRecalculationResponse {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -6585,8 +6575,6 @@ public class CascadeRecalculationResponse {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -6604,22 +6592,11 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · BulkImportReportResponse có totalProcessed, insertedCount, updatedCount và errors. totalProcessed là kích thước mảng đầu vào, có tính cả các dòng lỗi.</p></div>
 <h4>Nhánh lỗi</h4><p>Lỗi trong transaction của một dòng được ghi vào errors. Lỗi binding/validation trước khi vào service đi theo cơ chế xử lý request của Spring.</p>
@@ -6806,8 +6783,11 @@ public class CascadeRecalculationResponse {
     private int affectedDishesCount;
     private List&lt;String&gt; updatedDishCodes;
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -6833,9 +6813,8 @@ public class CascadeRecalculationResponse {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -6919,8 +6898,6 @@ public class CascadeRecalculationResponse {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -6938,22 +6915,11 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · CascadeRecalculationResponse gồm ingredientId, ingredientName, affectedDishesCount và updatedDishCodes cho món đã tính lại, skippedDishesCount và skippedDishCodes cho món nguồn được giữ nguyên.</p></div>
 <h4>Nhánh lỗi</h4><p>404 khi không có nguyên liệu, 422 nếu công thức có thể sửa chứa nguyên liệu thiếu dữ liệu tính dinh dưỡng.</p>
@@ -7522,8 +7488,11 @@ public class SimulationResultResponse {
     private Set&lt;MedicalTag&gt; triggeredMedicalTags;
     private List&lt;String&gt; medicalRecommendations;
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -7549,9 +7518,8 @@ public class SimulationResultResponse {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -7635,8 +7603,6 @@ public class SimulationResultResponse {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -7654,22 +7620,11 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · SimulationResultResponse chứa tổng sống/chín, các chất, GI/GL, nhãn và các thông báo do code tạo.</p></div>
 <h4>Nhánh lỗi</h4><p>400 khi DTO sai, 404 khi thiếu nguyên liệu, 422 khi gặp componentSource không thuộc luồng tính này.</p>
@@ -8210,8 +8165,11 @@ public enum DishRole {
     COMPOSITE_DISH,  // Món nước trọn gói (Phở, bún bò, miến gà, cháo)
     SNACK            // Bữa phụ (Trái cây ít ngọt, sữa hạt, các loại hạt)
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -8237,9 +8195,8 @@ public enum DishRole {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -8323,8 +8280,6 @@ public enum DishRole {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -8342,24 +8297,13 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
-<li><strong>dao/repository → entity · Lưu món và thành phần</strong><p>DishRepository kế thừa save từ JpaRepository. Dish.ingredients dùng cascade = ALL và orphanRemoval = true. Mỗi DishIngredient giữ khóa món, khóa nguyên liệu, khối lượng sống/chín và hệ số đã dùng. @PrePersist và @PreUpdate của Dish chuẩn hóa tên, tạo lại các cột X10 và cập nhật thời gian.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · toàn bộ lớp · L1–89</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="1" data-last="89">package com.example.foodcatalogservice.dao.repository;
+<li><strong>dao/repository → entity · Lưu món và thành phần</strong><p>DishRepository kế thừa save từ JpaRepository. Dish.ingredients dùng cascade = ALL và orphanRemoval = true. Mỗi DishIngredient giữ khóa món, khóa nguyên liệu, khối lượng sống/chín và hệ số đã dùng. @PrePersist và @PreUpdate của Dish chuẩn hóa tên và cập nhật thời gian.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · toàn bộ lớp · L1–89</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="1" data-last="89">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.DishRole;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
@@ -8447,7 +8391,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -8455,7 +8399,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -8484,6 +8427,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -8581,39 +8530,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -8688,16 +8604,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -8708,11 +8616,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details><details class="codebox"><summary><code>entity/DishIngredient.java</code> · toàn bộ lớp · L1–57</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/DishIngredient.java">Mở tệp Java trong repo</a> · <a href="#src-DishIngredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/DishIngredient.java" data-first="1" data-last="57">package com.example.foodcatalogservice.entity;
 
@@ -8877,7 +8780,7 @@ public class RecipeIngredientDto {
         if (dish.getDiabeticCookingTip()!=null &amp;&amp; !dish.getDiabeticCookingTip().isBlank()) steps.add(dish.getDiabeticCookingTip());
         steps.add(&quot;Chia thành khẩu phần theo thực đơn. Đây là gợi ý từ nguyên liệu và phương pháp chế biến; danh mục chưa có công thức nấu hoàn chỉnh được kiểm chứng cho món này.&quot;);
         return steps;
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -9193,8 +9096,11 @@ public enum DishRole {
     COMPOSITE_DISH,  // Món nước trọn gói (Phở, bún bò, miến gà, cháo)
     SNACK            // Bữa phụ (Trái cây ít ngọt, sữa hạt, các loại hạt)
 }</code></pre></details></li>
-<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật, rồi đồng bộ số nguyên X10 cho solver. Engine trả 422 khi gặp công thức nhóm hoặc nguyên liệu có componentSource.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+<li><strong>service → dao/repository → entity · Tính dinh dưỡng theo công thức</strong><p>Engine tra hệ số theo nguyên liệu và phương pháp nấu, kế đến là hệ số của nhóm, cuối cùng dùng yield = 1 và dầu = 0%. Khối lượng chín = khối lượng sống × yield. Dinh dưỡng từ bảng trên 100 g nhân với servingWeightG()/100. Dầu hấp thu được cộng vào chất béo và năng lượng với 9 kcal/g. Ví dụ 80 g nguyên liệu, yield 0,75 và năng lượng 100 kcal/100 g, dầu 0%, sẽ đóng góp 60 g chín và 80 kcal.</p><p>Engine cộng các dòng, lấy net carb = max(0, tổng carb − xơ). GI là trung bình có trọng số net carb của những dòng có net carb và GI dương. GL = GI × net carb / 100. Engine lấy nhóm của nguyên liệu chính nặng nhất, hợp nhất nhãn dị ứng và các nhãn theo ngưỡng nếu lockManualTags chưa bật. Engine trả 422 khi công thức bị khóa hoặc khi nguyên liệu có componentSource nhưng thiếu mã thực phẩm nguồn hay dữ liệu dinh dưỡng bắt buộc.</p><details class="codebox"><summary><code>service/NutritionCalculationEngine.java</code> · computeNutritionAndMedicalTags() · L19–134</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/NutritionCalculationEngine.java">Mở tệp Java trong repo</a> · <a href="#src-NutritionCalculationEngine">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/NutritionCalculationEngine.java" data-first="19" data-last="134">    public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -9220,9 +9126,8 @@ public enum DishRole {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -9306,8 +9211,6 @@ public enum DishRole {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/YieldFactorRepository.java</code> · toàn bộ lớp · L1–15</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/YieldFactorRepository.java">Mở tệp Java trong repo</a> · <a href="#src-YieldFactorRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/YieldFactorRepository.java" data-first="1" data-last="15">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.CookingMethod;
@@ -9325,24 +9228,13 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
 }</code></pre></details><details class="codebox"><summary><code>entity/Ingredient.java</code> · getNetCarbPer100g() · L104–107</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Ingredient.java">Mở tệp Java trong repo</a> · <a href="#src-Ingredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Ingredient.java" data-first="104" data-last="107">    public BigDecimal getNetCarbPer100g() {
         if (componentSource != null) return availableCarbG;
         return totalCarbG.subtract(fiberG).max(BigDecimal.ZERO);
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · scaleX10() · L264–267</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="264" data-last="267">    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }</code></pre></details></li>
-<li><strong>dao/repository → entity · Lưu món và thành phần</strong><p>DishRepository kế thừa save từ JpaRepository. Dish.ingredients dùng cascade = ALL và orphanRemoval = true. Mỗi DishIngredient giữ khóa món, khóa nguyên liệu, khối lượng sống/chín và hệ số đã dùng. @PrePersist và @PreUpdate của Dish chuẩn hóa tên, tạo lại các cột X10 và cập nhật thời gian.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · toàn bộ lớp · L1–89</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="1" data-last="89">package com.example.foodcatalogservice.dao.repository;
+<li><strong>dao/repository → entity · Lưu món và thành phần</strong><p>DishRepository kế thừa save từ JpaRepository. Dish.ingredients dùng cascade = ALL và orphanRemoval = true. Mỗi DishIngredient giữ khóa món, khóa nguyên liệu, khối lượng sống/chín và hệ số đã dùng. @PrePersist và @PreUpdate của Dish chuẩn hóa tên và cập nhật thời gian.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · toàn bộ lớp · L1–89</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="1" data-last="89">package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
 import com.example.foodcatalogservice.entity.enums.DishRole;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
@@ -9430,7 +9322,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -9438,7 +9330,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -9467,6 +9358,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -9564,39 +9461,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -9671,16 +9535,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -9691,11 +9547,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details><details class="codebox"><summary><code>entity/DishIngredient.java</code> · toàn bộ lớp · L1–57</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/DishIngredient.java">Mở tệp Java trong repo</a> · <a href="#src-DishIngredient">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/DishIngredient.java" data-first="1" data-last="57">package com.example.foodcatalogservice.entity;
 
@@ -9860,7 +9711,7 @@ public class RecipeIngredientDto {
         if (dish.getDiabeticCookingTip()!=null &amp;&amp; !dish.getDiabeticCookingTip().isBlank()) steps.add(dish.getDiabeticCookingTip());
         steps.add(&quot;Chia thành khẩu phần theo thực đơn. Đây là gợi ý từ nguyên liệu và phương pháp chế biến; danh mục chưa có công thức nấu hoàn chỉnh được kiểm chứng cho món này.&quot;);
         return steps;
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -10039,7 +9890,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -10047,7 +9898,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -10076,6 +9926,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -10173,39 +10029,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -10280,16 +10103,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -10300,11 +10115,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details></li>
 <li><strong>dto/response · Tạo bản tóm tắt của món</strong><p>fromEntity(dish, false) đưa thông tin nhận diện, nguồn, dinh dưỡng, khẩu phần và nhãn vào DishDetailResponse. Hai danh sách recipeBreakdown và preparationSteps rỗng. reportedNutrient quyết định giữ giá trị hay trả null đối với trường thiếu của nguồn NIN.</p><details class="codebox"><summary><code>dto/response/DishDetailResponse.java</code> · fromEntity() · L62–125</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dto/response/DishDetailResponse.java">Mở tệp Java trong repo</a> · <a href="#src-DishDetailResponse">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dto/response/DishDetailResponse.java" data-first="62" data-last="125">    public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
@@ -10370,7 +10180,7 @@ public class Dish {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -10555,7 +10365,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -10563,7 +10373,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -10592,6 +10401,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -10689,39 +10504,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -10796,16 +10578,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -10816,11 +10590,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details></li>
 <li><strong>dto/response · Tạo bản tóm tắt của món</strong><p>fromEntity(dish, false) đưa thông tin nhận diện, nguồn, dinh dưỡng, khẩu phần và nhãn vào DishDetailResponse. Hai danh sách recipeBreakdown và preparationSteps rỗng. reportedNutrient quyết định giữ giá trị hay trả null đối với trường thiếu của nguồn NIN.</p><details class="codebox"><summary><code>dto/response/DishDetailResponse.java</code> · fromEntity() · L62–125</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dto/response/DishDetailResponse.java">Mở tệp Java trong repo</a> · <a href="#src-DishDetailResponse">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dto/response/DishDetailResponse.java" data-first="62" data-last="125">    public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
@@ -10886,7 +10655,7 @@ public class Dish {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -11091,7 +10860,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -11099,7 +10868,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11128,6 +10896,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -11225,39 +10999,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -11332,16 +11073,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -11352,11 +11085,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details></li>
 <li><strong>dto/response · Tạo bản tóm tắt của món</strong><p>fromEntity(dish, false) đưa thông tin nhận diện, nguồn, dinh dưỡng, khẩu phần và nhãn vào DishDetailResponse. Hai danh sách recipeBreakdown và preparationSteps rỗng. reportedNutrient quyết định giữ giá trị hay trả null đối với trường thiếu của nguồn NIN.</p><details class="codebox"><summary><code>dto/response/DishDetailResponse.java</code> · fromEntity() · L62–125</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dto/response/DishDetailResponse.java">Mở tệp Java trong repo</a> · <a href="#src-DishDetailResponse">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dto/response/DishDetailResponse.java" data-first="62" data-last="125">    public static DishDetailResponse fromEntity(Dish d, boolean includeBreakdown) {
@@ -11422,7 +11150,7 @@ public class Dish {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -11625,7 +11353,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;maxCal&quot;) BigDecimal maxCal,
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–268</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="268">package com.example.foodcatalogservice.entity;
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · toàn bộ lớp · L1–227</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="1" data-last="227">package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -11633,7 +11361,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -11662,6 +11389,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -11759,39 +11492,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -11866,16 +11566,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -11886,11 +11578,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details><details class="codebox"><summary><code>entity/enums/MedicalTag.java</code> · toàn bộ lớp · L1–16</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/enums/MedicalTag.java">Mở tệp Java trong repo</a> · <a href="#src-MedicalTag">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/enums/MedicalTag.java" data-first="1" data-last="16">package com.example.foodcatalogservice.entity.enums;
 
@@ -11971,7 +11658,7 @@ public enum MedicalTag {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -12446,7 +12133,13 @@ public class CandidateFilterRequest {
     }</code></pre></details><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · hundredths() · L603–605</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="603" data-last="605">    private static long hundredths(BigDecimal value) {
         return value.movePointRight(2).longValueExact();
     }</code></pre></details></li>
-<li><strong>service → dto · Đổi món sang số nguyên cho solver</strong><p>toSolverDto đọc các cột dinh dưỡng X10 và quy tắc khẩu phần X2, cùng danh sách nguyên liệu sống theo ID. Điểm nền gửi đi bằng popularityScore. Bộ giải cộng 150 điểm cho món yêu thích hoặc trừ 300 điểm cho món không thích sau khi áp dụng mức sàn. Các trường fiberX10, glX10, sodiumX10 và cholesterolX10 có thể là null. DTO còn có cờ thiếu xơ, natri, cholesterol. Với ứng viên típ 2 đã kiểm tra, toType2ReferenceCandidate bổ sung referenceGi, referenceGlX100, sourceCarbsX100, energyX100, sodiumX100 và cholesterolX100 theo cùng khẩu phần.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · toSolverDto() · L704–744</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="704" data-last="744">    private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
+<li><strong>service → dto · Đổi món sang số nguyên cho solver</strong><p>toSolverDto nhân từng giá trị dinh dưỡng gốc của mỗi suất với 10 rồi làm tròn theo HALF_UP. Các số nguyên này chỉ được tính khi tạo DTO. Phương thức cũng lấy quy tắc khẩu phần X2 và danh sách nguyên liệu sống theo ID. Điểm nền gửi đi bằng popularityScore. Bộ giải cộng 150 điểm cho món yêu thích hoặc trừ 300 điểm cho món không thích sau khi áp dụng mức sàn. Các trường fiberX10, glX10, sodiumX10 và cholesterolX10 có thể là null. DTO còn có cờ thiếu xơ, natri, cholesterol. Với ứng viên típ 2 đã kiểm tra, toType2ReferenceCandidate bổ sung referenceGi, referenceGlX100, sourceCarbsX100, energyX100, sodiumX100 và cholesterolX100 theo cùng khẩu phần.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · scaleX10() và toSolverDto() · L704–750</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="704" data-last="750">    private static Long scaleX10(Dish dish, BigDecimal value) {
+        // Preserve unknown nutrients in recipes and the legacy zero for other sources.
+        if (value == null) return dish.isTeamRecipe() || dish.isCatalogRecipe() ? null : 0L;
+        return value.movePointRight(1).setScale(0, RoundingMode.HALF_UP).longValueExact();
+    }
+
+    private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
         int finalScore = d.getPopularityScore() + (isUserFavorite ? 150 : 0);
         Map&lt;Long, DishSolverDto.RawIngredientNeedDto&gt; rawIngredients = new LinkedHashMap&lt;&gt;();
         for (DishIngredient item : d.getIngredients()) {
@@ -12465,19 +12158,19 @@ public class CandidateFilterRequest {
                 .role(d.getDishRole())
                 .ingredientGroup(d.getPrimaryIngredientGroup())
                 .validMealSlots(d.getMealSlots())
-                .caloriesX10(d.getCaloriesScaledX10())
-                .netCarbX10(d.getNetCarbScaledX10())
+                .caloriesX10(scaleX10(d, d.getCaloriesKcal()))
+                .netCarbX10(scaleX10(d, d.getNetCarbG()))
                 .sourceCarbsX100(d.hasNinReferenceNutrition() &amp;&amp; d.reportedNutrient(&quot;carbohydrateG&quot;, d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
-                .fiberX10(d.getFiberScaledX10())
-                .proteinX10(d.getProteinScaledX10())
-                .fatX10(d.getFatScaledX10())
-                .glX10(d.getGlScaledX10())
+                .fiberX10(scaleX10(d, d.getFiberG()))
+                .proteinX10(scaleX10(d, d.getProteinG()))
+                .fatX10(scaleX10(d, d.getFatG()))
+                .glX10(scaleX10(d, d.getGlycemicLoad()))
                 .fiberUnavailable(d.reportedNutrient(&quot;fiberG&quot;, d.getFiberG()) == null)
                 .sodiumUnavailable(d.reportedNutrient(&quot;sodiumMg&quot;, d.getSodiumMg()) == null)
                 .cholesterolUnavailable(d.reportedNutrient(&quot;cholesterolMg&quot;, d.getCholesterolMg()) == null)
-                .sodiumX10(d.getSodiumScaledX10())
-                .cholesterolX10(d.getCholesterolScaledX10())
+                .sodiumX10(scaleX10(d, d.getSodiumMg()))
+                .cholesterolX10(scaleX10(d, d.getCholesterolMg()))
                 .standardServingCookedG(d.getStandardServingCookedG())
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())
@@ -12543,18 +12236,10 @@ public class DishSolverDto {
         private IngredientGroup group;
         private BigDecimal rawWeightG;
     }
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · List&lt;DishSolverDto&gt;. Danh sách có thể rỗng do không có món đạt yêu cầu hoặc do tổ hợp cờ/nhãn của nhánh nguồn.</p></div>
@@ -12722,7 +12407,13 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
             @Param(&quot;targetGl&quot;) BigDecimal targetGl
     );
 }</code></pre></details></li>
-<li><strong>service → dto · Đổi món sang số nguyên cho solver</strong><p>toSolverDto đọc các cột dinh dưỡng X10 và quy tắc khẩu phần X2, cùng danh sách nguyên liệu sống theo ID. Điểm nền gửi đi bằng popularityScore. Bộ giải cộng 150 điểm cho món yêu thích hoặc trừ 300 điểm cho món không thích sau khi áp dụng mức sàn. Các trường fiberX10, glX10, sodiumX10 và cholesterolX10 có thể là null. DTO còn có cờ thiếu xơ, natri, cholesterol. Với ứng viên típ 2 đã kiểm tra, toType2ReferenceCandidate bổ sung referenceGi, referenceGlX100, sourceCarbsX100, energyX100, sodiumX100 và cholesterolX100 theo cùng khẩu phần.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · toSolverDto() · L704–744</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="704" data-last="744">    private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
+<li><strong>service → dto · Đổi món sang số nguyên cho solver</strong><p>toSolverDto nhân từng giá trị dinh dưỡng gốc của mỗi suất với 10 rồi làm tròn theo HALF_UP. Các số nguyên này chỉ được tính khi tạo DTO. Phương thức cũng lấy quy tắc khẩu phần X2 và danh sách nguyên liệu sống theo ID. Điểm nền gửi đi bằng popularityScore. Bộ giải cộng 150 điểm cho món yêu thích hoặc trừ 300 điểm cho món không thích sau khi áp dụng mức sàn. Các trường fiberX10, glX10, sodiumX10 và cholesterolX10 có thể là null. DTO còn có cờ thiếu xơ, natri, cholesterol. Với ứng viên típ 2 đã kiểm tra, toType2ReferenceCandidate bổ sung referenceGi, referenceGlX100, sourceCarbsX100, energyX100, sodiumX100 và cholesterolX100 theo cùng khẩu phần.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · scaleX10() và toSolverDto() · L704–750</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="704" data-last="750">    private static Long scaleX10(Dish dish, BigDecimal value) {
+        // Preserve unknown nutrients in recipes and the legacy zero for other sources.
+        if (value == null) return dish.isTeamRecipe() || dish.isCatalogRecipe() ? null : 0L;
+        return value.movePointRight(1).setScale(0, RoundingMode.HALF_UP).longValueExact();
+    }
+
+    private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
         int finalScore = d.getPopularityScore() + (isUserFavorite ? 150 : 0);
         Map&lt;Long, DishSolverDto.RawIngredientNeedDto&gt; rawIngredients = new LinkedHashMap&lt;&gt;();
         for (DishIngredient item : d.getIngredients()) {
@@ -12741,19 +12432,19 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
                 .role(d.getDishRole())
                 .ingredientGroup(d.getPrimaryIngredientGroup())
                 .validMealSlots(d.getMealSlots())
-                .caloriesX10(d.getCaloriesScaledX10())
-                .netCarbX10(d.getNetCarbScaledX10())
+                .caloriesX10(scaleX10(d, d.getCaloriesKcal()))
+                .netCarbX10(scaleX10(d, d.getNetCarbG()))
                 .sourceCarbsX100(d.hasNinReferenceNutrition() &amp;&amp; d.reportedNutrient(&quot;carbohydrateG&quot;, d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
-                .fiberX10(d.getFiberScaledX10())
-                .proteinX10(d.getProteinScaledX10())
-                .fatX10(d.getFatScaledX10())
-                .glX10(d.getGlScaledX10())
+                .fiberX10(scaleX10(d, d.getFiberG()))
+                .proteinX10(scaleX10(d, d.getProteinG()))
+                .fatX10(scaleX10(d, d.getFatG()))
+                .glX10(scaleX10(d, d.getGlycemicLoad()))
                 .fiberUnavailable(d.reportedNutrient(&quot;fiberG&quot;, d.getFiberG()) == null)
                 .sodiumUnavailable(d.reportedNutrient(&quot;sodiumMg&quot;, d.getSodiumMg()) == null)
                 .cholesterolUnavailable(d.reportedNutrient(&quot;cholesterolMg&quot;, d.getCholesterolMg()) == null)
-                .sodiumX10(d.getSodiumScaledX10())
-                .cholesterolX10(d.getCholesterolScaledX10())
+                .sodiumX10(scaleX10(d, d.getSodiumMg()))
+                .cholesterolX10(scaleX10(d, d.getCholesterolMg()))
                 .standardServingCookedG(d.getStandardServingCookedG())
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())
@@ -12819,18 +12510,10 @@ public class DishSolverDto {
         private IngredientGroup group;
         private BigDecimal rawWeightG;
     }
-}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · syncScaledValuesForCpSat() · L240–253</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="240" data-last="253">    @PrePersist
+}</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · updateMetadata() · L212–217</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="212" data-last="217">    @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · Một DishSolverDto. Cờ favorite truyền cho mapper là false.</p></div>
@@ -13053,7 +12736,7 @@ public interface DishRepository extends JpaRepository&lt;Dish, Long&gt; {
                 .createdByUserId(d.getCreatedByUserId())
                 .recipeBreakdown(breakdown)
                 .build();
-    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L259–262</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="259" data-last="262">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
+    }</code></pre></details><details class="codebox"><summary><code>entity/Dish.java</code> · reportedNutrient() · L223–226</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a> · <a href="#src-Dish">Xem cả tệp trong tài liệu</a></div><pre><code data-java="entity/Dish.java" data-first="223" data-last="226">    public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
     }</code></pre></details></li>
@@ -14386,7 +14069,7 @@ public class CatalogSelection {
         return dish.getCatalogUse() == null ? &quot;reserve&quot; : dish.getCatalogUse();
     }
 }</code></pre></details>
-<details class="codebox" id="src-FoodCatalogService"><summary><code>service/FoodCatalogService.java</code> · 745 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.service;
+<details class="codebox" id="src-FoodCatalogService"><summary><code>service/FoodCatalogService.java</code> · 751 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.dto.DishSolverDto;
 import com.example.foodcatalogservice.dto.RecipeIngredientDto;
@@ -15089,6 +14772,12 @@ public class FoodCatalogService {
         calculationEngine.computeNutritionAndMedicalTags(dish, dish.getIngredients());
     }
 
+    private static Long scaleX10(Dish dish, BigDecimal value) {
+        // Preserve unknown nutrients in recipes and the legacy zero for other sources.
+        if (value == null) return dish.isTeamRecipe() || dish.isCatalogRecipe() ? null : 0L;
+        return value.movePointRight(1).setScale(0, RoundingMode.HALF_UP).longValueExact();
+    }
+
     private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
         int finalScore = d.getPopularityScore() + (isUserFavorite ? 150 : 0);
         Map&lt;Long, DishSolverDto.RawIngredientNeedDto&gt; rawIngredients = new LinkedHashMap&lt;&gt;();
@@ -15108,19 +14797,19 @@ public class FoodCatalogService {
                 .role(d.getDishRole())
                 .ingredientGroup(d.getPrimaryIngredientGroup())
                 .validMealSlots(d.getMealSlots())
-                .caloriesX10(d.getCaloriesScaledX10())
-                .netCarbX10(d.getNetCarbScaledX10())
+                .caloriesX10(scaleX10(d, d.getCaloriesKcal()))
+                .netCarbX10(scaleX10(d, d.getNetCarbG()))
                 .sourceCarbsX100(d.hasNinReferenceNutrition() &amp;&amp; d.reportedNutrient(&quot;carbohydrateG&quot;, d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
-                .fiberX10(d.getFiberScaledX10())
-                .proteinX10(d.getProteinScaledX10())
-                .fatX10(d.getFatScaledX10())
-                .glX10(d.getGlScaledX10())
+                .fiberX10(scaleX10(d, d.getFiberG()))
+                .proteinX10(scaleX10(d, d.getProteinG()))
+                .fatX10(scaleX10(d, d.getFatG()))
+                .glX10(scaleX10(d, d.getGlycemicLoad()))
                 .fiberUnavailable(d.reportedNutrient(&quot;fiberG&quot;, d.getFiberG()) == null)
                 .sodiumUnavailable(d.reportedNutrient(&quot;sodiumMg&quot;, d.getSodiumMg()) == null)
                 .cholesterolUnavailable(d.reportedNutrient(&quot;cholesterolMg&quot;, d.getCholesterolMg()) == null)
-                .sodiumX10(d.getSodiumScaledX10())
-                .cholesterolX10(d.getCholesterolScaledX10())
+                .sodiumX10(scaleX10(d, d.getSodiumMg()))
+                .cholesterolX10(scaleX10(d, d.getCholesterolMg()))
                 .standardServingCookedG(d.getStandardServingCookedG())
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())
@@ -15320,7 +15009,10 @@ public class NutritionCalculationEngine {
     private final YieldFactorRepository yieldFactorRepository;
 
     public void computeNutritionAndMedicalTags(Dish dish, List&lt;DishIngredient&gt; items) {
-        if (dish.isTeamRecipe() || items.stream().anyMatch(i -&gt; i.getIngredient().getComponentSource()!=null))
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
+                .anyMatch(i -&gt; i.getComponentSource() != null &amp;&amp; (i.getAvailableCarbG() == null
+                        || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
+                        || i.getGiValue() == null || i.getSodiumMg() == null)))
             throw new com.example.foodcatalogservice.exception.BusinessRuleException(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY,
                     &quot;Nguyên liệu có nguồn được tính qua bộ công thức nhóm, có hỗ trợ trường dinh dưỡng còn thiếu.&quot;);
         BigDecimal totalCookedWeight = BigDecimal.ZERO;
@@ -15346,9 +15038,8 @@ public class NutritionCalculationEngine {
             BigDecimal ratio100 = rawG.divide(new BigDecimal(&quot;100.0&quot;), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -&gt; yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -&gt; yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())
@@ -15432,8 +15123,6 @@ public class NutritionCalculationEngine {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }
 }</code></pre></details>
 <details class="codebox" id="src-PersonalRecipeService"><summary><code>service/PersonalRecipeService.java</code> · 136 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/PersonalRecipeService.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.service;
@@ -15809,7 +15498,7 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
             IngredientGroup group, CookingMethod method);
 }</code></pre></details>
 <h3 class="refgroup">entity/</h3>
-<details class="codebox" id="src-Dish"><summary><code>entity/Dish.java</code> · 268 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.entity;
+<details class="codebox" id="src-Dish"><summary><code>entity/Dish.java</code> · 227 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/Dish.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.entity;
 
 import com.example.foodcatalogservice.entity.enums.*;
 import com.example.foodcatalogservice.service.VietnameseTextUtils;
@@ -15817,7 +15506,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -15846,6 +15534,12 @@ public class Dish {
     private String source;
 
     public boolean isTeamRecipe() { return &quot;NHOM_RECIPE&quot;.equals(source); }
+
+    public boolean isCatalogRecipe() { return &quot;INGREDIENT_SUM_PER_SERVING&quot;.equals(nutritionBasis); }
+
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
 
     public boolean isPersonalRecipe() {
         return createdByUserId != null &amp;&amp; code != null &amp;&amp; !code.startsWith(&quot;QA_&quot;);
@@ -15943,39 +15637,6 @@ public class Dish {
     @Column(name = &quot;glycemic_load&quot;, precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = &quot;calories_scaled_x10&quot;, nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;net_carb_scaled_x10&quot;, nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fiber_scaled_x10&quot;)
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;protein_scaled_x10&quot;, nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;fat_scaled_x10&quot;, nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;gl_scaled_x10&quot;)
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;sodium_scaled_x10&quot;)
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = &quot;cholesterol_scaled_x10&quot;)
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = &quot;min_serving_scaled_x2&quot;, nullable = false)
@@ -16050,16 +15711,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -16070,11 +15723,6 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() &amp;&amp; nutritionQualityJson != null
                 &amp;&amp; nutritionQualityJson.contains(&quot;\&quot;&quot; + field + &quot;\&quot;&quot;) ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }</code></pre></details>
 <details class="codebox" id="src-DishIngredient"><summary><code>entity/DishIngredient.java</code> · 57 dòng</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/entity/DishIngredient.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.entity;
@@ -17013,7 +16661,7 @@ public class NinCatalogSeeder implements CommandLineRunner {
     private record GiReference(String food, BigDecimal gi, String source, String locator, String limitation,
                                BigDecimal availableCarbG) {}
 }</code></pre></details>
-<details class="codebox" id="src-TeamRecipeSeeder"><summary><code>config/TeamRecipeSeeder.java</code> · 226 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/config/TeamRecipeSeeder.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.config;
+<details class="codebox" id="src-TeamRecipeSeeder"><summary><code>config/TeamRecipeSeeder.java</code> · 225 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/config/TeamRecipeSeeder.java">Mở tệp Java trong repo</a></div><pre><code>package com.example.foodcatalogservice.config;
 
 import com.example.foodcatalogservice.dao.repository.*;
 import com.example.foodcatalogservice.entity.*;
@@ -17056,8 +16704,7 @@ public class TeamRecipeSeeder implements CommandLineRunner {
         relax(&quot;ingredients&quot;, &quot;total_carb_g&quot;, &quot;fiber_g&quot;);
         relax(&quot;dish_ingredients&quot;, &quot;cooked_weight_g&quot;, &quot;applied_yield_factor&quot;);
         relax(&quot;dishes&quot;, &quot;standard_serving_cooked_g&quot;, &quot;total_carb_g&quot;, &quot;fiber_g&quot;, &quot;sodium_mg&quot;, &quot;cholesterol_mg&quot;,
-                &quot;estimated_gi&quot;, &quot;glycemic_load&quot;,
-                &quot;fiber_scaled_x10&quot;,&quot;gl_scaled_x10&quot;,&quot;sodium_scaled_x10&quot;,&quot;cholesterol_scaled_x10&quot;);
+                &quot;estimated_gi&quot;, &quot;glycemic_load&quot;);
 
         Map&lt;String, Ingredient&gt; byCode = new HashMap&lt;&gt;();
         Set&lt;String&gt; changedIngredients = new HashSet&lt;&gt;();
@@ -17429,7 +17076,7 @@ public record NutritionProfileResponseDTO(
 <p><a href="#test-CatalogMealPolicyTest"><code>CatalogMealPolicyTest</code></a> · <a href="#solver-getCandidatesForSolver">Phân bữa và chọn món cho bộ giải</a></p>
 <p><a href="#test-Type2CatalogTest"><code>Type2CatalogTest</code></a> · <a href="#library-foods">Đối chiếu dữ liệu khẩu phần giữa thư viện và bộ giải</a></p>
 <p><a href="#test-Type2PortionTest"><code>Type2PortionTest</code></a> · <a href="#solver-getCandidatesForSolver">Phân biệt chất dinh dưỡng có giá trị 0 với dữ liệu thiếu</a></p>
-<details class="codebox" id="test-CatalogSearchTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/CatalogSearchTest.java</code> · 149 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/CatalogSearchTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
+<details class="codebox" id="test-CatalogSearchTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/CatalogSearchTest.java</code> · 150 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/CatalogSearchTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.client.UserIdentityClient.DietaryProfile;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
@@ -17452,6 +17099,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Transactional
 class CatalogSearchTest {
     @Autowired CatalogSearch search;
+    @Autowired FoodCatalogService catalog;
     @Autowired CatalogSelection selection;
     @Autowired JdbcTemplate jdbc;
 
@@ -17570,7 +17218,7 @@ class CatalogSearchTest {
             em.clear();
             var portion = dishes.findByCode(bean).orElseThrow();
             assertEquals(664, portion.getNetCarbG().movePointRight(2).intValueExact());
-            assertEquals(486L, portion.getCaloriesScaledX10());
+            assertEquals(486L, catalog.getSingleSolverDto(portion.getId(), null, false).getCaloriesX10());
             assertFalse(portion.getNutritionQualityJson().contains(&quot;\&quot;cholesterolMg\&quot;&quot;));
             assertNull(dishes.findByCode(carrot).orElseThrow().getCholesterolMg());
             assertNull(dishes.findByCode(carrot).orElseThrow().getEstimatedGi());
@@ -17858,7 +17506,7 @@ class ShoppingIngredientGroupTest {
         }
     }
 }</code></pre></details>
-<details class="codebox" id="test-CatalogMealPolicyTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/CatalogMealPolicyTest.java</code> · 133 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/CatalogMealPolicyTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
+<details class="codebox" id="test-CatalogMealPolicyTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/CatalogMealPolicyTest.java</code> · 132 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/CatalogMealPolicyTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.config.CatalogMealAssignmentUpdater;
 import com.example.foodcatalogservice.dao.repository.*;
@@ -17973,7 +17621,6 @@ class CatalogMealPolicyTest {
                         &quot;&quot;&quot;)
                 .caloriesKcal(BigDecimal.valueOf(300)).netCarbG(BigDecimal.valueOf(30))
                 .proteinG(BigDecimal.TEN).fatG(BigDecimal.TEN).build();
-        dish.syncScaledValuesForCpSat();
         var queries = new AtomicInteger();
         var repository = repository((method, args) -&gt; {
             assertEquals(&quot;findNinCandidates&quot;, method);
@@ -17991,7 +17638,7 @@ class CatalogMealPolicyTest {
         assertEquals(1, queries.get());
     }
 }</code></pre></details>
-<details class="codebox" id="test-Type2CatalogTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/Type2CatalogTest.java</code> · 130 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/Type2CatalogTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
+<details class="codebox" id="test-Type2CatalogTest"><summary><code>src/test/java/com/example/foodcatalogservice/service/Type2CatalogTest.java</code> · 129 dòng</summary><div class="source-links"><a href="../src/test/java/com/example/foodcatalogservice/service/Type2CatalogTest.java">Mở tệp trong dự án</a></div><pre><code>package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.config.NinCatalogSeeder;
 import com.example.foodcatalogservice.config.TeamRecipeSeeder;
@@ -18058,7 +17705,6 @@ class Type2CatalogTest {
         for (var dish : library) {
             dish.setId(++id);
             if (approved.contains(dish.getCode())) dish.setCatalogUse(&quot;type2&quot;);
-            dish.syncScaledValuesForCpSat();
             if (dish.getDishRole() == DishRole.SNACK)
                 assertEquals(Set.of(MealSlot.SNACK), dish.getMealSlots(), dish.getCode());
             else assertFalse(dish.getMealSlots().contains(MealSlot.SNACK), dish.getCode());

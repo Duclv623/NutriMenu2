@@ -131,7 +131,5 @@ public class NutritionCalculationEngine {
             if (!hasAnimalProduct) autoTags.add(MedicalTag.VEGETARIAN);
             dish.setMedicalTags(autoTags);
         }
-
-        dish.syncScaledValuesForCpSat();
     }
 }

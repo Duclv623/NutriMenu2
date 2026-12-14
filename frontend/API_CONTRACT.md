@@ -72,8 +72,8 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | GET | `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
 | GET | `/meal-plans`, `/meal-plans/capabilities` | Owned plans with item completion status, or available operations |
 | PUT | `/me/profile` | `Profile` → `Profile` có version mới; kiểm tra version hiện tại |
-| GET | `/meal-plans/generation-options?profileVersion=…` | Mảng ID món được chọn theo hồ sơ hiện tại và bộ lọc của Optimizer. |
-| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition`, `energyByPortion` và `disliked`. Món có `disliked=true` xếp cuối. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
+| GET | `/meal-plans/generation-options?profileVersion=…&date=YYYY-MM-DD` | Mảng ID món đã lọc theo hồ sơ và hai ngày trước, hai ngày sau. Bỏ ngày để chỉ lọc theo hồ sơ. Khi gửi ngày kèm `details=true`, nhận `{ids: string[], conflicts: Record<string, string>}` với ngày trùng đầu tiên theo mã món. |
+| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition`, `energyByPortion` và `disliked`. Món có `disliked=true` xếp cuối. Loại món trùng mới trong hai ngày trước và sau, cho phép giữ ID để chỉnh khẩu phần. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
 | GET | `/meal-plans/trends?toDate=…&days=7` | Tổng dinh dưỡng theo ngày, số ngày đã ghi nhận, trung bình và các tín hiệu cho biểu đồ. Hỗ trợ 7, 14 hoặc 30 ngày. |
 | GET | `/meal-plans/shopping-list?fromDate=…&toDate=…&includeCompleted=false` | 1–7 ngày, tùy chọn `planId`. Bắt buộc gửi `includeCompleted` bằng `false` để bỏ qua món đã ăn hoặc `true` để tính cả món đã ăn. Thiếu tham số này trả HTTP 400. Kết quả gồm nhóm nguyên liệu, lượng cần mua, trạng thái đã mua, nguyên liệu có sẵn và cảnh báo. |
 | POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?}` → `Plan[]` |

@@ -3,8 +3,11 @@ import type { MealChangeIntent, MealGeneration, Plan, UserData } from "../../../
 
 export const mealPlanService = {
   list: () => request<Plan[]>("/meal-plans"),
-  generationOptions: (profileVersion: number, signal: AbortSignal) =>
-    request<string[]>("/meal-plans/generation-options?profileVersion=" + profileVersion, { signal }),
+  generationOptions: (profileVersion: number, date: string, signal: AbortSignal) =>
+    request<{ ids: string[]; conflicts: Record<string, string> }>(
+      "/meal-plans/generation-options?" + new URLSearchParams({ profileVersion: String(profileVersion), date, details: "true" }),
+      { signal },
+    ),
   capabilities: () => request<NonNullable<UserData["capabilities"]>>("/meal-plans/capabilities"),
   generate: ({ date, days }: MealGeneration, profileVersion: number, includeDishId?: string, signal?: AbortSignal) =>
     request<Plan[]>("/meal-plans/generate", {

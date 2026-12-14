@@ -27,6 +27,13 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, Long> {
     List<MealPlan> findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(Long userId, LocalDate from, LocalDate to);
 
     @Query("""
+        select distinct p from MealPlan p left join fetch p.items
+        where p.userId = :userId and p.planDate between :fromDate and :toDate
+    """)
+    List<MealPlan> findScheduleWithItems(@Param("userId") Long userId,
+            @Param("fromDate") LocalDate from, @Param("toDate") LocalDate to);
+
+    @Query("""
         SELECT DISTINCT mpi.dishId FROM MealPlan mp
         JOIN mp.items mpi
         WHERE mp.userId = :userId

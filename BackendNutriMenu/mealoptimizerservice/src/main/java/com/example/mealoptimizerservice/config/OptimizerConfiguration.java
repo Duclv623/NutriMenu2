@@ -7,13 +7,18 @@ import com.example.mealoptimizerservice.dao.repository.MealSlotTemplateRepositor
 import com.example.mealoptimizerservice.dao.repository.SolverWeightProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import org.springframework.beans.factory.annotation.Value;
 
 @Configuration
+@EnableConfigurationProperties(WeeklySettings.class)
 @RequiredArgsConstructor
 public class OptimizerConfiguration {
     @Bean
@@ -38,13 +43,33 @@ public class OptimizerConfiguration {
      * Cô lập số luồng giải C++ OR-Tools để không bao giờ làm nghẽn luồng HTTP của Tomcat.
      */
     @Bean(name = "cpSatSolverBulkheadExecutor")
-    public ThreadPoolTaskExecutor cpSatSolverBulkheadExecutor() {
-        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(4);
-        executor.setMaxPoolSize(8);
-        executor.setQueueCapacity(30);
+    public ThreadPoolTaskExecutor cpSatSolverBulkheadExecutor(
+            @Value("${app.cpsat.bulkhead.core-pool-size}") int core,
+            @Value("${app.cpsat.bulkhead.max-pool-size}") int max,
+            @Value("${app.cpsat.bulkhead.queue-capacity}") int capacity) {
+        // The standard executor only grows above core once all 30 queue slots fill.
+        // Use available workers first, otherwise several weeks can time out in the queue.
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor() {
+            @Override protected BlockingQueue<Runnable> createQueue(int size) {
+                if (size <= 0) return super.createQueue(size);
+                return new LinkedBlockingQueue<>(size) {
+                    @Override public boolean offer(Runnable job) {
+                        var pool = getThreadPoolExecutor();
+                        int workers = pool.getPoolSize();
+                        if (workers < pool.getMaximumPoolSize() && pool.getActiveCount() + size() >= workers)
+                            return false; // ThreadPoolExecutor starts a non-core worker.
+                        return super.offer(job);
+                    }
+                };
+            }
+
+            // Avoid racing submissions for the last spare worker. Never hold this during solve.
+            @Override public synchronized void execute(Runnable job) { super.execute(job); }
+        };
+        executor.setCorePoolSize(core);
+        executor.setMaxPoolSize(max);
+        executor.setQueueCapacity(capacity);
         executor.setThreadNamePrefix("cpsat-worker-");
-        executor.initialize();
         return executor;
     }
 

@@ -9,6 +9,7 @@ spring:
       schema-locations:
         - classpath:db/merge-snack.sql
         - classpath:db/retire-nutrients.sql
+        - classpath:db/retire-scaled-nutrients.sql
       separator: ";;"
   datasource:
     url: ${FOOD_CATALOG_DB_URL:${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/nutri3_food_catalog}}

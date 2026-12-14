@@ -39,10 +39,16 @@ public class MealPlanController {
         return optimizer.getRecentEatenDishIds(accounts.account(token).serviceUserId(), days);
     }
 
-    @GetMapping("/meal-plans/generation-options")
+    @GetMapping(value = "/meal-plans/generation-options", params = "details!=true")
     public List<String> generationOptions(@RequestHeader("Authorization") String token,
-                                          @RequestParam long profileVersion) {
-        return meals.generationOptions(token, profileVersion);
+            @RequestParam long profileVersion, @RequestParam(required = false) LocalDate date) {
+        return meals.generationOptions(token, profileVersion, date).ids();
+    }
+
+    @GetMapping(value = "/meal-plans/generation-options", params = "details=true")
+    public PersonalMealPlanService.GenerationOptions generationDetails(@RequestHeader("Authorization") String token,
+            @RequestParam long profileVersion, @RequestParam LocalDate date) {
+        return meals.generationOptions(token, profileVersion, date);
     }
 
     @PostMapping("/meal-plans/generate")

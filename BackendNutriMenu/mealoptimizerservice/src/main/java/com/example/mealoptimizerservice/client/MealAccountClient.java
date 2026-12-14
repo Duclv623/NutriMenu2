@@ -59,6 +59,8 @@ public class MealAccountClient {
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 401 || e.getStatusCode().value() == 403)
                 throw new OptimizerBusinessException(HttpStatus.UNAUTHORIZED, "Phiên đăng nhập không hợp lệ");
+            if (e.getStatusCode().is5xxServerError())
+                throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE, "User Service tạm thời không sẵn sàng.");
             throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "User Service trả về lỗi");
         } catch (RestClientException e) {
             throw new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE, "Không kết nối được User Service");

@@ -2,6 +2,12 @@
 
 Các quy tắc này dùng cho mục đích tham khảo và cần chuyên gia dinh dưỡng thẩm định trước khi sử dụng lâm sàng.
 
+## Lưu khẩu phần
+
+Mỗi dòng thực đơn lưu số nửa suất trong `serving_scaled_x2`. API tính `servingMultiplier` bằng cách chia số này cho 2. Ví dụ, giá trị 3 tương ứng với 1,5 suất. Các số liệu dinh dưỡng đã chốt khi lưu thực đơn được giữ nguyên.
+
+Khi khởi động, [script nâng cấp](src/main/resources/db/retire-serving-multiplier.sql) kiểm tra dữ liệu cũ trước khi bỏ cột `serving_multiplier`. Nếu thiếu số nửa suất hoặc hai giá trị không khớp, dịch vụ dừng nâng cấp và giữ cột cũ để có thể đối chiếu dữ liệu. Khi nâng cấp, dừng các tiến trình Meal Optimizer phiên bản cũ dùng chung database trước khi chạy phiên bản mới.
+
 ## Tạo từ hồ sơ
 
 Gửi Bearer token và JSON đến `POST /api/meal-plans/generate`.
@@ -12,7 +18,7 @@ Gửi Bearer token và JSON đến `POST /api/meal-plans/generate`.
 
 `date` là ngày đầu, `days` mặc định 1 và chỉ chấp nhận 1 hoặc 7. `profileVersion` là phiên bản hồ sơ hiện tại từ [User Service](../Userservice/README.md). Nếu chỉ định `includeDishId`, món phải hợp lệ và xuất hiện trong ngày đầu.
 
-Máy chủ đọc `weightEnergy.targetKcal` sau khi kiểm tra xác nhận, tuổi, tình trạng sức khỏe và phiên bản hồ sơ. Các ngày được giải liên tiếp trong một giao dịch. Không lưu ngày nào nếu một ngày thất bại, lịch bị trùng hoặc hồ sơ thay đổi trong lúc xử lý.
+Máy chủ đọc `weightEnergy.targetKcal` sau khi kiểm tra xác nhận, tuổi, tình trạng sức khỏe và phiên bản hồ sơ. Luồng điều phối khóa tài khoản bằng khóa giao dịch PostgreSQL, đọc lịch một lần, chuẩn bị dữ liệu, kiểm tra kết quả và ghi cả tuần trong một giao dịch. Không lưu ngày nào nếu một ngày thất bại, lịch bị trùng hoặc hồ sơ thay đổi trong lúc xử lý.
 
 | HTTP | Ý nghĩa |
 |---|---|
@@ -22,16 +28,30 @@ Máy chủ đọc `weightEnergy.targetKcal` sau khi kiểm tra xác nhận, tu�
 | 500 | Mô hình tính thực đơn không hợp lệ |
 | 503 | Dịch vụ phụ thuộc hoặc bộ giải tạm thời không sẵn sàng, hoặc hết thời gian tìm lời giải |
 
-Khi thiếu nhóm món, trường `message` liệt kê các nhóm còn thiếu sau khi lọc. Sáng có một món tổng hợp. Trưa và tối mỗi bữa có một món tinh bột, một món đạm, một món rau và tối đa một món canh. Chỉ món tinh bột được lặp trong ngày. Khi tạo tuần, các món đạm, món tổng hợp và canh được loại trừ trong hai ngày kế tiếp.
+Khi thiếu nhóm món, trường `message` liệt kê các nhóm còn thiếu sau khi lọc. Sáng có một món tổng hợp. Trưa và tối mỗi bữa có một món tinh bột, một món đạm, một món rau và tối đa một món canh. Chỉ món tinh bột được lặp trong ngày. Món đạm, món tổng hợp và canh phải cách nhau ít nhất ba ngày theo lịch. Quy tắc áp dụng khi tạo ngày, tạo tuần và đổi món, kể cả ở hai đầu tuần. Chỉ tính các dòng thuộc danh mục hiện tại có trạng thái PLANNED, COMPLETED hoặc MODIFIED. Món SKIPPED và dữ liệu cũ thiếu dấu hiệu catalogDish được bỏ qua. Những mã món này chỉ dùng khi kiểm tra lịch và được tách khỏi danh sách kiêng ăn.
+
+`GET /api/meal-plans/generation-options?profileVersion=3&date=2030-01-01` trả danh sách ID có thể chọn. Bỏ ngày để dùng bộ lọc hồ sơ như trước. Thêm `&details=true` cùng ngày để nhận `{ids, conflicts}`, trong đó `conflicts` ánh xạ mã món sang ngày trùng đầu tiên theo ISO. Máy chủ luôn kiểm tra lại khi tạo.
+
+Khi đổi món, có thể giữ nguyên ID để chỉnh khẩu phần kể cả khi món đã trùng từ trước. Không được đưa vào một món mới bị trùng. Chữ ký xem trước bao gồm ngày thực đơn, chính sách năng lượng và các ngày cùng mã món cần tránh theo thứ tự ổn định. Nếu lịch liên quan thay đổi, hãy xem trước lại sau HTTP 409.
 
 ### Thời gian tạo thực đơn
 
 | Yêu cầu | Thời gian tìm phương án của CP-SAT | Thời gian chờ mỗi ngày, gồm xếp hàng và dựng mô hình |
 |---|---|---|
 | 1 ngày | Tối đa 3 giây | 5 giây |
-| 7 ngày | 3 giây thông thường, tối đa 8 giây nếu chưa có phương án | 10 giây |
+| 7 ngày | Từ 0,7 giây khi đủ tốt, thông thường 3 giây, tối đa 8 giây | 10 giây |
 
-Khi tạo tuần, dịch vụ lấy danh sách món phù hợp với hồ sơ một lần rồi lọc lại theo hai ngày trước mỗi lần giải. Sau 3 giây, nếu chưa tìm được phương án hợp lệ, CP-SAT tiếp tục cùng lượt tìm kiếm và dừng ngay khi có phương án đầu tiên. Thời gian xếp hàng dài có thể làm giảm thời gian tìm kiếm còn lại. Tổng thời gian chờ bộ giải của bảy ngày tối đa 70 giây. Giao diện chờ toàn bộ yêu cầu tối đa 90 giây.
+Mặc định dùng `PARALLEL_EARLY_STOP`. Cấu hình `weekly.strategy` trong [application.yaml](src/main/resources/application.yaml) có thể ghi đè qua biến môi trường `WEEKLY_STRATEGY`.
+
+| Giá trị | Thứ tự giải | Dừng khi đạt tiêu chí từ 700 ms |
+|---|---|---|
+| SEQUENTIAL | Ngày 1 đến 7, chia thời gian còn lại cho số ngày chưa giải | Không |
+| PARALLEL | Đợt 1 gồm 1, 4, 7. Đợt 2 gồm 2, 5. Đợt 3 gồm 3, 6 | Không |
+| PARALLEL_EARLY_STOP | Cùng ba đợt như PARALLEL | Có |
+
+Dịch vụ dùng một danh mục chung và loại trừ theo lịch đã lưu lẫn kết quả tạm của những đợt trước. Mỗi ngày chạy một mô hình riêng. Từ `early-ms` (700), CP-SAT có thể dừng khi tổng kcal đã làm tròn từng khẩu phần lệch tối đa 1% và không có món không thích ngoài món được chỉ định. Sau `normal-ms` (3.000), bộ giải trả nghiệm tốt nhất hiện có hoặc dừng khi tìm được nghiệm đầu tiên. Nghiệm tối ưu hoặc kết luận vô nghiệm có thể đến sớm hơn. Trần tìm kiếm `search-ms` là 8.000 và trần chờ `task-ms` là 10.000, gồm cả xếp hàng.
+
+Cả tuần dùng chung `budget-ms` (15.000) tính từ lúc bắt đầu giải, gồm cả thời gian xếp hàng và thử lại. Nếu đợt sau thiếu nhóm món hoặc vô nghiệm, dịch vụ bỏ kết quả tạm và thử ghép tuần tự tối đa một lần trong phần thời gian còn lại. Lỗi mô hình, hết giờ hoặc món bắt buộc không hợp lệ sẽ dừng ngay. Thời gian HTTP bao gồm cả đọc hồ sơ, danh mục và giao dịch. Xem [kết quả kiểm thử tuần](docs/kiem-thu-tao-tuan.md).
 
 Nếu hết thời gian ở một ngày, phản hồi HTTP 503 ghi rõ ngày và vị trí trong tuần. Dịch vụ giữ nguyên biên ±3% cùng các điều kiện dinh dưỡng và hoàn tác cả tuần.
 

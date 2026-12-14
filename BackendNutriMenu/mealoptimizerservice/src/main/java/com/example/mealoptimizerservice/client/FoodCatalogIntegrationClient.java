@@ -148,7 +148,9 @@ public class FoodCatalogIntegrationClient {
 
     private OptimizerBusinessException catalogFailure(RestClientException error) {
         log.warn("Food Catalog request failed ({})", error.getClass().getSimpleName());
-        if (error instanceof ResourceAccessException) {
+        if (error instanceof ResourceAccessException
+                || (error instanceof org.springframework.web.client.RestClientResponseException response
+                    && response.getStatusCode().is5xxServerError())) {
             return new OptimizerBusinessException(HttpStatus.SERVICE_UNAVAILABLE, "Không kết nối được với Food Catalog.");
         }
         return new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Food Catalog trả về lỗi khi lấy dữ liệu món ăn.");

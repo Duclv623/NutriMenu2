@@ -446,7 +446,7 @@ class CatalogSearchTest {
         assertEquals(65, rice.getRawWeightG().intValueExact());
         var chicken = dishes.findByCode("NM_PR_001").orElseThrow();
         assertEquals(431, chicken.getEstimatedGi().movePointRight(1).intValueExact());
-        assertEquals(4L, chicken.getGlScaledX10());
+        assertEquals(4L, catalog.getSingleSolverDto(chicken.getId(), null, false).getGlX10());
         assertNull(catalog.calculateDynamicServing(chicken.getId(), java.math.BigDecimal.ONE).getAdjustedBadge());
     }
 
@@ -537,7 +537,7 @@ class CatalogSearchTest {
             em.clear();
             var portion = dishes.findByCode(bean).orElseThrow();
             assertEquals(664, portion.getNetCarbG().movePointRight(2).intValueExact());
-            assertEquals(486L, portion.getCaloriesScaledX10());
+            assertEquals(486L, catalog.getSingleSolverDto(portion.getId(), null, false).getCaloriesX10());
             assertFalse(portion.getNutritionQualityJson().contains("\"cholesterolMg\""));
             assertNull(dishes.findByCode(carrot).orElseThrow().getCholesterolMg());
             assertNull(dishes.findByCode(carrot).orElseThrow().getEstimatedGi());

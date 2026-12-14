@@ -62,8 +62,7 @@ public class CatalogDataSeederConfig {
             relax("ingredients", "total_carb_g", "fiber_g");
             relax("dish_ingredients", "cooked_weight_g", "applied_yield_factor");
             relax("dishes", "standard_serving_cooked_g", "total_carb_g", "fiber_g", "sodium_mg", "cholesterol_mg",
-                    "estimated_gi", "glycemic_load", "fiber_scaled_x10", "gl_scaled_x10", "sodium_scaled_x10",
-                    "cholesterol_scaled_x10");
+                    "estimated_gi", "glycemic_load");
         });
     }
 

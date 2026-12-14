@@ -18,6 +18,50 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class Type2CatalogTest {
+    @Test void solverScalesCurrentNutrientsWithoutPersistingOrRefreshingTheDish() {
+        var repository = mock(DishRepository.class);
+        var catalog = new FoodCatalogService(repository, null, null, null, null, null, null, null, null);
+        var dish = Dish.builder().id(1L)
+                .caloriesKcal(new BigDecimal("123.45")).netCarbG(new BigDecimal("12.34"))
+                .fiberG(new BigDecimal("0.05")).proteinG(new BigDecimal("4.25"))
+                .fatG(new BigDecimal("2.14")).glycemicLoad(new BigDecimal("1.55"))
+                .sodiumMg(new BigDecimal("301.95")).cholesterolMg(new BigDecimal("9.04")).build();
+        when(repository.findById(1L)).thenReturn(Optional.of(dish));
+
+        var dto = catalog.getSingleSolverDto(1L, null, false);
+        assertEquals(1235L, dto.getCaloriesX10());
+        assertEquals(123L, dto.getNetCarbX10());
+        assertEquals(1L, dto.getFiberX10());
+        assertEquals(43L, dto.getProteinX10());
+        assertEquals(21L, dto.getFatX10());
+        assertEquals(16L, dto.getGlX10());
+        assertEquals(3020L, dto.getSodiumX10());
+        assertEquals(90L, dto.getCholesterolX10());
+
+        dish.setCaloriesKcal(new BigDecimal("99.99"));
+        dish.setFiberG(null);
+        dish.setGlycemicLoad(null);
+        dish.setSodiumMg(null);
+        dish.setCholesterolMg(null);
+        var legacy = catalog.getSingleSolverDto(1L, null, false);
+        assertEquals(1000L, legacy.getCaloriesX10());
+        assertEquals(0L, legacy.getFiberX10());
+        assertTrue(legacy.isFiberUnavailable());
+        assertEquals(0L, legacy.getGlX10());
+        assertEquals(0L, legacy.getSodiumX10());
+        assertEquals(0L, legacy.getCholesterolX10());
+
+        dish.setSource("NHOM_RECIPE");
+        assertNull(catalog.getSingleSolverDto(1L, null, false).getFiberX10());
+        dish.setSource(null);
+        dish.setNutritionBasis("INGREDIENT_SUM_PER_SERVING");
+        var recipe = catalog.getSingleSolverDto(1L, null, false);
+        assertNull(recipe.getFiberX10());
+        assertNull(recipe.getGlX10());
+        assertNull(recipe.getSodiumX10());
+        assertNull(recipe.getCholesterolX10());
+    }
+
     @Test void legacySnackFiltersCollapseToOneSlot() {
         var json = JsonMapper.builder().build();
         var request = json.readValue("""
@@ -67,7 +111,6 @@ class Type2CatalogTest {
         for (var dish : library) {
             dish.setId(++id);
             if (approved.contains(dish.getCode())) dish.setCatalogUse("type2");
-            dish.syncScaledValuesForCpSat();
             if (dish.getDishRole() == DishRole.SNACK)
                 assertEquals(Set.of(MealSlot.SNACK), dish.getMealSlots(), dish.getCode());
             else assertFalse(dish.getMealSlots().contains(MealSlot.SNACK), dish.getCode());

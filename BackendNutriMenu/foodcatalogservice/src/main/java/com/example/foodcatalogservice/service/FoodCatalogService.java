@@ -809,6 +809,12 @@ public class FoodCatalogService {
         calculationEngine.computeNutritionAndMedicalTags(dish, dish.getIngredients());
     }
 
+    private static Long scaleX10(Dish dish, BigDecimal value) {
+        // Preserve unknown nutrients in recipes and the legacy zero for other sources.
+        if (value == null) return dish.isTeamRecipe() || dish.isCatalogRecipe() ? null : 0L;
+        return value.movePointRight(1).setScale(0, RoundingMode.HALF_UP).longValueExact();
+    }
+
     private DishSolverDto toSolverDto(Dish d, PreferenceType preference) {
         Map<Long, DishSolverDto.RawIngredientNeedDto> rawIngredients = new LinkedHashMap<>();
         for (DishIngredient item : d.getIngredients()) {
@@ -827,19 +833,19 @@ public class FoodCatalogService {
                 .role(d.getDishRole())
                 .ingredientGroup(d.getPrimaryIngredientGroup())
                 .validMealSlots(d.getMealSlots())
-                .caloriesX10(d.getCaloriesScaledX10())
-                .netCarbX10(d.getNetCarbScaledX10())
+                .caloriesX10(scaleX10(d, d.getCaloriesKcal()))
+                .netCarbX10(scaleX10(d, d.getNetCarbG()))
                 .sourceCarbsX100(d.hasNinReferenceNutrition() && d.reportedNutrient("carbohydrateG", d.getNetCarbG()) != null
                         ? d.getNetCarbG().movePointRight(2).longValueExact() : null)
-                .fiberX10(d.getFiberScaledX10())
-                .proteinX10(d.getProteinScaledX10())
-                .fatX10(d.getFatScaledX10())
-                .glX10(d.getGlScaledX10())
+                .fiberX10(scaleX10(d, d.getFiberG()))
+                .proteinX10(scaleX10(d, d.getProteinG()))
+                .fatX10(scaleX10(d, d.getFatG()))
+                .glX10(scaleX10(d, d.getGlycemicLoad()))
                 .fiberUnavailable(d.reportedNutrient("fiberG", d.getFiberG()) == null)
                 .sodiumUnavailable(d.reportedNutrient("sodiumMg", d.getSodiumMg()) == null)
                 .cholesterolUnavailable(d.reportedNutrient("cholesterolMg", d.getCholesterolMg()) == null)
-                .sodiumX10(d.getSodiumScaledX10())
-                .cholesterolX10(d.getCholesterolScaledX10())
+                .sodiumX10(scaleX10(d, d.getSodiumMg()))
+                .cholesterolX10(scaleX10(d, d.getCholesterolMg()))
                 .standardServingCookedG(d.getStandardServingCookedG())
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())

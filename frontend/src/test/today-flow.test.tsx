@@ -9,7 +9,8 @@ import { UserDataProvider } from "../store/UserDataProvider";
 import { emptyUserData } from "../store/userDataCache";
 import type { CheckIn, Food, Plan, Profile } from "../types";
 import { profileService, type ProfileUpdate } from "../features/profile/services/profileService";
-import { addDays, localDate } from "../utils";
+import { addDays, dateLabel, localDate } from "../utils";
+import { mealPlanService } from "../features/meals/services/mealPlanService";
 import { estimateWeightEnergy, demoPaceOption } from "../features/profile/services/weightManagement";
 
 vi.mock("../lib/config", () => ({ API_MODE: "api", RAG_ENABLED: true }));
@@ -73,8 +74,8 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
     if (url.startsWith("/api/meal-plans/trends?")) return trends(url);
     if (url.startsWith("/api/meal-plans/shopping-list?")) return shopping(url);
-    if (url === "/api/meal-plans/generation-options?profileVersion=" + profile.version)
-      return Response.json(["42"]);
+    if (url.startsWith("/api/meal-plans/generation-options?profileVersion=" + profile.version + "&date="))
+      return Response.json({ ids: ["42"], conflicts: {} });
     if (url === "/api/meal-plans/generate") {
       return generate(url, JSON.parse(String(options.body)));
     }
@@ -454,6 +455,38 @@ it("loads occupied dates from the catalog and includes the selected dish on the 
   await screen.findByText("Đã lưu thực đơn cho 7 ngày");
   expect(generate).toHaveBeenCalledExactlyOnceWith("/api/meal-plans/generate",
     { date, days: 7, profileVersion: savedProfile.version, includeDishId: dish.id });
+});
+
+it("ignores stale dates and requires a deliberate choice when a pinned dish repeats", async () => {
+  const data = createDemoData();
+  const dish: Food = { ...data.foods[0], id: "42", name: "Gà luộc", meals: ["lunch", "dinner"],
+    role: "PROTEIN_DISH", nutritionBasis: "NHOM_RECIPE", catalogUse: "type2",
+    type2ReferenceEligible: true, type2PlanEligible: true };
+  vi.spyOn(foodService, "search").mockResolvedValue({ content: [dish], total: 1, roles: ["PROTEIN_DISH"] });
+  vi.spyOn(foodService, "preferences").mockResolvedValue({ favorites: [], disliked: [] });
+  type Options = Awaited<ReturnType<typeof mealPlanService.generationOptions>>;
+  let resolveStale!: (value: Options) => void;
+  const pending = new Promise<Options>(resolve => { resolveStale = resolve; });
+  const options = vi.spyOn(mealPlanService, "generationOptions")
+    .mockResolvedValueOnce({ ids: ["42"], conflicts: {} })
+    .mockReturnValueOnce(pending)
+    .mockResolvedValue({ ids: [], conflicts: { "42": addDays(localDate(), 4) } });
+  const { generate } = openApp(savedProfile, [], "/mon-an", [dish, ...data.foods]);
+  fireEvent.click(await screen.findByRole("button", { name: dish.name }));
+  click("Thêm vào thực đơn");
+  expect(await screen.findByRole("combobox", { name: /Món muốn có/ })).toHaveValue("42");
+  const input = screen.getByLabelText("Ngày thực đơn");
+  fireEvent.change(input, { target: { value: addDays(localDate(), 1) } });
+  fireEvent.change(input, { target: { value: addDays(localDate(), 2) } });
+  expect(options.mock.calls.at(-1)?.[1]).toBe(addDays(localDate(), 2));
+  expect(options.mock.calls.at(-2)?.[2].aborted).toBe(true);
+  resolveStale({ ids: ["42"], conflicts: {} });
+  const warning = await screen.findByText(/Món đã chọn đã có/);
+  expect(warning).toHaveTextContent(dateLabel(addDays(localDate(), 4)));
+  expect(screen.getByRole("button", { name: "Tạo thực đơn 1 ngày" })).toBeDisabled();
+  expect(generate).not.toHaveBeenCalled();
+  click("Bỏ lựa chọn");
+  expect(screen.getByRole("button", { name: "Tạo thực đơn 1 ngày" })).toBeEnabled();
 });
 
 it("protects the whole week when the last date is occupied", async () => {

@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -46,6 +47,23 @@ class MealPlanApiTest {
         }
         verify(personal).generate("Bearer sample", request);
         verifyNoMoreInteractions(personal);
+    }
+
+    @Test void optionalGenerationDatePreservesListAndOffersConflictDetails() throws Exception {
+        var date = LocalDate.of(2030, 1, 1);
+        when(personal.generationOptions("Bearer token", 3, null)).thenReturn(
+                new PersonalMealPlanService.GenerationOptions(List.of("5", "8"), java.util.Map.of()));
+        when(personal.generationOptions("Bearer token", 3, date)).thenReturn(
+                new PersonalMealPlanService.GenerationOptions(List.of("5"), java.util.Map.of("8", date.plusDays(2))));
+        String url = "/api/meal-plans/generation-options?profileVersion=3";
+        api.perform(get(url).header("Authorization", "Bearer token"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[1]").value("8"));
+        api.perform(get(url + "&date=" + date).header("Authorization", "Bearer token"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0]").value("5"));
+        api.perform(get(url + "&date=" + date + "&details=true").header("Authorization", "Bearer token"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ids[0]").value("5"))
+                .andExpect(jsonPath("$.conflicts['8']").value("2030-01-03"));
     }
 
     @Test void removedControllersAndGenerationRoutesStayRemoved() throws Exception {

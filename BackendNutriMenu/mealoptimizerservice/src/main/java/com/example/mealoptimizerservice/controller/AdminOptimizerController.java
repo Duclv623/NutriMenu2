@@ -67,16 +67,6 @@ public class AdminOptimizerController {
         return ResponseEntity.ok(optimizerService.getMetricsSummary());
     }
 
-    @PostMapping("/curated-plans")
-    public ResponseEntity<CuratedFallbackPlan> createCuratedPlan(@RequestBody @Valid CuratedFallbackPlan plan) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(configurationService.createCuratedFallbackPlan(plan));
-    }
-
-    @GetMapping("/curated-plans")
-    public ResponseEntity<List<CuratedFallbackPlan>> getCuratedPlans() {
-        return ResponseEntity.ok(configurationService.getAllCuratedFallbackPlans());
-    }
-
     @PostMapping("/dry-run")
     public ResponseEntity<MealPlanResponse> executeDryRun(@RequestBody @Valid GenerateDailyMealRequest req) {
         return ResponseEntity.ok(optimizerService.executeDryRunSandbox(req));

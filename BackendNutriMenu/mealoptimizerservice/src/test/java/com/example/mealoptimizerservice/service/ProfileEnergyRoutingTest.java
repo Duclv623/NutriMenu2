@@ -54,13 +54,13 @@ class ProfileEnergyRoutingTest {
     void dailyAndWeeklyUseTheSameSavedTargetAndType2Filters(int target, BigDecimal carbs, BigDecimal protein, BigDecimal fat) {
         when(accounts.account("token")).thenReturn(account(new WeightEnergy(target), 3));
         var result = new MealPlanResponse();
-        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any())).thenReturn(result);
-        when(optimizer.generateWeeklyMealPlans(eq(7L), any())).thenReturn(Collections.nCopies(7, result));
+        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any(), any(MealRepetitionPolicy.class))).thenReturn(result);
+        when(optimizer.generateWeeklyMealPlans(eq(7L), any(), any(MealRepetitionPolicy.class))).thenReturn(Collections.nCopies(7, result));
         assertEquals(1, service.generate("token", new GenerateMealPlanRequestDTO(date, null, 3L, 42L)).size());
         assertEquals(7, service.generate("token", new GenerateMealPlanRequestDTO(date, 7, 3L, null)).size());
         var inputs = ArgumentCaptor.forClass(GenerateDailyMealRequest.class);
-        verify(optimizer).generateOptimalDailyMealPlan(eq(7L), inputs.capture());
-        verify(optimizer).generateWeeklyMealPlans(eq(7L), inputs.capture());
+        verify(optimizer).generateOptimalDailyMealPlan(eq(7L), inputs.capture(), any(MealRepetitionPolicy.class));
+        verify(optimizer).generateWeeklyMealPlans(eq(7L), inputs.capture(), any(MealRepetitionPolicy.class));
         assertEquals(42L, inputs.getAllValues().getFirst().getIncludeDishId());
         for (var input : inputs.getAllValues()) {
             assertEquals(date, input.getPlanDate());
@@ -76,11 +76,13 @@ class ProfileEnergyRoutingTest {
         verify(accounts, times(4)).account("token");
     }
 
-    @Test void rejectsConflictsAndMissingEstimatesBeforeSolving() {
+    @Test void rejectsStaleProfilesAndMissingEstimatesBeforeSolving() {
         var week = new GenerateMealPlanRequestDTO(date, 7, 3L, null);
         when(accounts.account("token")).thenReturn(account(null, 3), account(new WeightEnergy(1806), 4),
                 account(new WeightEnergy(1806), 3));
-        when(plans.existsByUserIdAndPlanDate(7L, date.plusDays(6))).thenReturn(true);
+        when(plans.findScheduleWithItems(7L, date.minusDays(2), date.plusDays(8)))
+                .thenReturn(List.of(com.example.mealoptimizerservice.entity.MealPlan.builder()
+                        .planDate(date.plusDays(6)).items(List.of()).build()));
         for (var status : List.of(UNPROCESSABLE_CONTENT, CONFLICT, CONFLICT)) {
             var error = assertThrows(OptimizerBusinessException.class, () -> service.generate("token", week));
             assertEquals(status, error.getStatus());
@@ -90,7 +92,7 @@ class ProfileEnergyRoutingTest {
 
     @Test void rejectsProfileChangeDuringGeneration() {
         when(accounts.account("token")).thenReturn(account(new WeightEnergy(1806), 3), account(new WeightEnergy(2206), 4));
-        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any())).thenReturn(new MealPlanResponse());
+        when(optimizer.generateOptimalDailyMealPlan(eq(7L), any(), any(MealRepetitionPolicy.class))).thenReturn(new MealPlanResponse());
         var error = assertThrows(OptimizerBusinessException.class,
                 () -> service.generate("token", new GenerateMealPlanRequestDTO(date, 1, 3L, null)));
         assertEquals(CONFLICT, error.getStatus());

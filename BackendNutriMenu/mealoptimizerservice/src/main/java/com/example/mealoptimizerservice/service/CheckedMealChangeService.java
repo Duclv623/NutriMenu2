@@ -49,13 +49,13 @@ public class CheckedMealChangeService {
 
     @Transactional(readOnly=true)
     public MealPlanResponse preview(Long user, Long id, CheckedMealChangeRequest request) {
-        return validate(owned(user,id,false), request).response();
+        return validate(owned(user,id,false), request, false).response();
     }
 
     @Transactional
     public MealPlanResponse apply(Long user, Long id, CheckedMealChangeRequest request) {
         MealPlan plan = owned(user,id,true);
-        Validated result = validate(plan,request);
+        Validated result = validate(plan, request, true);
         if (request.getPreviewSignature()==null || !MessageDigest.isEqual(
                 result.signature().getBytes(StandardCharsets.UTF_8), request.getPreviewSignature().getBytes(StandardCharsets.UTF_8)))
             throw error(HttpStatus.CONFLICT, "Phương án đã thay đổi. Hãy xem trước lại trước khi xác nhận.");
@@ -85,7 +85,7 @@ public class CheckedMealChangeService {
                     "Năng lượng cả ngày nằm ngoài khoảng ±" + policy.tolerancePct + "% của mục tiêu. Chưa lưu thay đổi.");
     }
 
-    private Validated validate(MealPlan plan, CheckedMealChangeRequest request) {
+    private Validated validate(MealPlan plan, CheckedMealChangeRequest request, boolean confirming) {
         if (!Boolean.TRUE.equals(plan.getChangePolicyRecorded()))
             throw error(HttpStatus.CONFLICT,"Thực đơn cũ chưa lưu đủ quy tắc kiểm tra. Hãy tạo thực đơn mới trước khi đổi món.");
         if (!Objects.equals(plan.getVersion(), request.getExpectedVersion()))
@@ -98,6 +98,11 @@ public class CheckedMealChangeService {
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy khôi phục các món đã bỏ qua trước khi đổi món.");
         if (target.getDishId().equals(request.getNewDishId()) && target.getServingScaledX2().equals(request.getNewServingScaledX2()))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy chọn món hoặc khẩu phần khác.");
+        var neighbors = MealRepetitionPolicy.load(plans, plan.getUserId(), plan.getPlanDate(), 1)
+                .around(plan.getPlanDate());
+        if (confirming && !neighbors.permits(target.getDishId(), request.getNewDishId()))
+            throw error(HttpStatus.CONFLICT, "Lịch ăn đã thay đổi. Hãy xem trước lại trước khi xác nhận.");
+        neighbors.requireAllowed(target.getDishId(), request.getNewDishId());
         Set<MealSlot> slots = plan.getItems().stream().map(MealPlanItem::getMealSlot).collect(Collectors.toSet());
         List<MealSlotTemplate> active = templates.findByTemplateCodeOrderByIdAsc(plan.getTemplateCode());
         if (!slots.equals(EnumSet.allOf(MealSlot.class)) || active.size() != slots.size()
@@ -120,6 +125,8 @@ public class CheckedMealChangeService {
         StringBuilder signature = new StringBuilder(plan.getId()+":"+plan.getVersion()+":"+new TreeSet<>(policy.excludedDishIds())+":"+new TreeSet<>(policy.contraindications()));
         var energyPolicy = EnergyPolicy.recorded(plan.getEnergyPolicyVersion());
         signature.append(":energy:").append(energyPolicy.version).append(':').append(plan.getTargetCaloriesKcal());
+        signature.append(":calendar:").append(plan.getPlanDate());
+        neighbors.dates().forEach((date, ids) -> signature.append('|').append(date).append('=').append(ids));
         BigDecimal exactEnergy = BigDecimal.ZERO;
         // JPA does not guarantee the order of this collection across preview and apply.
         for (MealPlanItem item : plan.getItems().stream().sorted(Comparator.comparing(MealPlanItem::getId)).toList()) {
@@ -208,7 +215,6 @@ public class CheckedMealChangeService {
     static void writeItem(MealPlanItem item, DishSolverDto dish, int portions) {
         item.setDishId(dish.getDishId()); item.setCatalogDish(true); item.setDishCode(dish.getCode()); item.setDishNameVi(dish.getNameVi());
         item.setDishRole(dish.getRole()); item.setIngredientGroup(dish.getIngredientGroup()); item.setServingScaledX2(portions);
-        item.setServingMultiplier(BigDecimal.valueOf(portions).divide(new BigDecimal("2.0")));
         item.setHouseholdUnitDisplay(item.getServingMultiplier()+" x ("+dish.getHouseholdUnitLabel()+")");
         item.setSnapshotProteinG(amount(dish.getProteinX10(), portions));
         item.setSnapshotFatG(amount(dish.getFatX10(), portions));

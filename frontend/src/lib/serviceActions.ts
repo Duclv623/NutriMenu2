@@ -16,7 +16,6 @@ export type Field = {
     | "multi"
     | "dishIds"
     | "json"
-    | "curated"
     | "recipe"
     | "steps"
     | "dish"
@@ -501,19 +500,6 @@ export const serviceActions: Action[] = [
   ]),
   settings("GET", "audit-logs", "Xem nhật ký tối ưu", page),
   settings("GET", "metrics/summary", "Xem số liệu vận hành"),
-  settings("POST", "curated-plans", "Tạo thực đơn dự phòng", [
-    str("titleVi", "Tên thực đơn", true),
-    num("targetCalorieLevel", "Mức năng lượng (kcal)", 1600, 1),
-    str("descriptionVi", "Mô tả"),
-    {
-      name: "entries",
-      label: "Món trong thực đơn dự phòng",
-      kind: "curated",
-      required: true,
-      options: slots,
-    },
-  ]),
-  settings("GET", "curated-plans", "Xem thực đơn dự phòng"),
   settings("POST", "dry-run", "Chạy thử tối ưu thực đơn", daily),
   settings("POST", "benchmark-profiles", "So sánh hai cấu hình tối ưu", [
     num("profileIdA", "ID cấu hình thứ nhất", undefined, 1),

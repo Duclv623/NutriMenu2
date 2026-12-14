@@ -41,6 +41,7 @@ public class MealOptimizerService {
 
     @Qualifier("cpSatSolverBulkheadExecutor")
     private final ThreadPoolTaskExecutor solverExecutor;
+    private final com.example.mealoptimizerservice.config.WeeklySettings weekly;
 
     // -------------------------------------------------------------------------
     // ADMIN OPERATIONS
@@ -269,44 +270,73 @@ public class MealOptimizerService {
 
     @Transactional
     public MealPlanResponse generateOptimalDailyMealPlan(Long userId, GenerateDailyMealRequest req) {
-        var plan = solveDay(userId, req, prepareSolver(userId, req), "DAILY_GEN").plan();
+        return generateOptimalDailyMealPlan(userId, req, MealRepetitionPolicy.forGeneration(
+                mealPlanRepo, userId, req.getPlanDate(), 1, req.getIncludeDishId()));
+    }
+
+    @Transactional
+    MealPlanResponse generateOptimalDailyMealPlan(Long userId, GenerateDailyMealRequest req, MealRepetitionPolicy history) {
+        var date = req.getPlanDate();
+        var ctx = WeeklyPlanner.eligible(prepareSolver(userId, req), history.around(date), req.getIncludeDishId());
+        var plan = solveDay(userId, req, ctx, "DAILY_GEN").plan();
+        validateGenerated(plan, history, req.getIncludeDishId());
         return savedResponse(mealPlanRepo.saveAndFlush(plan));
     }
 
     @Transactional
     public List<MealPlanResponse> generateWeeklyMealPlans(Long userId, GenerateDailyMealRequest daily) {
-        List<MealPlan> week = new ArrayList<>(7);
-        // This snapshot belongs only to this request. Reapply the rolling two-day
-        // exclusions locally instead of fetching the same catalog seven times.
+        return generateWeeklyMealPlans(userId, daily, MealRepetitionPolicy.forGeneration(
+                mealPlanRepo, userId, daily.getPlanDate(), 7, daily.getIncludeDishId()));
+    }
+
+    @Transactional
+    List<MealPlanResponse> generateWeeklyMealPlans(Long userId, GenerateDailyMealRequest daily, MealRepetitionPolicy history) {
+        var start = daily.getPlanDate();
         var base = prepareSolver(userId, daily);
-        Deque<Set<Long>> recent = new ArrayDeque<>();
+        // Keep managed objects and all repository calls on the transaction thread.
+        base.setWeightProfile(base.getWeightProfile().toBuilder().build());
+        base.setActiveSlots(base.getActiveSlots().stream().map(s -> s.toBuilder().build()).toList());
+        var results = new WeeklyPlanner(weekly, cpSatEngine, solverExecutor).solve(start, base, history);
+        List<MealPlan> week = new ArrayList<>(7);
         for (int day = 0; day < 7; day++) {
-            var request = daily.toBuilder().planDate(daily.getPlanDate().plusDays(day))
+            var request = daily.toBuilder().planDate(start.plusDays(day))
                     .includeDishId(day == 0 ? daily.getIncludeDishId() : null).build();
-            Set<Long> excluded = new HashSet<>();
-            recent.forEach(excluded::addAll);
-            MealPlan plan;
             try {
-                var candidates = base.getCandidates().stream()
-                        .filter(d -> !excluded.contains(d.getDishId())).toList();
-                FoodCatalogIntegrationClient.requireMealGroups(candidates);
-                var ctx = base.toBuilder().weeklyDay(true).candidates(candidates)
-                        .includeDishId(request.getIncludeDishId()).build();
-                plan = solveDay(userId, request, ctx, "WEEKLY_DAY_" + (day + 1)).plan();
+                var plan = materialize(userId, request, base, results.get(day)).plan();
+                validateGenerated(plan, history, request.getIncludeDishId());
+                history.record(plan);
+                week.add(plan);
             } catch (OptimizerBusinessException ex) {
-                throw new OptimizerBusinessException(ex.getStatus(), "Ngày " + request.getPlanDate()
-                        + " (ngày " + (day + 1) + "/7). " + ex.getMessage() + " Chưa lưu thực đơn tuần.");
+                throw new OptimizerBusinessException(ex.getStatus(), WeeklyPlanner.message(start, day, ex.getMessage()));
             }
-            week.add(plan);
-            recent.addLast(plan.getItems().stream()
-                    .filter(item -> item.getDishRole() == DishRole.PROTEIN_DISH
-                            || item.getDishRole() == DishRole.COMPOSITE_DISH || item.getDishRole() == DishRole.SOUP)
-                    .map(MealPlanItem::getDishId).collect(Collectors.toSet()));
-            if (recent.size() > 2) recent.removeFirst();
         }
-        // No plan writes until all seven days have a solution. The outer transaction
-        // also covers the final profile check and the audit rows.
+        if (week.stream().map(MealPlan::getPlanDate).distinct().count() != 7)
+            throw new OptimizerBusinessException(HttpStatus.INTERNAL_SERVER_ERROR, "Kết quả không đủ bảy ngày khác nhau.");
+        for (int day = 0; day < 7; day++) recordAuditLog(userId, "WEEKLY_DAY_" + (day + 1), results.get(day));
         return mealPlanRepo.saveAllAndFlush(week).stream().map(this::savedResponse).toList();
+    }
+
+    private void validateGenerated(MealPlan plan, MealRepetitionPolicy history, Long pin) {
+        var neighbors = history.around(plan.getPlanDate());
+        var roles = new EnumMap<MealSlot, Set<DishRole>>(MealSlot.class);
+        var unique = new HashSet<Long>();
+        for (var item : plan.getItems()) {
+            neighbors.requireAllowed(null, item.getDishId());
+            if (!roles.computeIfAbsent(item.getMealSlot(), slot -> EnumSet.noneOf(DishRole.class)).add(item.getDishRole())
+                    || (item.getDishRole() != DishRole.MAIN_STARCH && !unique.add(item.getDishId())))
+                throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT, "Trùng món hoặc nhóm món trong ngày.");
+        }
+        var main = EnumSet.of(DishRole.MAIN_STARCH, DishRole.PROTEIN_DISH, DishRole.VEGGIE_DISH);
+        if (!Set.of(DishRole.COMPOSITE_DISH).equals(roles.get(MealSlot.BREAKFAST))
+                || !Set.of(DishRole.SNACK).equals(roles.get(MealSlot.SNACK))
+                || !roles.getOrDefault(MealSlot.LUNCH, Set.of()).containsAll(main)
+                || !roles.getOrDefault(MealSlot.DINNER, Set.of()).containsAll(main)
+                || (pin != null && plan.getItems().stream().noneMatch(i -> pin.equals(i.getDishId())))
+                || plan.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) > 0
+                || plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) >= 0
+                || plan.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) >= 0)
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Thực đơn chưa đủ bốn bữa, món đã chọn hoặc chưa đạt giới hạn dinh dưỡng.");
     }
 
     private MealPlanResponse savedResponse(MealPlan plan) {
@@ -379,6 +409,12 @@ public class MealOptimizerService {
                                CpSatMealOptimizationEngine.SolverInputContext ctx, String operationType) {
         CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
         recordAuditLog(userId, operationType, result);
+        return materialize(userId, req, ctx, result);
+    }
+
+    private SolvedDay materialize(Long userId, GenerateDailyMealRequest req,
+                                  CpSatMealOptimizationEngine.SolverInputContext ctx,
+                                  CpSatMealOptimizationEngine.SolverExecutionResult result) {
         if (result.getStatus() == SolverRunStatus.MODEL_INVALID)
             throw new OptimizerBusinessException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Mô hình tính thực đơn không hợp lệ. Hãy liên hệ quản trị viên.");
@@ -414,8 +450,14 @@ public class MealOptimizerService {
 
         BigDecimal exactEnergy = BigDecimal.ZERO;
         for (CpSatMealOptimizationEngine.SelectedDishSolution sel : result.getSelectedDishes()) {
-            if (req.isCombinedType2())
-                exactEnergy = exactEnergy.add(sel.getDish().exactEnergy(sel.getServingScaledX2()));
+            if (req.isCombinedType2()) {
+                var dish = sel.getDish();
+                if (!dish.supportsType2(req.getMaxGiAllowed()) || !dish.fitsType2Slot(sel.getMealSlot())
+                        || !dish.allowsPortion(sel.getServingScaledX2()) || plan.getExcludedDishIds().contains(dish.getDishId()))
+                    throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                            "Món hoặc khẩu phần chưa đáp ứng điều kiện bắt buộc.");
+                exactEnergy = exactEnergy.add(dish.exactEnergy(sel.getServingScaledX2()));
+            }
             MealPlanItem item = new MealPlanItem();
             item.setMealPlan(plan);
             item.setMealSlot(sel.getMealSlot());

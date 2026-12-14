@@ -93,6 +93,7 @@ public class Ingredient {
 
     @Builder.Default
     @ElementCollection(fetch = FetchType.EAGER)
+    @org.hibernate.annotations.BatchSize(size = 64)
     @CollectionTable(name = "ingredient_allergens", joinColumns = @JoinColumn(name = "ingredient_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "allergen_tag", length = 30)

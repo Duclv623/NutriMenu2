@@ -176,7 +176,7 @@ it.each([1, 7])("locks duplicate submits and closing until the %i-day dialog fin
   const data = workspace();
   data.profile.weightEnergy = { bmrKcal: 1500, maintenanceKcal: 2000, targetKcal: 2000 };
   data.plans = [];
-  vi.mocked(mealPlanService.generationOptions).mockResolvedValue([]);
+  vi.mocked(mealPlanService.generationOptions).mockResolvedValue({ ids: [], conflicts: {} });
   let stop!: (error: Error) => void;
   vi.mocked(mealPlanService.generate).mockReturnValueOnce(new Promise((_, reject) => { stop = reject; }));
   render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
@@ -523,7 +523,7 @@ it("retries the receipt without issuing another plan write", async () => {
 it("reconciles a weekly conflict by showing all dates without claiming a new save", async () => {
   const data = workspace();
   data.profile.weightEnergy = { bmrKcal: 1500, maintenanceKcal: 2000, targetKcal: 2000 };
-  vi.mocked(mealPlanService.generationOptions).mockResolvedValue([]);
+  vi.mocked(mealPlanService.generationOptions).mockResolvedValue({ ids: [], conflicts: {} });
   const plan = { ...data.plans[0], date: "2026-12-30" };
   vi.mocked(rag.chat).mockResolvedValueOnce({ session_id: "week", message_id: "week1", answer: "Đã nhận", citations: [], warnings: [],
     meal_result: { view: "generate", autoCreate: true, generation: { date: "2026-12-28", days: 7 } } });

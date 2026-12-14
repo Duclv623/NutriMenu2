@@ -113,7 +113,6 @@ class CatalogMealPolicyTest {
                         """)
                 .caloriesKcal(BigDecimal.valueOf(300)).netCarbG(BigDecimal.valueOf(30))
                 .proteinG(BigDecimal.TEN).fatG(BigDecimal.TEN).build();
-        dish.syncScaledValuesForCpSat();
         var queries = new AtomicInteger();
         var repository = repository((method, args) -> {
             assertEquals("findNinCandidates", method);

@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -138,39 +137,6 @@ public class Dish {
     @Column(name = "glycemic_load", precision = 5, scale = 2)
     private BigDecimal glycemicLoad = BigDecimal.ZERO;
 
-    // Các cột số nguyên nhân 10 (Scaling x10) nạp thẳng vào OR-Tools CP-SAT
-    @Builder.Default
-    @Column(name = "calories_scaled_x10", nullable = false)
-    private Long caloriesScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "net_carb_scaled_x10", nullable = false)
-    private Long netCarbScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "fiber_scaled_x10")
-    private Long fiberScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "protein_scaled_x10", nullable = false)
-    private Long proteinScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "fat_scaled_x10", nullable = false)
-    private Long fatScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "gl_scaled_x10")
-    private Long glScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "sodium_scaled_x10")
-    private Long sodiumScaledX10 = 0L;
-
-    @Builder.Default
-    @Column(name = "cholesterol_scaled_x10")
-    private Long cholesterolScaledX10 = 0L;
-
     // Quy tắc bội số khẩu phần cho CP-SAT (x2: 1=0.5, 2=1.0, 3=1.5)
     @Builder.Default
     @Column(name = "min_serving_scaled_x2", nullable = false)
@@ -245,16 +211,8 @@ public class Dish {
 
     @PrePersist
     @PreUpdate
-    public void syncScaledValuesForCpSat() {
+    private void updateMetadata() {
         this.nameNormalized = VietnameseTextUtils.removeAccents(this.nameVi);
-        this.caloriesScaledX10 = scaleX10(this.caloriesKcal);
-        this.netCarbScaledX10 = scaleX10(this.netCarbG);
-        this.fiberScaledX10 = scaleX10(this.fiberG);
-        this.proteinScaledX10 = scaleX10(this.proteinG);
-        this.fatScaledX10 = scaleX10(this.fatG);
-        this.glScaledX10 = scaleX10(this.glycemicLoad);
-        this.sodiumScaledX10 = scaleX10(this.sodiumMg);
-        this.cholesterolScaledX10 = scaleX10(this.cholesterolMg);
         this.updatedAt = LocalDateTime.now();
     }
 
@@ -265,10 +223,5 @@ public class Dish {
     public BigDecimal reportedNutrient(String field, BigDecimal value) {
         return hasNinReferenceNutrition() && nutritionQualityJson != null
                 && nutritionQualityJson.contains("\"" + field + "\"") ? null : value;
-    }
-
-    private Long scaleX10(BigDecimal val) {
-        if (val == null) return isTeamRecipe() || isCatalogRecipe() ? null : 0L;
-        return val.multiply(BigDecimal.TEN).setScale(0, RoundingMode.HALF_UP).longValue();
     }
 }
