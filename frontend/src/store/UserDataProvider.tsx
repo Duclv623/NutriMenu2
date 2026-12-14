@@ -139,15 +139,16 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
       cache.data = next;
       setUserData(next);
       ownerRef.current = user.id;
-      // Warm the remaining small/shared datasets after the first screen has rendered.
+      // Warm the planner after the first render. Load the health journal only on its own page.
       if (API_MODE === "api" && !["/tro-ly", "/mon-an", "/yeu-thich", "/mua-sam"].includes(page) && warmedCache.current !== cache) {
         warmedCache.current = cache;
         clearTimeout(warmTimer.current);
         warmTimer.current = setTimeout(() => {
-          if (cache !== cacheRef.current) return;
-          const paths = ["/thuc-don", "/theo-doi"].filter(path => !isPageDataReady(path, cache));
-          void Promise.allSettled(paths.map(path => loadPageData(path, cache))).then(() => {
+          if (cache !== cacheRef.current || isPageDataReady("/thuc-don", cache)) return;
+          void loadPageData("/thuc-don", cache).then(() => {
             if (cache === cacheRef.current && ownerRef.current === user.id) setUserData(cache.data);
+          }).catch(() => {
+            // The planner will retry on navigation.
           });
         }, 150);
       }

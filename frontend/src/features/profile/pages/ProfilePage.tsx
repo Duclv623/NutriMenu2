@@ -24,7 +24,6 @@ import type { Profile, WeightPace } from "../../../types";
 
 import {
   Alert,
-  Badge,
   Button,
   Checkbox,
   PageTitle,
@@ -270,9 +269,6 @@ export function ProfilePage() {
     >
       <PageTitle
         title={setup ? "Thiết lập hồ sơ dinh dưỡng" : "Hồ sơ dinh dưỡng"}
-        actions={
-          !setup && <Badge tone="neutral">Phiên bản {w.profile.version}</Badge>
-        }
       />
       <form
         onSubmit={save}
@@ -783,10 +779,6 @@ export function ProfilePage() {
                 Khi thay đổi hồ sơ, thực đơn cũ được giữ để xem lại. Bạn cần tạo
                 thực đơn mới để áp dụng các điều kiện mới.
               </p>
-              <span>
-                <Check size={15} />
-                Theo dõi phiên bản hồ sơ
-              </span>
               <span>
                 <Check size={15} />
                 Không bỏ qua dị ứng đã khai báo

@@ -23,7 +23,10 @@ CDC_REFERENCES = {
     "plate": (
         "cdc-meal-planning",
         "The plate method",
-        "Bạn có thể nhớ quy tắc chia đĩa: ½ rau ít tinh bột, ¼ đạm nạc và ¼ thực phẩm chứa carb. "
+        "Bạn có thể nhớ quy tắc chia đĩa:\n"
+        "- ½ rau ít tinh bột. [C1]\n"
+        "- ¼ đạm nạc. [C1]\n"
+        "- ¼ thực phẩm chứa carb. [C1]\n\n"
         "Ví dụ một đĩa có rau luộc, cá hấp và cơm theo ba phần đó. [C1]",
     ),
 }

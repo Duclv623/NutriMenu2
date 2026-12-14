@@ -113,8 +113,7 @@ export function SettingsPage() {
                 <div className="settings-card-heading">
                   <div>
                     <h2>
-                      <HeartPulse size={19} /> Hồ sơ sức khỏe · Phiên bản{" "}
-                      {profile.version}
+                      <HeartPulse size={19} /> Hồ sơ sức khỏe
                     </h2>
                     <p>Thông tin được dùng để cá nhân hóa các thực đơn sau.</p>
                   </div>

@@ -120,6 +120,34 @@ it("hides the previous plan's choices and proposal when another plan on the same
   expect(screen.getByText("Chọn bữa")).toBeVisible();
 });
 
+it("renders inline bullets, cited comparisons and the three plate portions when reopening a saved chat", async () => {
+  const data = workspace();
+  const rice = ["Gạo nứt có hàm lượng chất xơ cao hơn gạo trắng.", "Các khoáng chất và vitamin nhóm B cũng khác nhau.", "Cơm gạo nứt có kết cấu khác cơm trắng."];
+  const corn = ["Ngô thuộc nhóm ngũ cốc, còn khoai thuộc nhóm khoai củ. [C1] [C4]", "Cả ngô và khoai đều là nguồn carbohydrate. [C4] [C5]", "Thành phần chất xơ và vitamin có thể khác nhau. [C1] [C5]"];
+  const plate = ["nửa đĩa là rau không giàu tinh bột;", "một phần tư đĩa là nhóm thực phẩm giàu carbohydrate;", "và một phần tư đĩa còn lại là thực phẩm giàu protein."];
+  const exchanges = [
+    ["Cơm gạo nứt khác gì cơm trắng?", "Gạo nứt giữ lại lớp cám và mầm gạo. - " + rice.join(" - ")],
+    ["So sánh dinh dưỡng giữa ngô và khoai", corn.join("  ")],
+    ["Phương pháp đĩa thức ăn chia các nhóm thực phẩm như thế nào?", "Đĩa thức ăn chia thành ba phần chính: " + plate.join(" ") + " [C1] [C3] [C4] [C5]\n\nLưu ý khoai lang thuộc nhóm carbohydrate. [C2] [C3] [C5]"],
+  ];
+  const chat = {
+    id: "saved-format", sessionId: "saved-format", updatedAt: "2026-12-14T05:00:00Z", title: "So sánh thực phẩm", loaded: true,
+    messages: exchanges.flatMap(([question, answer], index) => [
+      { id: "q" + index, role: "user" as const, text: question, historySaved: true },
+      { id: "a" + index, role: "assistant" as const, text: answer, historySaved: true },
+    ]),
+  };
+  data.conversations = [chat];
+  vi.mocked(rag.sessions).mockResolvedValue([{ id: chat.id, created_at: chat.updatedAt, title: chat.title, message_count: 6 }]);
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.click(await screen.findByTitle(chat.title));
+  const lists = await within(screen.getByRole("log")).findAllByRole("list");
+  expect(lists.map(list => within(list).getAllByRole("listitem").map(item => item.textContent))).toEqual([rice, corn, plate]);
+  expect(lists[2].nextElementSibling).toHaveTextContent("[C1] [C3] [C4] [C5]");
+  expect(screen.getByText(/^Lưu ý khoai lang/)).toHaveTextContent("[C2] [C3] [C5]");
+  expect(rag.chat).not.toHaveBeenCalled();
+});
+
 it("shows the dates of similar history entries and lets the user cancel deleting either one", async () => {
   const data = workspace();
   data.conversations = ["12", "13"].map(day => ({

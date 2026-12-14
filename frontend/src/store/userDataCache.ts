@@ -31,7 +31,7 @@ export function resourcesForPage(path: string, profile?: Profile): DataResource[
   if (catalog && !tracking && path !== "/tro-ly") keys.push("preferences");
   if (meals || tracking) keys.push("plans");
   if (meals && !dashboard) keys.push("capabilities");
-  if (tracking || dashboard) keys.push("checkIns");
+  if (tracking) keys.push("checkIns");
   return keys;
 }
 export function isPageDataReady(path: string, cache: UserDataCache) {

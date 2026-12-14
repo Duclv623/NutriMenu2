@@ -194,7 +194,7 @@ it("displays comparison points with their numbers and citations, including while
   expect(screen.queryByRole("list")).toBeNull();
 });
 
-it("breaks up long saved prose but leaves a short reply and a cited passage intact", () => {
+it("breaks up long saved prose, keeps shared sources together and leaves short replies in prose", () => {
   const content = (text: string) => (
     <ProgressiveResponse text={text} assistant animate={false} onProgress={progress}>{null}</ProgressiveResponse>
   );
@@ -207,7 +207,8 @@ it("breaks up long saved prose but leaves a short reply and a cited passage inta
   const view = render(content(prose));
   expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(points);
   view.rerender(content(prose + " [C1]"));
-  expect(screen.queryByRole("list")).toBeNull();
+  expect(screen.getAllByRole("listitem").map(item => item.textContent)).toEqual(points);
+  expect(screen.getByRole("list").nextElementSibling).toHaveTextContent("[C1]");
   view.rerender(content("Chào bạn!"));
   expect(screen.queryByRole("list")).toBeNull();
 });

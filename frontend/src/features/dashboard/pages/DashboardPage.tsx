@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   ArrowRight,
   Check,
-  Droplet,
   MessageSquare,
   Plus,
   UtensilsCrossed,
@@ -30,8 +29,8 @@ import {
   servingLabel,
   planNutrition,
 } from "../../../utils";
+import { reviewStage } from "../../activity/services/energyReview";
 import { mealPlanService } from "../../meals/services/mealPlanService";
-import { TodayHealthCard } from "../components/TodayHealthCard";
 import { FoodDetail } from "../../catalog/components/FoodDetail";
 
 export function DashboardPage() {
@@ -39,6 +38,17 @@ export function DashboardPage() {
   const [pending, setPending] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlanItem | null>(null);
   const today = localDate();
+  const stage = reviewStage(w.profile.energyReviewStartedOn, today);
+  const reviewLink = stage && (
+    <Link
+      className={`text-link energy-review${stage === "due" ? " is-due" : ""}`}
+      to="/theo-doi"
+    >
+      {stage === "due"
+        ? "Đã qua 4 tuần, cần xem lại mục tiêu cân nặng"
+        : "Xem tiến trình cân nặng sau 2 tuần"} →
+    </Link>
+  );
   const day = dailySummaries(w, today, 1, API_MODE === "api")[0];
   const { plan, planned: totals, target: calorieGoal } = day;
   const occupied = w.plans.some((p) => p.date === today);
@@ -48,18 +58,9 @@ export function DashboardPage() {
       title="Hôm nay"
       eyebrow={dateLabel(today)}
       actions={
-        <>
-          <Button
-            variant="secondary"
-            onClick={() => document.getElementById("today-glucose")?.focus()}
-          >
-            <Droplet size={17} />
-            Ghi đường huyết
-          </Button>
-          <Link className="button primary" to={plannerUrl}>
-            Xem thực đơn
-          </Link>
-        </>
+        <Link className="button primary" to={plannerUrl}>
+          Xem thực đơn
+        </Link>
       }
     />
   );
@@ -77,43 +78,41 @@ export function DashboardPage() {
     return (
       <div className="dashboard stack-lg">
         {title}
-        <div className="today-overview empty-today-overview">
-          <section className="panel today-start">
-            <UtensilsCrossed size={28} aria-hidden="true" />
-            <h2>
-              {occupied
-                ? "Thực đơn hôm nay chưa có món để ghi nhận"
-                : "Hôm nay bạn chưa có thực đơn"}
-            </h2>
-            <p>
-              {occupied
-                ? "Mở thực đơn để xem tình trạng các bữa trong ngày."
-                : issue ||
-                  "Chọn thực đơn cho hôm nay để bắt đầu ghi nhận từng món đã ăn."}
-            </p>
-            <div className="actions">
-              {occupied ? (
-                <Link className="button primary" to={plannerUrl}>
-                  Xem thực đơn hôm nay
-                </Link>
-              ) : issue ? (
-                <Link className="button primary" to="/ho-so">
-                  Kiểm tra hồ sơ
-                </Link>
-              ) : (
-                <Link className="button primary" to={plannerUrl + "&create=1"}>
-                  <Plus size={17} />
-                  Tạo thực đơn hôm nay
-                </Link>
-              )}
-              <Link className="text-link" to="/tro-ly">
-                <MessageSquare size={16} />
-                Hỏi trợ lý
+        <section className="panel today-start">
+          <UtensilsCrossed size={28} aria-hidden="true" />
+          <h2>
+            {occupied
+              ? "Thực đơn hôm nay chưa có món để ghi nhận"
+              : "Hôm nay bạn chưa có thực đơn"}
+          </h2>
+          <p>
+            {occupied
+              ? "Mở thực đơn để xem tình trạng các bữa trong ngày."
+              : issue ||
+                "Chọn thực đơn cho hôm nay để bắt đầu ghi nhận từng món đã ăn."}
+          </p>
+          <div className="actions">
+            {occupied ? (
+              <Link className="button primary" to={plannerUrl}>
+                Xem thực đơn hôm nay
               </Link>
-            </div>
-          </section>
-          <TodayHealthCard />
-        </div>
+            ) : issue ? (
+              <Link className="button primary" to="/ho-so">
+                Kiểm tra hồ sơ
+              </Link>
+            ) : (
+              <Link className="button primary" to={plannerUrl + "&create=1"}>
+                <Plus size={17} />
+                Tạo thực đơn hôm nay
+              </Link>
+            )}
+            <Link className="text-link" to="/tro-ly">
+              <MessageSquare size={16} />
+              Hỏi trợ lý
+            </Link>
+          </div>
+        </section>
+        {reviewLink}
       </div>
     );
   }
@@ -234,87 +233,85 @@ export function DashboardPage() {
       {planUsesHistoricalData(plan, w.foods) && (
         <Alert>Thực đơn này sử dụng dữ liệu dinh dưỡng cũ.</Alert>
       )}
-      <div className="today-overview">
-        <section
-          className="panel daily-nutrition"
-          aria-labelledby="today-nutrition"
-        >
-          <div className="section-title">
-            <h2 id="today-nutrition">Dinh dưỡng hôm nay</h2>
-            <Link className="text-link" to="/theo-doi">
-              Xem xu hướng <ArrowRight size={14} />
-            </Link>
-          </div>
-          <div className="daily-body">
-            <div
-              className={`energy-ring${calorieGoal === null ? " no-goal" : ""}`}
-              style={
-                {
-                  "--progress":
-                    calorieGoal && consumed.energyKcal !== null
-                      ? `${Math.min(100, (consumed.energyKcal / calorieGoal) * 100)}%`
-                      : "0%",
-                } as React.CSSProperties
-              }
-            >
-              <div>
-                <strong>
-                  {consumed.energyKcal == null
-                    ? "—"
-                    : number(consumed.energyKcal)}
-                </strong>
-                <span>/ {calorieGoal ? number(calorieGoal) : "—"} kcal</span>
-              </div>
+      <section
+        className="panel daily-nutrition"
+        aria-labelledby="today-nutrition"
+      >
+        <div className="section-title">
+          <h2 id="today-nutrition">Dinh dưỡng hôm nay</h2>
+          <Link className="text-link" to="/theo-doi">
+            Xem xu hướng <ArrowRight size={14} />
+          </Link>
+        </div>
+        <div className="daily-body">
+          <div
+            className={`energy-ring${calorieGoal === null ? " no-goal" : ""}`}
+            style={
+              {
+                "--progress":
+                  calorieGoal && consumed.energyKcal !== null
+                    ? `${Math.min(100, (consumed.energyKcal / calorieGoal) * 100)}%`
+                    : "0%",
+              } as React.CSSProperties
+            }
+          >
+            <div>
+              <strong>
+                {consumed.energyKcal == null
+                  ? "—"
+                  : number(consumed.energyKcal)}
+              </strong>
+              <span>/ {calorieGoal ? number(calorieGoal) : "—"} kcal</span>
             </div>
-            <div className="daily-details">
-              <p className="macro-caption">Đã ghi nhận / theo thực đơn</p>
-              <div className="macro-bars">
-                {(
+          </div>
+          <div className="daily-details">
+            <p className="macro-caption">Đã ghi nhận / theo thực đơn</p>
+            <div className="macro-bars">
+              {(
+                [
                   [
-                    [
-                      CARBS_LABEL,
-                      consumed.netCarbG,
-                      totals.netCarbG,
-                      "carb",
-                    ],
-                    ["Chất đạm", consumed.proteinG, totals.proteinG, "protein"],
-                    ["Chất béo", consumed.fatG, totals.fatG, "fat"],
-                  ] as const
-                ).map(([label, value, target, tone]) => (
-                  <div key={label}>
-                    <div>
-                      <span>{label}</span>
-                      <strong>
-                        {number(value, 1)}{" "}
-                        <small>/ {number(target, 1)} g</small>
-                      </strong>
-                    </div>
-                    {target !== null && value !== null && target > 0 && (
-                      <div className="track" aria-hidden="true">
-                        <span
-                          className={tone}
-                          style={{
-                            width: `${Math.min(100, (value / target) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                    )}
+                    CARBS_LABEL,
+                    consumed.netCarbG,
+                    totals.netCarbG,
+                    "carb",
+                  ],
+                  ["Chất đạm", consumed.proteinG, totals.proteinG, "protein"],
+                  ["Chất béo", consumed.fatG, totals.fatG, "fat"],
+                ] as const
+              ).map(([label, value, target, tone]) => (
+                <div key={label}>
+                  <div>
+                    <span>{label}</span>
+                    <strong>
+                      {number(value, 1)}{" "}
+                      <small>/ {number(target, 1)} g</small>
+                    </strong>
                   </div>
-                ))}
-              </div>
+                  {target !== null && value !== null && target > 0 && (
+                    <div className="track" aria-hidden="true">
+                      <span
+                        className={tone}
+                        style={{
+                          width: `${Math.min(100, (value / target) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
+        </div>
 
-          <div className="panel-bottom">
-            <span>
-              {day.recordedCount
-                ? `Đã ghi nhận ${day.recordedCount} món trong ngày`
-                : "Đánh dấu món đã ăn để cập nhật dinh dưỡng."}
-            </span>
-          </div>
-        </section>
-        <TodayHealthCard />
-      </div>
+        <div className="panel-bottom">
+          <span>
+            {day.recordedCount
+              ? `Đã ghi nhận ${day.recordedCount} món trong ngày`
+              : "Đánh dấu món đã ăn để cập nhật dinh dưỡng."}
+          </span>
+        </div>
+      </section>
+      {reviewLink}
       <section className="today-meals" aria-labelledby="today-meals-title">
         <div className="section-title">
           <h2 id="today-meals-title">Các bữa trong ngày</h2>

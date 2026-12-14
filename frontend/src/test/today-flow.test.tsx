@@ -221,6 +221,7 @@ it("collects the first profile in three steps, retains answers and opens today's
 });
 
 it("records and undoes today's meal in place and advances to the next unrecorded dish only on success", async () => {
+  const getCheckIns = vi.spyOn(activityService, "getCheckIns");
   const data = createDemoData();
   const plan = { ...data.plans[0], items: data.plans[0].items.slice(0, 2) };
   const { log } = openApp({ ...data.profile, dateOfBirth: "1990-05-10" }, [
@@ -229,6 +230,9 @@ it("records and undoes today's meal in place and advances to the next unrecorded
   const next = (
     await screen.findByRole("heading", { name: "Món tiếp theo" })
   ).closest("section")!;
+  expect(screen.getByRole("region", { name: "Dinh dưỡng hôm nay" })).toBeVisible();
+  expect(screen.queryByText(/đường huyết/i)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Thời điểm đo")).not.toBeInTheDocument();
   const first = plan.items[0];
   const firstName = data.foods.find((f) => f.id === first.dishId)!.name;
   const record = () =>
@@ -259,6 +263,7 @@ it("records and undoes today's meal in place and advances to the next unrecorded
   await screen.findByRole("heading", { name: "Món tiếp theo" });
   expect(log).toHaveBeenLastCalledWith(plan.id + ":" + first.id, false);
   expect(screen.getByText("1/2 món")).toBeInTheDocument();
+  expect(getCheckIns).not.toHaveBeenCalled();
 });
 
 it("opens existing profiles directly for editing", async () => {
@@ -454,7 +459,8 @@ it("protects the whole week when the last date is occupied", async () => {
   expect(generate).not.toHaveBeenCalled();
 });
 
-it("keeps a failed health entry editable and persists a successful entry to the health journal", async () => {
+it("keeps the empty dashboard focused on planning and allows optional glucose entries in the journal", async () => {
+  const getCheckIns = vi.spyOn(activityService, "getCheckIns");
   const checkIn = vi
     .spyOn(activityService, "checkIn")
     .mockRejectedValueOnce(new Error("Chưa lưu số đo"))
@@ -463,15 +469,25 @@ it("keeps a failed health entry editable and persists a successful entry to the 
       id: "saved-check-in",
     }));
   openApp({ ...createDemoData().profile, dateOfBirth: "1990-05-10" });
-  await screen.findByRole("heading", { name: /Đường huyết hôm nay/ });
-  enter("Đường huyết (mmol/L)", "6.4");
+  await screen.findByRole("link", { name: "Tạo thực đơn hôm nay" });
+  expect(screen.queryByText(/đường huyết/i)).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Cân nặng (kg)")).not.toBeInTheDocument();
+  expect(getCheckIns).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("link", { name: "Theo dõi sức khỏe" }));
+  await screen.findByRole("heading", { name: "Theo dõi sức khỏe" });
+  expect(getCheckIns).toHaveBeenCalledTimes(1);
+  click("Thêm ghi nhận");
+  const glucoseLabel = "Đường huyết (mmol/L) · không bắt buộc";
+  expect(screen.getByLabelText(glucoseLabel)).not.toBeRequired();
+  enter(glucoseLabel, "6.4");
   enter("Cân nặng (kg)", "61");
-  enter("Thời điểm đo", "Sau ăn 2 giờ");
+  enter("Ghi chú", "Sau ăn 2 giờ");
   click("Lưu ghi nhận");
   expect(await screen.findByRole("alert")).toHaveTextContent("Chưa lưu số đo");
-  expect(screen.getByLabelText("Đường huyết (mmol/L)")).toHaveValue(6.4);
+  expect(screen.getByLabelText(glucoseLabel)).toHaveValue(6.4);
   click("Lưu ghi nhận");
-  await screen.findByText("Đã lưu ghi nhận sức khỏe hôm nay.");
+  await screen.findByText("Đã thêm ghi nhận sức khỏe.");
   expect(checkIn).toHaveBeenLastCalledWith(
     expect.objectContaining({
       date: localDate(),
@@ -480,12 +496,9 @@ it("keeps a failed health entry editable and persists a successful entry to the 
       note: "Sau ăn 2 giờ",
     }),
   );
-  expect(screen.getByLabelText("Đường huyết (mmol/L)")).toHaveValue(null);
-  fireEvent.click(screen.getByRole("link", { name: /Xem nhật ký/ }));
-  expect(
-    await screen.findByRole("heading", { name: "Theo dõi sức khỏe" }),
-  ).toBeInTheDocument();
-  expect(screen.getByText("Sau ăn 2 giờ")).toBeInTheDocument();
+  const journal = within(screen.getByRole("table", { name: "Nhật ký ghi nhận sức khỏe" }));
+  expect(journal.getByText("6,4 mmol/L")).toBeInTheDocument();
+  expect(journal.getByText("Sau ăn 2 giờ")).toBeInTheDocument();
 });
 
 it("shows the saved health profile in settings and opens the existing editor", async () => {
@@ -499,7 +512,7 @@ it("shows the saved health profile in settings and opens the existing editor", a
     [],
     "/cai-dat",
   );
-  await screen.findByRole("heading", { name: /Hồ sơ sức khỏe · Phiên bản/ });
+  await screen.findByRole("heading", { name: "Hồ sơ sức khỏe" });
   expect(screen.getByRole("tab", { name: "Hồ sơ sức khỏe" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -513,4 +526,5 @@ it("shows the saved health profile in settings and opens the existing editor", a
   fireEvent.click(screen.getByRole("tab", { name: "Hồ sơ sức khỏe" }));
   fireEvent.click(screen.getByRole("link", { name: "Chỉnh sửa" }));
   expect(await screen.findByLabelText("Ngày sinh")).toHaveValue("1990-05-10");
+  expect(screen.queryByText(/phiên bản/i)).not.toBeInTheDocument();
 });

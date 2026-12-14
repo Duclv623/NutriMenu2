@@ -90,13 +90,7 @@
   letter-spacing: 0.06em;
 }
 
-/* Today: live nutrition, check-ins and a card for each meal. */
-.today-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: stretch;
-}
+/* Today: meal logging and daily nutrition. */
 .dashboard h2 {
   font-size: 1.0625rem;
 }
@@ -188,9 +182,12 @@
 }
 .dashboard .daily-body {
   grid-template-columns: 116px minmax(0, 1fr);
-  gap: 24px;
+  gap: clamp(24px, 4vw, 48px);
   padding: 0 0 24px;
   flex: 1;
+}
+.dashboard .daily-details {
+  container-type: inline-size;
 }
 .dashboard .energy-ring {
   width: 116px;
@@ -232,76 +229,23 @@
 .dashboard .macro-bars .track > span {
   background: var(--brand);
 }
+@container (min-width: 36rem) {
+  .dashboard .macro-bars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 24px;
+  }
+  .dashboard .macro-bars > div > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+}
 .dashboard .panel-bottom {
   margin-top: auto;
   padding-block: 14px;
   font-size: 0.75rem;
-}
-.today-health {
-  padding: 22px;
-  min-width: 0;
-}
-.today-health .section-title {
-  margin-bottom: 4px;
-}
-.today-health > p {
-  font-size: 0.8125rem;
-  margin-bottom: 18px;
-}
-.today-health form {
-  gap: 12px;
-}
-.today-health label {
-  font-size: 0.75rem;
-  gap: 6px;
-  font-weight: 400;
-}
-.glucose-inputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-}
-.today-health .health-weight {
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--text-secondary);
-}
-.health-weight input {
-  width: 100px;
-  min-height: 34px;
-  padding: 5px 10px;
-  font-size: 0.8125rem;
-}
-.latest-health {
-  background: var(--surface-soft);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.latest-health > div {
-  display: grid;
-  gap: 2px;
-}
-.latest-health small,
-.latest-health .text-link {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-.latest-health strong {
-  font-size: 1.25rem;
-}
-.latest-health strong span {
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-.latest-health > p {
-  margin: 0;
-  font-size: 0.8125rem;
 }
 .today-meals > .section-title {
   margin-bottom: 14px;
@@ -374,12 +318,10 @@
   margin: 20px 0 4px;
   font-size: 0.8125rem;
 }
-.empty-today-overview .today-start {
+.dashboard .today-start {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: flex-start;
-  padding: 32px;
 }
 
 /* Profile: three clear stages, real saved fields and a live measurement preview. */
@@ -873,15 +815,6 @@
   }
 }
 @media (max-width: 1150px) {
-  .today-overview {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .dashboard .daily-body {
-    min-height: 180px;
-  }
-  .today-health .glucose-inputs {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
   .measurements-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -958,9 +891,8 @@
     grid-column: 1 / -1;
     width: 100%;
   }
-  .dashboard .daily-nutrition,
-  .today-health {
-    padding: 18px;
+  .dashboard .daily-nutrition {
+    padding: 18px 18px 0;
   }
   .dashboard .daily-body {
     grid-template-columns: minmax(0, 1fr);
