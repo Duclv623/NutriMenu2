@@ -164,6 +164,10 @@ export type Plan = {
     byMeal: Record<string, CatalogNutrients>;
   };
   planningMode?: PlanningMode;
+  energyPolicyVersion?: number | null;
+  energyTolerancePct?: number | null;
+  minEnergyKcal?: number | null;
+  maxEnergyKcal?: number | null;
   mainMealCarbsLimitG?: number | null;
   snackCarbsLimitG?: number | null;
   medicalReference?: boolean;

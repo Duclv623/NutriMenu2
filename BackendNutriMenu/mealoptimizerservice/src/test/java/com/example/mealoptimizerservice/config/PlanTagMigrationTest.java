@@ -12,6 +12,28 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named = "OPTIMIZER_TEST_DB_URL", matches = "jdbc:postgresql://.+")
 class PlanTagMigrationTest {
     @Test
+    void energyPolicyUpgradeLeavesExistingPlansUnversioned() throws Exception {
+        try (var connection = DriverManager.getConnection(System.getenv("OPTIMIZER_TEST_DB_URL"),
+                System.getenv("DB_USERNAME"), System.getenv("DB_PASSWORD"));
+             var sql = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            sql.execute("CREATE TEMP TABLE meal_plans (id bigint) ON COMMIT DROP");
+            sql.execute("INSERT INTO meal_plans VALUES (1)");
+            String upgrade = java.nio.file.Files.readString(java.nio.file.Path.of("schema/20261214_energy_policy.sql"));
+            sql.execute(upgrade);
+            sql.execute(upgrade);
+            sql.execute("INSERT INTO meal_plans VALUES (2, 2)");
+            try (var rows = sql.executeQuery("SELECT energy_policy_version FROM meal_plans ORDER BY id")) {
+                assertTrue(rows.next());
+                assertNull(rows.getObject(1));
+                assertTrue(rows.next());
+                assertEquals(2, rows.getInt(1));
+            }
+            connection.rollback();
+        }
+    }
+
+    @Test
     void repeatedUpgradePreservesPlanIdsAndAllergies() throws Exception {
         try (var connection = DriverManager.getConnection(System.getenv("OPTIMIZER_TEST_DB_URL"),
                 System.getenv("DB_USERNAME"), System.getenv("DB_PASSWORD"));

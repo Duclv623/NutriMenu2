@@ -367,6 +367,7 @@ it.each([
   const duck = { ...base, id: "duck", name: "Thịt vịt om cà chua", meals: ["lunch" as const], ingredients: [], role: "PROTEIN_DISH" };
   const replacement = { ...duck, id: "replacement", name, ingredients: [{ id: "ingredient", name: term, grams: 100 }] };
   data.foods = [duck, replacement];
+  data.disliked = term === "gà" ? [replacement.id] : [];
   const item = { id: "lunch", dishId: duck.id, name: duck.name, meal: "lunch" as const, servingMultiplier: 1, locked: false };
   const plan = { ...data.plans[0], id: "current", profileVersion: 1, items: [item] };
   data.plans = [plan];
@@ -404,6 +405,7 @@ it.each([
   fireEvent.click(targets.getByRole("button", { name: `Bữa trưa · ${duck.name}` }));
   const swap = within(await screen.findByRole("dialog", { name: "Đổi món · Bữa trưa" }));
   await waitFor(() => expect(swap.getByLabelText("Món thay thế")).toHaveValue(replacement.id));
+  if (term === "gà") expect(swap.getByText(/Bạn đã đánh dấu không thích món này/)).toBeVisible();
   expect(vi.mocked(rag.chat).mock.calls[1][5]).toEqual({ itemId: item.id, action: "swap" });
   fireEvent.click(swap.getByRole("button", { name: "Xem trước thay đổi" }));
   await waitFor(() => expect(mealPlanService.previewSwap).toHaveBeenCalled());
@@ -415,6 +417,7 @@ it.each([
     planId: plan.id, version: plan.version + 1, itemId: item.id,
   }));
   expect(data.plans[0].items[0].dishId).toBe(replacement.id);
+  expect(data.disliked).toEqual(term === "gà" ? [replacement.id] : []);
   await screen.findByText("Đã đọc thực đơn");
   chat.unmount();
   const created_at = "2026-12-13T05:00:00Z";

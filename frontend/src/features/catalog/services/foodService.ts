@@ -7,7 +7,9 @@ import catalogGuides from "../../../../../BackendNutriMenu/foodcatalogservice/sr
 
 const cookingGuides = catalogGuides as Record<string, { ingredients: CookingIngredients; steps: string[] }>;
 
-type Dish = {
+export type Dish = {
+  recipeLocked?: boolean;
+  diabeticCookingTip?: string;
   createdByUserId?: number | null;
   catalogUse?: Food["catalogUse"];
   type2PlanEligible?: boolean;

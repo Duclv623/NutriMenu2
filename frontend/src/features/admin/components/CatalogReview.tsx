@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Loading } from "../../../components/common/ui";
+import { Alert, Button, Loading, Modal } from "../../../components/common/ui";
+import { ActionForm, serviceLabel } from "../../../components/common/ServiceAction";
 import { json, request } from "../../../lib/api";
+import { serviceAction } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
+import type { Dish } from "../../catalog/services/foodService";
 
 const endpoint = "/admin/catalog/admin/dishes";
 const labels = {
@@ -19,11 +22,85 @@ type Row = {
   active: boolean;
   eligibleForType2: boolean;
   supportsEstimates: boolean;
+  recipeLocked: boolean;
 };
 type Page = { content: Row[]; total: number };
 const size = 12;
 
-export function CatalogReview() {
+function RecipeDialog({ row, copy, close, saved }: {
+  row: Row;
+  copy: boolean;
+  close: () => void;
+  saved: () => void;
+}) {
+  const [dish, setDish] = useState<Dish>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    void request<Dish>(endpoint + "/" + row.id, { signal: controller.signal })
+      .then((detail) => {
+        if (controller.signal.aborted) return;
+        if (!copy && detail.recipeLocked) {
+          setError("Công thức nguồn chỉ cho phép sao chép.");
+        } else {
+          setDish(detail);
+        }
+      })
+      .catch((failure: Error) => {
+        if (!controller.signal.aborted) setError(failure.message);
+      });
+    return () => controller.abort();
+  }, [row.id, copy]);
+
+  const chooseMeal = dish && dish.mealSlots.length > 1 &&
+    dish.mealSlots.some((slot) => slot === "BREAKFAST" || slot === "SNACK");
+  return (
+    <Modal wide title={copy ? "Sao chép thành món mới" : "Sửa công thức"} onClose={close}>
+      {error ? <Alert error>{error}</Alert> : !dish ? <Loading /> : (
+        <ActionForm
+          action={copy ? serviceAction("catalog", "POST", "admin/dishes")
+            : serviceAction("catalog", "PUT", "admin/dishes/{id}")}
+          fixed={copy ? {} : { "{id}": String(dish.id) }}
+          initial={{
+            code: copy ? "" : dish.code,
+            nameVi: copy ? dish.nameVi + " (bản sao)" : dish.nameVi,
+            cookingMethod: dish.cookingMethod === "AS_TESTED" ? "" : dish.cookingMethod ?? "",
+            dishRole: dish.role,
+            mealSlots: chooseMeal ? [] : dish.mealSlots,
+            minServingScaledX2: String(dish.minServingScaledX2 / 2),
+            maxServingScaledX2: String(dish.maxServingScaledX2 / 2),
+            stepServingScaledX2: String(dish.stepServingScaledX2 / 2),
+            householdUnitLabel: dish.householdUnitLabel,
+            imageUrl: dish.imageUrl ?? "",
+            diabeticCookingTip: dish.diabeticCookingTip ?? "",
+            preparationSteps: dish.preparationGuideKind === "method_based" ? "" : dish.preparationSteps.join("\n"),
+            recipeItems: dish.recipeBreakdown.length ? dish.recipeBreakdown.map((item) => ({
+              ingredientId: String(item.ingredientId),
+              ingredientNameVi: item.ingredientNameVi,
+              rawWeightG: String(item.rawWeightG ?? ""),
+              isMainIngredient: item.mainIngredient ?? item.isMainIngredient ?? false,
+            })) : [{ ingredientId: "", rawWeightG: "", isMainIngredient: false }],
+          }}
+          description={<><p className="fineprint">
+            {copy && <>Món gốc <strong>{dish.nameVi} ({dish.code})</strong> sẽ được giữ nguyên.
+              Nhập mã mới để lưu bản sao ở chế độ “Chỉ tra cứu”. </>}
+            Kiểm tra khối lượng sống cho một khẩu phần và các bước nấu.
+            Dinh dưỡng sẽ được tính lại theo nguyên liệu và hệ số chế biến.
+          </p>
+            {chooseMeal && <Alert>
+              Bữa của món gốc gồm {dish.mealSlots.map(serviceLabel).join(", ")}.
+              Hãy chọn lại một bữa hoặc chọn cả trưa và tối cho công thức mới.
+            </Alert>}
+          </>}
+          submitLabel={copy ? "Lưu bản sao" : "Lưu công thức"}
+          onSuccess={saved}
+        />
+      )}
+    </Modal>
+  );
+}
+
+export function CatalogReview({ recipesOnly = false }: { recipesOnly?: boolean }) {
   const { reload, toast } = useApp();
   const [keyword, setKeyword] = useState("");
   const [usage, setUsage] = useState("all");
@@ -31,6 +108,7 @@ export function CatalogReview() {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Page>();
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<{ row: Row; copy: boolean }>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -96,9 +174,14 @@ export function CatalogReview() {
   return (
     <div className="stack">
       <p className="fineprint">
-        Món đang hoạt động sẽ hiện khi được chọn “Chỉ tra cứu” hoặc “Đã duyệt
-        cho típ 2”. Chỉ món có đủ dữ liệu mới có thể duyệt cho típ 2.
+        Công thức nguồn được giữ nguyên. Chọn “Sao chép” để tạo món có thể chỉnh sửa.
+        {!recipesOnly && " Món cần được bật và có phân loại khác “Ẩn khỏi danh mục” để hiện trong thư viện."}
       </p>
+      {editing && <RecipeDialog {...editing} close={() => setEditing(undefined)} saved={() => {
+        setEditing(undefined);
+        setRevision((value) => value + 1);
+        toast(editing.copy ? "Đã lưu bản sao ở chế độ chỉ tra cứu." : "Đã cập nhật công thức.");
+      }} />}
       <label>
         Tên hoặc mã món
         <input
@@ -151,8 +234,8 @@ export function CatalogReview() {
                   <thead>
                     <tr>
                       <th>Món ăn</th>
-                      <th>Phân loại</th>
-                      <th>Hoạt động</th>
+                      <th>Công thức</th>
+                      {!recipesOnly && <><th>Phân loại</th><th>Hoạt động</th></>}
                     </tr>
                   </thead>
                   <tbody>
@@ -163,8 +246,24 @@ export function CatalogReview() {
                           <br />
                           <small>
                             {row.code} · ID {row.id}
+                            {row.recipeLocked && " · Món nguồn"}
                           </small>
                         </th>
+                        <td>
+                          <div className="actions">
+                            {!row.recipeLocked && (
+                              <Button variant="secondary" disabled={saving}
+                                onClick={() => setEditing({ row, copy: false })}>
+                                Sửa
+                              </Button>
+                            )}
+                            <Button variant="secondary" disabled={saving}
+                              onClick={() => setEditing({ row, copy: true })}>
+                              Sao chép
+                            </Button>
+                          </div>
+                        </td>
+                        {!recipesOnly && <>
                         <td>
                           <select
                             aria-label={"Phân loại " + row.nameVi}
@@ -196,6 +295,7 @@ export function CatalogReview() {
                             {row.active ? "Tạm tắt" : "Bật lại"}
                           </Button>
                         </td>
+                        </>}
                       </tr>
                     ))}
                   </tbody>

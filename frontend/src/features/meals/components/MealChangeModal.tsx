@@ -62,6 +62,7 @@ export function MealChangeModal({
     return choice ? replacementPortions(choice, item, intent, false) : [];
   };
   const chosen = matchingOptions?.find(row => row.dishId === dishId);
+  const disliked = (id: string) => w.disliked?.includes(id) || matchingOptions?.some(row => row.dishId === id && row.disliked);
   const servingMultiplier = selectedAmount ??
     (API_MODE === "api" ? chosen?.amount : requested) ?? item.servingMultiplier;
   const portions = amountsFor(dishId);
@@ -192,11 +193,12 @@ export function MealChangeModal({
             )}
             {dishChoices(options).map(([id, label]) => (
               <option value={id} key={id}>
-                {label}
+                {label}{disliked(id) ? " · Không thích" : ""}
               </option>
             ))}
           </select>
         </label>
+        {food && disliked(dishId) && <p className="fineprint">Bạn đã đánh dấu không thích món này.</p>}
         <label>
           Khẩu phần
           <select
@@ -236,7 +238,10 @@ export function MealChangeModal({
           <>
             <h3>Thay đổi dự kiến</h3>
             <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
-            <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal, 1)} → {number(after.energyKcal, 1)} kcal</p>
+            <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal, 2)} → {number(after.energyKcal, 2)} kcal</p>
+            {plan.energyTolerancePct != null && <p className="fineprint">
+              Khoảng cho phép (±{plan.energyTolerancePct}%) · {number(plan.minEnergyKcal, 2)}–{number(plan.maxEnergyKcal, 2)} kcal
+            </p>}
             <h3>Tổng dinh dưỡng sau thay đổi</h3>
             <Nutrition
               value={after}

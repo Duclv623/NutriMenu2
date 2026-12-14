@@ -108,7 +108,9 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
           <h3>Đã lưu thực đơn cho {saved.length} ngày</h3>
           {saved.map(plan => (
             <div key={plan.id} className="workflow-result-row">
-              <span>{dateLabel(plan.date)}</span>
+              <span>{dateLabel(plan.date)}
+                {plan.summary?.planned?.energyKcal != null && <> · {number(plan.summary.planned.energyKcal, 2)} kcal</>}
+              </span>
               <Link className="text-link" onClick={onClose}
                 to={"/thuc-don?" + new URLSearchParams({ date: plan.date, plan: plan.id })}>
                 Xem thực đơn
@@ -161,15 +163,19 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
               {days === 7 ? "Món muốn có trong ngày đầu tiên" : "Món muốn có trong ngày"}
               <select value={selectedDish} disabled={busy} onChange={event => { setDishId(event.target.value); setError(""); }}>
                 <option value="">Để hệ thống chọn</option>
-                {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                {choices.map(([id, label]) => <option key={id} value={id}>{label}{userData.disliked?.includes(id) ? " · Không thích" : ""}</option>)}
               </select>
             </label>
+          )}
+          {selectedDish && userData.disliked?.includes(selectedDish) && (
+            <p className="fineprint">Bạn đã đánh dấu không thích món này. Lựa chọn lần này sẽ giữ nguyên sở thích của bạn.</p>
           )}
           <div className="profile-mini">
             <div>
               <strong>{demo ? "Thực đơn minh họa" : "Tham khảo cho đái tháo đường típ 2"}</strong>
               <span>{GOALS[profile.goal]} · {ACTIVITY_LEVELS[profile.activityLevel]}</span>
               <span>{number(energy?.targetKcal)} kcal/ngày theo hồ sơ</span>
+              {!demo && <span>Mỗi ngày trong khoảng ±3% mục tiêu. Năng lượng từng bữa có thể thay đổi.</span>}
               {!!profile.allergies.length && <span>Dị ứng với {profile.allergies.join(", ")}</span>}
               {!!profile.excludedFoods.length && <span>Không ăn {profile.excludedFoods.join(", ")}</span>}
             </div>

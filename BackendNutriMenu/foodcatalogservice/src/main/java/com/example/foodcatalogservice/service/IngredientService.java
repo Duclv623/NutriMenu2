@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -58,6 +59,8 @@ public class IngredientService {
     public Ingredient updateIngredientAndCascade(Long id, UpsertIngredientRequest req) {
         Ingredient ing = ingredientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + id));
+        if (!req.getVfcCode().equals(ing.getVfcCode()) && ingredientRepository.findByVfcCode(req.getVfcCode()).isPresent())
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Mã VFC đã tồn tại: " + req.getVfcCode());
         applyIngredientFields(ing, req);
         Ingredient saved = ingredientRepository.save(ing);
         recalculateDishesContainingIngredient(id);
@@ -72,11 +75,14 @@ public class IngredientService {
 
     @Transactional
     public void deleteIngredientSafely(Long id) {
+        Ingredient ingredient = ingredientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + id));
+        requireEditable(ingredient);
         if (dishIngredientRepository.existsByIngredientId(id)) {
             throw new BusinessRuleException(HttpStatus.CONFLICT,
                     "Không thể xóa nguyên liệu này vì đang nằm trong công thức của một hoặc nhiều món ăn!");
         }
-        ingredientRepository.deleteById(id);
+        ingredientRepository.delete(ingredient);
     }
 
     public BulkImportReportResponse bulkImportIngredients(List<UpsertIngredientRequest> items) {
@@ -111,15 +117,16 @@ public class IngredientService {
                 .build();
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public YieldRetentionFactor upsertYieldFactor(UpsertYieldFactorRequest req) {
-        YieldRetentionFactor yrf = YieldRetentionFactor.builder()
-                .ingredientId(req.getIngredientId())
-                .ingredientGroup(req.getIngredientGroup())
-                .cookingMethod(req.getCookingMethod())
-                .yieldFactor(req.getYieldFactor())
-                .oilAbsorptionPct(req.getOilAbsorptionPct())
-                .build();
+        YieldRetentionFactor yrf = yieldFactorRepository
+                .findRule(req.getIngredientId(), req.getIngredientGroup(), req.getCookingMethod())
+                .orElseGet(YieldRetentionFactor::new);
+        yrf.setIngredientId(req.getIngredientId());
+        yrf.setIngredientGroup(req.getIngredientGroup());
+        yrf.setCookingMethod(req.getCookingMethod());
+        yrf.setYieldFactor(req.getYieldFactor());
+        yrf.setOilAbsorptionPct(req.getOilAbsorptionPct());
         return yieldFactorRepository.save(yrf);
     }
 
@@ -136,8 +143,13 @@ public class IngredientService {
         List<Long> dishIds = dishIngredientRepository.findDishIdsByIngredientId(ingredientId);
         List<Dish> affectedDishes = dishRepository.findAllById(dishIds);
         List<String> updatedCodes = new ArrayList<>();
+        List<String> skippedCodes = new ArrayList<>();
 
         for (Dish dish : affectedDishes) {
+            if (dish.isRecipeLocked()) {
+                skippedCodes.add(dish.getCode());
+                continue;
+            }
             calculationEngine.computeNutritionAndMedicalTags(dish, dish.getIngredients());
             dishRepository.save(dish);
             updatedCodes.add(dish.getCode());
@@ -147,12 +159,19 @@ public class IngredientService {
                 .ingredientName(ing.getNameVi())
                 .affectedDishesCount(updatedCodes.size())
                 .updatedDishCodes(updatedCodes)
+                .skippedDishesCount(skippedCodes.size())
+                .skippedDishCodes(skippedCodes)
                 .build();
     }
 
+    private static void requireEditable(Ingredient ingredient) {
+        if (ingredient.isSourceLocked())
+            throw new BusinessRuleException(HttpStatus.CONFLICT,
+                    "Nguyên liệu nguồn chỉ được tra cứu. Hãy tạo nguyên liệu mới với mã VFC khác.");
+    }
+
     private void applyIngredientFields(Ingredient ing, UpsertIngredientRequest req) {
-        if (ing.getComponentSource()!=null)
-            throw new BusinessRuleException(HttpStatus.CONFLICT,"Cập nhật nguyên liệu có nguồn qua bộ nạp công thức để tính lại dinh dưỡng và dị ứng.");
+        requireEditable(ing);
         ing.setVfcCode(req.getVfcCode());
         ing.setNameVi(req.getNameVi());
         ing.setIngredientGroup(req.getIngredientGroup());

@@ -42,7 +42,7 @@ class MealInsightsTest {
         var item = new Item(savedName, "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN);
         return new PersonalMealPlanResponseDTO(Integer.toString(101 + offset), DATE.plusDays(offset).toString(),
                 2, 1, List.of(item), "FEASIBLE", "api", valueOf(300), List.of(), List.of(), null, null,
-                "", true, "", "COMBINED_TYPE2", null, null);
+                "", true, "", "COMBINED_TYPE2", null, null, 2, 3, valueOf(291), valueOf(309));
     }
 
     @Test void chatSnapshotKeepsSavedNameAndNutritionAfterCatalogRename() {
@@ -76,6 +76,26 @@ class MealInsightsTest {
         verify(accounts).pantry(TOKEN);
         api.perform(get(path + "2027-01-07").header("Authorization", TOKEN)).andExpect(status().isBadRequest());
         verify(accounts).account(TOKEN);
+    }
+
+    @Test void shoppingRequiresCompletionFilterAndAlwaysReturnsGroupedRows() throws Exception {
+        var api = MockMvcBuilders.standaloneSetup(new MealPlanController(meals, accounts, null),
+                new MealInsightsController(shopping, null, null)).setControllerAdvice(new GlobalExceptionHandler()).build();
+        String path = "/api/meal-plans/shopping-list?fromDate=2026-12-31&toDate=2026-12-31";
+        api.perform(get(path).header("Authorization", TOKEN)).andExpect(status().isBadRequest());
+        verifyNoInteractions(accounts, meals, catalog);
+
+        var account = new MealAccountClient.MealAccount(9, null, Map.of());
+        when(accounts.account(TOKEN)).thenReturn(account);
+        when(meals.inRange(account, DATE, DATE)).thenReturn(List.of(plan(0, true)));
+        when(catalog.shoppingRecipes(TOKEN, Set.of("42"))).thenReturn(List.of(json.readTree(FISH)));
+        api.perform(get(path).param("includeCompleted", "false").header("Authorization", TOKEN))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mealCount").value(0))
+                .andExpect(jsonPath("$.groups").isEmpty()).andExpect(jsonPath("$.items").doesNotExist());
+        api.perform(get(path).param("includeCompleted", "true").header("Authorization", TOKEN))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mealCount").value(1))
+                .andExpect(jsonPath("$.groups[0].rows[0].totalAmount").value(55))
+                .andExpect(jsonPath("$.items").doesNotExist());
     }
 
     @Test void preservesOtherDaysAndMigratesCompletedChecksWithoutBuyingThemTwice() {
@@ -175,6 +195,13 @@ class MealInsightsTest {
         assertEquals(150, options.getFirst().energyByPortion().get("0.5").intValueExact());
         assertEquals(450, options.getFirst().energyByPortion().get("1.5").intValueExact());
         assertEquals(List.of(new BigDecimal("0.5"), ONE, new BigDecimal("1.5")),options.getFirst().portions());
+        var disliked = DishSolverDto.builder().dishId(4L).role(DishRole.PROTEIN_DISH).nameVi("Gà hấp")
+                .validMealSlots(Set.of(MealSlot.LUNCH)).minServingX2(2).maxServingX2(2).stepServingX2(2)
+                .caloriesX10(3100L).proteinX10(200L).fatX10(60L).fiberX10(5L).glX10(10L)
+                .sodiumX10(20L).cholesterolX10(5L).preference(DishSolverDto.Preference.DISLIKE).build();
+        var ranked = ReplacementService.rank(target, List.of(disliked, chicken), rules, List.of(target), false);
+        assertEquals(List.of("3", "4"), ranked.stream().map(ReplacementService.Option::dishId).toList());
+        assertTrue(ranked.getLast().disliked());
         chicken.setRole(DishRole.MAIN_STARCH);
         assertTrue(ReplacementService.rank(target,List.of(chicken),rules,List.of(target),false).isEmpty());
     }
@@ -201,11 +228,14 @@ class MealInsightsTest {
                 .targetCaloriesKcal(valueOf(1800)).maxGiAllowed(valueOf(50)).items(List.of(target, breakfast)).build();
         var candidates = List.of(original, other, replacement);
         var intent = new ReplacementService.Intent(false, true, false, null, null, null, null, null, null);
+        var byId = Map.of(2L, original, 3L, other, 4L, replacement);
         var options = ReplacementService.rank(target, candidates, intent, plan.getItems(), false,
-                (dish, half) -> ReplacementService.dayAllows(plan, target, dish, half, candidates));
+                (dish, half) -> ReplacementService.dayAllows(plan, target, dish, half, byId));
         assertEquals(1, options.size());
         assertEquals(List.of(new BigDecimal("0.5")), options.getFirst().portions());
         assertEquals(new BigDecimal("0.5"), options.getFirst().amount());
+        other.setStepServingX2(3);
+        assertFalse(ReplacementService.dayAllows(plan, target, replacement, 1, byId));
     }
 
     private DishSolverDto checkedDish(long id, DishRole role, double kcal, double gl) {

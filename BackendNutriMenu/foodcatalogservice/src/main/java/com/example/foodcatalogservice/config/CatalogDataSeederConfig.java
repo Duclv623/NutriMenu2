@@ -121,11 +121,7 @@ public class CatalogDataSeederConfig {
     private void seedYieldFactor(YieldSeed factor, Map<String, Ingredient> ingredients) {
         Long ingredientId = factor.ingredientCode() == null
                 ? null : requiredIngredient(ingredients, factor.ingredientCode()).getId();
-        boolean exists = ingredientId == null
-                ? yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                        factor.ingredientGroup(), factor.cookingMethod()).isPresent()
-                : yieldFactorRepository.findByIngredientIdAndCookingMethod(ingredientId, factor.cookingMethod()).isPresent();
-        if (!exists) {
+        if (yieldFactorRepository.findRule(ingredientId, factor.ingredientGroup(), factor.cookingMethod()).isEmpty()) {
             ingredientService.upsertYieldFactor(UpsertYieldFactorRequest.builder()
                     .ingredientId(ingredientId)
                     .ingredientGroup(factor.ingredientGroup())

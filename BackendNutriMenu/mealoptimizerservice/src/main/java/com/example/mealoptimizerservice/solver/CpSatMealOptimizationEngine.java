@@ -12,12 +12,14 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 /**
  * LÕI THUẬT TOÁN QUY HOẠCH NGUYÊN GOOGLE OR-TOOLS CP-SAT
- * Ngưỡng cứng V1 dùng x200 để giữ số liệu theo khẩu phần đến hai chữ số thập phân.
- * Mục tiêu mềm và mô phỏng quản trị dùng x20:
+ * Năng lượng thực đơn cá nhân dùng x200, giữ cả phần lẻ 0,005 trước khi làm tròn.
+ * Các chất dinh dưỡng mềm và mô phỏng quản trị dùng x20:
  *   - Dinh dưỡng món ăn: Scaled x10
  *   - Biến khẩu phần s[i,m]: Scaled x2 (1 = 0.5 khẩu phần, 2 = 1.0 khẩu phần, 3 = 1.5 khẩu phần)
  *   => Tích số (Nutr_X10 * s[i,m]) có đơn vị Scaled x20.
@@ -25,9 +27,11 @@ import java.util.concurrent.ThreadLocalRandom;
 @Slf4j
 @Component
 public class CpSatMealOptimizationEngine {
+    private static final int PERSONAL_SEARCH_SECONDS = 3;
+    private static final int WEEKLY_SEARCH_LIMIT_SECONDS = 8;
 
     @Data
-    @Builder
+    @Builder(toBuilder = true)
     public static class SolverInputContext {
         private BigDecimal targetCaloriesKcal;
         private BigDecimal targetNetCarbG;
@@ -48,6 +52,9 @@ public class CpSatMealOptimizationEngine {
         private SolverWeightProfile weightProfile;
         private boolean enableRandomPerturbation;
         private boolean combinedType2;
+        private boolean weeklyDay;
+        @Builder.Default
+        private EnergyPolicy energyPolicy = EnergyPolicy.FLEXIBLE;
         private Long includeDishId;
 
         @Builder.Default
@@ -83,7 +90,7 @@ public class CpSatMealOptimizationEngine {
     }
 
     public SolverExecutionResult solveOptimalMealPlan(SolverInputContext ctx, long deadline) {
-        long startTime = System.currentTimeMillis();
+        long startTime = System.nanoTime();
         CpModel model = new CpModel();
 
         List<DishSolverDto> candidates = ctx.isCombinedType2()
@@ -92,139 +99,57 @@ public class CpSatMealOptimizationEngine {
         LinearExprBuilder objective = LinearExpr.newBuilder();
         List<MealSlotTemplate> slots = ctx.getActiveSlots();
 
-        // Map lưu biến quyết định: x[m][i] thuộc {0,1} và s[m][i] thuộc {0, min..max}
-        Map<MealSlot, Map<Long, BoolVar>> xVars = new EnumMap<>(MealSlot.class);
-        Map<MealSlot, Map<Long, IntVar>> sVars = new EnumMap<>(MealSlot.class);
+        // A literal represents one legal serving of a dish in a slot. This avoids integer
+        // channeling and parity variables, including for dishes sold as a single portion.
+        Map<MealSlot, List<Portion>> choices = new EnumMap<>(MealSlot.class);
+        Map<Long, List<Literal>> acrossMeals = new HashMap<>();
         int totalDecisionVars = 0;
-
-        // 1. KHỞI TẠO BIẾN QUYẾT ĐỊNH & RÀNG BUỘC KÊNH (CHANNELING CONSTRAINTS)
-        for (MealSlotTemplate slotTpl : slots) {
-            MealSlot slot = slotTpl.getMealSlot();
-            xVars.put(slot, new HashMap<>());
-            sVars.put(slot, new HashMap<>());
-
-            for (DishSolverDto dish : candidates) {
+        for (var template : slots) {
+            var slot = template.getMealSlot();
+            var portions = new ArrayList<Portion>();
+            choices.put(slot, portions);
+            var fixed = ctx.getFixedServingsBySlot().getOrDefault(slot, Map.of());
+            var forbidden = ctx.getForbiddenDishIdsBySlot().getOrDefault(slot, Set.of());
+            for (var dish : candidates) {
                 boolean allowed = ctx.isCombinedType2() ? dish.fitsType2Slot(slot) : dish.getValidMealSlots().contains(slot);
-                if (!allowed) continue;
-
-                String suffix = slot.name() + "_" + dish.getDishId();
-                BoolVar x = model.newBoolVar("x_" + suffix);
-                IntVar s = model.newIntVar(0, dish.getMaxServingX2(), "s_" + suffix);
-                totalDecisionVars += 2;
-                // Channeling: x = 0 => s = 0 ; x = 1 => minServingX2 <= s <= maxServingX2
-                model.addEquality(s, 0).onlyEnforceIf(x.not());
-                model.addGreaterOrEqual(s, dish.getMinServingX2()).onlyEnforceIf(x);
-                model.addLessOrEqual(s, dish.getMaxServingX2()).onlyEnforceIf(x);
-
-                if (dish.getStepServingX2() > 1) {
-                    for (int value = 1; value <= dish.getMaxServingX2(); value++)
-                        if (value % dish.getStepServingX2() != 0) model.addDifferent(s, value);
+                if (!allowed || forbidden.contains(dish.getDishId())) continue;
+                int noise = ctx.isEnableRandomPerturbation() ? ThreadLocalRandom.current().nextInt(-18, 19) : 0;
+                int score = dish.preferenceScore(noise);
+                for (int half = dish.getMinServingX2(); half <= dish.getMaxServingX2(); half++) {
+                    if (!dish.allowsPortion(half)) continue;
+                    var pick = model.newBoolVar(slot + "_" + dish.getDishId() + "_" + half);
+                    portions.add(new Portion(dish, half, pick, score));
+                    if (!ctx.isCombinedType2() || dish.getRole() != DishRole.MAIN_STARCH)
+                        acrossMeals.computeIfAbsent(dish.getDishId(), k -> new ArrayList<>()).add(pick);
                 }
-
-                Integer fixed = ctx.getFixedServingsBySlot().getOrDefault(slot, Map.of()).get(dish.getDishId());
-                if (fixed != null) {
-                    model.addEquality(x, 1);
-                    model.addEquality(s, fixed);
-                }
-                // Cấm món vừa bị người dùng bấm "Đổi món"
-                if (ctx.getForbiddenDishIdsBySlot().getOrDefault(slot, Set.of()).contains(dish.getDishId())) {
-                    model.addEquality(x, 0);
-                }
-
-                xVars.get(slot).put(dish.getDishId(), x);
-                sVars.get(slot).put(dish.getDishId(), s);
             }
-        }
-
-        if (ctx.getIncludeDishId() != null) {
-            // Only filtered candidates have decision variables. An unavailable dish makes the day infeasible.
-            LinearExprBuilder requested = LinearExpr.newBuilder();
-            for (var slotVars : xVars.values()) {
-                BoolVar selected = slotVars.get(ctx.getIncludeDishId());
-                if (selected != null) requested.add(selected);
-            }
-            model.addGreaterOrEqual(requested, 1);
-        }
-
-        // 2. RÀNG BUỘC CỨNG: CẤU TRÚC MÂM CƠM VIỆT NAM & TRẦN ĐƯỜNG HUYẾT TỪNG BỮA
-        for (MealSlotTemplate slotTpl : slots) {
-            MealSlot slot = slotTpl.getMealSlot();
-            Map<Long, BoolVar> slotX = xVars.get(slot);
-            Map<Long, IntVar> slotS = sVars.get(slot);
-
-            if (ctx.isCombinedType2()) {
-                enforceType2ReferenceMeal(model, candidates, slot, slotX);
-                LinearExprBuilder energy = LinearExpr.newBuilder();
-                for (DishSolverDto dish : candidates) {
-                    IntVar serving = slotS.get(dish.getDishId());
-                    if (serving != null) energy.addTerm(serving, dish.getCaloriesX10());
-                }
-                long mealTarget = scaleToX20(ctx.getTargetCaloriesKcal().multiply(slotTpl.getCalorieRatioPct()).movePointLeft(2));
-                addRangePenalty(model, objective, energy, mealTarget, mealTarget,
-                        ctx.getWeightProfile().getWeightCalorieDeviation(), "energy_" + slot);
-            } else if (Boolean.TRUE.equals(slotTpl.getAllowCompositeDish())) {
-                // Bữa sáng: Chọn đúng 1 món COMPOSITE_DISH (Phở, Bún, Cháo, Miến)
-                List<Literal> compVars = filterVarsByRole(candidates, slotX, DishRole.COMPOSITE_DISH);
-                model.addEquality(LinearExpr.sum(compVars.toArray(new Literal[0])), 1);
-                model.addEquality(LinearExpr.sum(slotX.values().toArray(new Literal[0])), 1);
-            } else {
-                // Bữa Trưa / Tối / Bữa Phụ: Ghép mâm theo đúng số lượng DishRole yêu cầu
-                enforceExactRoleCount(model, candidates, slotX, DishRole.MAIN_STARCH, slotTpl.getReqMainStarch());
-                enforceExactRoleCount(model, candidates, slotX, DishRole.PROTEIN_DISH, slotTpl.getReqProteinDish());
-                enforceExactRoleCount(model, candidates, slotX, DishRole.VEGGIE_DISH, slotTpl.getReqVeggieDish());
-                enforceExactRoleCount(model, candidates, slotX, DishRole.SOUP, slotTpl.getReqSoup());
-                enforceExactRoleCount(model, candidates, slotX, DishRole.SNACK, slotTpl.getReqSnack());
-            }
-
-            // Kiểm soát Net Carb & GL từng bữa (Scaled x20)
+            totalDecisionVars += portions.size();
+            fixed.forEach((id, half) -> model.addExactlyOne(portions.stream()
+                    .filter(p -> id.equals(p.dish().getDishId()) && p.half() == half).map(Portion::pick).toList()));
+            enforceMealStructure(model, template, portions, ctx.isCombinedType2());
             if (ctx.isEnforcePerMealCarbAndGlCeiling() && !ctx.isCombinedType2()) {
-                LinearExprBuilder mealCarbX20 = LinearExpr.newBuilder();
-                LinearExprBuilder mealGlX20 = LinearExpr.newBuilder();
-
-                for (DishSolverDto dish : candidates) {
-                    IntVar s = slotS.get(dish.getDishId());
-                    if (s != null) {
-                        mealCarbX20.addTerm(s, dish.getNetCarbX10());
-                        mealGlX20.addTerm(s, dish.getGlX10());
-                    }
+                var mealCarbX20 = LinearExpr.newBuilder();
+                var mealGlX20 = LinearExpr.newBuilder();
+                for (var p : portions) {
+                    mealCarbX20.addTerm(p.pick(), p.half() * p.dish().getNetCarbX10());
+                    mealGlX20.addTerm(p.pick(), p.half() * p.dish().getGlX10());
                 }
-
-                long minCarbX20 = scaleToX20(slotTpl.getMinNetCarbG());
-                long maxCarbX20 = scaleToX20(slotTpl.getMaxNetCarbG());
-                long maxGlX20 = scaleToX20(slotTpl.getMaxGl());
-
-                model.addLinearConstraint(mealCarbX20, minCarbX20, maxCarbX20);
-                model.addLessOrEqual(mealGlX20, maxGlX20);
+                model.addLinearConstraint(mealCarbX20, scaleToX20(template.getMinNetCarbG()), scaleToX20(template.getMaxNetCarbG()));
+                model.addLessOrEqual(mealGlX20, scaleToX20(template.getMaxGl()));
             }
-
-            // Chống trùng lặp nhóm nguyên liệu đạm trong cùng 1 bữa (VD: Gà + Gà)
             if (ctx.isEnforceAntiDuplicateProteinInMeal()) {
-                for (IngredientGroup proteinGroup : List.of(
-                        IngredientGroup.PORK, IngredientGroup.BEEF, IngredientGroup.POULTRY,
+                for (var group : List.of(IngredientGroup.PORK, IngredientGroup.BEEF, IngredientGroup.POULTRY,
                         IngredientGroup.FISH_SEAFOOD, IngredientGroup.SOY_TOFU)) {
-                    List<Literal> groupVars = new ArrayList<>();
-                    for (DishSolverDto dish : candidates) {
-                        if (dish.getIngredientGroup() == proteinGroup && slotX.containsKey(dish.getDishId())) {
-                            groupVars.add(slotX.get(dish.getDishId()));
-                        }
-                    }
-                    if (groupVars.size() > 1) {
-                        model.addLessOrEqual(LinearExpr.sum(groupVars.toArray(new Literal[0])), 1);
-                    }
+                    var picks = portions.stream().filter(p -> p.dish().getIngredientGroup() == group).map(Portion::pick).toList();
+                    if (picks.size() > 1) model.addAtMostOne(picks);
                 }
             }
         }
-
-        // 3. RÀNG BUỘC CỨNG: MỖI MÓN ĂN CHỈ XUẤT HIỆN TỐI ĐA 1 LẦN TRONG NGÀY
-        for (DishSolverDto dish : candidates) {
-            List<Literal> dishAcrossMeals = new ArrayList<>();
-            for (MealSlotTemplate slotTpl : slots) {
-                BoolVar x = xVars.get(slotTpl.getMealSlot()).get(dish.getDishId());
-                if (x != null) dishAcrossMeals.add(x);
-            }
-            if (dishAcrossMeals.size() > 1 && !(ctx.isCombinedType2() && dish.getRole() == DishRole.MAIN_STARCH)) {
-                model.addLessOrEqual(LinearExpr.sum(dishAcrossMeals.toArray(new Literal[0])), 1);
-            }
+        // Only starch may repeat across meals. Exactly one starch portion is allowed per main meal.
+        for (var picks : acrossMeals.values()) if (picks.size() > 1) model.addAtMostOne(picks);
+        if (ctx.getIncludeDishId() != null) {
+            model.addBoolOr(choices.values().stream().flatMap(List::stream)
+                    .filter(p -> ctx.getIncludeDishId().equals(p.dish().getDishId())).map(Portion::pick).toList());
         }
 
         // 4. BIẾN BÙ (SLACK VARIABLES) & TỔNG DINH DƯỠNG CẢ NGÀY
@@ -236,47 +161,39 @@ public class CpSatMealOptimizationEngine {
         LinearExprBuilder totalGl = LinearExpr.newBuilder();
         LinearExprBuilder exactEnergy = LinearExpr.newBuilder();
         LinearExprBuilder roundedEnergy = LinearExpr.newBuilder();
+        Map<MealSlot, LinearExprBuilder> mealEnergy = new EnumMap<>(MealSlot.class);
         LinearExprBuilder fruitX200 = LinearExpr.newBuilder();
         LinearExprBuilder totalSodium = LinearExpr.newBuilder();
         LinearExprBuilder totalCholesterol = LinearExpr.newBuilder();
         LinearExprBuilder totalPrefScore = LinearExpr.newBuilder();
 
-        for (MealSlotTemplate slotTpl : slots) {
-            MealSlot slot = slotTpl.getMealSlot();
-            for (DishSolverDto dish : candidates) {
-                IntVar s = sVars.get(slot).get(dish.getDishId());
-                BoolVar x = xVars.get(slot).get(dish.getDishId());
-                if (s == null || x == null) continue;
-
-                totalCalX20.addTerm(s, dish.getCaloriesX10());
-                totalCarbX20.addTerm(s, dish.getNetCarbX10());
-                totalProtX20.addTerm(s, dish.getProteinX10());
-                totalFatX20.addTerm(s, dish.getFatX10());
-                totalFiberX20.addTerm(s, dish.getFiberX10());
+        for (var entry : choices.entrySet()) {
+            var meal = LinearExpr.newBuilder();
+            if (ctx.isCombinedType2()) mealEnergy.put(entry.getKey(), meal);
+            for (var portion : entry.getValue()) {
+                var dish = portion.dish();
+                var pick = portion.pick();
+                int half = portion.half();
+                totalCalX20.addTerm(pick, half * dish.getCaloriesX10());
+                totalCarbX20.addTerm(pick, half * dish.getNetCarbX10());
+                totalProtX20.addTerm(pick, half * dish.getProteinX10());
+                totalFatX20.addTerm(pick, half * dish.getFatX10());
+                totalFiberX20.addTerm(pick, half * dish.getFiberX10());
                 if (ctx.isCombinedType2()) {
-                    // Positive half-portions round up by 0.005 in the saved item when both factors are odd.
-                    // Use the exact lower energy bound and the rounded upper bounds.
-                    IntVar odd = null;
-                    if (((dish.getEnergyX100() | dish.getSodiumX100() | dish.getCholesterolX100()
-                            | dish.getReferenceGlX100()) & 1) != 0 && dish.getStepServingX2() % 2 != 0) {
-                        odd = model.newIntVar(0, 1, "half_" + slot + "_" + dish.getDishId());
-                        model.addModuloEquality(odd, s, 2);
-                    }
-                    exactEnergy.addTerm(s, dish.getEnergyX100());
-                    addPortion(roundedEnergy, s, odd, dish.getEnergyX100());
-                    addPortion(totalGl, s, odd, dish.getReferenceGlX100());
-                    addPortion(totalSodium, s, odd, dish.getSodiumX100());
-                    addPortion(totalCholesterol, s, odd, dish.getCholesterolX100());
-                    fruitX200.addTerm(s, dish.getFruitGramsX100());
+                    long exact = half * dish.getEnergyX100();
+                    exactEnergy.addTerm(pick, exact);
+                    roundedEnergy.addTerm(pick, roundedX200(exact));
+                    meal.addTerm(pick, roundedX200(exact));
+                    totalGl.addTerm(pick, roundedX200(half * dish.getReferenceGlX100()));
+                    totalSodium.addTerm(pick, roundedX200(half * dish.getSodiumX100()));
+                    totalCholesterol.addTerm(pick, roundedX200(half * dish.getCholesterolX100()));
+                    fruitX200.addTerm(pick, half * dish.getFruitGramsX100());
                 } else {
-                    totalGl.addTerm(s, dish.getGlX10());
-                    totalSodium.addTerm(s, dish.getSodiumX10());
-                    totalCholesterol.addTerm(s, dish.getCholesterolX10());
+                    totalGl.addTerm(pick, half * dish.getGlX10());
+                    totalSodium.addTerm(pick, half * dish.getSodiumX10());
+                    totalCholesterol.addTerm(pick, half * dish.getCholesterolX10());
                 }
-
-                int perturbation = ctx.isEnableRandomPerturbation()
-                        ? ThreadLocalRandom.current().nextInt(-18, 19) : 0;
-                totalPrefScore.addTerm(x, Math.max(10, dish.getBasePreferenceScore() + perturbation));
+                totalPrefScore.addTerm(pick, portion.score());
             }
         }
 
@@ -300,14 +217,34 @@ public class CpSatMealOptimizationEngine {
         long targetCarbX20 = scaleToX20(ctx.getTargetNetCarbG());
         long targetProtX20 = scaleToX20(ctx.getTargetProteinG());
         long targetFatX20 = scaleToX20(ctx.getTargetFatG());
+        long energyScale = ctx.isCombinedType2() ? 200 : 20;
+        long targetEnergy = ctx.isCombinedType2()
+                ? ctx.getTargetCaloriesKcal().multiply(BigDecimal.valueOf(200)).longValueExact() : targetCalX20;
+        IntVar calOver = model.newIntVar(0, 5000 * energyScale, "cal_over");
+        IntVar calUnder = model.newIntVar(0, 5000 * energyScale, "cal_under");
+        LinearExprBuilder energyCost = LinearExpr.newBuilder();
         if (ctx.isCombinedType2()) {
-            model.addGreaterOrEqual(exactEnergy, targetCalX20 * 9);
-            model.addLessOrEqual(roundedEnergy, targetCalX20 * 11);
+            var policy = ctx.getEnergyPolicy();
+            model.addGreaterOrEqual(exactEnergy, policy.minimumX200(ctx.getTargetCaloriesKcal()));
+            var saved = model.newIntVar(policy.minimumX200(ctx.getTargetCaloriesKcal()),
+                    policy.maximumX200(ctx.getTargetCaloriesKcal()), "saved_energy_x200");
+            model.addEquality(saved, roundedEnergy);
+            model.addEquality(LinearExpr.newBuilder().add(saved).add(calUnder).addTerm(calOver, -1), targetEnergy);
+            // Shares are relative to the saved day. Both deviations are in 1/20,000 kcal.
+            energyCost.addTerm(calOver, 100).addTerm(calUnder, 100);
+            for (var entry : mealEnergy.entrySet()) {
+                var range = EnergyPolicy.preferredShare(entry.getKey());
+                var meal = entry.getValue().build();
+                var outside = model.newIntVar(0, 100 * saved.getDomain().max(), "outside_" + entry.getKey());
+                model.addGreaterOrEqual(LinearExpr.newBuilder().addTerm(meal, 100).add(outside)
+                        .addTerm(saved, -range.minPct()), 0);
+                model.addLessOrEqual(LinearExpr.newBuilder().addTerm(meal, 100).addTerm(outside, -1)
+                        .addTerm(saved, -range.maxPct()), 0);
+                energyCost.add(outside);
+            }
+        } else {
+            model.addEquality(LinearExpr.newBuilder().add(totalCalX20).add(calUnder).addTerm(calOver, -1), targetEnergy);
         }
-
-        IntVar calOver = model.newIntVar(0, 100_000, "cal_over");
-        IntVar calUnder = model.newIntVar(0, 100_000, "cal_under");
-        model.addEquality(LinearExpr.newBuilder().add(totalCalX20).add(calUnder).addTerm(calOver, -1), targetCalX20);
 
         IntVar carbOver = model.newIntVar(0, 20_000, "carb_over");
         IntVar carbUnder = model.newIntVar(0, 20_000, "carb_under");
@@ -342,8 +279,10 @@ public class CpSatMealOptimizationEngine {
         }
 
         // Phạt lệch Calo, Đạm, Béo và phạt thiếu Chất xơ dưới 20g/ngày
-        objective.addTerm(calOver, wp.getWeightCalorieDeviation());
-        objective.addTerm(calUnder, wp.getWeightCalorieDeviation());
+        if (!ctx.isCombinedType2()) {
+            objective.addTerm(calOver, wp.getWeightCalorieDeviation());
+            objective.addTerm(calUnder, wp.getWeightCalorieDeviation());
+        }
         objective.addTerm(protOver, wp.getWeightProteinFatDeviation());
         objective.addTerm(protUnder, wp.getWeightProteinFatDeviation());
         objective.addTerm(fatOver, wp.getWeightProteinFatDeviation());
@@ -354,39 +293,47 @@ public class CpSatMealOptimizationEngine {
         if (!ctx.isCombinedType2()) objective.addTerm(totalFiberX20.build(), -wp.getWeightFiberBonus());
         objective.addTerm(totalPrefScore.build(), -wp.getWeightPreferenceBonus());
 
-        model.minimize(objective);
+        // Keep the original relative weights (other kcal terms used x20).
+        if (ctx.isCombinedType2()) {
+            model.minimize(LinearExpr.newBuilder().addTerm(objective.build(), 1000)
+                    .addTerm(energyCost.build(), wp.getWeightCalorieDeviation()));
+        } else model.minimize(objective);
 
         // 7. KÍCH HOẠT CP-SAT SOLVER
         CpSolver solver = new CpSolver();
-        double remaining = deadline == Long.MAX_VALUE ? wp.getMaxTimeSeconds()
-                : (deadline - System.nanoTime()) / 1_000_000_000.0;
+        boolean weekly = ctx.isCombinedType2() && ctx.isWeeklyDay();
+        // Leave time for the native solver to return and for us to read its solution.
+        double remaining = deadline == Long.MAX_VALUE ? Double.POSITIVE_INFINITY
+                : (deadline - System.nanoTime()) / 1_000_000_000.0 - (weekly ? 0.5 : 0);
         if (remaining <= 0 || Thread.currentThread().isInterrupted()) {
             throw new java.util.concurrent.CancellationException("Solver deadline reached");
         }
-        double solveBudget = ctx.isCombinedType2() ? 3.0 : wp.getMaxTimeSeconds();
+        double solveBudget = weekly ? WEEKLY_SEARCH_LIMIT_SECONDS
+                : ctx.isCombinedType2() ? PERSONAL_SEARCH_SECONDS : wp.getMaxTimeSeconds();
         solver.getParameters().setMaxTimeInSeconds(Math.min(solveBudget, remaining));
         solver.getParameters().setNumSearchWorkers(wp.getNumSearchWorkers());
+        if (ctx.isCombinedType2()) {
+            solver.getParameters().setCpModelPresolve(false).setSymmetryLevel(0)
+                    .setLinearizationLevel(2);
+        }
 
-        CpSolverStatus status = solver.solve(model);
-        if (status == CpSolverStatus.UNKNOWN && deadline != Long.MAX_VALUE) {
+        CpSolverStatus status = weekly
+                ? solveWeeklyDay(solver, model, new CompletableFuture<Void>()
+                        .completeOnTimeout(null, PERSONAL_SEARCH_SECONDS, TimeUnit.SECONDS))
+                : solver.solve(model);
+        long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
+        if (status == CpSolverStatus.UNKNOWN) {
+            log.warn("CP-SAT returned UNKNOWN after {} ms, candidates={}, weekly={}", elapsedMs, candidates.size(), weekly);
             throw new java.util.concurrent.CancellationException("Solver timed out without a solution");
         }
-        long elapsedMs = System.currentTimeMillis() - startTime;
 
         if (status == CpSolverStatus.OPTIMAL || status == CpSolverStatus.FEASIBLE) {
             List<SelectedDishSolution> selected = new ArrayList<>();
-            for (MealSlotTemplate slotTpl : slots) {
-                MealSlot slot = slotTpl.getMealSlot();
-                for (DishSolverDto dish : candidates) {
-                    BoolVar x = xVars.get(slot).get(dish.getDishId());
-                    IntVar s = sVars.get(slot).get(dish.getDishId());
-                    if (x != null && solver.booleanValue(x)) {
-                        selected.add(SelectedDishSolution.builder()
-                                .mealSlot(slot)
-                                .dish(dish)
-                                .servingScaledX2((int) solver.value(s))
-                                .build());
-                    }
+            for (var template : slots) {
+                var slot = template.getMealSlot();
+                for (var p : choices.get(slot)) {
+                    if (solver.booleanValue(p.pick())) selected.add(SelectedDishSolution.builder()
+                            .mealSlot(slot).dish(p.dish()).servingScaledX2(p.half()).build());
                 }
             }
 
@@ -396,11 +343,11 @@ public class CpSatMealOptimizationEngine {
             MathematicalBreakdownDto breakdown = MathematicalBreakdownDto.builder()
                     .solverStatus(mappedStatus)
                     .solveTimeMs(elapsedMs)
-                    .objectiveValue(solver.objectiveValue())
+                    .objectiveValue(solver.objectiveValue() / (ctx.isCombinedType2() ? 1000 : 1))
                     .totalCandidatesEvaluated(candidates.size())
                     .totalDecisionVariables(totalDecisionVars)
-                    .calOverKcal(unscaleFromX20(solver.value(calOver)))
-                    .calUnderKcal(unscaleFromX20(solver.value(calUnder)))
+                    .calOverKcal(BigDecimal.valueOf(solver.value(calOver)).divide(BigDecimal.valueOf(energyScale), 2, RoundingMode.HALF_UP))
+                    .calUnderKcal(BigDecimal.valueOf(solver.value(calUnder)).divide(BigDecimal.valueOf(energyScale), 2, RoundingMode.HALF_UP))
                     .carbOverG(unscaleFromX20(solver.value(carbOver)))
                     .carbUnderG(unscaleFromX20(solver.value(carbUnder)))
                     .proteinOverG(unscaleFromX20(solver.value(protOver)))
@@ -417,11 +364,13 @@ public class CpSatMealOptimizationEngine {
                     .build();
         }
 
+        SolverRunStatus failure = status == CpSolverStatus.MODEL_INVALID
+                ? SolverRunStatus.MODEL_INVALID : SolverRunStatus.INFEASIBLE;
         return SolverExecutionResult.builder()
-                .status(SolverRunStatus.INFEASIBLE)
+                .status(failure)
                 .selectedDishes(Collections.emptyList())
                 .breakdown(MathematicalBreakdownDto.builder()
-                        .solverStatus(SolverRunStatus.INFEASIBLE)
+                        .solverStatus(failure)
                         .solveTimeMs(elapsedMs)
                         .totalCandidatesEvaluated(candidates.size())
                         .totalDecisionVariables(totalDecisionVars)
@@ -429,17 +378,30 @@ public class CpSatMealOptimizationEngine {
                 .build();
     }
 
-    private static List<Literal> filterVarsByRole(List<DishSolverDto> candidates, Map<Long, BoolVar> slotX, DishRole role) {
-        List<Literal> result = new ArrayList<>();
-        for (DishSolverDto dish : candidates) {
-            if (dish.getRole() == role && slotX.containsKey(dish.getDishId())) result.add(slotX.get(dish.getDishId()));
+    // Keep the same search and objective. Stop at the usual budget if we have a
+    // solution, or when the first feasible solution arrives during extra time.
+    static CpSolverStatus solveWeeklyDay(CpSolver solver, CpModel model, CompletableFuture<Void> normalBudget) {
+        var firstSolution = new CompletableFuture<Void>();
+        var stop = CompletableFuture.allOf(firstSolution, normalBudget).thenRun(solver::stopSearch);
+        var callback = new CpSolverSolutionCallback() {
+            @Override public void onSolutionCallback() {
+                firstSolution.complete(null);
+            }
+        };
+        try {
+            return solver.solve(model, callback);
+        } finally {
+            stop.cancel(false);
+            normalBudget.cancel(false);
+            callback.delete();
         }
-        return result;
     }
 
-    private static void addPortion(LinearExprBuilder total, IntVar serving, IntVar odd, long hundredths) {
-        total.addTerm(serving, hundredths);
-        if (odd != null && (hundredths & 1) != 0) total.add(odd);
+    private record Portion(DishSolverDto dish, int half, Literal pick, int score) {}
+
+    // Non-negative quantities saved with HALF_UP to two decimals, still expressed in 1/200 units.
+    private static long roundedX200(long exact) {
+        return exact + (exact & 1);
     }
 
     private static void addMacroPenalty(CpModel model, LinearExprBuilder objective, LinearExpr calories,
@@ -464,36 +426,34 @@ public class CpSatMealOptimizationEngine {
         objective.addTerm(deviation, weight);
     }
 
-    private void enforceType2ReferenceMeal(CpModel model, List<DishSolverDto> candidates, MealSlot slot,
-                                           Map<Long, BoolVar> selected) {
-        if (slot == MealSlot.SNACK) {
-            model.addEquality(LinearExpr.sum(selected.values().toArray(new Literal[0])), 1);
-            return;
+    private static void enforceMealStructure(CpModel model, MealSlotTemplate template, List<Portion> portions,
+                                             boolean personal) {
+        var roles = new EnumMap<DishRole, List<Literal>>(DishRole.class);
+        for (var p : portions) roles.computeIfAbsent(p.dish().getRole(), key -> new ArrayList<>()).add(p.pick());
+        if (personal) {
+            // fitsType2Slot already restricts breakfast and snack to their own roles.
+            if (template.getMealSlot() == MealSlot.BREAKFAST || template.getMealSlot() == MealSlot.SNACK) {
+                model.addExactlyOne(portions.stream().map(Portion::pick).toList());
+            } else {
+                for (var role : List.of(DishRole.MAIN_STARCH, DishRole.PROTEIN_DISH, DishRole.VEGGIE_DISH))
+                    model.addExactlyOne(roles.getOrDefault(role, List.of()));
+                model.addAtMostOne(roles.getOrDefault(DishRole.SOUP, List.of()));
+            }
+        } else if (Boolean.TRUE.equals(template.getAllowCompositeDish())) {
+            model.addExactlyOne(roles.getOrDefault(DishRole.COMPOSITE_DISH, List.of()));
+            model.addExactlyOne(portions.stream().map(Portion::pick).toList());
+        } else {
+            enforceExactRoleCount(model, roles, DishRole.MAIN_STARCH, template.getReqMainStarch());
+            enforceExactRoleCount(model, roles, DishRole.PROTEIN_DISH, template.getReqProteinDish());
+            enforceExactRoleCount(model, roles, DishRole.VEGGIE_DISH, template.getReqVeggieDish());
+            enforceExactRoleCount(model, roles, DishRole.SOUP, template.getReqSoup());
+            enforceExactRoleCount(model, roles, DishRole.SNACK, template.getReqSnack());
         }
-        if (slot == MealSlot.BREAKFAST) {
-            var breakfasts = filterVarsByRole(candidates, selected, DishRole.COMPOSITE_DISH);
-            model.addEquality(LinearExpr.sum(breakfasts.toArray(new Literal[0])), 1);
-            model.addEquality(LinearExpr.sum(selected.values().toArray(new Literal[0])), 1);
-            return;
-        }
-        for (DishRole role : List.of(DishRole.MAIN_STARCH, DishRole.PROTEIN_DISH, DishRole.VEGGIE_DISH)) {
-            var items = filterVarsByRole(candidates, selected, role);
-            model.addEquality(LinearExpr.sum(items.toArray(new Literal[0])), 1);
-        }
-        var soups = filterVarsByRole(candidates, selected, DishRole.SOUP);
-        model.addLessOrEqual(LinearExpr.sum(soups.toArray(new Literal[0])), 1);
     }
 
-    private void enforceExactRoleCount(
-            CpModel model, List<DishSolverDto> candidates, Map<Long, BoolVar> slotX, DishRole role, int requiredCount) {
-        List<Literal> roleVars = filterVarsByRole(candidates, slotX, role);
-        if (!roleVars.isEmpty()) {
-            model.addEquality(LinearExpr.sum(roleVars.toArray(new Literal[0])), requiredCount);
-        } else if (requiredCount > 0) {
-            BoolVar impossible = model.newBoolVar("missing_role_" + role);
-            model.addEquality(impossible, 1);
-            model.addEquality(impossible, 0);
-        }
+    private static void enforceExactRoleCount(CpModel model, Map<DishRole, List<Literal>> roles,
+                                              DishRole role, int count) {
+        model.addEquality(LinearExpr.sum(roles.getOrDefault(role, List.of()).toArray(Literal[]::new)), count);
     }
 
     private static long scaleToX20(BigDecimal val) {

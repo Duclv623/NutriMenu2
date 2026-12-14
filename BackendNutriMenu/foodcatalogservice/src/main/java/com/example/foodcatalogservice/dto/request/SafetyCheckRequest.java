@@ -10,5 +10,6 @@ import java.util.Set;
 @Builder
 public class SafetyCheckRequest {
     private Set<MedicalTag> patientContraindications;
+    @jakarta.validation.constraints.PositiveOrZero
     private BigDecimal maxAllowedGlPerMeal;
 }

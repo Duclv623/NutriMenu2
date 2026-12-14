@@ -2,6 +2,7 @@ package com.example.foodcatalogservice.dto;
 import com.example.foodcatalogservice.entity.enums.DishRole;
 import com.example.foodcatalogservice.entity.enums.IngredientGroup;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
+import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -39,6 +40,7 @@ public class DishSolverDto {
     private int maxServingX2;
     private int stepServingX2;
     private int basePreferenceScore;
+    private PreferenceType preference;
     private Long sodiumX10;
     private Long cholesterolX10;
     private BigDecimal standardServingCookedG;

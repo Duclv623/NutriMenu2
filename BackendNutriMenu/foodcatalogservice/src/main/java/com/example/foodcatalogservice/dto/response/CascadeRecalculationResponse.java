@@ -12,4 +12,6 @@ public class CascadeRecalculationResponse {
     private String ingredientName;
     private int affectedDishesCount;
     private List<String> updatedDishCodes;
+    private int skippedDishesCount;
+    private List<String> skippedDishCodes;
 }

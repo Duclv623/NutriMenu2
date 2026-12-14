@@ -34,7 +34,8 @@ export function groupCatalogFoods(foods: Food[]): Food[][] {
 
 export function variantLabel(food: Food) {
   const source = food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING" ? "Công thức NutriMenu"
-    : food.nutritionBasis === "NHOM_RECIPE" ? "Công thức nhóm" : "Viện Dinh dưỡng";
+    : food.nutritionBasis === "NHOM_RECIPE" ? "Công thức nhóm"
+    : food.sourceRecordId || food.nutritionBasis === "NIN_SOURCE_PORTION" ? "Viện Dinh dưỡng" : "Công thức chung";
   return [source, servingLabel(food), food.recipeSource].join(" · ");
 }
 

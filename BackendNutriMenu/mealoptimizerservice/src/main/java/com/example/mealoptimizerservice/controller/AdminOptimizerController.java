@@ -51,7 +51,7 @@ public class AdminOptimizerController {
 
     @PutMapping("/meal-templates/{id}")
     public ResponseEntity<MealSlotTemplate> updateMealTemplate(
-            @PathVariable Long id, @RequestBody @Valid MealSlotTemplate req) {
+            @PathVariable Long id, @RequestBody @Valid UpdateMealTemplateRequest req) {
         return ResponseEntity.ok(configurationService.updateMealTemplate(id, req));
     }
 

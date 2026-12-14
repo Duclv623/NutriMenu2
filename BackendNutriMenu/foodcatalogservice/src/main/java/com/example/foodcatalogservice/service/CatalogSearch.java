@@ -31,7 +31,7 @@ public class CatalogSearch {
                           String sort, int page, int size) {}
     public record Results(List<DishDetailResponse> content, long total, List<String> roles) {}
     public record AdminRow(Long id, String nameVi, String code, String catalogUse,
-                           boolean active, boolean eligibleForType2, boolean supportsEstimates) {}
+                           boolean active, boolean eligibleForType2, boolean supportsEstimates, boolean recipeLocked) {}
     public record AdminPage(List<AdminRow> content, long total) {}
 
     private static final Set<String> USES = Set.of("lookup", "type2", "estimate", "reserve");
@@ -182,7 +182,8 @@ public class CatalogSearch {
 
     private AdminRow adminRow(Dish dish) {
         return new AdminRow(dish.getId(), dish.getNameVi(), dish.getCode(), selection.catalogUse(dish),
-                Boolean.TRUE.equals(dish.getIsActive()), catalog.eligibleForType2(dish), dish.isCatalogRecipe());
+                Boolean.TRUE.equals(dish.getIsActive()), catalog.eligibleForType2(dish), dish.isCatalogRecipe(),
+                dish.isRecipeLocked());
     }
 
     @Transactional

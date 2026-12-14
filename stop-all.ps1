@@ -15,6 +15,6 @@ foreach ($entry in $tracked) {
     & taskkill.exe /PID $entry.pid /T /F
     if ($LASTEXITCODE -ne 0) { $failedServices += $entry.service }
 }
-if ($failedServices.Count) { throw "Could not stop: $($failedServices -join ', '). Run stop-all.ps1 again to retry." }
+if ($failedServices.Count) { throw "Could not stop: $($failedServices -join ', '). Run .\stop-all.cmd again to retry." }
 Remove-Item -LiteralPath $pidFile
 Write-Host 'Stopped the tracked service launch.'

@@ -27,6 +27,8 @@ public class MealPlan {
     @Builder.Default
     @Column(name="change_policy_recorded", nullable=false, columnDefinition="boolean default false")
     private Boolean changePolicyRecorded = false;
+    @Column(name = "energy_policy_version")
+    private Integer energyPolicyVersion;
     @Column(name = "general_reference", nullable = false, columnDefinition = "boolean default false")
     private boolean generalReference;
     @Column(nullable=false, columnDefinition="boolean default false")

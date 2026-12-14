@@ -10,7 +10,8 @@ Favorite removal is supported. Arbitrary savePlan and overwrite-regeneration are
 | JSON field | Type | Unit | Nullability and meaning |
 |---|---|---|---|
 | energyKcal | number | kcal | Required in UI nutrition. Energy per catalog serving or per complete plan item. |
-| netCarbG | number | g | Required. Net carbohydrate. |
+| netCarbG | number | g | Display as Carbs. Personal recipes use net Carbs. For NIN dishes the value follows the source, which may leave total vs. net unspecified. |
+| mainMealCarbsLimitG, snackCarbsLimitG | integer or null | g | Main meal and snack limits recorded on historical plans. |
 | totalCarbG | number | g | Catalog detail only. Total carbohydrate, separate from netCarbG. |
 | proteinG, fatG, fiberG | number | g | Required in UI nutrition. |
 | sodiumMg | number | mg | Required in UI nutrition. |
@@ -57,19 +58,30 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/foods/tools/users/me/custom-dishes` | Create a personal recipe for the authenticated owner |
 | PUT | `/foods/tools/users/me/custom-dishes/:id` | Replace an owned recipe and recalculate nutrition |
 | DELETE | `/foods/tools/users/me/custom-dishes/:id` | Archive an owned recipe and remove its preference, 204 |
-| GET | `/me/favorites`, `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
+| GET | `/foods/preferences` | Trả về hai mảng ID dạng chuỗi `favorites` và `disliked`, bỏ qua dấu đã lưu trên công thức cá nhân. |
+| POST | `/foods/tools/users/me/dishes/:dishId/dislike` | Đánh dấu không thích, thay thế yêu thích nếu có. Trả 204 khi thành công, 422 với công thức cá nhân của người dùng. |
+| DELETE | `/foods/tools/users/me/dishes/:dishId/dislike` | Gỡ đánh dấu không thích của tài khoản hiện tại, giữ nguyên yêu thích nếu có. Trả 204 kể cả khi đã gỡ. |
+| GET | `/foods/tools/dishes/:dishId/calculate-serving` | Tính khẩu phần với `multiplier` từ 0,25 đến 4, mặc định 1. |
+| POST | `/foods/tools/dishes/:dishId/safety-check` | Đối chiếu dị ứng, thực phẩm loại trừ và giới hạn GL. Món từ bảng tính và công thức cá nhân trả kết quả so sánh GL ước tính với `maxAllowedGlPerMeal` trong `detailedWarnings` khi đủ dữ liệu. |
+| GET | `/foods/tools/dishes/:dishId/alternatives` | Tìm món thay thế, có thể lọc theo `mealSlot`. |
+| GET | `/foods/tools/dishes/compare?dish1=…&dish2=…` | So sánh hai món người dùng có quyền xem. Năng lượng nằm trong `dish1.energyKcal` và `dish2.energyKcal`. Khẩu phần dùng `caloriesKcal`. |
+| GET | `/admin/catalog/admin/dishes`, `/admin/catalog/admin/dishes/:id` | Danh sách và chi tiết món chung cho quản trị. `recipeLocked` chặn sửa công thức nguồn. |
+| POST, PUT | `/admin/catalog/admin/dishes`, `/admin/catalog/admin/dishes/:id` | Sao chép bằng POST với mã mới, sửa bản sao bằng PUT. Gửi `recipeItems` theo một khẩu phần và `preparationSteps` theo thứ tự. Mã trùng hoặc sửa món nguồn trả 409. |
+| GET | `/admin/catalog/admin/ingredients` | Nguyên liệu có `sourceLocked` chỉ cho tra cứu và dùng trong công thức. Sửa hoặc xóa trả 409. |
+| POST | `/admin/catalog/admin/ingredients/:id/recalculate-affected-dishes` | Tính lại các món cho phép sửa. Trả số lượng và mã món đã tính lại, kèm `skippedDishesCount` và `skippedDishCodes` cho món nguồn. |
+| GET | `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
 | GET | `/meal-plans`, `/meal-plans/capabilities` | Owned plans with item completion status, or available operations |
 | PUT | `/me/profile` | `Profile` → `Profile` có version mới; kiểm tra version hiện tại |
 | GET | `/meal-plans/generation-options?profileVersion=…` | Mảng ID món được chọn theo hồ sơ hiện tại và bộ lọc của Optimizer. |
-| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn theo thứ tự gợi ý, kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition` và `energyByPortion`. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
+| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition`, `energyByPortion` và `disliked`. Món có `disliked=true` xếp cuối. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
 | GET | `/meal-plans/trends?toDate=…&days=7` | Tổng dinh dưỡng theo ngày, số ngày đã ghi nhận, trung bình và các tín hiệu cho biểu đồ. Hỗ trợ 7, 14 hoặc 30 ngày. |
-| GET | `/meal-plans/shopping-list?fromDate=…&toDate=…&includeCompleted=false` | 1–7 ngày, tùy chọn `planId`. Trả nhóm nguyên liệu, lượng cần mua, trạng thái đã mua, nguyên liệu có sẵn và cảnh báo. Bỏ hẳn `includeCompleted` để dùng API cũ. |
+| GET | `/meal-plans/shopping-list?fromDate=…&toDate=…&includeCompleted=false` | 1–7 ngày, tùy chọn `planId`. Bắt buộc gửi `includeCompleted` bằng `false` để bỏ qua món đã ăn hoặc `true` để tính cả món đã ăn. Thiếu tham số này trả HTTP 400. Kết quả gồm nhóm nguyên liệu, lượng cần mua, trạng thái đã mua, nguyên liệu có sẵn và cảnh báo. |
 | POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?}` → `Plan[]` |
 | POST | `/meal-plans/:id/swap-preview` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion}` → `Plan` có `changeSignature`, `validationPassed`; chưa lưu |
 | POST | `/meal-plans/:id/swap` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,previewSignature}` → `Plan` đã kiểm tra/giải lại |
 | DELETE | `/meal-plans/:id` | 204 |
 | PATCH | `/meal-plans/:id/items/:itemId/lock` | `{baseVersion,locked}` → Plan từ Optimizer |
-| PUT/DELETE | `/me/favorites/:dishId` | 204 |
+| PUT/DELETE | `/me/favorites/:dishId` | PUT đánh dấu yêu thích và thay thế không thích nếu có, trả 422 với công thức cá nhân của người dùng. DELETE chỉ gỡ yêu thích. Cả hai trả 204 khi thành công. |
 | PUT | `/me/meal-logs` | `{key,completed}`; key UI là `planId:itemId` |
 | PUT | `/me/shopping-list` | `{checkedIds:string[]}` lưu các phần đã mua theo món và định lượng bằng khóa `planId:buy2:fingerprint`. Vẫn đọc khóa cũ theo thực đơn. |
 | GET | `/me/pantry` | `{key:string,name:string}[]` theo tài khoản, mặc định rỗng |
@@ -94,11 +106,13 @@ Khi lấy món, `recipeBreakdown[].ingredientGroup` là mã `IngredientGroup` c�
 
 Máy chủ tự sinh mã món và trả về `catalogUse: "personal"`. Dinh dưỡng ước tính và `recipeBreakdown[].rawWeightG` tính cho **một khẩu phần**. Khi sửa, lấy định lượng gốc từ `recipeBreakdown[].recipeWeightG`. Công thức cũ dùng một khẩu phần và định lượng gốc bằng `rawWeightG`. Chỉ dùng các bước có `preparationGuideKind: "personal_recipe"` để điền vào biểu mẫu. Công thức cá nhân không tham gia tạo thực đơn tự động.
 
-Các API cũ tại `/api/v1/users/me` yêu cầu Bearer token. Người dùng chưa đăng nhập có thể tra cứu món công khai. Máy chủ xác định chủ công thức và sở thích từ token đăng nhập. Chỉ gửi `X-User-Id` sẽ không cấp quyền truy cập dữ liệu cá nhân.
+Ứng dụng gọi [API thư viện món và sở thích](../BackendNutriMenu/foodcatalogservice/README.md#chuyen-doi) qua Gateway với Bearer token. Máy chủ xác định chủ công thức và sở thích từ token đăng nhập. Chỉ gửi `X-User-Id` sẽ không cấp quyền truy cập dữ liệu cá nhân. Khi người dùng thay đổi sở thích, frontend cập nhật cả hai danh sách trong cùng bộ nhớ đệm của tài khoản.
 
 Ở chế độ API, Meal Optimizer trả `summary` cho từng thực đơn, kể cả kết quả xem trước đổi món. `planned` và `byMeal` tổng hợp các món chưa bị bỏ qua. `recorded` chỉ gồm món đã ăn và bằng `null` nếu chưa ghi nhận. Chỉ số bị thiếu vẫn là `null`. `items[].nutrition` và `items[].glycemicLoad` đã tính theo khẩu phần. FE chỉ tính từ danh mục mẫu khi chạy chế độ demo và không tự chuyển sang demo nếu API gặp lỗi.
 
 ## Một phần tử trong mảng kết quả tạo thực đơn
+
+Với `COMBINED_TYPE2`, máy chủ trả phiên bản và biên năng lượng của từng ngày, kể cả khi xem trước hoặc đổi món. Phiên bản 2 dùng ±3%. Thực đơn cũ đủ điều kiện đổi dùng phiên bản 1 với ±10%. Bốn trường này có thể trống ở các chế độ khác. Chỉ gửi thông tin tạo thực đơn như trước. Mục tiêu và phiên bản do máy chủ quyết định.
 
 ```json
 {
@@ -110,6 +124,10 @@ Các API cũ tại `/api/v1/users/me` yêu cầu Bearer token. Người dùng ch
   "planningMode": "COMBINED_TYPE2",
   "solverStatus": "FEASIBLE",
   "target": 1800,
+  "energyPolicyVersion": 2,
+  "energyTolerancePct": 3,
+  "minEnergyKcal": 1746,
+  "maxEnergyKcal": 1854,
   "createdAt": "2026-11-10T12:00:00Z",
   "notes": [],
   "items": [{

@@ -9,7 +9,14 @@ import java.util.Optional;
 
 @Repository
 public interface YieldFactorRepository extends JpaRepository<YieldRetentionFactor, Long> {
-    Optional<YieldRetentionFactor> findByIngredientIdAndCookingMethod(Long ingredientId, CookingMethod method);
-    Optional<YieldRetentionFactor> findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
+    Optional<YieldRetentionFactor> findFirstByIngredientIdAndCookingMethodOrderByIdDesc(Long ingredientId, CookingMethod method);
+    Optional<YieldRetentionFactor> findFirstByIngredientGroupAndCookingMethodAndIngredientIdIsNullOrderByIdDesc(
             IngredientGroup group, CookingMethod method);
+
+    // Older installations can have multiple rows. Use the latest without deleting history.
+    default Optional<YieldRetentionFactor> findRule(Long ingredientId, IngredientGroup group, CookingMethod method) {
+        return ingredientId == null
+                ? findFirstByIngredientGroupAndCookingMethodAndIngredientIdIsNullOrderByIdDesc(group, method)
+                : findFirstByIngredientIdAndCookingMethodOrderByIdDesc(ingredientId, method);
+    }
 }

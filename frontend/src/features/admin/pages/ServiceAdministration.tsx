@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { CatalogReview } from "../components/CatalogReview";
+import { MealTemplateEditor } from "../components/MealTemplateEditor";
 import { Carrot, ChevronRight, ListChecks, Search, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
 import { Navigate } from "react-router-dom";
-import { ActionForm, asObject, ResultValue } from "../../../components/common/ServiceAction";
-import { Alert, Button, Loading, PageTitle } from "../../../components/common/ui";
+import { ActionForm, asObject, ResultValue, type ActionData } from "../../../components/common/ServiceAction";
+import { Alert, Button, Loading, Modal, PageTitle } from "../../../components/common/ui";
 import { API_MODE } from "../../../lib/config";
 import {
   actionKey,
   isAdminAction,
   serviceAccess,
+  serviceAction,
   serviceActions,
+  type Action,
 } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
 
@@ -35,26 +38,63 @@ const operations = serviceActions.filter(
     action.path === "internal/optimizer/capabilities",
 );
 
-function IngredientResults({ value }: { value: unknown }) {
-  if (!asObject(value) || !Array.isArray(value.content)) return <ResultValue value={value} />;
-  const rows = value.content.filter(asObject);
+function IngredientResults({ value, method }: { value: unknown; method: Action["method"] }) {
+  const { toast } = useApp();
+  const [rows, setRows] = useState<ActionData[]>(() =>
+    asObject(value) && Array.isArray(value.content) ? value.content.filter(asObject) : []);
+  const [editing, setEditing] = useState<{ row: ActionData; action: Action }>();
+  function select(row: ActionData, verb: "PUT" | "DELETE") {
+    setEditing({ row, action: serviceAction("catalog", verb, "admin/ingredients/{id}") });
+  }
   if (!rows.length) return <p>Không có nguyên liệu phù hợp với bộ lọc.</p>;
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Kết quả tìm nguyên liệu">
+      {editing && <Modal wide title={editing.action.label} onClose={() => setEditing(undefined)}>
+        <ActionForm action={editing.action}
+          fixed={{ "{id}": String(editing.row.id) }}
+          initial={Object.fromEntries(editing.action.fields.filter((field) => field.name !== "{id}").map((field) => {
+            const raw = editing.row[field.name];
+            return [field.name, Array.isArray(raw) ? raw.map(String) : String(raw ?? field.initial ?? "")];
+          }))}
+          description={<p>{String(editing.row.nameVi)} · {String(editing.row.vfcCode)} · ID {String(editing.row.id)}</p>}
+          onSuccess={(saved) => {
+            setRows(rows.flatMap((row) => row.id !== editing.row.id ? [row] : asObject(saved) ? [saved] : []));
+            toast(editing.action.method === "DELETE" ? "Đã xóa nguyên liệu." : "Đã cập nhật nguyên liệu.");
+            setEditing(undefined);
+          }}
+        />
+      </Modal>}
       <table>
         <caption>Danh sách nguyên liệu</caption>
-        <thead><tr><th>Nguyên liệu</th><th>Mã nguyên liệu</th><th>Năng lượng (kcal/100 g)</th><th>Chi tiết</th></tr></thead>
+        <thead><tr><th>Nguyên liệu</th><th>Mã nguyên liệu</th><th>Năng lượng (kcal/100 g)</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
         <tbody>{rows.map((row) => (
           <tr key={String(row.id)}>
-            <th scope="row">{String(row.nameVi ?? "—")}</th>
+            <th scope="row">{String(row.nameVi ?? "—")}<br /><small>ID {String(row.id)}</small></th>
             <td>{String(row.vfcCode ?? "—")}</td>
             <td>{String(row.caloriesPer100g ?? "—")}</td>
+            <td>{row.sourceLocked || row.componentSource != null ? <small>Nguồn · Chỉ đọc</small> :
+              <div className="actions">
+                {method !== "DELETE" && <Button variant="secondary" onClick={() => select(row, "PUT")}>Sửa</Button>}
+                {method !== "PUT" && <Button variant="danger" onClick={() => select(row, "DELETE")}>Xóa</Button>}
+              </div>}
+            </td>
             <td><details><summary>Xem</summary><ResultValue value={row} /></details></td>
           </tr>
         ))}</tbody>
       </table>
     </div>
   );
+}
+
+function IngredientLookup({ method }: { method: Action["method"] }) {
+  return <ActionForm action={serviceAction("catalog", "GET", "admin/ingredients")}
+    advanced={["?page", "?size"]}
+    description={<p className="fineprint">
+      Tìm theo tên hoặc mã nguyên liệu. Nguyên liệu nguồn chỉ dùng để tra cứu và lập công thức.
+      Muốn thay đổi thành phần dinh dưỡng, hãy thêm nguyên liệu với mã mới.
+    </p>}
+    renderResult={(value) => <IngredientResults value={value} method={method} />}
+  />;
 }
 
 export function ServiceAdministration() {
@@ -140,10 +180,25 @@ export function ServiceAdministration() {
         {action && <section className="panel workflow-panel stack admin-editor" aria-labelledby="admin-action-title">
           <h2 id="admin-action-title">{action.label}</h2>
           {action.path === "admin/dishes" && action.method === "GET" ? <CatalogReview /> :
+          action.path === "admin/dishes/{id}" && action.method === "PUT" ? <CatalogReview recipesOnly /> :
+          (action.path === "admin/ingredients" && action.method === "GET") || action.path === "admin/ingredients/{id}"
+            ? <IngredientLookup key={actionKey(action)} method={action.method} /> :
+          action.path === "admin/optimizer/meal-templates/{id}" && action.method === "PUT" ? <MealTemplateEditor action={action} /> :
           <ActionForm key={actionKey(action)} action={action}
             advanced={action.method === "GET" ? ["?page", "?size"] : []}
-            renderResult={action.method === "GET" && action.path === "admin/ingredients"
-              ? (value) => <IngredientResults value={value} /> : undefined}
+            description={action.path.endsWith("/recalculate-affected-dishes")
+              ? <p className="fineprint">Chỉ tính lại công thức có thể chỉnh sửa. Món nguồn luôn giữ nguyên dinh dưỡng.</p>
+              : action.path.endsWith("/bulk-import")
+              ? <p className="fineprint">Các dòng trùng mã nguyên liệu nguồn sẽ bị bỏ qua và được báo trong kết quả.</p>
+              : undefined}
+            renderResult={action.path.endsWith("/bulk-import") ? (value) =>
+              asObject(value) && Array.isArray(value.errors) ? <>
+                <p>Đã thêm {String(value.insertedCount)} và cập nhật {String(value.updatedCount)} nguyên liệu.</p>
+                {!!value.errors.length && <Alert error>
+                  <strong>{value.errors.length} dòng không được lưu</strong>
+                  <ResultValue value={value.errors} />
+                </Alert>}
+              </> : <ResultValue value={value} /> : undefined}
             submitLabel={action.label} />}
         </section>}
       </div>

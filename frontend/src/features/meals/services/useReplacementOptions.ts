@@ -7,6 +7,7 @@ import type { CatalogNutrients, MealChangeIntent, Plan } from "../../../types";
 export type ReplacementOption = {
   itemId: string;
   dishId: string;
+  disliked?: boolean;
   amount: number;
   portions: number[];
   energyByPortion: Record<string, number | null>;

@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.util.Set;
 import com.example.mealoptimizerservice.client.MealAccountClient;
 import com.example.mealoptimizerservice.service.MealOptimizerService;
-import com.example.mealoptimizerservice.dto.response.ShoppingListResponse;
 import com.example.mealoptimizerservice.dto.response.NutritionalAnalyticsResponse;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
@@ -28,13 +27,6 @@ public class MealPlanController {
 
     private final MealAccountClient accounts;
     private final MealOptimizerService optimizer;
-
-    @GetMapping(value = "/meal-plans/shopping-list", params = "!includeCompleted")
-    public ShoppingListResponse shopping(@RequestHeader("Authorization") String token,
-            @RequestParam LocalDate fromDate, @RequestParam LocalDate toDate) {
-        if (toDate.isBefore(fromDate)) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST);
-        return optimizer.generateSmartShoppingList(accounts.account(token).serviceUserId(), fromDate, toDate);
-    }
 
     @GetMapping("/meal-plans/analytics")
     public NutritionalAnalyticsResponse analytics(@RequestHeader("Authorization") String token,

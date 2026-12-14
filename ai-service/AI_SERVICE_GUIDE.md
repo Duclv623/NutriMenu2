@@ -113,7 +113,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 | [rag_app/meal_requests.py](rag_app/meal_requests.py) | 177 | Phân tích yêu cầu đổi món bằng tiếng Việt (`parse_meal_change` → `MealChange`, `swap_reference` → `SwapReference`), nhận diện 6 chất có dữ liệu (`NUTRIENTS`), 6 chất thiếu (`UNAVAILABLE`: đường tổng, muối, cholesterol, kali, canxi, GI/GL), hướng tăng/giảm, khối lượng, % thay đổi và hàm `MealChange.matches()` kiểm tra phương án trả về có khớp yêu cầu không. |
 | [rag_app/meal_generation.py](rag_app/meal_generation.py) | 107 | Phân tích câu hỏi yêu cầu tạo thực đơn mới (`plan_date`, `generation_settings`): ngày bắt đầu (ISO, `dd/mm`, thứ trong tuần, `mai`/`hôm nay`), số ngày (chỉ cho 1 hoặc 7 ngày), mức kcal (`1.000–3.500`), chế độ (`MEDICAL` vs `GENERAL_REFERENCE`), từ chối bệnh lý ngoài T2D hoặc ngân sách/ràng buộc chưa hỗ trợ. |
 | [rag_app/meal_gateway.py](rag_app/meal_gateway.py) | 485 | Giao tiếp thực đơn theo 3 chế độ tường minh (`DisabledMealGateway`, `MockMealGateway`, `HttpMealGateway`), validate `require_editable()`, `check_plan()`, `validate_proposal()`, xử lý bảng mã lỗi chuẩn `ERRORS` / `MealServiceError`, và làm giàu hồ sơ từ `../me/profile` khi `scopeStatus == "unknown"`. |
-| [rag_app/meal_chat.py](rag_app/meal_chat.py) | 877 | Bộ xử lý hỏi-đáp và thao tác thực đơn (`meal_action()`, `handle_meal_chat()`): hỗ trợ ~19 action (`show`, `nutrition`, `ingredients`, `compare`, `rank`, `targets`, `explain`, `portion`, `source`, `basis`, `swap`, `generate`, `accept`, `keep`, `change_status`, `shopping`, `price`, `profile`, `summary`, `rephrase`, `missing_value`, `capabilities`, `structure`, `new_exclusion`, `protect_exclusions`, `wrong_owner`), quản lý luồng chọn món nhiều bước, hand-off UI editor cho Java và giữ nhất quán `UNSPECIFIED_SOURCE_GLUCID` của NIN. |
+| [rag_app/meal_chat.py](rag_app/meal_chat.py) | 877 | Bộ xử lý hỏi-đáp và thao tác thực đơn (`meal_action()`, `handle_meal_chat()`): hỗ trợ ~19 action (`show`, `nutrition`, `ingredients`, `compare`, `rank`, `targets`, `explain`, `portion`, `source`, `basis`, `swap`, `generate`, `accept`, `keep`, `change_status`, `shopping`, `price`, `profile`, `summary`, `rephrase`, `missing_value`, `capabilities`, `structure`, `new_exclusion`, `protect_exclusions`, `wrong_owner`), quản lý luồng chọn món nhiều bước, hand-off UI editor cho Java và giữ nhất quán `UNSPECIFIED_SOURCE_CARBS` của NIN. |
 | [rag_app/demo_menu.py](rag_app/demo_menu.py) | 48 | Dựng thực đơn mẫu `named_demo_fixture()` từ `data/fixtures/meal_named_demo.json` bằng cách tra cứu và kiểm tra bản ghi verified trong `FoodCatalog`. |
 
 #### Nhóm H — Tra cứu Thực phẩm, Nhãn sản phẩm & Công thức tham khảo
@@ -265,7 +265,7 @@ Chi tiết từng chặng trong `main.py` → `service.py:ChatService.chat()`:
      - `nutrition_reference_topic()` → `nutrition_reference_reply()`.
      - `foods.simple_energy_comparison()`.
 5. **Nhánh Thực đơn (`service.py:569-621` → `meal_chat.py:handle_meal_chat`)**:
-   - Khôi phục `meal_context` từ lượt trước nếu cần, giữ lock `_meal_edit_lock`, gọi `handle_meal_chat()`. Nếu trả về `MealReply`, gắn `intent='menu_request'`, bổ sung cảnh báo `UNSPECIFIED_SOURCE_GLUCID` hoặc pending swap và kết thúc ở `finish_response()`.
+   - Khôi phục `meal_context` từ lượt trước nếu cần, giữ lock `_meal_edit_lock`, gọi `handle_meal_chat()`. Nếu trả về `MealReply`, gắn `intent='menu_request'`, bổ sung cảnh báo `UNSPECIFIED_SOURCE_CARBS` hoặc pending swap và kết thúc ở `finish_response()`.
 6. **Nhánh Biên hội thoại (`service.py:622-653` → `dialogue.py:context_response`)**:
    - Xử lý các câu hỏi giới hạn nghiệp vụ/nhãn/hồ sơ; riêng câu hỏi so sánh sữa chua không đường vs ít đường được đính kèm thêm 2 nhãn Mộc Châu thật từ `supplements.yogurt_comparison_example()`.
 7. **Nhánh Tra cứu dữ liệu có cấu trúc (`service.py:670-828`)**:
@@ -288,7 +288,7 @@ Chi tiết từng chặng trong `main.py` → `service.py:ChatService.chat()`:
 Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 - **Chế độ `http` (tích hợp với Gateway + Optimizer Java)**:
   1. **Tạo thực đơn (`task == "generate"` hoặc `refinement`)**: `meal_generation.py:generation_settings()` phân tích ngày (`date`), số ngày (`1` hoặc `7`), `target` (`1000..3500`), `planningMode` (`MEDICAL`/`GENERAL_REFERENCE`). Trả về `payload = {"view": "generate", "generation": draft}` để Frontend mở form xác nhận tạo thực đơn (không tự POST tạo thẳng từ chat).
-  2. **Xem / Hỏi dinh dưỡng / Nguyên liệu / So sánh / Xếp hạng**: `HttpMealGateway.snapshot()` gọi `GET /api/internal/me/meal-context` để lấy `MealSnapshot`. `handle_meal_chat()` tính hoặc định dạng trực tiếp câu trả lời từ `plan` (có kiểm tra `UNSPECIFIED_SOURCE_GLUCID`).
+  2. **Xem / Hỏi dinh dưỡng / Nguyên liệu / So sánh / Xếp hạng**: `HttpMealGateway.snapshot()` gọi `GET /api/internal/me/meal-context` để lấy `MealSnapshot`. `handle_meal_chat()` tính hoặc định dạng trực tiếp câu trả lời từ `plan` (có kiểm tra `UNSPECIFIED_SOURCE_CARBS`).
   3. **Đổi món (`task == "swap"`)**: vì `plan.catalog_version == 'java-catalog-unversioned'`, thay vì tự chạy swap, `handle_meal_chat()` đóng gói `payload['editor']` (chứa `planId`, `baseVersion`, `itemIds`, `excludedTerms`, `servingDirection`, `servingFactor`, `nutrientDirections`, `preferredTerms`, `requestedServings`) để Frontend mở trình đổi món gọi Preview/Apply của Optimizer.
   4. **Đồng bộ lịch sử sau khi Frontend xác nhận (`PUT /api/sessions/{session_id}/messages/{message_id}/meal-confirmation`)**: `main.py:confirm_meal()` → `service.confirm_saved_meal()` → `history_store.py:confirm_meal()` xác minh `plan.version == receipt.version` rồi cập nhật record tin nhắn trong PostgreSQL thành `view: "applied"`.
 - **Chế độ `mock` (chỉ có ở `development`)**:
@@ -553,7 +553,7 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 - `L21-23`: `fold(text)` — đưa về chữ thường, đổi `đ` → `d`, tách dấu Unicode `NFD` và bỏ dấu thanh/mũ. Đây là hàm chuẩn hóa nền được hầu hết các module khác import dùng.
 - `L26-34`: `tokens(text)` — tách `[a-z0-9]+`, tạo `unigrams` (lọc `STOPWORDS`) + `bigrams` (`a_b` nếu ít nhất 1 trong 2 từ không phải stopword).
 - `L37-43`: `is_noodle_meal_advice(query)` — nhận diện câu hỏi ăn sáng/ăn phở/bún/mì/miến/hủ tiếu (không phải hỏi GI, calo hay so sánh).
-- `L46-83`: `expand_query(query)` — mở rộng truy vấn bằng đồng nghĩa song ngữ Việt–Anh (`carb` → `glucid carbohydrate chất bột đường`, `không đường` → `sugar free sugar substitutes moderation`, `đọc nhãn` → `food labels serving size...`). Có xử lý đặc biệt cho câu hỏi nhu cầu năng lượng cá nhân, tỷ lệ protein, natri/muối, và món sợi (`meal planning portion size eating out carbohydrate` + `noodle dishes...`).
+- `L46-83`: `expand_query(query)` — mở rộng truy vấn bằng đồng nghĩa song ngữ Việt–Anh (`Carbs` → `carbohydrate chất bột đường`, `không đường` → `sugar free sugar substitutes moderation`, `đọc nhãn` → `food labels serving size...`). Có xử lý đặc biệt cho câu hỏi nhu cầu năng lượng cá nhân, tỷ lệ protein, natri/muối, và món sợi (`meal planning portion size eating out carbohydrate` + `noodle dishes...`).
 - `L86-259`: `class Retriever`:
   - `__init__` (`L87-99`): tải index từ `Store`; nếu có `chroma_path` và chỉ mục véc-tơ, khởi tạo `ChromaVectorIndex`.
   - `search(query, top_k=5, query_vector=None, min_dense=0.3, mode="dense")` (`L101-259`):
@@ -727,7 +727,7 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 - `L229-238`: `pending_meal(history, plan_id)` — tìm `proposal` chưa bị hủy gần nhất trong `history`.
 - `L241-263`: `named_portion_reply()` — tính calo tham khảo theo gram nếu user hỏi thử thay đổi gram trên `named-demo-v1` (mà không sửa thực đơn).
 - `L266-277`: `error_reply()` — chuyển mã lỗi `MealServiceError` sang câu giải thích thân thiện giữ nguyên thực đơn.
-- `L280-295`: `is_nin_glucid()`, `meal_nutrient()` — đổi nhãn `"Carbohydrate"` thành `"Glucid theo nguồn NIN"` khi nguồn món ăn từ `Food Catalog: NIN_*` có `UNSPECIFIED_SOURCE_GLUCID`.
+- `L280-295`: `is_nin_carbs()`, `meal_nutrient()` — đổi nhãn `"Carbs"` thành `"Carbs theo nguồn NIN"` khi nguồn món ăn từ `Food Catalog: NIN_*` có `UNSPECIFIED_SOURCE_CARBS`.
 - `L298-331`: `mixed_scope_nutrition()` — xử lý câu hỏi gộp nhiều phạm vi trong 1 câu (ví dụ: `"Bữa sáng bao nhiêu calo và cả ngày bao nhiêu đạm?"`).
 - `L334-877`: `handle_meal_chat(...)`:
   - `L335-362`: gọi `meal_action()`, xử lý trả lời số lượng nối tiếp (`quantity_reply`), bữa ăn nối tiếp (`previous_view == "nutrition"`), hoặc chỉnh sửa câu lệnh tạo thực đơn nối tiếp (`refinement`).

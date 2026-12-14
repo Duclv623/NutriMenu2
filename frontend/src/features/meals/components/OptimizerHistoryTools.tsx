@@ -36,9 +36,7 @@ export function OptimizerHistoryTools() {
     setRecentError("");
     setRecent(null);
     try {
-      setRecent(
-        await mealInsightsService.recent(recentDays),
-      );
+      setRecent(await mealInsightsService.recent(Number(recentDays)));
     } catch (failure) {
       setRecentError((failure as Error).message);
     } finally {
@@ -78,7 +76,7 @@ export function OptimizerHistoryTools() {
                   "Carbs thuần/ngày",
                   number(analytics.avgDailyNetCarbG, 1) + " g",
                 ],
-                ["Chất xơ/ngày", number(analytics.avgDailyFiberG, 1) + " g"],
+                ["Chất xơ/ngày", analytics.avgDailyFiberG == null ? "Chưa có" : number(analytics.avgDailyFiberG, 1) + " g"],
                 ["GL/ngày", number(analytics.avgDailyGl, 1)],
               ].map(([label, value]) => (
                 <div key={label}>
@@ -101,16 +99,18 @@ export function OptimizerHistoryTools() {
           }}
         >
           <label>
-            Số ngày
+            Số ngày (1–90)
             <input
               type="number"
               min={1}
-              max={365}
+              max={90}
+              disabled={recentLoading}
               required
               value={recentDays}
               onChange={(event) => {
                 setRecentDays(event.target.value);
                 setRecent(null);
+                setRecentError("");
               }}
             />
           </label>

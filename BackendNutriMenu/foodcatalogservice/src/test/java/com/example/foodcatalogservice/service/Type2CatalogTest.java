@@ -128,6 +128,9 @@ class Type2CatalogTest {
         filter.setUserId(7L);
         when(preferences.findByUserId(7L)).thenReturn(List.of(UserFoodPreference.builder()
                 .dish(first).preferenceType(PreferenceType.DISLIKE).build()));
-        assertTrue(service.getCandidateDishesForSolver(filter).stream().noneMatch(d -> d.getDishId().equals(first.getId())));
+        var disliked = service.getCandidateDishesForSolver(filter).stream()
+                .filter(d -> d.getDishId().equals(first.getId())).findFirst().orElseThrow();
+        assertEquals(PreferenceType.DISLIKE, disliked.getPreference());
+        assertEquals(first.getPopularityScore(), disliked.getBasePreferenceScore());
     }
 }

@@ -24,6 +24,7 @@ public class DishDetailResponse {
     private String sourceRecordId;
     private String sourceUrl;
     private String nutritionBasis;
+    private boolean recipeLocked;
     private String nutritionQualityJson;
     private String servingWeightBasis;
     private boolean solverEligible;
@@ -66,6 +67,7 @@ public class DishDetailResponse {
         boolean reference = d.hasNinReferenceNutrition();
         boolean personal = d.isPersonalRecipe();
         boolean authored = (personal || d.isCatalogRecipe()) && d.getRecipeServings() != null;
+        boolean adminSteps = includeBreakdown && !personal && !d.isRecipeLocked() && !d.getRecipeSteps().isEmpty();
         List<RecipeIngredientDto> breakdown = includeBreakdown && d.getIngredients() != null
                 ? d.getIngredients().stream()
                 .sorted(java.util.Comparator.comparing(di -> di.getRecipePosition() == null ? 0 : di.getRecipePosition()))
@@ -88,17 +90,19 @@ public class DishDetailResponse {
                 .sourceRecordId(d.getSourceRecordId())
                 .sourceUrl(d.getSourceUrl())
                 .nutritionBasis(d.getNutritionBasis())
+                .recipeLocked(d.isRecipeLocked())
                 .nutritionQualityJson(d.getNutritionQualityJson())
                 .servingWeightBasis(d.getServingWeightBasis())
-                .solverEligible(!personal && Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty())
+                .solverEligible(!personal && Boolean.TRUE.equals(d.getIsActive()) && !d.getMealSlots().isEmpty()
+                        && !"lookup".equals(d.getCatalogUse()) && !"reserve".equals(d.getCatalogUse()))
                 .recipeServings(personal || d.isCatalogRecipe() ? d.servingCount() : null)
 
                 .nameVi(d.getNameVi())
                 .imageUrl(d.getImageUrl())
                 .diabeticCookingTip(d.getDiabeticCookingTip())
                 .preparationSteps(!includeBreakdown ? List.of() :
-                        authored ? List.copyOf(d.getRecipeSteps()) : PreparationGuide.steps(d))
-                .preparationGuideKind(d.isCatalogRecipe() ? "catalog_recipe" : authored ? "personal_recipe" : "method_based")
+                        authored || adminSteps ? List.copyOf(d.getRecipeSteps()) : PreparationGuide.steps(d))
+                .preparationGuideKind(d.isCatalogRecipe() || adminSteps ? "catalog_recipe" : authored ? "personal_recipe" : "method_based")
                 .minServingScaledX2(d.getMinServingScaledX2())
                 .maxServingScaledX2(d.getMaxServingScaledX2())
                 .stepServingScaledX2(d.getStepServingScaledX2())

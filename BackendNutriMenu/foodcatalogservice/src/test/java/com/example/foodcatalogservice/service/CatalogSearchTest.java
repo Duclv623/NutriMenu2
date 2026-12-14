@@ -2,6 +2,7 @@ package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.client.UserIdentityClient.DietaryProfile;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
+import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import com.example.foodcatalogservice.exception.BusinessRuleException;
 import java.nio.charset.StandardCharsets;
 import com.example.foodcatalogservice.dto.request.CandidateFilterRequest;
@@ -389,6 +390,33 @@ class CatalogSearchTest {
     @Autowired jakarta.persistence.EntityManager em;
 
     @Test
+    void copiesWorkbookDishAsLookupWithoutChangingItsSourceOrPlanningEligibility() {
+        var row = search.admin("NM_CO_002", "all", 0, 1).content().getFirst();
+        assertTrue(row.recipeLocked());
+        var original = catalog.getDishDetail(row.id());
+        var request = com.example.foodcatalogservice.dto.request.CreateDishRequest.builder()
+                .code("COPY_PHO").nameVi("Phở gà (bản sao)").cookingMethod(original.getCookingMethod())
+                .dishRole(original.getRole()).householdUnitLabel(original.getHouseholdUnitLabel())
+                .mealSlots(Set.of(MealSlot.BREAKFAST)).preparationSteps(original.getPreparationSteps())
+                .recipeItems(original.getRecipeBreakdown().stream().map(item ->
+                        com.example.foodcatalogservice.dto.request.RecipeItemRequest.builder()
+                                .ingredientId(item.getIngredientId()).rawWeightG(item.getRawWeightG())
+                                .isMainIngredient(item.isMainIngredient()).build()).toList()).build();
+        var copy = catalog.createDish(request, null);
+        em.flush();
+        em.clear();
+        assertNotEquals(row.id(), copy.getId());
+        assertFalse(search.admin("COPY_PHO", "lookup", 0, 1).content().getFirst().recipeLocked());
+        assertEquals(original.getPreparationSteps(), catalog.getDishDetail(copy.getId()).getPreparationSteps());
+        assertFalse(copy.isSolverEligible());
+        assertNull(copy.getNutritionBasis());
+        assertFalse(catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder()
+                .maxGiAllowed(java.math.BigDecimal.valueOf(100)).maxCandidatesPerRole(1000).build()).stream()
+                .anyMatch(candidate -> copy.getId().equals(candidate.getDishId())));
+        assertEquals(original, catalog.getDishDetail(row.id()));
+    }
+
+    @Test
     void workbookImportKeepsQuantitiesStepsAndMealSlotsAcrossRestarts() throws Exception {
         seeder.seedWorkbookCatalog().run();
         em.flush();
@@ -420,6 +448,32 @@ class CatalogSearchTest {
         assertEquals(431, chicken.getEstimatedGi().movePointRight(1).intValueExact());
         assertEquals(4L, chicken.getGlScaledX10());
         assertNull(catalog.calculateDynamicServing(chicken.getId(), java.math.BigDecimal.ONE).getAdjustedBadge());
+    }
+
+    @Test
+    void dislikesStayEligibleButExplicitExclusionsWin() {
+        long user = 90123L;
+        var request = CandidateFilterRequest.builder().userId(user).generalReference(true)
+                .type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build();
+        var dish = dishes.findByCode("NM_CO_002").orElseThrow();
+        for (var preference : java.util.List.of(PreferenceType.FAVORITE, PreferenceType.DISLIKE)) {
+            catalog.setUserDishPreference(user, dish.getId(), preference);
+            var option = catalog.getCandidateDishesForSolver(request).stream()
+                    .filter(d -> d.getDishId().equals(dish.getId())).findFirst().orElseThrow();
+            assertEquals(preference, option.getPreference());
+            assertEquals(dish.getPopularityScore(), option.getBasePreferenceScore());
+        }
+        request.setExcludedRecentDishIds(Set.of(dish.getId()));
+        assertFalse(catalog.getCandidateDishesForSolver(request).stream().anyMatch(d -> d.getDishId().equals(dish.getId())));
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "energy.benchmark", matches = "true")
+    void exportBenchmarkCandidates() throws java.io.IOException {
+        var candidates = catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder()
+                .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build());
+        assertEquals(442, candidates.size());
+        json.writeValue(new java.io.File("target/energy-candidates.json"), candidates);
     }
 
     @Test

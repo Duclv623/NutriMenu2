@@ -5,7 +5,7 @@ import {
   dashboardInsights,
   recordedAverage,
 } from "../insights";
-import { shoppingDetails, shoppingList, sumNutrition } from "../utils";
+import { shoppingDetails, sumNutrition } from "../utils";
 
 const today = "2026-11-26";
 function state() {
@@ -126,7 +126,9 @@ describe("usable shopping quantities", () => {
     w.plans[0].items = [item];
     const food = w.foods.find((food) => food.id === item.dishId)!;
     food.nutrition.sodiumMg = null;
-    expect(shoppingList(w.plans[0], w.foods).length).toBeGreaterThan(0);
+    const result = shoppingDetails(w.plans[0], w.foods);
+    expect(result.incompleteFoods).toEqual([]);
+    expect(result.ingredients.length).toBeGreaterThan(0);
   });
   it("retains source units and known quantities while flagging missing recipe data", () => {
     const w = state();
@@ -146,6 +148,6 @@ describe("usable shopping quantities", () => {
       "200 ml × 2",
     );
     expect(result.incompleteFoods).toContain(food.name);
-    expect(() => shoppingList(w.plans[0], w.foods)).toThrow();
+    expect(result.ingredients.find((i) => i.id === "c")?.grams).toBeNull();
   });
 });

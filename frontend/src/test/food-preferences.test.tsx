@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 const data = createDemoData();
-const food = { ...data.foods[0], id: "31", name: "Bánh bao nhân thịt" };
+const food = { ...data.foods[0], id: "31", name: "Bánh bao nhân thịt", type2PlanEligible: true };
 const dislike = "/api/foods/tools/users/me/dishes/31/dislike";
 const undo = "Bỏ đánh dấu không thích";
 const cardButton = (label: string) =>
@@ -50,6 +50,8 @@ it("shows a broken heart on the card, supports undo from either view and reloads
   expect(mark().querySelector(".lucide-heart-crack")).toBeInTheDocument();
   fireEvent.click(mark());
   const remove = await detail.findByRole("button", { name: undo });
+  expect(detail.getByText(/Bạn đã đánh dấu không thích món này/)).toBeVisible();
+  expect(detail.getByRole("button", { name: "Thêm vào thực đơn" })).toBeEnabled();
   expect(remove).toBeEnabled();
   expect(remove).toHaveAttribute("aria-pressed", "true");
   expect(card.querySelector(".lucide-heart-crack")).toBeInTheDocument();

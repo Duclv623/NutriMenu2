@@ -30,6 +30,10 @@ public class MealPlanResponse {
     private SolverRunStatus solverStatus;
     private Long solveTimeMs;
     private BigDecimal targetCaloriesKcal;
+    private Integer energyPolicyVersion;
+    private Integer energyTolerancePct;
+    private BigDecimal minEnergyKcal;
+    private BigDecimal maxEnergyKcal;
     private BigDecimal actualCaloriesKcal;
     private BigDecimal targetNetCarbG;
     private BigDecimal actualNetCarbG;
@@ -56,7 +60,13 @@ public class MealPlanResponse {
                     .add(row);
         }
         var currentItems = plan.getItems().stream().filter(item -> item.getStatus() != MealItemStatus.SKIPPED).toList();
+        var policy = plan.isCombinedType2() ? EnergyPolicy.recorded(plan.getEnergyPolicyVersion()) : null;
+        var target = plan.getTargetCaloriesKcal();
         return MealPlanResponse.builder()
+                .energyPolicyVersion(policy == null ? null : policy.version)
+                .energyTolerancePct(policy == null ? null : policy.tolerancePct)
+                .minEnergyKcal(policy == null || target == null ? null : policy.minimum(target))
+                .maxEnergyKcal(policy == null || target == null ? null : policy.maximum(target))
                 .planId(plan.getId())
                 .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
                 .mainMealCarbsLimitG(plan.getMainMealCarbsLimitG())

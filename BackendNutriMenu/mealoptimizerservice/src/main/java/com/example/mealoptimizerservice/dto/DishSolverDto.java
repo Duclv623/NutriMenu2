@@ -35,6 +35,11 @@ public class DishSolverDto {
         };
     }
 
+    public boolean allowsPortion(int halfServings) {
+        return halfServings >= minServingX2 && halfServings <= maxServingX2
+                && stepServingX2 > 0 && halfServings % stepServingX2 == 0;
+    }
+
     // Set only after verifying all source nutrients for the same serving.
     public boolean supportsType2(BigDecimal maxGi) {
         return dishId != null && role != null && minServingX2 > 0 && maxServingX2 >= minServingX2
@@ -50,6 +55,10 @@ public class DishSolverDto {
     }
 
     private Long energyX100;
+    public BigDecimal exactEnergy(int halfServings) {
+        return BigDecimal.valueOf(energyX100).multiply(BigDecimal.valueOf(halfServings))
+                .divide(BigDecimal.valueOf(200));
+    }
     private Long sodiumX100;
     private Long cholesterolX100;
     private long fruitGramsX100;
@@ -67,6 +76,13 @@ public class DishSolverDto {
     private int maxServingX2;
     private int stepServingX2;
     private int basePreferenceScore;
+    public enum Preference { FAVORITE, DISLIKE }
+    private Preference preference;
+
+    public int preferenceScore(int noise) {
+        int base = Math.max(10, basePreferenceScore + noise);
+        return base + (preference == Preference.FAVORITE ? 150 : preference == Preference.DISLIKE ? -300 : 0);
+    }
     private String householdUnitLabel;
     private Map<Long, RawIngredientNeedDto> rawIngredientsPerServing;
 

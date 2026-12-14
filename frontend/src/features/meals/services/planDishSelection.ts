@@ -2,8 +2,8 @@ import type { Food, MealType, PlanningMode, Profile } from "../../../types";
 import { allowedFood } from "../../../utils";
 import { isListedFood } from "../../catalog/utils/catalogSelection";
 
-export function canIncludePlanDish(food: Food, profile: Profile, disliked: string[] = []) {
-  return !disliked.includes(food.id) && (["breakfast", "lunch", "dinner", "snack"] as const)
+export function canIncludePlanDish(food: Food, profile: Profile) {
+  return (["breakfast", "lunch", "dinner", "snack"] as const)
     .some(meal => canReplacePlanDish(food, "COMBINED_TYPE2", meal, profile));
 }
 

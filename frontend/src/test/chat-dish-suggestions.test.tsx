@@ -521,7 +521,9 @@ it("allows another source after an empty response without exposing an empty manu
   expect(await screen.findByText(/Chưa có phương án đổi được xác nhận.*“gà”/)).toBeVisible();
   const references = within(screen.getByRole("region", { name: "Món cùng nhóm để tham khảo" }));
   const buttons = references.getAllByRole("button");
-  expect(buttons).toHaveLength(1);
+  expect(buttons).toHaveLength(2);
+  expect(buttons[1]).toHaveAccessibleName("Xem món Gà kho gừng");
+  expect(references.getByText(/Bạn đã đánh dấu không thích món này/)).toBeVisible();
   expect(buttons[0]).toHaveAccessibleName(`Xem món ${chicken.name}`);
   fireEvent.click(buttons[0]);
   expect(onFood).toHaveBeenCalledWith(chicken, true);

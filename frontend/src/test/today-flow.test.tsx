@@ -38,7 +38,10 @@ function openApp(profile: Profile, plans: Plan[] = [], path = "/", foods?: Food[
     Response.json(Array.from({ length: body.days }, (_, i) => ({
       ...data.plans[0], date: addDays(body.date, i), id: String(i + 1),
       solverStatus: "FEASIBLE", dataMode: "api", planningMode: "COMBINED_TYPE2",
-      summary: { planned: data.foods[0].nutrition, recorded: null, byMeal: {}, itemCount: data.plans[0].items.length, recordedCount: 0 },
+      energyPolicyVersion: 2, energyTolerancePct: 3, minEnergyKcal: 1818.75, maxEnergyKcal: 1931.25,
+      summary: { planned: { ...data.foods[0].nutrition, energyKcal: 1890 }, recorded: null,
+        byMeal: { breakfast: { ...data.foods[0].nutrition, energyKcal: 378 } },
+        itemCount: data.plans[0].items.length, recordedCount: 0 },
       profileVersion: profile.version, target: profile.weightEnergy?.targetKcal,
     }))));
   const shopping = vi.fn((url: string) => {
@@ -416,6 +419,9 @@ it.each([1, 7])("creates %i days using only dates and the saved profile version"
   expect(links.at(-1)).toHaveAttribute("href", "/thuc-don?date=" + addDays("2026-12-29", days - 1) + "&plan=" + days);
   fireEvent.click(links[0]);
   await screen.findByText("Cả ngày của bạn");
+  expect(screen.getByText("1.890 kcal (+0,8%)")).toBeVisible();
+  expect(screen.getByText(/Khoảng khi tạo thực đơn.*1\.818,75–1\.931,25 kcal/)).toBeVisible();
+  expect(screen.getByText("· 20%")).toBeVisible();
 });
 
 it("asks for a profile update when the server has no eligible energy estimate", async () => {
@@ -432,6 +438,7 @@ it("loads occupied dates from the catalog and includes the selected dish on the 
     catalogUse: "type2", type2ReferenceEligible: true, type2PlanEligible: true,
   };
   vi.spyOn(foodService, "search").mockResolvedValue({ content: [dish], total: 1, roles: ["VEGGIE_DISH"] });
+  vi.spyOn(foodService, "preferences").mockResolvedValue({ favorites: [], disliked: [dish.id] });
   const notOffered = { ...dish, id: "43", name: "Bí đỏ hấp" };
   const { generate } = openApp(savedProfile, [data.plans[0]], "/mon-an", [dish, notOffered, ...data.foods]);
   fireEvent.click(await screen.findByRole("button", { name: dish.name }));
@@ -441,6 +448,7 @@ it("loads occupied dates from the catalog and includes the selected dish on the 
   click("7 ngày");
   const choices = await screen.findByRole("combobox", { name: /Món muốn có trong ngày đầu tiên/ });
   expect(choices).toHaveValue(dish.id);
+  expect(screen.getByText(/Lựa chọn lần này sẽ giữ nguyên sở thích/)).toBeVisible();
   expect(within(choices).queryByText(notOffered.name)).toBeNull();
   click("Tạo thực đơn 7 ngày");
   await screen.findByText("Đã lưu thực đơn cho 7 ngày");

@@ -1,0 +1,87 @@
+import { useCallback, useState } from "react";
+import { ActionForm, asObject, serviceLabel } from "../../../components/common/ServiceAction";
+import { Alert, Button, Loading } from "../../../components/common/ui";
+import { callService, type Action } from "../../../lib/serviceActions";
+import { useApiResource } from "../../../lib/useApiResource";
+
+type Template = Record<string, unknown> & {
+  id: number; mealSlot: string;
+  preferredEnergyShare?: { minPct: number; maxPct: number };
+};
+
+export function MealTemplateEditor({ action }: { action: Action }) {
+  const [code, setCode] = useState("STANDARD_4_MEALS");
+  const [draft, setDraft] = useState(code);
+  const load = useCallback((signal: AbortSignal) =>
+    callService<Template[]>("optimizer", "GET", "admin/optimizer/meal-templates", {
+      query: { templateCode: code }, signal,
+    }), [code]);
+  const { data, error, retry } = useApiResource(load);
+
+  return (
+    <div className="stack">
+      <form className="actions" onSubmit={(event) => {
+        event.preventDefault();
+        if (draft.trim() === code) retry();
+        else setCode(draft.trim());
+      }}>
+        <label>
+          Mã mẫu thực đơn
+          <input required value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </label>
+        <Button type="submit" variant="secondary" disabled={!draft.trim()}>Tải mẫu</Button>
+      </form>
+      <div hidden={draft.trim() !== code}>
+        {error ? <Alert error>{error}</Alert> :
+        !data ? <Loading /> :
+        !data.length ? <Alert>Không tìm thấy bữa ăn trong mẫu này.</Alert> :
+        <TemplateFields action={action} templates={data} />}
+      </div>
+    </div>
+  );
+}
+
+function TemplateFields({ action, templates }: { action: Action; templates: Template[] }) {
+  const [rows, setRows] = useState(templates);
+  const [id, setId] = useState("");
+  const row = rows.find((entry) => String(entry.id) === id);
+  return (
+    <div className="stack">
+      <section aria-label="Khoảng năng lượng ưu tiên">
+        <h3>Phân bổ năng lượng thực đơn cá nhân</h3>
+        <p>Khoảng ưu tiên tính theo tổng năng lượng thực tế của ngày. Mỗi bữa có thể lệch khoảng này.</p>
+        <ul>
+          {rows.map(({ id, mealSlot, preferredEnergyShare: range }) => range && (
+            <li key={id}>{serviceLabel(mealSlot)} · <strong>{range.minPct}–{range.maxPct}%</strong></li>
+          ))}
+        </ul>
+      </section>
+      <label>
+        Bữa cần sửa
+        <select value={id} onChange={(event) => setId(event.target.value)}>
+          <option value="">Chọn bữa ăn</option>
+          {rows.map((entry) => (
+            <option key={entry.id} value={entry.id}>{serviceLabel(entry.mealSlot)} (ID {entry.id})</option>
+          ))}
+        </select>
+      </label>
+      {row && (
+        <ActionForm
+          key={id}
+          action={action}
+          fixed={{ "{id}": id }}
+          initial={Object.fromEntries(action.fields.filter(field => field.name !== "{id}")
+            .map(({ name }) => [name, String(row[name] ?? "")]))}
+          description={<p>Trường “Tỷ lệ năng lượng (%)” được giữ để tương thích với mẫu cũ. Thay đổi trường này không ảnh hưởng đến các khoảng ưu tiên của thực đơn cá nhân mới.</p>}
+          submitLabel="Lưu cấu trúc bữa ăn"
+          onSuccess={(saved) => {
+            if (asObject(saved) && saved.id === row.id) {
+              setRows(current => current.map(entry => entry.id === row.id ? { ...entry, ...saved } : entry));
+            }
+          }}
+          renderResult={() => <p>Đã lưu cấu trúc bữa ăn.</p>}
+        />
+      )}
+    </div>
+  );
+}

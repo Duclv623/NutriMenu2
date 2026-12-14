@@ -13,14 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @Slf4j
@@ -91,7 +89,7 @@ public class FoodCatalogIntegrationClient {
         return eligible;
     }
 
-    static void requireMealGroups(List<DishSolverDto> dishes) {
+    public static void requireMealGroups(List<DishSolverDto> dishes) {
         var missing = new java.util.ArrayList<String>();
         if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.BREAKFAST))) missing.add("món bữa sáng");
         if (!coversMainMeals(dishes, DishRole.MAIN_STARCH)) missing.add("tinh bột");
@@ -109,26 +107,6 @@ public class FoodCatalogIntegrationClient {
         return mains.stream().anyMatch(d -> d.fitsType2Slot(MealSlot.LUNCH))
                 && mains.stream().anyMatch(d -> d.fitsType2Slot(MealSlot.DINNER))
                 && (role == DishRole.MAIN_STARCH || mains.stream().map(DishSolverDto::getDishId).distinct().count() >= 2);
-    }
-
-    public Optional<DishSolverDto> findDishById(Long dishId, Long userId, boolean activeOnly) {
-        try {
-            DishSolverDto dish = restClient.get()
-                    .uri(builder -> builder.path(DISHES_PATH + "/{id}/solver-dto")
-                            .queryParamIfPresent("userId", Optional.ofNullable(userId))
-                            .queryParam("activeOnly", activeOnly)
-                            .build(dishId))
-                    .retrieve()
-                    .body(DishSolverDto.class);
-            if (dish == null) {
-                throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Food Catalog không trả về thông tin món ăn.");
-            }
-            return Optional.of(dish);
-        } catch (HttpClientErrorException.NotFound e) {
-            return Optional.empty();
-        } catch (RestClientException e) {
-            throw catalogFailure(e);
-        }
     }
 
     public List<JsonNode> shoppingRecipes(String authorization, Set<String> ids) {

@@ -17,7 +17,7 @@ public class NutritionCalculationEngine {
     private final YieldFactorRepository yieldFactorRepository;
 
     public void computeNutritionAndMedicalTags(Dish dish, List<DishIngredient> items) {
-        if (dish.isTeamRecipe() || dish.isCatalogRecipe() || items.stream().map(DishIngredient::getIngredient)
+        if (dish.isRecipeLocked() || items.stream().map(DishIngredient::getIngredient)
                 .anyMatch(i -> i.getComponentSource() != null && (i.getAvailableCarbG() == null
                         || i.getSourceFoodCode() == null || i.getTotalCarbG() == null || i.getFiberG() == null
                         || i.getGiValue() == null || i.getSodiumMg() == null)))
@@ -46,9 +46,8 @@ public class NutritionCalculationEngine {
             BigDecimal ratio100 = rawG.divide(new BigDecimal("100.0"), 6, RoundingMode.HALF_UP);
 
             YieldRetentionFactor yrf = yieldFactorRepository
-                    .findByIngredientIdAndCookingMethod(ing.getId(), dish.getCookingMethod())
-                    .or(() -> yieldFactorRepository.findByIngredientGroupAndCookingMethodAndIngredientIdIsNull(
-                            ing.getIngredientGroup(), dish.getCookingMethod()))
+                    .findRule(ing.getId(), ing.getIngredientGroup(), dish.getCookingMethod())
+                    .or(() -> yieldFactorRepository.findRule(null, ing.getIngredientGroup(), dish.getCookingMethod()))
                     .orElse(YieldRetentionFactor.builder()
                             .ingredientGroup(ing.getIngredientGroup())
                             .cookingMethod(dish.getCookingMethod())

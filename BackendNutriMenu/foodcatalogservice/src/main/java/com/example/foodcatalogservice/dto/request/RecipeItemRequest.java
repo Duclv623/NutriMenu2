@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 @Builder
 public class RecipeItemRequest {
     @NotNull private Long ingredientId;
-    @NotNull @DecimalMin("0.1") private BigDecimal rawWeightG;
+    @NotNull @DecimalMin("0.1") @Digits(integer = 4, fraction = 2) private BigDecimal rawWeightG;
+    @com.fasterxml.jackson.annotation.JsonAlias("isMainIngredient")
     private boolean isMainIngredient;
 }

@@ -18,6 +18,7 @@ export type Field = {
     | "json"
     | "curated"
     | "recipe"
+    | "steps"
     | "dish"
     | "plan"
     | "item";
@@ -165,6 +166,10 @@ const page = [
 const keyword = str("?keyword", "Từ khóa");
 const adminId = num("{id}", "ID bản ghi", undefined, 1);
 const template = str("templateCode", "Mẫu thực đơn", false, "STANDARD_4_MEALS");
+const templateNumber = (name: string, label: string, max?: number, step = 1): Field => ({
+  ...num(name, label, undefined, 0, max, step),
+  required: true,
+});
 // Solver diagnostics are restricted to the administration console.
 const daily = [
   date("planDate", "Ngày thực đơn"),
@@ -236,7 +241,8 @@ const dishFields = [
   str("imageUrl", "URL ảnh"),
   str("diabeticCookingTip", "Gợi ý chế biến"),
   recipe,
-];
+  { name: "preparationSteps", label: "Cách làm (mỗi bước một dòng)", kind: "steps" },
+] satisfies Field[];
 const ingredient = [
   str("vfcCode", "Mã nguyên liệu", true),
   str("nameVi", "Tên nguyên liệu", true),
@@ -425,7 +431,7 @@ export const serviceActions: Action[] = [
     [choice("cookingMethod", "Cách chế biến", methods, true), recipe],
   ),
   catalog("POST", "admin/dishes", "Thêm món vào danh mục chung", dishFields),
-  catalog("PUT", "admin/dishes/{id}", "Sửa món trong danh mục", [
+  catalog("PUT", "admin/dishes/{id}", "Sửa hoặc sao chép công thức", [
     dish(),
     ...dishFields,
   ]),
@@ -442,9 +448,7 @@ export const serviceActions: Action[] = [
     coverage,
   ),
 
-  meal("GET", "", "Xem danh sách thực đơn", page),
   meal("GET", "/{id}", "Xem chi tiết thực đơn", [plan]),
-  meal("DELETE", "/{id}", "Xóa thực đơn", [plan]),
   meal("PATCH", "/{id}/items/{itemId}/status", "Cập nhật trạng thái món", [
     plan,
     item(),
@@ -455,33 +459,15 @@ export const serviceActions: Action[] = [
       true,
     ),
   ]),
-  meal("PATCH", "/{id}/items/{itemId}/lock", "Giữ hoặc bỏ giữ món", [
-    plan,
-    item(),
-    bool("isLocked", "Giữ món", true),
-  ]),
   meal("POST", "/{id}/rate", "Đánh giá thực đơn", [
     plan,
     num("rating", "Số sao", 5, 1, 5),
     str("feedback", "Nhận xét"),
   ]),
-  meal("GET", "/shopping-list", "Tổng hợp nguyên liệu cần mua", [
-    date("?fromDate", "Từ ngày"),
-    date("?toDate", "Đến ngày"),
-  ]),
-  meal("GET", "/analytics", "Xem thống kê dinh dưỡng", [
-    num("?days", "Số ngày", 7, 1, 365),
-  ]),
   optimizer(
     "GET",
     "internal/optimizer/capabilities",
     "Xem khả năng của bộ giải",
-  ),
-  optimizer(
-    "GET",
-    "internal/optimizer/users/me/recent-dishes",
-    "Xem món đã ăn gần đây",
-    [num("?days", "Số ngày", 3, 1, 365)],
   ),
   settings("GET", "profiles", "Xem cấu hình trọng số"),
   settings("POST", "profiles", "Tạo cấu hình trọng số", [
@@ -502,16 +488,16 @@ export const serviceActions: Action[] = [
   ]),
   settings("PUT", "meal-templates/{id}", "Sửa cấu trúc bữa trong mẫu", [
     adminId,
-    num("calorieRatioPct", "Tỷ lệ năng lượng (%)", 30, 0, 100, 0.1),
-    num("minNetCarbG", "Carbs thuần tối thiểu (g)", 30, 0, undefined, 0.1),
-    num("maxNetCarbG", "Carbs thuần tối đa (g)", 68, 0, undefined, 0.1),
-    num("maxGl", "GL tối đa", 24, 0, undefined, 0.1),
+    templateNumber("calorieRatioPct", "Tỷ lệ năng lượng (%)", 100, 0.01),
+    templateNumber("minNetCarbG", "Carbs thuần tối thiểu (g)", 999.99, 0.01),
+    templateNumber("maxNetCarbG", "Carbs thuần tối đa (g)", 999.99, 0.01),
+    templateNumber("maxGl", "GL tối đa", 999.99, 0.01),
     bool("allowCompositeDish", "Cho phép món hỗn hợp"),
-    num("reqMainStarch", "Số món tinh bột", 1),
-    num("reqProteinDish", "Số món đạm", 1),
-    num("reqVeggieDish", "Số món rau", 1),
-    num("reqSoup", "Số món canh", 1),
-    num("reqSnack", "Số món phụ", 0),
+    templateNumber("reqMainStarch", "Số món tinh bột"),
+    templateNumber("reqProteinDish", "Số món đạm"),
+    templateNumber("reqVeggieDish", "Số món rau"),
+    templateNumber("reqSoup", "Số món canh"),
+    templateNumber("reqSnack", "Số món phụ"),
   ]),
   settings("GET", "audit-logs", "Xem nhật ký tối ưu", page),
   settings("GET", "metrics/summary", "Xem số liệu vận hành"),

@@ -14,8 +14,8 @@ import java.util.Set;
 @AllArgsConstructor(onConstructor_ = @com.fasterxml.jackson.annotation.JsonCreator(mode = com.fasterxml.jackson.annotation.JsonCreator.Mode.DISABLED))
 @Builder
 public class CreateDishRequest {
-    @NotBlank private String code;
-    @NotBlank private String nameVi;
+    @NotBlank @Size(max = 50) private String code;
+    @NotBlank @Size(max = 200) private String nameVi;
     private String imageUrl;
     private String diabeticCookingTip;
     @NotNull private CookingMethod cookingMethod;
@@ -25,6 +25,7 @@ public class CreateDishRequest {
     private Integer minServingScaledX2;
     private Integer maxServingScaledX2;
     private Integer stepServingScaledX2;
-    @NotEmpty @Valid
-    private List<RecipeItemRequest> recipeItems;
+    private List<@NotBlank String> preparationSteps;
+    @NotEmpty
+    private List<@Valid @NotNull RecipeItemRequest> recipeItems;
 }

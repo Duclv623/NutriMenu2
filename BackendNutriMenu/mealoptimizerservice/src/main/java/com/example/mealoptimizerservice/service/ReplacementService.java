@@ -47,7 +47,12 @@ public class ReplacementService {
     public record Request(@Positive long baseVersion, @PositiveOrZero long profileVersion, @Positive Long itemId,
                           @NotNull @Valid Intent intent) {}
     public record Option(String itemId, String dishId, String name, List<BigDecimal> portions,
-                         BigDecimal amount, Nutrition nutrition, BigDecimal difference, Map<String, BigDecimal> energyByPortion) {}
+                         BigDecimal amount, Nutrition nutrition, BigDecimal difference, Map<String, BigDecimal> energyByPortion,
+                         boolean disliked) {}
+
+    private static final Comparator<Option> ORDER = Comparator.comparing(Option::disliked)
+            .thenComparing(Option::difference)
+            .thenComparing(Option::name, Collator.getInstance(Locale.forLanguageTag("vi")));
 
     @Transactional(readOnly = true)
     public List<Option> options(String token, long planId, Request request) {
@@ -55,7 +60,9 @@ public class ReplacementService {
         var plan = plans.findById(planId).filter(p -> p.getUserId().equals(account.serviceUserId()))
                 .orElseThrow(() -> new OptimizerBusinessException(NOT_FOUND, "Không tìm thấy thực đơn."));
         meals.eligible(account.profile(), request.profileVersion());
-        if (!plan.isCombinedType2() || !Boolean.TRUE.equals(plan.getChangePolicyRecorded())
+        if (!plan.isCombinedType2() || !plan.isGeneralReference() || !Boolean.TRUE.equals(plan.getChangePolicyRecorded())
+                || plan.getTargetCaloriesKcal() == null
+                || plan.getTargetCaloriesKcal().compareTo(BigDecimal.valueOf(account.profile().weightEnergy().targetKcal())) != 0
                 || plan.getVersion() + 1 != request.baseVersion()
                 || !Objects.equals(plan.getSourceProfileVersion(), request.profileVersion()))
             throw new OptimizerBusinessException(CONFLICT, "Hãy tải lại thực đơn hoặc tạo mới theo hồ sơ hiện tại.");
@@ -70,10 +77,13 @@ public class ReplacementService {
         // Use the same catalog, saved policy and serving increments as the signed preview.
         var candidates = catalog.combinedType2Candidates(account.serviceUserId(), plan.getMaxGiAllowed(),
                 policy.contraindications(), policy.excludedDishIds(), EnumSet.allOf(MealSlot.class), plan.isTeamRecipe());
+        var byId = new HashMap<Long, DishSolverDto>();
+        candidates.forEach(d -> byId.putIfAbsent(d.getDishId(), d));
         var result = new ArrayList<Option>();
         for (var target : targets) result.addAll(rank(target, candidates, request.intent(), plan.getItems(),
                 tags.contains(MedicalTag.ALLERGEN_SEAFOOD),
-                (dish, half) -> dayAllows(plan, target, dish, half, candidates)));
+                (dish, half) -> dayAllows(plan, target, dish, half, byId)));
+        result.sort(ORDER);
         return result;
     }
 
@@ -106,7 +116,7 @@ public class ReplacementService {
             var energyByPortion = new LinkedHashMap<String, BigDecimal>();
             Option closest = null;
             for (int half = Math.max(1, dish.getMinServingX2()); half <= Math.min(6, dish.getMaxServingX2()); half++) {
-                if (dish.getStepServingX2() < 1 || half % dish.getStepServingX2() != 0) continue;
+                if (!dish.allowsPortion(half)) continue;
                 var amount = BigDecimal.valueOf(half).divide(BigDecimal.TWO);
                 var old = target.getServingMultiplier();
                 var requested = intent.requestedServings();
@@ -124,19 +134,17 @@ public class ReplacementService {
                         ? next.energyKcal().subtract(original.energyKcal()).abs() : amount.subtract(old).abs().movePointRight(2);
                 if (closest == null || difference.compareTo(closest.difference()) < 0)
                     closest = new Option(target.getId().toString(), dish.getDishId().toString(), dish.getNameVi(),
-                            portions, amount, next, difference, energyByPortion);
+                            portions, amount, next, difference, energyByPortion,
+                            dish.getPreference() == DishSolverDto.Preference.DISLIKE);
             }
             if (closest != null) options.add(closest);
         }
-        options.sort(Comparator.comparing(Option::difference)
-                .thenComparing(Option::name, Collator.getInstance(Locale.forLanguageTag("vi"))));
+        options.sort(ORDER);
         return options;
     }
 
     static boolean dayAllows(com.example.mealoptimizerservice.entity.MealPlan plan, MealPlanItem target,
-                             DishSolverDto replacement, int half, List<DishSolverDto> candidates) {
-        var byId = new HashMap<Long, DishSolverDto>();
-        candidates.forEach(d -> byId.put(d.getDishId(), d));
+                             DishSolverDto replacement, int half, Map<Long, DishSolverDto> byId) {
         BigDecimal exactEnergy = BigDecimal.ZERO;
         BigDecimal energy = BigDecimal.ZERO, gl = BigDecimal.ZERO;
         BigDecimal sodium = BigDecimal.ZERO, cholesterol = BigDecimal.ZERO;
@@ -146,22 +154,21 @@ public class ReplacementService {
         for (var item : plan.getItems()) {
             boolean changed = Objects.equals(item.getId(), target.getId());
             var dish = changed ? replacement : byId.get(item.getDishId());
-            if (dish == null || !dish.supportsType2(plan.getMaxGiAllowed())) return false;
             int portions = changed ? half : item.getServingScaledX2();
+            if (dish == null || !dish.supportsType2(plan.getMaxGiAllowed()) || dish.getRole() != item.getDishRole()
+                    || !dish.fitsType2Slot(item.getMealSlot()) || !dish.allowsPortion(portions)) return false;
             if (proteinGroups.contains(dish.getIngredientGroup())
                     && !seen.add(item.getMealSlot() + ":" + dish.getIngredientGroup())) return false;
             var preview = new MealPlanItem();
             CheckedMealChangeService.writeItem(preview, dish, portions);
             if (!changed && !CheckedMealChangeService.sameNutrition(item, preview)) return false;
-            exactEnergy = exactEnergy.add(BigDecimal.valueOf(dish.getEnergyX100())
-                    .multiply(BigDecimal.valueOf(portions)).divide(BigDecimal.valueOf(200)));
+            exactEnergy = exactEnergy.add(dish.exactEnergy(portions));
             energy = energy.add(preview.getSnapshotCaloriesKcal());
             gl = gl.add(preview.getSnapshotGl());
             sodium = sodium.add(preview.getSnapshotSodiumMg());
             cholesterol = cholesterol.add(preview.getSnapshotCholesterolMg());
         }
-        return exactEnergy.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("0.9"))) >= 0
-                && energy.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("1.1"))) <= 0
+        return EnergyPolicy.recorded(plan.getEnergyPolicyVersion()).allows(plan.getTargetCaloriesKcal(), exactEnergy, energy)
                 && gl.compareTo(BigDecimal.valueOf(80)) <= 0
                 && sodium.compareTo(BigDecimal.valueOf(2400)) < 0
                 && cholesterol.compareTo(BigDecimal.valueOf(300)) < 0;

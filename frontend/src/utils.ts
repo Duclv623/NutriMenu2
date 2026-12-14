@@ -223,21 +223,6 @@ export function assertEligible(profile: Profile) {
   const issue = mealProfileIssue(profile);
   if (issue) throw new Error(issue);
 }
-export function shoppingList(plan: Plan, foods: Food[]) {
-  const summary = shoppingDetails(plan, foods);
-  if (
-    summary.incompleteFoods.length ||
-    summary.ingredients.some((i) => i.grams === null || i.details.length)
-  )
-    throw new Error(
-      "Một số nguyên liệu chưa đủ định lượng theo gam. Xem danh sách mua sắm để kiểm tra từng nguyên liệu.",
-    );
-  return summary.ingredients.map((i) => ({
-    id: i.id,
-    name: i.name,
-    grams: i.grams!,
-  }));
-}
 
 export function shoppingDetails(plan: Plan, foods: Food[]) {
   const lines: {

@@ -49,7 +49,6 @@ export function useFoodPreference() {
 const formatted = (value: unknown, unit = "") =>
   typeof value === "number" ? number(value, 1) + (unit ? " " + unit : "") : "—";
 const nutritionFields = [
-  ["caloriesKcal", "Năng lượng", "kcal"],
   ["netCarbG", "Carbs thuần", "g"],
   ["proteinG", "Đạm", "g"],
   ["fatG", "Chất béo", "g"],
@@ -70,6 +69,7 @@ export function ServingResult({ value }: { value: unknown }) {
       )}
       <dl className="service-result-fields">
         {[
+          ["caloriesKcal", "Năng lượng", "kcal"] as const,
           ...nutritionFields,
           ["adjustedGlycemicLoad", "GL", ""] as const,
         ].map(([key, label, unit]) => (
@@ -166,6 +166,7 @@ export function ComparisonResult({ value }: { value: unknown }) {
             <h3>{String(dish.nameVi)}</h3>
             <dl className="service-result-fields">
               {[
+                ["energyKcal", "Năng lượng", "kcal"] as const,
                 ...nutritionFields,
                 ["estimatedGi", "GI", ""] as const,
                 ["glycemicLoad", "GL", ""] as const,

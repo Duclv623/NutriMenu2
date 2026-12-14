@@ -90,7 +90,7 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
   const [generate, setGenerate] = useState(false);
   const restrictions = chatDishRestrictionReasons(food, userData.profile);
   const canInclude = !referenceOnly && API_MODE === "api" && food.type2PlanEligible === true
-    && !food.isHistoricalOnly && !disliked && !restrictions.length;
+    && !food.isHistoricalOnly && !restrictions.length;
   return (
     <header className="dish-overview">
       <FoodPhoto key={food.id} food={food} />
@@ -99,6 +99,7 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
         {food.catalogUse === "estimate" && <Badge tone="neutral">Dinh dưỡng ước tính</Badge>}
         <h2>{food.name}</h2>
+        {disliked && <p className="fineprint">Bạn đã đánh dấu không thích món này. Hệ thống sẽ ưu tiên món khác khi lên thực đơn.</p>}
         {!!restrictions.length && <Alert>Chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
         {!restrictions.length && userData.profile.allergies.length > 0 && food.allergenScreening && (
           <p className="fineprint">Đã đối chiếu nguyên liệu được ghi. Hãy kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo trước khi dùng.</p>

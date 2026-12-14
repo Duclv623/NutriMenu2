@@ -38,6 +38,10 @@ public class Dish {
 
     public boolean isCatalogRecipe() { return "INGREDIENT_SUM_PER_SERVING".equals(nutritionBasis); }
 
+    public boolean isRecipeLocked() {
+        return isCatalogRecipe() || isTeamRecipe() || hasNinReferenceNutrition();
+    }
+
     public boolean isPersonalRecipe() {
         return createdByUserId != null && code != null && !code.startsWith("QA_");
     }

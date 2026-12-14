@@ -69,13 +69,21 @@ public class CheckedMealChangeService {
         plan.setSolverStatus(SolverRunStatus.FEASIBLE);
         plan.setUpdatedAt(LocalDateTime.now());
         plan.recalculateTotalsFromItems();
+        checkEnergy(plan, result.exactEnergy());
         MealPlan saved = plans.saveAndFlush(plan);
         MealPlanResponse response = MealPlanResponse.fromEntity(saved,null,List.of("Thay đổi đã được kiểm tra bằng CP-SAT với các món và khẩu phần còn lại được giữ nguyên."));
         response.setValidationPassed(true);
         return response;
     }
 
-    private record Validated(MealPlanResponse response, DishSolverDto dish, String signature) {}
+    private record Validated(MealPlanResponse response, DishSolverDto dish, String signature, BigDecimal exactEnergy) {}
+
+    static void checkEnergy(MealPlan plan, BigDecimal exactEnergy) {
+        var policy = EnergyPolicy.recorded(plan.getEnergyPolicyVersion());
+        if (!policy.allows(plan.getTargetCaloriesKcal(), exactEnergy, plan.getActualCaloriesKcal()))
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Năng lượng cả ngày nằm ngoài khoảng ±" + policy.tolerancePct + "% của mục tiêu. Chưa lưu thay đổi.");
+    }
 
     private Validated validate(MealPlan plan, CheckedMealChangeRequest request) {
         if (!Boolean.TRUE.equals(plan.getChangePolicyRecorded()))
@@ -110,14 +118,17 @@ public class CheckedMealChangeService {
         List<MealPlanItem> previewItems = new ArrayList<>();
         Set<Long> desiredIds = new HashSet<>();
         StringBuilder signature = new StringBuilder(plan.getId()+":"+plan.getVersion()+":"+new TreeSet<>(policy.excludedDishIds())+":"+new TreeSet<>(policy.contraindications()));
+        var energyPolicy = EnergyPolicy.recorded(plan.getEnergyPolicyVersion());
+        signature.append(":energy:").append(energyPolicy.version).append(':').append(plan.getTargetCaloriesKcal());
+        BigDecimal exactEnergy = BigDecimal.ZERO;
         // JPA does not guarantee the order of this collection across preview and apply.
         for (MealPlanItem item : plan.getItems().stream().sorted(Comparator.comparing(MealPlanItem::getId)).toList()) {
             boolean changed = item.getId().equals(target.getId());
             Long dishId = changed ? request.getNewDishId() : item.getDishId();
             int portions = changed ? request.getNewServingScaledX2() : item.getServingScaledX2();
             DishSolverDto dish = byId.get(dishId);
-            if (dish==null || dish.getRole()!=item.getDishRole() || !dish.fitsType2Slot(item.getMealSlot()) || portions<dish.getMinServingX2()
-                    || portions>dish.getMaxServingX2() || dish.getStepServingX2()<1 || portions%dish.getStepServingX2()!=0)
+            if (dish==null || dish.getRole()!=item.getDishRole() || !dish.fitsType2Slot(item.getMealSlot())
+                    || !dish.allowsPortion(portions))
                 throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Có món hoặc khẩu phần không đáp ứng quy tắc danh mục hiện tại.");
             if (!desiredIds.add(dishId) && !(plan.isCombinedType2() && dish.getRole() == DishRole.MAIN_STARCH)) throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món thay thế bị lặp trong ngày.");
             pins.computeIfAbsent(item.getMealSlot(), k->new HashMap<>()).put(dishId,portions);
@@ -128,6 +139,7 @@ public class CheckedMealChangeService {
             if (!changed && !sameNutrition(item,preview))
                 throw error(HttpStatus.CONFLICT,"Dữ liệu món đã thay đổi trong danh mục. Hãy cập nhật thực đơn trước khi đổi.");
             previewItems.add(preview);
+            exactEnergy = exactEnergy.add(dish.exactEnergy(portions));
             signature.append('|').append(dish.getReferenceGi()).append(':').append(item.getId()).append(':').append(item.getMealSlot()).append(':').append(dishId).append(':').append(portions)
                     .append(':').append(preview.getSnapshotCaloriesKcal()).append(':').append(preview.getSnapshotNetCarbG())
                     .append(':').append(preview.getSnapshotProteinG()).append(':').append(preview.getSnapshotFatG())
@@ -145,11 +157,13 @@ public class CheckedMealChangeService {
         CpSatMealOptimizationEngine.SolverInputContext input = CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG())
-                .combinedType2(plan.isCombinedType2())
+                .combinedType2(plan.isCombinedType2()).energyPolicy(energyPolicy)
                 .activeSlots(active).candidates(eligible.stream().filter(d -> desiredIds.contains(d.getDishId())).toList())
                 .weightProfile(weights.findFirstByIsDefaultTrue().orElseThrow(() -> error(HttpStatus.SERVICE_UNAVAILABLE,"Thiếu cấu hình solver.")))
                 .fixedServingsBySlot(pins).forbiddenDishIdsBySlot(forbidden).enableRandomPerturbation(false).build();
         var solved = SolverExecution.run(engine, input, executor);
+        if (solved.getStatus() == SolverRunStatus.MODEL_INVALID)
+            throw error(HttpStatus.INTERNAL_SERVER_ERROR, "Mô hình kiểm tra đổi món không hợp lệ. Hãy liên hệ quản trị viên.");
         if (solved.getStatus()!=SolverRunStatus.OPTIMAL && solved.getStatus()!=SolverRunStatus.FEASIBLE)
             throw error(solved.getStatus()==SolverRunStatus.INFEASIBLE ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.SERVICE_UNAVAILABLE,
                     "Phương án chưa đáp ứng các ràng buộc của bộ giải; thực đơn được giữ nguyên.");
@@ -157,15 +171,16 @@ public class CheckedMealChangeService {
                 .planDate(plan.getPlanDate()).targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG()).solverStatus(SolverRunStatus.FEASIBLE)
                 .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
-                .items(previewItems).build();
+                .energyPolicyVersion(plan.getEnergyPolicyVersion()).items(previewItems).build();
         previewPlan.recalculateTotalsFromItems();
+        checkEnergy(previewPlan, exactEnergy);
         String digest;
         try { digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signature.toString().getBytes(StandardCharsets.UTF_8))); }
         catch (Exception exception) { throw new IllegalStateException(exception); }
         MealPlanResponse response = MealPlanResponse.fromEntity(previewPlan,solved.getBreakdown(),List.of("Xem trước đã được kiểm tra; chưa lưu thay đổi."));
         response.setSourceProfileVersion(plan.getSourceProfileVersion());
         response.setChangeSignature(digest); response.setValidationPassed(true);
-        return new Validated(response,replacement,digest);
+        return new Validated(response,replacement,digest,exactEnergy);
     }
 
     static boolean sameNutrition(MealPlanItem a, MealPlanItem b) {

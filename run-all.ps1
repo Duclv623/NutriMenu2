@@ -9,7 +9,7 @@ if (Test-Path -LiteralPath $pidFile) {
     foreach ($entry in $tracked) {
         $process = Get-Process -Id $entry.pid -ErrorAction SilentlyContinue
         if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq ([DateTimeOffset]$entry.started).UtcDateTime.Ticks) {
-            throw 'A previous launch is still running. Use stop-all.ps1 first.'
+            throw 'A previous launch is still running. Use .\stop-all.cmd first.'
         }
     }
 }
@@ -53,7 +53,7 @@ function Start-NutriRedis {
     }
     if (-not $dockerReady) {
         & docker.exe desktop start --timeout 90
-        if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop, then run run-all.ps1 again.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop, then run .\run-all.cmd again.' }
     }
     $compose = Join-Path $backend 'compose.redis.yml'
     & docker.exe compose -f $compose up -d --no-recreate --wait --wait-timeout 45 redis
@@ -83,8 +83,8 @@ foreach ($service in @('users','catalog','optimizer','gateway','chatbot','fronte
 }
 if ($LaunchAll) {
     Write-Host 'Opened 6 service terminal windows (users, catalog, optimizer, gateway, chatbot, frontend).'
-    Write-Host 'After startup, open http://127.0.0.1:5173. Use .\stop-all.ps1 to close all windows.'
+    Write-Host 'After startup, open http://127.0.0.1:5173. Use .\stop-all.cmd to close all windows.'
 } else {
     Write-Host 'Services were launched. Logs: .runtime\<service>.log and <service>-error.log.'
-    Write-Host 'After startup, open http://127.0.0.1:5173.'
+    Write-Host 'After startup, open http://127.0.0.1:5173. Use .\stop-all.cmd to stop the services.'
 }

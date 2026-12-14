@@ -79,6 +79,8 @@ export function MealPlannerPage() {
     setParams({ date: value });
   };
   const totals = plan && planNutrition(plan, w.foods);
+  const kcal = totals?.energyKcal;
+  const deltaPct = kcal != null && plan && plan.target > 0 ? (kcal - plan.target) * 100 / plan.target : null;
   const teamRecipe = plan?.planningMode === "TEAM_TYPE2_REFERENCE";
   const type2Reference = teamRecipe || plan?.planningMode === "TYPE2_REFERENCE" || plan?.planningMode === "COMBINED_TYPE2";
   const usesSourcePortions = type2Reference || plan?.planningMode === "GENERAL_REFERENCE";
@@ -332,8 +334,11 @@ export function MealPlannerPage() {
                           </div>
                         </div>
                         <strong>
-                          {number(mealTotal?.energyKcal, 1)}{" "}
+                          {number(mealTotal?.energyKcal, 2)}{" "}
                           <small>kcal</small>
+                          {kcal != null && kcal > 0 && mealTotal?.energyKcal != null && (
+                            <small> · {number(100 * mealTotal.energyKcal / kcal, 1)}%</small>
+                          )}
                         </strong>
                       </div>
                       {items.map((item) => {
@@ -359,6 +364,7 @@ export function MealPlannerPage() {
                                     {item.name || "Món trong thực đơn"}
                                   </strong>
                                 )}
+                                {w.disliked?.includes(item.dishId) && <p className="fineprint">Bạn đã đánh dấu không thích món này.</p>}
                                 <p>
                                   {item.householdUnitDisplay || (food?.householdUnitLabel ? servingLabel(food, item.servingMultiplier) : number(item.servingMultiplier, 2) + " khẩu phần")}
                                   {food && food.grams != null && (
@@ -525,6 +531,16 @@ export function MealPlannerPage() {
                   <span>Mục tiêu năng lượng</span>
                   <strong>{number(plan.target)} kcal</strong>
                 </div>
+                {deltaPct != null && <div className="summary-target">
+                  <span>Tổng dự kiến</span>
+                  <strong>{number(kcal, 2)} kcal ({deltaPct > 0 ? "+" : ""}{number(deltaPct, 2)}%)</strong>
+                </div>}
+                {plan.energyTolerancePct != null && plan.minEnergyKcal != null && plan.maxEnergyKcal != null && (
+                  <p className="fineprint">
+                    Khoảng khi tạo thực đơn (±{plan.energyTolerancePct}%) · {number(plan.minEnergyKcal, 2)}–{number(plan.maxEnergyKcal, 2)} kcal
+                    {!!plan.skippedItems?.length && ". Tổng dự kiến đã trừ các món bỏ qua."}
+                  </p>
+                )}
                 {API_MODE === "api" && (
                   <div className="actions workflow-plan-actions">
                     <Button

@@ -142,6 +142,7 @@ class PersonalRecipeTest {
                 .andExpect(jsonPath("$.caloriesKcal").value(180.0));
         mvc.perform(get("/api/v1/internal/dishes/" + id + "/solver-dto").param("userId", "11"))
                 .andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/admin/dishes/" + id)).andExpect(status().isNotFound());
         mvc.perform(patch("/api/v1/admin/dishes/" + id + "/status").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"isActive\":false}")).andExpect(status().isNotFound());
         assertThat(catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder().userId(11L).build())).isEmpty();

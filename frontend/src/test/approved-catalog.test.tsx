@@ -387,7 +387,7 @@ it("only offers dishes that pass the combined planner's catalog and GI filters",
     expect(canIncludePlanDish(food, profile)).toBe(false);
   }
   const eligible = foods.map(food => ({ ...food, type2PlanEligible: true }));
-  expect(canIncludePlanDish(eligible[0], profile, [eligible[0].id])).toBe(false);
+  expect(eligible.some(food => canIncludePlanDish(food, profile))).toBe(true);
   const withoutBeef = { ...profile, excludedFoods: ["thit bo"] };
   const filtered = eligible.filter(food => canIncludePlanDish(food, withoutBeef));
   expect(filtered.length).toBeGreaterThan(0);

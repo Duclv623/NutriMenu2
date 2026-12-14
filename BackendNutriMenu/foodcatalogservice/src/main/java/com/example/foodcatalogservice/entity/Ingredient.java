@@ -31,6 +31,10 @@ public class Ingredient {
     private String vfcCode;
     private String sourceFoodCode;
     private String componentSource;
+
+    public boolean isSourceLocked() {
+        return componentSource != null;
+    }
     private String carbBasis;
     private BigDecimal sourceCarbG;
     private Integer fctPage;

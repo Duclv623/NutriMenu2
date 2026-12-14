@@ -140,9 +140,58 @@ V9 thêm `user_profiles.stable_type2_only` với giá trị mặc định `false
 |---|---|
 | `bmrKcal` | Harris–Benedict nguyên bản với W là cân nặng thực tế (kg), H là chiều cao (cm), A là tuổi. Nam dùng 66,47 + 13,75W + 5,003H − 6,755A. Nữ dùng 655,1 + 9,563W + 1,85H − 4,676A. |
 | `maintenanceKcal` | Nhân BMR chưa làm tròn với 1,2 / 1,375 / 1,55 / 1,725 / 1,9 tương ứng với sedentary / light / moderate / active / very_active, sau đó làm tròn. |
-| `targetKcal` | Duy trì bằng TDEE. Khi cần tăng hoặc giảm, cộng hoặc trừ 300, 400 hoặc 500 kcal tương ứng GRADUAL, MODERATE hoặc STRONG. Khi đạt hoặc vượt cân nặng đích theo hướng đã chọn, dùng TDEE. |
+| `targetKcal` | Duy trì, đã đạt hoặc đã vượt mốc theo hướng mục tiêu dùng TDEE. Trường hợp còn lại dùng TDEE cộng mức điều chỉnh có dấu theo phiên bản công thức của hồ sơ. |
 
 `weightEnergy` trả về `null` nếu chưa đủ điều kiện, thiếu dữ liệu, giới tính OTHER, BMI dưới 16, mục tiêu giảm cân có BMI dưới 18,5 hoặc năng lượng mục tiêu ≤ 1.200 hay > 3.500 kcal/ngày. Người dùng cần kiểm tra hồ sơ và trao đổi với chuyên gia khi nằm ngoài phạm vi hỗ trợ.
+
+### Công thức và phiên bản hồ sơ
+
+Flyway V11 gắn `FIXED_V1` cho các hồ sơ đã tồn tại. Chúng giữ mức cộng hoặc trừ cố định 300, 400 hoặc 500 kcal theo tốc độ cũ. Bản ghi mới dùng `PERCENT_V2`. Cả hai phiên bản mặc định dùng `MODERATE` khi tạo hồ sơ chưa chọn tốc độ. Bỏ qua trường tốc độ khi cập nhật sẽ giữ lựa chọn đã lưu.
+
+Với `PERCENT_V2`, lấy `min(round(maintenanceKcal × nominalPercent / 100), limitKcal)`. Trừ khi giảm cân, cộng khi tăng cân. Chỉ giới hạn **mức điều chỉnh**. Nếu kết quả ngoài phạm vi, lựa chọn bị vô hiệu hóa và không ép về biên. Bảng minh họa dùng TDEE 2.206 kcal/ngày.
+
+| Tốc độ | Giảm | Tăng | Giới hạn (kcal) | Mục tiêu giảm | Mục tiêu tăng |
+|---|---:|---:|---:|---:|---:|
+| Dần dần (`GRADUAL`) | 10% | 5% | 300 | 1.985 | 2.316 |
+| Vừa phải (`MODERATE`) | 15% | 10% | 400 | 1.875 | 2.427 |
+| Nhanh hơn (`STRONG`) | 20% | 15% | 500 | 1.765 | 2.537 |
+
+Các tỷ lệ là tham số thử nghiệm của sản phẩm, cần thẩm định chuyên môn trước khi sử dụng lâm sàng. Thời gian ước tính ban đầu bằng số kg còn lại nhân 7.700 rồi chia cho trị tuyệt đối của mức điều chỉnh thực tế. Đây là phép tính tuyến tính, không dự báo thay đổi chuyển hóa.
+
+### Xem trước và lưu
+
+`POST /api/me/profile/preview` nhận số đo, ngày sinh, giới tính, hoạt động, mục tiêu và thông tin sàng lọc. Yêu cầu không lưu dữ liệu. Có thể xem trước ở bước nhập số đo trước khi xác nhận hồ sơ. Ví dụ dưới đây dùng tuổi 40 vào tháng 12/2026.
+
+```json
+{
+  "dateOfBirth": "1986-05-10", "gender": "male", "height": 169,
+  "weight": 70, "targetWeight": 62, "activityLevel": "light",
+  "goal": "lose", "pregnant": false, "specialDiet": false
+}
+```
+
+Kết quả có `bmi`, `options` theo công thức mới, và `legacyOptions` theo công thức cũ nếu gửi `compareLegacy: true`. Phần tử `MODERATE` trong `options` có dạng sau.
+
+```json
+{
+  "pace": "MODERATE", "nominalPercent": 15, "adjustmentKcal": -331,
+  "limitKcal": 400, "capped": false, "unavailableReason": null,
+  "energy": {"bmrKcal": 1604, "maintenanceKcal": 2206, "targetKcal": 1875},
+  "days": 186.10271903323263
+}
+```
+
+Khi `capped` là true, tỷ lệ thực tế bằng `100 × abs(adjustmentKcal) / maintenanceKcal`. Khi không đủ điều kiện, `energy` và `days` là null và `unavailableReason` giải thích lý do. Duy trì trả `days: null`, đã đạt đích trả `days: 0`.
+
+- `PUT /api/me/profile` nhận thông tin hồ sơ, `version` gần nhất, `weightPace`, các xác nhận sức khỏe và lựa chọn ăn uống. Chỉ khi người dùng đồng ý chuyển đổi mới gửi `acceptPercentageFormula: true`. Không thể đổi ngược bằng cách gửi `energyFormula`. Máy chủ tự tính lại, bỏ qua `targetKcal`, `weightEnergy` và ngày đánh giá do client cung cấp.
+- Khi cần tăng cân, `unintentionalWeightLoss` cho biết có sụt cân ngoài ý muốn hay không. Bản mới chưa trả lời thì chưa có mục tiêu tăng cân. Với BMI từ 16 đến dưới 18,5 hoặc trả lời có, chỉ cấp mục tiêu sau khi gửi `gainReviewConfirmed: true` để xác nhận đã trao đổi với chuyên gia. Vẫn lưu được hồ sơ khi chưa xác nhận. BMI dưới 16 luôn bị chặn.
+- `GET /api/me/profile` trả thêm `energyFormula`, `unintentionalWeightLoss`, `gainReviewConfirmed`, `energyReviewStartedOn` và lý do chặn trong `mealProfileIssue`. Cache Redis bỏ qua bản thiếu phiên bản công thức. Meal Optimizer dùng nguyên `weightEnergy.targetKcal` cho từng ngày, kiểm tra phiên bản trước và sau khi tạo. Chatbot đọc mục tiêu đã lưu từ User Service. Thực đơn cũ giữ nguyên mục tiêu tại thời điểm tạo.
+
+### Đánh giá sau 2–4 tuần
+
+Với `PERCENT_V2`, máy chủ đặt `energyReviewStartedOn` theo ngày Việt Nam khi tạo hồ sơ, chuyển đổi hoặc thay đổi dữ liệu ảnh hưởng năng lượng. Thay đổi sở thích ăn uống giữ nguyên chu kỳ. Sau 14 ngày giao diện nhắc đánh giá, từ ngày thứ 28 làm nổi bật yêu cầu xem lại.
+
+Trang Theo dõi đọc `GET /api/me/check-ins`, lấy trung bình từng ngày trước khi tính trung bình của hai khoảng gồm ngày bắt đầu đến ngày +6 và hôm nay −6 đến hôm nay. Mỗi khoảng cần ít nhất hai ngày có số đo. Khi thiếu dữ liệu, giao diện hướng dẫn bổ sung và chưa kết luận xu hướng. Nút xem trước dùng lần cân gần nhất trong chu kỳ, kèm ngày ghi nhận. Sau khi người dùng xác nhận lưu, gửi `restartEnergyReview: true` để bắt đầu chu kỳ mới kể cả khi cân nặng không đổi. Ghi nhận cân nặng riêng lẻ không tự đổi khẩu phần.
 
 ## API hồ sơ và nhật ký
 

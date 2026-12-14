@@ -28,7 +28,7 @@ export function resourcesForPage(path: string, profile?: Profile): DataResource[
   const catalog = meals || tracking || ["/mon-an", "/yeu-thich", "/quan-tri"].includes(path);
   const keys: DataResource[] = ["profile"];
   if (meals || tracking || path === "/quan-tri") keys.push("foods");
-  if (catalog && !tracking && path !== "/tro-ly") keys.push("preferences");
+  if (catalog && !tracking) keys.push("preferences");
   if (meals || tracking) keys.push("plans");
   if (meals && !dashboard) keys.push("capabilities");
   if (tracking) keys.push("checkIns");

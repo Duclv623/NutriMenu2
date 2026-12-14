@@ -124,6 +124,8 @@ export function ChatDishSuggestions({
   const optionsPlan = !skipped && !stale && (query || suggestionTargets.length > 0) ? plan : undefined;
   const remote = useReplacementOptions(optionsPlan, query || suggestionTargets.length !== 1 ? undefined : suggestionTargets[0].id, intent);
   const sourceFood = w.foods.find(food => food.id === source?.dishId);
+  const disliked = new Set(w.disliked);
+  for (const row of remote.data ?? []) if (row.disliked) disliked.add(row.dishId);
   const showReferences = !query && !targetMeal && !!source && !!sourceFood?.role && !!optionsPlan
     && plan?.profileVersion === w.profile.version && !mealProfileIssue(w.profile)
     && intent.replaceDish && !intent.keepDish && intent.requestedServings == null
@@ -131,9 +133,11 @@ export function ChatDishSuggestions({
     && remote.data?.length === 0;
   const referenceFoods = showReferences ? groupCatalogFoods(w.foods.filter(food =>
     food.id !== source.dishId && food.name !== sourceFood.name && food.role === sourceFood.role
-    && isListedFood(food) && food.meals.includes(source.meal) && !w.disliked?.includes(food.id)
+    && isListedFood(food) && food.meals.includes(source.meal)
     && chatDishAllowed(food, w.profile) && matchesRequestedIngredients(food, intent),
-  )).slice(0, 3).map(group => group[0]) : [];
+  )).map(group => group.find(food => !disliked.has(food.id)) ?? group[0])
+    .sort((a, b) => Number(disliked.has(a.id)) - Number(disliked.has(b.id)))
+    .slice(0, 3) : [];
   const scopedOptions = (remote.data ?? []).filter(option => suggestionTargets.some(item => item.id === option.itemId));
   const suggestions = API_MODE === "api"
     ? scopedOptions.flatMap(option => {
@@ -456,6 +460,7 @@ export function ChatDishSuggestions({
                   <FoodMark food={food} small />
                   <div>
                     <strong>{food.name}</strong>
+                    {disliked.has(food.id) && <small>Bạn đã đánh dấu không thích món này.</small>}
                     {targetMeal && item && <small>Thay {item.name || w.foods.find(row => row.id === item.dishId)?.name} · {MEALS[item.meal].name}</small>}
                     {w.foods.some(other => other.id !== food.id && other.name === food.name) && (
                       <small>{food.category} · {food.recipeSource || food.id}
@@ -546,7 +551,9 @@ export function ChatDishSuggestions({
             {referenceFoods.map(food => (
               <article className="chat-suggestion-dish" key={food.id}>
                 <FoodMark food={food} small />
-                <div><strong>{food.name}</strong><small>{servingLabel(food)}</small></div>
+                <div><strong>{food.name}</strong><small>{servingLabel(food)}</small>
+                  {disliked.has(food.id) && <small>Bạn đã đánh dấu không thích món này.</small>}
+                </div>
                 <div className="chat-suggestion-actions">
                   <Button variant="secondary" disabled={busy || working} onClick={() => onFood(food, true)}
                     aria-label={`Xem món ${food.name}`}>Xem món</Button>
@@ -644,6 +651,7 @@ export function ChatDishSuggestions({
             <div>
               <small>Đề xuất</small>
               <strong>{selected.food.name}</strong>
+              {disliked.has(selected.food.id) && <small>Bạn đã đánh dấu không thích món này.</small>}
               <span>{servingLabel(selected.food, selected.amount)}</span>
             </div>
           </div>

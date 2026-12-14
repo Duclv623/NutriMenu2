@@ -20,6 +20,10 @@ Export variables in the terminal; Spring does not load .env automatically.
 | /api/meal-plans/**, /api/me/meal-logs, /api/internal/me/meal-context | MEAL_OPTIMIZER_URL (8082) |
 | /api/chatbot/** | CHATBOT_URL (8000), rewritten to /api/** |
 
+Use `GET /api/foods/preferences` for both favorite and disliked dish IDs. Use
+`PUT /api/me/favorites/{id}` to add a favorite and `DELETE /api/me/favorites/{id}`
+to remove it. See the [catalog migration guide](../foodcatalogservice/README.md#chuyen-doi).
+
 Routes live in `src/main/resources/application.yml`. The following methods and paths
 are public at the gateway. User Service still enforces CSRF on register and login.
 

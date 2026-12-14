@@ -3,6 +3,7 @@ package com.example.mealoptimizerservice.service;
 import com.example.mealoptimizerservice.entity.CuratedFallbackPlan;
 import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.SolverWeightProfile;
+import com.example.mealoptimizerservice.dto.request.UpdateMealTemplateRequest;
 import com.example.mealoptimizerservice.exception.ResourceNotFoundException;
 import com.example.mealoptimizerservice.dao.repository.CuratedFallbackPlanRepository;
 import com.example.mealoptimizerservice.dao.repository.MealSlotTemplateRepository;
@@ -68,13 +69,19 @@ public class SolverConfigurationService {
     }
 
     @Transactional
-    public MealSlotTemplate updateMealTemplate(Long id, MealSlotTemplate req) {
+    public MealSlotTemplate updateMealTemplate(Long id, UpdateMealTemplateRequest req) {
         MealSlotTemplate tpl = templateRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy mẫu bữa ăn ID: " + id));
-        tpl.setCalorieRatioPct(req.getCalorieRatioPct());
-        tpl.setMinNetCarbG(req.getMinNetCarbG());
-        tpl.setMaxNetCarbG(req.getMaxNetCarbG());
-        tpl.setMaxGl(req.getMaxGl());
+        tpl.setCalorieRatioPct(req.calorieRatioPct());
+        tpl.setMinNetCarbG(req.minNetCarbG());
+        tpl.setMaxNetCarbG(req.maxNetCarbG());
+        tpl.setMaxGl(req.maxGl());
+        if (req.allowCompositeDish() != null) tpl.setAllowCompositeDish(req.allowCompositeDish());
+        if (req.reqMainStarch() != null) tpl.setReqMainStarch(req.reqMainStarch());
+        if (req.reqProteinDish() != null) tpl.setReqProteinDish(req.reqProteinDish());
+        if (req.reqVeggieDish() != null) tpl.setReqVeggieDish(req.reqVeggieDish());
+        if (req.reqSoup() != null) tpl.setReqSoup(req.reqSoup());
+        if (req.reqSnack() != null) tpl.setReqSnack(req.reqSnack());
         return templateRepo.save(tpl);
     }
 

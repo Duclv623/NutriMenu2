@@ -59,7 +59,8 @@ public class MealPlanMapper {
                 skipped, raw.getUserRating(), raw.getUserFeedback(), created, raw.isValidationPassed(),
                 Objects.toString(raw.getChangeSignature(), ""), raw.isCombinedType2() ? "COMBINED_TYPE2" : raw.isTeamRecipe() ? "TEAM_TYPE2_REFERENCE" : type2Reference ? "TYPE2_REFERENCE"
                 : raw.isGeneralReference() ? "GENERAL_REFERENCE" : "MEDICAL",
-                raw.getMainMealCarbsLimitG(), raw.getSnackCarbsLimitG());
+                raw.getMainMealCarbsLimitG(), raw.getSnackCarbsLimitG(), raw.getEnergyPolicyVersion(),
+                raw.getEnergyTolerancePct(), raw.getMinEnergyKcal(), raw.getMaxEnergyKcal());
     }
 
     private ObjectNode object(Object... values) {

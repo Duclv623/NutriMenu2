@@ -159,9 +159,12 @@ public class FoodCatalogService {
     @Transactional
     public DishDetailResponse updateDish(Long dishId, CreateDishRequest req) {
         Dish dish = getCatalogDish(dishId);
-        dish.getIngredients().clear();
+        if (dish.isRecipeLocked()) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT,
+                    "Công thức nguồn chỉ được tra cứu. Hãy sao chép thành món mới để chỉnh sửa.");
+        }
         populateAndComputeDish(dish, req);
-        return DishDetailResponse.fromEntity(dishRepository.save(dish), true);
+        return libraryDetail(dishRepository.save(dish));
     }
 
     @Transactional(readOnly = true)
@@ -318,7 +321,7 @@ public class FoodCatalogService {
 
     @Transactional(readOnly = true)
     public DishDetailResponse getDishDetail(Long dishId) {
-        return reviewedDetail(getDishOrThrow(dishId), true);
+        return libraryDetail(getCatalogDish(dishId));
     }
 
     @Transactional
@@ -421,16 +424,20 @@ public class FoodCatalogService {
     @Transactional(readOnly = true)
     public SafetyCheckResponse checkPersonalizedSafety(Long dishId, SafetyCheckRequest req) {
         Dish d = getDishOrThrow(dishId);
+        BigDecimal maxGl = Objects.requireNonNullElse(req.getMaxAllowedGlPerMeal(), new BigDecimal("20.0"));
         if (d.isPersonalRecipe()) {
             Set<MedicalTag> conflicts=EnumSet.noneOf(MedicalTag.class);
             if (req.getPatientContraindications()!=null) {
                 conflicts.addAll(d.getMedicalTags());
                 conflicts.retainAll(req.getPatientContraindications());
             }
+            List<String> warnings = new ArrayList<>();
+            warnings.add(conflicts.isEmpty()
+                    ? "Đã đối chiếu thành phần khai báo. Cần kiểm tra nhãn sản phẩm và nguy cơ tiếp xúc chéo."
+                    : "Thành phần công thức trùng với dị ứng đã lưu.");
+            addEstimatedGlCheck(d, maxGl, warnings);
             return SafetyCheckResponse.builder().dishId(dishId).dishNameVi(d.getNameVi()).isSafeForPatient(false)
-                    .conflictingTags(conflicts).detailedWarnings(new ArrayList<>(List.of(conflicts.isEmpty()
-                            ? "Đã đối chiếu thành phần khai báo. Cần kiểm tra nhãn sản phẩm và nguy cơ tiếp xúc chéo."
-                            : "Thành phần công thức trùng với dị ứng đã lưu.")))
+                    .conflictingTags(conflicts).detailedWarnings(warnings)
                     .cookingAdjustmentTips(List.of()).build();
         }
         if (d.isCatalogRecipe() || d.isTeamRecipe() || d.hasNinReferenceNutrition()) {
@@ -449,6 +456,7 @@ public class FoodCatalogService {
             else if (!screening.allows(avoid)) warnings.add("Chưa đủ dữ liệu để loại trừ mục cần tránh trong hồ sơ.");
             else warnings.add("Chưa thấy thành phần trùng với dị ứng đã chọn trong dữ liệu hiện có.");
             warnings.add("Cần kiểm tra nhãn sản phẩm và nguy cơ tiếp xúc chéo trước khi dùng.");
+            if (d.isCatalogRecipe()) addEstimatedGlCheck(d, maxGl, warnings);
             return SafetyCheckResponse.builder().dishId(dishId).dishNameVi(d.getNameVi()).isSafeForPatient(false)
                     .conflictingTags(conflicts).detailedWarnings(warnings)
                     .cookingAdjustmentTips(List.of()).build();
@@ -463,7 +471,6 @@ public class FoodCatalogService {
         List<String> warnings = new ArrayList<>();
         List<String> tips = new ArrayList<>();
 
-        BigDecimal maxGl = req.getMaxAllowedGlPerMeal() != null ? req.getMaxAllowedGlPerMeal() : new BigDecimal("20.0");
         if (d.getGlycemicLoad().compareTo(maxGl) > 0) {
             warnings.add("Tải lượng đường huyết của món (" + d.getGlycemicLoad() + ") vượt quá giới hạn mỗi bữa của bạn (" + maxGl + ").");
             tips.add("Hãy giảm khẩu phần ăn xuống 0.5 khẩu phần và ăn kèm rau lá xanh luộc trước.");
@@ -483,6 +490,17 @@ public class FoodCatalogService {
                 .detailedWarnings(warnings)
                 .cookingAdjustmentTips(tips)
                 .build();
+    }
+
+    private static void addEstimatedGlCheck(Dish dish, BigDecimal limit, List<String> warnings) {
+        var gl = dish.getGlycemicLoad();
+        if (gl == null || dish.getEstimatedGi() == null || dish.getEstimatedGi().signum() <= 0) {
+            warnings.add("Chưa đủ dữ liệu để đối chiếu GL của một khẩu phần với giới hạn mỗi bữa.");
+            return;
+        }
+        warnings.add("GL ước tính của một khẩu phần (" + gl.toPlainString() + ") "
+                + (gl.compareTo(limit) > 0 ? "vượt" : "không vượt")
+                + " giới hạn mỗi bữa (" + limit.toPlainString() + ").");
     }
 
     @Transactional(readOnly = true)
@@ -545,16 +563,14 @@ public class FoodCatalogService {
     public List<DishSolverDto> getCandidateDishesForSolver(CandidateFilterRequest req) {
         BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal("50.0");
         Set<Long> mergedExcludedIds = new HashSet<>(req.getExcludedRecentDishIds() != null ? req.getExcludedRecentDishIds() : Set.of());
-        Set<Long> mergedLikedIds = new HashSet<>(req.getLikedDishIds() != null ? req.getLikedDishIds() : Set.of());
+        Map<Long, PreferenceType> preferences = new HashMap<>();
+        if (req.getLikedDishIds() != null)
+            req.getLikedDishIds().forEach(id -> preferences.put(id, PreferenceType.FAVORITE));
 
         if (req.getUserId() != null) {
             for (UserFoodPreference pref : preferenceRepository.findByUserId(req.getUserId())) {
                 if (!supportsPreferences(pref.getDish())) continue;
-                if (pref.getPreferenceType() == PreferenceType.DISLIKE) {
-                    mergedExcludedIds.add(pref.getDish().getId());
-                } else if (pref.getPreferenceType() == PreferenceType.FAVORITE) {
-                    mergedLikedIds.add(pref.getDish().getId());
-                }
+                preferences.put(pref.getDish().getId(), pref.getPreferenceType());
             }
         }
 
@@ -574,7 +590,7 @@ public class FoodCatalogService {
                             && !Collections.disjoint(d.getMealSlots(), slots))
                     .filter(d -> avoid.isEmpty() || (!d.getIngredients().isEmpty() && d.getIngredients().stream()
                             .allMatch(item -> Collections.disjoint(item.getIngredient().getAllergenTags(), avoid))))
-                    .map(d -> toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId())))
+                    .map(d -> toType2ReferenceCandidate(d, preferences.get(d.getId())))
                     .filter(Objects::nonNull)
                     .filter(d -> d.getReferenceGi().compareTo(maxGi) <= 0).toList();
         }
@@ -585,8 +601,8 @@ public class FoodCatalogService {
                     .filter(d -> !type2Reference || selection.isType2(d))
                     .filter(d -> avoid.isEmpty() || (type2Reference && allergens.screen(d).allows(avoid)))
                     .map(d -> type2Reference
-                            ? toType2ReferenceCandidate(d, mergedLikedIds.contains(d.getId()))
-                            : toSolverDto(d, mergedLikedIds.contains(d.getId())))
+                            ? toType2ReferenceCandidate(d, preferences.get(d.getId()))
+                            : toSolverDto(d, preferences.get(d.getId())))
                     .filter(Objects::nonNull)
                     .filter(d -> !Collections.disjoint(d.getValidMealSlots(), slots)).toList();
         }
@@ -604,7 +620,7 @@ public class FoodCatalogService {
         for (Map.Entry<DishRole, List<Dish>> entry : groupedByRole.entrySet()) {
             entry.getValue().stream()
                     .limit(limitPerRole)
-                    .map(d -> toSolverDto(d, mergedLikedIds.contains(d.getId())))
+                    .map(d -> toSolverDto(d, preferences.get(d.getId())))
                     .forEach(result::add);
         }
         return result;
@@ -674,10 +690,10 @@ public class FoodCatalogService {
         return value.movePointRight(2).longValueExact();
     }
 
-    private DishSolverDto toType2ReferenceCandidate(Dish dish, boolean favorite) {
+    private DishSolverDto toType2ReferenceCandidate(Dish dish, PreferenceType preference) {
         var portion = type2Portion(dish);
         if (portion == null) return null;
-        var candidate = toSolverDto(dish, favorite);
+        var candidate = toSolverDto(dish, preference);
         // Preserve the per-serving GI/GL pair, including estimates from the workbook.
         candidate.setGlX10(Math.round(portion.gl() / 10.0));
         candidate.setReferenceGi(portion.gi());
@@ -705,7 +721,7 @@ public class FoodCatalogService {
         if (!visibleToUser || (activeOnly && (!Boolean.TRUE.equals(dish.getIsActive()) || dish.hasNinReferenceNutrition() || dish.isTeamRecipe()))) {
             throw new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId);
         }
-        return toSolverDto(dish, false);
+        return toSolverDto(dish, null);
     }
 
     @Transactional(readOnly = true)
@@ -721,7 +737,7 @@ public class FoodCatalogService {
     // -------------------------------------------------------------------------
     // Administrative catalog edits and solver requests carry no verified recipe owner.
     private Dish getCatalogDish(Long dishId) {
-        return dishRepository.findById(dishId).filter(dish -> !dish.isPersonalRecipe())
+        return dishRepository.findById(dishId).filter(dish -> dish.getCreatedByUserId() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món ăn ID: " + dishId));
     }
 
@@ -731,14 +747,34 @@ public class FoodCatalogService {
     }
 
     private void populateAndComputeDish(Dish dish, CreateDishRequest req) {
-        dish.setCode(req.getCode());
+        String code = req.getCode().trim();
+        if (!code.equals(dish.getCode()) && dishRepository.findByCode(code).isPresent()) {
+            throw new BusinessRuleException(HttpStatus.CONFLICT, "Mã món đã tồn tại. Hãy chọn mã khác.");
+        }
+        var ids = new LinkedHashSet<Long>();
+        for (var item : req.getRecipeItems()) {
+            if (!ids.add(item.getIngredientId()))
+                throw new BusinessRuleException(HttpStatus.UNPROCESSABLE_ENTITY, "Hãy gộp các dòng trùng nguyên liệu.");
+        }
+        var available = ingredientRepository.findRecipeIngredientsByIdIn(ids).stream()
+                .collect(Collectors.toMap(Ingredient::getId, ingredient -> ingredient));
+        if (available.size() != ids.size()) {
+            throw new BusinessRuleException(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "Có nguyên liệu không tồn tại hoặc thiếu dữ liệu tính dinh dưỡng. Hãy thay nguyên liệu đó.");
+        }
+        dish.setCode(code);
         dish.setNameVi(req.getNameVi());
         dish.setImageUrl(req.getImageUrl());
         dish.setDiabeticCookingTip(req.getDiabeticCookingTip());
         dish.setCookingMethod(req.getCookingMethod());
         dish.setDishRole(req.getDishRole());
         dish.setHouseholdUnitLabel(req.getHouseholdUnitLabel());
-        dish.setMealSlots(mealPolicy.validate(req.getMealSlots()));
+        dish.getMealSlots().clear();
+        dish.getMealSlots().addAll(mealPolicy.validate(req.getMealSlots()));
+        if (req.getPreparationSteps() != null) {
+            dish.getRecipeSteps().clear();
+            req.getPreparationSteps().forEach(step -> dish.getRecipeSteps().add(step.trim()));
+        }
 
         if (req.getDishRole() == DishRole.COMPOSITE_DISH) {
             dish.setMinServingScaledX2(2);
@@ -754,25 +790,26 @@ public class FoodCatalogService {
             dish.setStepServingScaledX2(1);
         }
 
-        List<DishIngredient> dishIngredients = new ArrayList<>();
+        // Keep managed links when the edited recipe still uses the same ingredient.
+        dish.getIngredients().removeIf(row -> !ids.contains(row.getIngredient().getId()));
+        var existing = dish.getIngredients().stream()
+                .collect(Collectors.toMap(row -> row.getIngredient().getId(), row -> row));
+        int position = 0;
         for (RecipeItemRequest itemReq : req.getRecipeItems()) {
-            Ingredient ing = ingredientRepository.findById(itemReq.getIngredientId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nguyên liệu ID: " + itemReq.getIngredientId()));
-            DishIngredient di = DishIngredient.builder()
-                    .dish(dish)
-                    .ingredient(ing)
-                    .rawWeightG(itemReq.getRawWeightG())
-                    .isMainIngredient(itemReq.isMainIngredient())
-                    .build();
-            dishIngredients.add(di);
+            DishIngredient row = existing.get(itemReq.getIngredientId());
+            if (row == null) {
+                row = DishIngredient.builder().dish(dish).ingredient(available.get(itemReq.getIngredientId())).build();
+                dish.getIngredients().add(row);
+            }
+            row.setRecipePosition(position++);
+            row.setRawWeightG(itemReq.getRawWeightG());
+            row.setIsMainIngredient(itemReq.isMainIngredient());
         }
 
-        dish.getIngredients().addAll(dishIngredients);
         calculationEngine.computeNutritionAndMedicalTags(dish, dish.getIngredients());
     }
 
-    private DishSolverDto toSolverDto(Dish d, boolean isUserFavorite) {
-        int finalScore = d.getPopularityScore() + (isUserFavorite ? 150 : 0);
+    private DishSolverDto toSolverDto(Dish d, PreferenceType preference) {
         Map<Long, DishSolverDto.RawIngredientNeedDto> rawIngredients = new LinkedHashMap<>();
         for (DishIngredient item : d.getIngredients()) {
             Ingredient ingredient = item.getIngredient();
@@ -807,7 +844,8 @@ public class FoodCatalogService {
                 .minServingX2(d.getMinServingScaledX2())
                 .maxServingX2(d.getMaxServingScaledX2())
                 .stepServingX2(d.getStepServingScaledX2())
-                .basePreferenceScore(finalScore)
+                .basePreferenceScore(d.getPopularityScore())
+                .preference(preference)
                 .householdUnitLabel(d.getHouseholdUnitLabel())
                 .rawIngredientsPerServing(rawIngredients)
                 .build();

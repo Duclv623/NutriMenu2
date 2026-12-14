@@ -71,6 +71,11 @@ public class AdminCatalogController {
         return search.admin(keyword, usage, page, size);
     }
 
+    @GetMapping("/dishes/{id}")
+    public DishDetailResponse dish(@PathVariable long id) {
+        return catalogService.getDishDetail(id);
+    }
+
     public record Classification(String catalogUse) {}
 
     @PatchMapping("/dishes/{id}/classification")

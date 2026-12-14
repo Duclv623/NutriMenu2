@@ -21,6 +21,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         SELECT DISTINCT d FROM Dish d
         JOIN d.mealSlots ms
         WHERE d.isActive = true
+          AND (d.catalogUse IS NULL OR d.catalogUse NOT IN ('lookup', 'reserve'))
           AND (d.createdByUserId IS NULL OR d.createdByUserId = :userId)
           AND (d.createdByUserId IS NULL OR substring(d.code, 1, 3) = 'QA_')
           AND d.estimatedGi <= :maxGi

@@ -18,8 +18,8 @@ export type Analytics = {
   adherenceRatePct: number;
   avgDailyCaloriesKcal: number;
   avgDailyNetCarbG: number;
-  avgDailyFiberG: number;
-  avgDailyGl: number;
+  avgDailyFiberG: number | null;
+  avgDailyGl: number | null;
 };
 
 export const mealInsightsService = {
@@ -29,6 +29,6 @@ export const mealInsightsService = {
     request<Trends>("/meal-plans/trends?" + new URLSearchParams({ toDate, days: String(days) }), { signal }),
   analytics: (days: string, signal: AbortSignal) =>
     request<Analytics>("/meal-plans/analytics?" + new URLSearchParams({ days }), { signal }),
-  recent: (days: string) =>
-    request<number[]>("/meal-plans/recent-dishes?" + new URLSearchParams({ days })),
+  recent: (days: number) =>
+    request<number[]>("/meal-plans/recent-dishes?" + new URLSearchParams({ days: String(days) })),
 };

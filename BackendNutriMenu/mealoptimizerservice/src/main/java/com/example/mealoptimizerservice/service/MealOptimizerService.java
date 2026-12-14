@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import com.example.mealoptimizerservice.dto.request.*;
@@ -28,6 +29,8 @@ import com.example.mealoptimizerservice.dto.response.*;
 @Service
 @RequiredArgsConstructor
 public class MealOptimizerService {
+
+    private static final ZoneId PLAN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final SolverWeightProfileRepository profileRepo;
     private final MealSlotTemplateRepository templateRepo;
@@ -213,53 +216,10 @@ public class MealOptimizerService {
     }
 
     @Transactional(readOnly = true)
-    public ShoppingListResponse generateSmartShoppingList(Long userId, LocalDate fromDate, LocalDate toDate) {
-        List<MealPlan> plans = mealPlanRepo.findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(userId, fromDate, toDate);
-        Map<Long, ShoppingListResponse.ShoppingItemDto> aggregated = new LinkedHashMap<>();
-        Map<Long, Optional<DishSolverDto>> dishesById = new HashMap<>();
-        int totalMeals = 0;
-
-        for (MealPlan plan : plans) {
-            for (MealPlanItem item : plan.getItems()) {
-                if (item.getStatus() == MealItemStatus.SKIPPED) continue;
-                totalMeals++;
-                if (!Boolean.TRUE.equals(item.getCatalogDish())) continue;
-                Map<Long, DishSolverDto.RawIngredientNeedDto> recipe = dishesById
-                        .computeIfAbsent(item.getDishId(), id -> catalogClient.findDishById(id, userId, false))
-                        .map(DishSolverDto::getRawIngredientsPerServing)
-                        .orElseGet(Map::of);
-                for (DishSolverDto.RawIngredientNeedDto rawNeed : recipe.values()) {
-                    BigDecimal neededG = rawNeed.getRawWeightG()
-                            .multiply(item.getServingMultiplier())
-                            .setScale(1, RoundingMode.HALF_UP);
-                    aggregated.compute(rawNeed.getIngredientId(), (id, existing) -> {
-                        if (existing == null) {
-                            return ShoppingListResponse.ShoppingItemDto.builder()
-                                    .ingredientId(id)
-                                    .ingredientNameVi(rawNeed.getIngredientNameVi())
-                                    .group(rawNeed.getGroup())
-                                    .totalRawWeightG(neededG)
-                                    .build();
-                        }
-                        existing.setTotalRawWeightG(existing.getTotalRawWeightG().add(neededG));
-                        return existing;
-                    });
-                }
-            }
-        }
-
-        return ShoppingListResponse.builder()
-                .fromDate(fromDate)
-                .toDate(toDate)
-                .totalMealsIncluded(totalMeals)
-                .items(new ArrayList<>(aggregated.values()))
-                .build();
-    }
-
-    @Transactional(readOnly = true)
     public NutritionalAnalyticsResponse getNutritionalAnalytics(Long userId, int days) {
-        LocalDate from = LocalDate.now().minusDays(days);
-        List<MealPlan> plans = mealPlanRepo.findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(userId, from, LocalDate.now().plusDays(1));
+        LocalDate today = LocalDate.now(PLAN_ZONE);
+        List<MealPlan> plans = mealPlanRepo.findByUserIdAndPlanDateBetweenOrderByPlanDateAsc(
+                userId, today.minusDays(days - 1L), today);
         if (plans.isEmpty()) {
             return NutritionalAnalyticsResponse.builder()
                     .analyzedDays(0).completedItemsCount(0)
@@ -309,20 +269,34 @@ public class MealOptimizerService {
 
     @Transactional
     public MealPlanResponse generateOptimalDailyMealPlan(Long userId, GenerateDailyMealRequest req) {
-        var plan = solveDay(userId, req, Set.of(), "DAILY_GEN").plan();
+        var plan = solveDay(userId, req, prepareSolver(userId, req), "DAILY_GEN").plan();
         return savedResponse(mealPlanRepo.saveAndFlush(plan));
     }
 
     @Transactional
     public List<MealPlanResponse> generateWeeklyMealPlans(Long userId, GenerateDailyMealRequest daily) {
         List<MealPlan> week = new ArrayList<>(7);
+        // This snapshot belongs only to this request. Reapply the rolling two-day
+        // exclusions locally instead of fetching the same catalog seven times.
+        var base = prepareSolver(userId, daily);
         Deque<Set<Long>> recent = new ArrayDeque<>();
         for (int day = 0; day < 7; day++) {
             var request = daily.toBuilder().planDate(daily.getPlanDate().plusDays(day))
                     .includeDishId(day == 0 ? daily.getIncludeDishId() : null).build();
             Set<Long> excluded = new HashSet<>();
             recent.forEach(excluded::addAll);
-            MealPlan plan = solveDay(userId, request, excluded, "WEEKLY_DAY_" + (day + 1)).plan();
+            MealPlan plan;
+            try {
+                var candidates = base.getCandidates().stream()
+                        .filter(d -> !excluded.contains(d.getDishId())).toList();
+                FoodCatalogIntegrationClient.requireMealGroups(candidates);
+                var ctx = base.toBuilder().weeklyDay(true).candidates(candidates)
+                        .includeDishId(request.getIncludeDishId()).build();
+                plan = solveDay(userId, request, ctx, "WEEKLY_DAY_" + (day + 1)).plan();
+            } catch (OptimizerBusinessException ex) {
+                throw new OptimizerBusinessException(ex.getStatus(), "Ngày " + request.getPlanDate()
+                        + " (ngày " + (day + 1) + "/7). " + ex.getMessage() + " Chưa lưu thực đơn tuần.");
+            }
             week.add(plan);
             recent.addLast(plan.getItems().stream()
                     .filter(item -> item.getDishRole() == DishRole.PROTEIN_DISH
@@ -344,8 +318,9 @@ public class MealOptimizerService {
     // -------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public Set<Long> getRecentEatenDishIds(Long userId, int days) {
-        LocalDate today = LocalDate.now();
-        return mealPlanRepo.findRecentDishIdsByUserId(userId, today.minusDays(days), today.plusDays(1));
+        LocalDate today = LocalDate.now(PLAN_ZONE);
+        // This repository query uses an exclusive upper bound.
+        return mealPlanRepo.findRecentDishIdsByUserId(userId, today.minusDays(days - 1L), today.plusDays(1));
     }
 
     // -------------------------------------------------------------------------
@@ -358,14 +333,13 @@ public class MealOptimizerService {
     private record SolvedDay(MealPlan plan, MathematicalBreakdownDto breakdown) {}
 
     private MealPlanResponse simulate(GenerateDailyMealRequest request, String operation) {
-        var result = solveDay(null, request, Set.of(), operation);
+        var result = solveDay(null, request, prepareSolver(null, request), operation);
         return MealPlanResponse.fromEntity(result.plan(), result.breakdown(), evaluateMedicalWarnings(result.plan()));
     }
 
-    private SolvedDay solveDay(Long userId, GenerateDailyMealRequest req, Set<Long> excludedDishIds, String operationType) {
+    private CpSatMealOptimizationEngine.SolverInputContext prepareSolver(Long userId, GenerateDailyMealRequest req) {
         List<MealSlotTemplate> slots = getActiveTemplateOrThrow(req.getTemplateCode());
-        Set<Long> allExcludedDishIds = new HashSet<>(excludedDishIds);
-        if (req.getExcludedDishIds() != null) allExcludedDishIds.addAll(req.getExcludedDishIds());
+        Set<Long> allExcludedDishIds = Objects.requireNonNullElse(req.getExcludedDishIds(), Set.of());
         if (userId != null && !req.isCombinedType2())
             throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST, "Cần tạo thực đơn từ hồ sơ.");
         Set<MealSlot> requiredSlots = mealSlotsOf(slots);
@@ -382,7 +356,7 @@ public class MealOptimizerService {
                     "Món được chọn thiếu dữ liệu hoặc không đáp ứng bộ lọc của hồ sơ.");
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
-        CpSatMealOptimizationEngine.SolverInputContext ctx = CpSatMealOptimizationEngine.SolverInputContext.builder()
+        return CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .targetCaloriesKcal(req.getTargetCaloriesKcal())
                 .targetNetCarbG(req.getTargetNetCarbG())
                 .targetProteinG(req.getTargetProteinG())
@@ -397,14 +371,22 @@ public class MealOptimizerService {
                 .enableRandomPerturbation(req.isEnableRandomPerturbation())
                 .includeDishId(req.getIncludeDishId())
                 .combinedType2(req.isCombinedType2())
+                .energyPolicy(EnergyPolicy.FLEXIBLE)
                 .build();
+    }
 
+    private SolvedDay solveDay(Long userId, GenerateDailyMealRequest req,
+                               CpSatMealOptimizationEngine.SolverInputContext ctx, String operationType) {
         CpSatMealOptimizationEngine.SolverExecutionResult result = executeInsideBulkhead(ctx);
         recordAuditLog(userId, operationType, result);
+        if (result.getStatus() == SolverRunStatus.MODEL_INVALID)
+            throw new OptimizerBusinessException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Mô hình tính thực đơn không hợp lệ. Hãy liên hệ quản trị viên.");
         if (userId != null && result.getStatus() != SolverRunStatus.FEASIBLE
                 && result.getStatus() != SolverRunStatus.OPTIMAL)
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                    "Chưa tìm được thực đơn ngày " + req.getPlanDate() + " đáp ứng mức năng lượng, giới hạn dinh dưỡng trong ngày và bộ lọc của hồ sơ.");
+                    "Không có tổ hợp món vừa đạt mức năng lượng ±" + ctx.getEnergyPolicy().tolerancePct
+                            + "% vừa đáp ứng giới hạn dinh dưỡng và bộ lọc hiện tại.");
 
         MealPlan plan = MealPlan.builder()
                 .userId(userId != null ? userId : 0L)
@@ -417,6 +399,7 @@ public class MealOptimizerService {
                 .solverStatus(result.getStatus())
                 .maxGiAllowed(req.getMaxGiAllowed())
                 .changePolicyRecorded(true).teamRecipe(req.isTeamRecipe()).combinedType2(req.isCombinedType2())
+                .energyPolicyVersion(req.isCombinedType2() ? ctx.getEnergyPolicy().version : null)
                 .generalReference(req.isGeneralReference())
                 .templateCode(req.getTemplateCode())
                 .maxDailyGl(req.getMaxDailyGl())
@@ -429,7 +412,10 @@ public class MealOptimizerService {
                 .items(new ArrayList<>())
                 .build();
 
+        BigDecimal exactEnergy = BigDecimal.ZERO;
         for (CpSatMealOptimizationEngine.SelectedDishSolution sel : result.getSelectedDishes()) {
+            if (req.isCombinedType2())
+                exactEnergy = exactEnergy.add(sel.getDish().exactEnergy(sel.getServingScaledX2()));
             MealPlanItem item = new MealPlanItem();
             item.setMealPlan(plan);
             item.setMealSlot(sel.getMealSlot());
@@ -438,6 +424,8 @@ public class MealOptimizerService {
         }
 
         plan.recalculateTotalsFromItems();
+        if (req.isCombinedType2() && !plan.getItems().isEmpty())
+            CheckedMealChangeService.checkEnergy(plan, exactEnergy);
         return new SolvedDay(plan, result.getBreakdown());
     }
 

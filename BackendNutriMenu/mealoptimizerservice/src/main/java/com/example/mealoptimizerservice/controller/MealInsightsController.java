@@ -30,7 +30,7 @@ public class MealInsightsController {
         return trends.trends(token, toDate, days);
     }
 
-    @GetMapping(value = "/shopping-list", params = "includeCompleted")
+    @GetMapping("/shopping-list")
     public ShoppingListService.Summary shopping(@RequestHeader("Authorization") String token,
             @RequestParam LocalDate fromDate, @RequestParam LocalDate toDate,
             @RequestParam(required = false) Long planId, @RequestParam boolean includeCompleted) {

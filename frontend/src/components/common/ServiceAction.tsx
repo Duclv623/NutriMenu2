@@ -15,6 +15,7 @@ import { dishChoices, isListedFood } from "../../features/catalog/utils/catalogS
 
 type RecipeRow = {
   ingredientId: string;
+  ingredientNameVi?: string;
   rawWeightG: string;
   isMainIngredient: boolean;
 };
@@ -94,6 +95,17 @@ const labels: Record<string, string> = {
   ingredientNameVi: "Tên nguyên liệu",
   planDate: "Ngày",
   caloriesKcal: "Năng lượng (kcal)",
+  energyKcal: "Năng lượng (kcal)",
+  sourceLocked: "Nguyên liệu nguồn",
+  recipeLocked: "Công thức nguồn",
+  affectedDishesCount: "Số món đã tính lại",
+  updatedDishCodes: "Mã món đã tính lại",
+  skippedDishesCount: "Số món nguồn giữ nguyên",
+  skippedDishCodes: "Mã món nguồn giữ nguyên",
+  totalProcessed: "Số dòng đã xử lý",
+  insertedCount: "Đã thêm",
+  updatedCount: "Đã cập nhật",
+  errors: "Các dòng không lưu được",
   targetCaloriesKcal: "Năng lượng mục tiêu (kcal)",
   actualCaloriesKcal: "Năng lượng thực tế (kcal)",
   netCarbG: "Carbs thuần (g)",
@@ -274,7 +286,7 @@ function RecipeField({
                   (item) => String(item.id) === row.ingredientId,
                 ) && (
                   <option value={row.ingredientId}>
-                    {known[row.ingredientId] || row.ingredientId}
+                    {known[row.ingredientId] || row.ingredientNameVi || row.ingredientId}
                   </option>
                 )}
               {ingredients.map((item) => (
@@ -289,7 +301,8 @@ function RecipeField({
             <input
               type="number"
               min="0.1"
-              step="0.1"
+              max="9999.99"
+              step="0.01"
               required
               value={row.rawWeightG}
               onChange={(event) =>
@@ -489,6 +502,13 @@ function inputField(
   allowRawId = false,
 ) {
   const text = typeof value === "string" ? value : "";
+  if (field.kind === "steps")
+    return (
+      <label key={field.name} className="service-form-wide">
+        {field.label}
+        <textarea rows={5} value={text} onChange={(event) => update(event.target.value)} />
+      </label>
+    );
   if (field.kind === "recipe")
     return (
       <fieldset key={field.name} className="service-form-wide">
@@ -716,6 +736,7 @@ function serializeValue(field: Field, raw: FieldValue) {
   if (field.kind === "multi") return raw;
   if (field.kind === "dishIds") return (raw as string[]).map(numberId);
   const text = (raw as string).trim();
+  if (field.kind === "steps") return text.split("\n").map((line) => line.trim()).filter(Boolean);
   if (!text) return undefined;
   if (field.kind === "number") return Number(text) * (field.scale ?? 1);
   if (field.kind === "dish" || field.kind === "item" || field.kind === "plan")
@@ -775,6 +796,7 @@ const changesUserData = (action: Action) =>
 
 type ActionFormProps = {
   action: Action;
+  onSuccess?: (value: unknown) => void;
   fixed?: Values;
   initial?: Values;
   advanced?: string[];
@@ -786,6 +808,7 @@ type ActionFormProps = {
 
 export function ActionForm({
   action,
+  onSuccess,
   fixed = {},
   initial = {},
   advanced = [],
@@ -846,6 +869,7 @@ export function ActionForm({
         rootBody ?? (Object.keys(body).length ? body : undefined),
       );
       setResult({ data: response });
+      onSuccess?.(response);
       if (pageOffset !== undefined) setValues(submitted);
       setConfirmed(false);
       if (changesUserData(action)) {
