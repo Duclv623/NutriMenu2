@@ -33,14 +33,14 @@ public class GenerateDailyMealRequest {
     private BigDecimal targetFatG = new BigDecimal("48.9");     // 27.5% của 1600 kcal
 
     @Builder.Default
-    @DecimalMin("0.0") @DecimalMax("100.0")
-    private BigDecimal maxGiAllowed = new BigDecimal("50.0");   // Chọn thực phẩm GI <= 50
+    @DecimalMin("0.0") @DecimalMax("55.0")
+    private BigDecimal maxGiAllowed = new BigDecimal("55.0");   // Chọn thực phẩm GI <= 55
 
     @Builder.Default
     private BigDecimal maxDailyGl = new BigDecimal("80.0");     // Ràng buộc GL <= 80/ngày
 
     @Builder.Default
-    private BigDecimal maxDailySodiumMg = new BigDecimal("2400.0"); // Natri < 2400mg/ngày (6g muối)
+    private BigDecimal maxDailySodiumMg = BigDecimal.valueOf(2000);
 
     @Builder.Default
     private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0"); // < 300 mg/ngày

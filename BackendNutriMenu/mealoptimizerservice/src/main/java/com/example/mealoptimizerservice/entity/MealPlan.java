@@ -133,14 +133,14 @@ public class MealPlan {
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     @Builder.Default
-    @Column(name = "max_gi_allowed", columnDefinition = "numeric default 50")
-    private BigDecimal maxGiAllowed = new BigDecimal("50");
+    @Column(name = "max_gi_allowed", columnDefinition = "numeric default 55")
+    private BigDecimal maxGiAllowed = new BigDecimal("55");
     @Builder.Default
     @Column(name = "max_daily_gl", columnDefinition = "numeric default 80")
     private BigDecimal maxDailyGl = new BigDecimal("80");
     @Builder.Default
-    @Column(name = "max_daily_sodium_mg", columnDefinition = "numeric default 2400")
-    private BigDecimal maxDailySodiumMg = new BigDecimal("2400");
+    @Column(name = "max_daily_sodium_mg", columnDefinition = "numeric default 2000")
+    private BigDecimal maxDailySodiumMg = BigDecimal.valueOf(2000);
     @Builder.Default
     @Column(name = "max_daily_cholesterol_mg", columnDefinition = "numeric default 300")
     private BigDecimal maxDailyCholesterolMg = new BigDecimal("300");

@@ -173,7 +173,7 @@ public class ReplacementService {
         }
         return EnergyPolicy.recorded(plan.getEnergyPolicyVersion()).allows(plan.getTargetCaloriesKcal(), exactEnergy, energy)
                 && gl.compareTo(BigDecimal.valueOf(80)) <= 0
-                && sodium.compareTo(BigDecimal.valueOf(2400)) < 0
+                && sodium.compareTo(BigDecimal.valueOf(2000)) < 0
                 && cholesterol.compareTo(BigDecimal.valueOf(300)) < 0;
     }
 

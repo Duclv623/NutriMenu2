@@ -11,7 +11,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class SolverCoverageDiagnosticRequest {
-    @DecimalMax("100.0") private BigDecimal maxGiAllowed;
+    @DecimalMax("55.0") private BigDecimal maxGiAllowed;
     private Set<MedicalTag> excludedMedicalTags;
     private Set<Long> excludedRecentDishIds;
 }

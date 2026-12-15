@@ -54,7 +54,7 @@ class WorkbookMealPlanTest {
             assertTrue(plan.getActualCaloriesKcal().compareTo(new BigDecimal("2236.82")) >= 0);
             assertTrue(plan.getActualCaloriesKcal().compareTo(new BigDecimal("2375.18")) <= 0);
             assertTrue(plan.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
-            assertTrue(plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) < 0);
+            assertTrue(plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
             assertTrue(plan.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
             System.out.printf("WEEK %s %s kcal %dms%n", plan.getPlanDate(), plan.getActualCaloriesKcal(), plan.getSolveTimeMs());
         }

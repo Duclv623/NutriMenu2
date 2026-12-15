@@ -383,7 +383,7 @@ export const profileService = {
 <tr><td><a href="#library-food"><code>GET /api/foods/{id}</code></a></td><td>Chi tiết món và hướng dẫn chế biến. Công thức do người dùng soạn có <code>preparationGuideKind = personal_recipe</code>. Thêm <a href="#library-historicalFood"><code>historical=true</code></a> để xem cả công thức đã lưu trữ của chính mình.</td></tr>
 <tr><td><a href="#library-shoppingRecipes"><code>GET /api/foods/shopping-recipes</code></a></td><td>Công thức theo lô, gồm nguyên liệu và dữ liệu từ <a href="../src/main/resources/catalog/cooking-guides.json">hướng dẫn nấu ăn</a> khi có.</td></tr></tbody></table>
 <h3>Điều kiện để món vào thực đơn</h3>
-<p>Sau khi nạp dữ liệu, <a href="#src-CatalogSelection">CatalogSelection</a> đọc <a href="../src/main/resources/catalog/approved-dishes.json">approved-dishes.json</a> và khởi tạo các giá trị <code>catalog_use</code> còn trống. Danh mục có 690 món mang nhãn <code>estimate</code>. Có 442 món đạt bộ lọc ban đầu với GI ước tính lớn hơn 0 và không vượt 50. Các giá trị này chưa được xác minh lâm sàng. <a href="#admin-classify">Quản trị viên có thể đổi phân loại</a> sau đó. Số ứng viên thực tế còn phụ thuộc vào trạng thái, bữa, dữ liệu dinh dưỡng và bộ lọc của từng request.</p>
+<p>Sau khi nạp dữ liệu, <a href="#src-CatalogSelection">CatalogSelection</a> đọc <a href="../src/main/resources/catalog/approved-dishes.json">approved-dishes.json</a> và khởi tạo các giá trị <code>catalog_use</code> còn trống. Danh mục có 690 món mang nhãn <code>estimate</code>. Có 505 món đạt bộ lọc ban đầu với GI ước tính lớn hơn 0 và không vượt 55. Các giá trị này chưa được xác minh lâm sàng. <a href="#admin-classify">Quản trị viên có thể đổi phân loại</a> sau đó. Số ứng viên thực tế còn phụ thuộc vào trạng thái, bữa, dữ liệu dinh dưỡng và bộ lọc của từng request.</p>
 <p>Danh mục lấy bữa ăn theo từng món từ bảng <code>dish_meal_slots</code> trong Excel. Bộ lập thực đơn kiểm tra thêm vai trò của món ở mỗi bữa. <a href="#src-MealSlot">MealSlot</a> đọc MORNING_SNACK và AFTERNOON_SNACK trong JSON thành SNACK. <a href="#src-MealSlotConverter">MealSlotConverter</a> xử lý tham số bữa trong URL. Khi khởi động, <a href="../src/main/resources/db/merge-snack.sql">merge-snack.sql</a> gộp các nhãn bữa phụ cũ. <a href="../src/main/resources/db/retire-nutrients.sql">retire-nutrients.sql</a> dọn ba cột và nhãn dinh dưỡng đã ngừng dùng trước khi nạp danh mục.</p>
 <p><a href="#solver-getCandidatesForSolver">API lấy ứng viên</a> trả về số liệu theo khẩu phần. <a href="../../mealoptimizerservice/docs/luong-xu-ly-api.html#MealPlanController-generate">Meal Optimizer</a> tiếp tục kiểm tra vai trò, bữa và giới hạn trước khi giải.</p>
 <h3 id="catalog-portions">Đọc đúng định lượng</h3>
@@ -7723,7 +7723,7 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
         return new AdminRow(dish.getId(), dish.getNameVi(), dish.getCode(), selection.catalogUse(dish),
                 Boolean.TRUE.equals(dish.getIsActive()), catalog.eligibleForType2(dish));
     }</code></pre></details></li>
-<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–50, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
+<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–55, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
         return dish.getCreatedByUserId() == null &amp;&amp; !dish.getMealSlots().isEmpty() &amp;&amp; type2Portion(dish) != null;
     }
 
@@ -7748,7 +7748,7 @@ public interface YieldFactorRepository extends JpaRepository&lt;YieldRetentionFa
             if (!quality.path(&quot;type2ReferenceEligible&quot;).asBoolean(false)
                     || !&quot;COMPARABLE_PUBLISHED_GI&quot;.equals(evidence.path(&quot;status&quot;).asText())
                     || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() &lt; 0
-                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
+                    || gi.decimalValue().compareTo(BigDecimal.valueOf(55)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
                 return null;
             if (dish.isTeamRecipe() &amp;&amp; (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
                     || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
@@ -7821,7 +7821,7 @@ const operations = serviceActions.filter(
         dish.setCatalogUse(usage);
         return adminRow(dish);
     }</code></pre></details></li>
-<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–50, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
+<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–55, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
         return dish.getCreatedByUserId() == null &amp;&amp; !dish.getMealSlots().isEmpty() &amp;&amp; type2Portion(dish) != null;
     }
 
@@ -7846,7 +7846,7 @@ const operations = serviceActions.filter(
             if (!quality.path(&quot;type2ReferenceEligible&quot;).asBoolean(false)
                     || !&quot;COMPARABLE_PUBLISHED_GI&quot;.equals(evidence.path(&quot;status&quot;).asText())
                     || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() &lt; 0
-                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
+                    || gi.decimalValue().compareTo(BigDecimal.valueOf(55)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
                 return null;
             if (dish.isTeamRecipe() &amp;&amp; (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
                     || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
@@ -11693,7 +11693,7 @@ public enum MedicalTag {
 <a href="#admin-analyzeSolverCoverage">Tiếp theo · Chẩn đoán số món còn lại cho từng bữa</a>
 </div></article>
 <article id="admin-analyzeSolverCoverage" data-handler="AdminCatalogController.analyzeSolverCoverage"><h3>Chẩn đoán số món còn lại cho từng bữa</h3><div class="route"><span class="verb post">POST</span><code>/api/v1/admin/diagnostics/solver-coverage</code></div>
-<p class="meta"><code>AdminCatalogController.analyzeSolverCoverage()</code></p><p>Body SolverCoverageDiagnosticRequest có ba trường tùy chọn maxGiAllowed (tối đa 100), excludedMedicalTags và excludedRecentDishIds. Có thể gửi {} để dùng các mặc định của service.</p>
+<p class="meta"><code>AdminCatalogController.analyzeSolverCoverage()</code></p><p>Body SolverCoverageDiagnosticRequest có ba trường tùy chọn maxGiAllowed (tối đa 55), excludedMedicalTags và excludedRecentDishIds. Có thể gửi {} để dùng các mặc định của service.</p>
 <details class="example"><summary>Ví dụ request</summary><pre><code>POST /api/v1/admin/diagnostics/solver-coverage
 Content-Type: application/json
 
@@ -11751,13 +11751,13 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class SolverCoverageDiagnosticRequest {
-    @DecimalMax(&quot;100.0&quot;) private BigDecimal maxGiAllowed;
+    @DecimalMax(&quot;55.0&quot;) private BigDecimal maxGiAllowed;
     private Set&lt;MedicalTag&gt; excludedMedicalTags;
     private Set&lt;Long&gt; excludedRecentDishIds;
 }</code></pre></details></li>
-<li><strong>service → dao/repository → dto · Đếm món theo bữa và vai trò</strong><p>analyzeSolverCoverage mặc định maxGi = 50, loại HIGH_GI nếu không có nhãn loại. Service gọi truy vấn ứng viên thông thường với userId = null, mọi bữa và các ID gần đây cần bỏ. Kết quả là món chung thỏa bộ lọc. Ma trận ban đầu có 0 ở mọi ô. Một món thuộc nhiều bữa tăng bộ đếm ở từng bữa đó.</p><p>Đối với LUNCH và DINNER, từng vai trò MAIN_STARCH, PROTEIN_DISH, VEGGIE_DISH, SOUP cần ít nhất 2 món để ô đó không phát cảnh báo. isSolverReady phản ánh danh sách cảnh báo rỗng. Phương thức chỉ đếm nguồn cung, không chạy thuật toán xếp thực đơn.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · analyzeSolverCoverage() · L165–208</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="165" data-last="208">    @Transactional(readOnly = true)
+<li><strong>service → dao/repository → dto · Đếm món theo bữa và vai trò</strong><p>analyzeSolverCoverage mặc định maxGi = 55, loại HIGH_GI nếu không có nhãn loại. Service gọi truy vấn ứng viên thông thường với userId = null, mọi bữa và các ID gần đây cần bỏ. Kết quả là món chung thỏa bộ lọc. Ma trận ban đầu có 0 ở mọi ô. Một món thuộc nhiều bữa tăng bộ đếm ở từng bữa đó.</p><p>Đối với LUNCH và DINNER, từng vai trò MAIN_STARCH, PROTEIN_DISH, VEGGIE_DISH, SOUP cần ít nhất 2 món để ô đó không phát cảnh báo. isSolverReady phản ánh danh sách cảnh báo rỗng. Phương thức chỉ đếm nguồn cung, không chạy thuật toán xếp thực đơn.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · analyzeSolverCoverage() · L165–208</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="165" data-last="208">    @Transactional(readOnly = true)
     public SolverCoverageDiagnosticResponse analyzeSolverCoverage(SolverCoverageDiagnosticRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;50.0&quot;);
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;55.0&quot;);
         Set&lt;MedicalTag&gt; excludedTags = (req.getExcludedMedicalTags() == null || req.getExcludedMedicalTags().isEmpty())
                 ? Set.of(MedicalTag.HIGH_GI) : req.getExcludedMedicalTags();
         boolean hasExIds = req.getExcludedRecentDishIds() != null &amp;&amp; !req.getExcludedRecentDishIds().isEmpty();
@@ -11896,7 +11896,7 @@ Content-Type: application/json
     &quot;LUNCH&quot;
   ],
   &quot;maxCandidatesPerRole&quot;: 10,
-  &quot;maxGiAllowed&quot;: 50
+  &quot;maxGiAllowed&quot;: 55
 }</code></pre></details>
 <aside class="fe-panel" aria-label="Cách dùng trên frontend"><div class="fe-meta"><a href="#frontend">Frontend</a><strong>Quản trị</strong><code>/quan-tri</code></div><h4>Kiểm tra dữ liệu → Xem món phù hợp với điều kiện lọc</h4><p>Trang <code>ServiceAdministration</code> chọn thao tác theo nhóm. <code>ActionForm</code> ghép ID vào đường dẫn, tách query khỏi JSON và gọi <code>runServiceAction()</code>. Khi gửi biểu mẫu, giao diện hiển thị kết quả hoặc lỗi của thao tác. Giao diện quản trị truy cập API nội bộ qua đường dẫn riêng của Gateway. Khi người dùng tạo thực đơn, <a href="../../mealoptimizerservice/docs/luong-xu-ly-api.html#MealPlanController-generate">Meal Optimizer</a> cũng gọi API này từ backend.</p><p class="fe-url">Trình duyệt gửi <code>POST /api/admin/catalog/internal/dishes/candidates</code></p><details class="fe-code"><summary><code>serviceActions.ts</code> · dòng 333–336</summary><p><a href="../../../frontend/src/lib/serviceActions.ts">frontend/src/lib/serviceActions.ts</a></p><pre><code data-ts="../../../frontend/src/lib/serviceActions.ts" data-start="333" data-end="336">  catalog(
     &quot;POST&quot;,
@@ -11958,8 +11958,8 @@ public class CandidateFilterRequest {
     private Boolean type2Reference;
     private Boolean teamRecipe;
     @Builder.Default
-    @DecimalMax(&quot;100.0&quot;)
-    private BigDecimal maxGiAllowed = new BigDecimal(&quot;50.0&quot;);
+    @DecimalMax(&quot;55.0&quot;)
+    private BigDecimal maxGiAllowed = new BigDecimal(&quot;55.0&quot;);
     @Builder.Default
     private Set&lt;MedicalTag&gt; excludedMedicalTags = Set.of(MedicalTag.HIGH_GI);
     @Builder.Default
@@ -11973,7 +11973,7 @@ public class CandidateFilterRequest {
 }</code></pre></details></li>
 <li><strong>service → dao · Hợp nhất điều kiện và chọn nhánh</strong><p>getCandidateDishesForSolver tạo bản sao các ID loại trừ và ID yêu thích. Khi có userId, trạng thái DISLIKE hoặc FAVORITE đã lưu được gửi riêng cho bộ giải qua trường preference. Dị ứng và các mục kiêng vẫn được lọc bắt buộc. Tập slot mặc định bao gồm mọi bữa. Sau đó cờ teamRecipe và generalReference quyết định truy vấn và bộ lọc tiếp theo. Ba nhánh ở dưới là ba khả năng của cùng request.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · getCandidateDishesForSolver() · L495–557</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="495" data-last="557">    @Transactional(readOnly = true)
     public List&lt;DishSolverDto&gt; getCandidateDishesForSolver(CandidateFilterRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;50.0&quot;);
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;55.0&quot;);
         Set&lt;Long&gt; mergedExcludedIds = new HashSet&lt;&gt;(req.getExcludedRecentDishIds() != null ? req.getExcludedRecentDishIds() : Set.of());
         Set&lt;Long&gt; mergedLikedIds = new HashSet&lt;&gt;(req.getLikedDishIds() != null ? req.getLikedDishIds() : Set.of());
 
@@ -12034,7 +12034,7 @@ public class CandidateFilterRequest {
         }
         return result;
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/UserFoodPreferenceRepository.java</code> · findByUserId() · L11–11</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/UserFoodPreferenceRepository.java">Mở tệp Java trong repo</a> · <a href="#src-UserFoodPreferenceRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/UserFoodPreferenceRepository.java" data-first="11" data-last="11">    List&lt;UserFoodPreference&gt; findByUserId(Long userId);</code></pre></details></li>
-<li><strong>dao/repository → service · Ba đường chọn ứng viên</strong><p>• Công thức nhóm cần cả ba cờ teamRecipe, generalReference và type2Reference. Truy vấn lấy món NHOM_RECIPE đang hoạt động. Service giữ món chung thuộc type2 đúng bữa, loại ID và nhãn bị cấm. Nếu có nhãn loại trừ, món phải có nguyên liệu. Mỗi món còn phải qua type2Portion.</p><p>• NIN dùng generalReference khi teamRecipe tắt. Nếu excludedMedicalTags còn phần tử, nhánh này trả mảng rỗng. Hãy lưu ý giá trị mặc định là HIGH_GI. Truy vấn chọn món NIN chung, đang hoạt động, khớp bữa và không thuộc danh sách loại. Khi bật type2Reference, service còn kiểm tra phân loại type2 và dữ liệu theo khẩu phần.</p><p>• Nhánh thường dùng findCandidatesForSolver, mặc định GI tối đa 50 và loại HIGH_GI. JPQL xét trạng thái, chủ sở hữu, GI, bữa, nguồn, ID và nhãn bị loại, rồi xếp theo độ phổ biến giảm, GL tăng. Service nhóm theo DishRole và lấy tối đa maxCandidatesPerRole mỗi nhóm (mặc định 25). Giới hạn này chỉ nằm ở nhánh thường. Với món có chủ, mã phải bắt đầu bằng QA_ và chủ phải khớp userId.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · findBySourceAndIsActiveTrue() · L56–56</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="56" data-last="56">    List&lt;Dish&gt; findBySourceAndIsActiveTrue(String source);</code></pre></details><details class="codebox"><summary><code>service/CatalogSelection.java</code> · isType2() · L46–48</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/CatalogSelection.java">Mở tệp Java trong repo</a> · <a href="#src-CatalogSelection">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/CatalogSelection.java" data-first="46" data-last="48">    public boolean isType2(Dish dish) {
+<li><strong>dao/repository → service · Ba đường chọn ứng viên</strong><p>• Công thức nhóm cần cả ba cờ teamRecipe, generalReference và type2Reference. Truy vấn lấy món NHOM_RECIPE đang hoạt động. Service giữ món chung thuộc type2 đúng bữa, loại ID và nhãn bị cấm. Nếu có nhãn loại trừ, món phải có nguyên liệu. Mỗi món còn phải qua type2Portion.</p><p>• NIN dùng generalReference khi teamRecipe tắt. Nếu excludedMedicalTags còn phần tử, nhánh này trả mảng rỗng. Hãy lưu ý giá trị mặc định là HIGH_GI. Truy vấn chọn món NIN chung, đang hoạt động, khớp bữa và không thuộc danh sách loại. Khi bật type2Reference, service còn kiểm tra phân loại type2 và dữ liệu theo khẩu phần.</p><p>• Nhánh thường dùng findCandidatesForSolver, mặc định GI tối đa 55 và loại HIGH_GI. JPQL xét trạng thái, chủ sở hữu, GI, bữa, nguồn, ID và nhãn bị loại, rồi xếp theo độ phổ biến giảm, GL tăng. Service nhóm theo DishRole và lấy tối đa maxCandidatesPerRole mỗi nhóm (mặc định 25). Giới hạn này chỉ nằm ở nhánh thường. Với món có chủ, mã phải bắt đầu bằng QA_ và chủ phải khớp userId.</p><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · findBySourceAndIsActiveTrue() · L56–56</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="56" data-last="56">    List&lt;Dish&gt; findBySourceAndIsActiveTrue(String source);</code></pre></details><details class="codebox"><summary><code>service/CatalogSelection.java</code> · isType2() · L46–48</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/CatalogSelection.java">Mở tệp Java trong repo</a> · <a href="#src-CatalogSelection">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/CatalogSelection.java" data-first="46" data-last="48">    public boolean isType2(Dish dish) {
         return &quot;type2&quot;.equals(dish.getCatalogUse()) &amp;&amp; dish.getCreatedByUserId() == null;
     }</code></pre></details><details class="codebox"><summary><code>dao/repository/DishRepository.java</code> · findNinCandidates() · L45–54</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/dao/repository/DishRepository.java">Mở tệp Java trong repo</a> · <a href="#src-DishRepository">Xem cả tệp trong tài liệu</a></div><pre><code data-java="dao/repository/DishRepository.java" data-first="45" data-last="54">    @Query(&quot;&quot;&quot;
         SELECT DISTINCT d FROM Dish d JOIN d.mealSlots ms
@@ -12091,7 +12091,7 @@ public class CandidateFilterRequest {
             @Param(&quot;excludedDishIds&quot;) Set&lt;Long&gt; excludedDishIds,
             @Param(&quot;excludedTags&quot;) Set&lt;MedicalTag&gt; excludedTags
     );</code></pre></details></li>
-<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–50, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
+<li><strong>service · Kiểm tra dữ liệu cho thực đơn típ 2</strong><p><code>eligibleForType2</code> yêu cầu món chung có bữa. <code>type2Portion</code> kiểm tra nguồn NIN hoặc công thức nhóm, cờ duyệt, các trường thiếu và bằng chứng GI đã công bố. GI phải trong khoảng 0–55, GL không âm, năng lượng dương và các chất bắt buộc phải có số liệu. Công thức nhóm còn phải khớp GI và GL đã lưu.</p><details class="codebox"><summary><code>service/FoodCatalogService.java</code> · eligibleForType2() và dữ liệu bắt buộc · L559–566</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/service/FoodCatalogService.java">Mở tệp Java trong repo</a> · <a href="#src-FoodCatalogService">Xem cả tệp trong tài liệu</a></div><pre><code data-java="service/FoodCatalogService.java" data-first="559" data-last="566">    boolean eligibleForType2(Dish dish) {
         return dish.getCreatedByUserId() == null &amp;&amp; !dish.getMealSlots().isEmpty() &amp;&amp; type2Portion(dish) != null;
     }
 
@@ -12116,7 +12116,7 @@ public class CandidateFilterRequest {
             if (!quality.path(&quot;type2ReferenceEligible&quot;).asBoolean(false)
                     || !&quot;COMPARABLE_PUBLISHED_GI&quot;.equals(evidence.path(&quot;status&quot;).asText())
                     || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() &lt; 0
-                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
+                    || gi.decimalValue().compareTo(BigDecimal.valueOf(55)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
                 return null;
             if (dish.isTeamRecipe() &amp;&amp; (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
                     || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
@@ -12243,7 +12243,7 @@ public class DishSolverDto {
         this.updatedAt = LocalDateTime.now();
     }</code></pre></details></li>
 </ol><div class="result"><strong>Response thành công</strong><p>200 · List&lt;DishSolverDto&gt;. Danh sách có thể rỗng do không có món đạt yêu cầu hoặc do tổ hợp cờ/nhãn của nhánh nguồn.</p></div>
-<h4>Nhánh lỗi</h4><p>400 nếu maxGiAllowed lớn hơn 100.</p>
+<h4>Nhánh lỗi</h4><p>400 nếu maxGiAllowed lớn hơn 55.</p>
 <details class="codebox"><summary><code>exception/GlobalExceptionHandler.java</code> · handleValidation() · L50–63</summary><div class="source-links"><a href="../src/main/java/com/example/foodcatalogservice/exception/GlobalExceptionHandler.java">Mở tệp Java trong repo</a> · <a href="#src-GlobalExceptionHandler">Xem cả tệp trong tài liệu</a></div><pre><code data-java="exception/GlobalExceptionHandler.java" data-first="50" data-last="63">    @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity&lt;ErrorResponse&gt; handleValidation(MethodArgumentNotValidException ex) {
         String details = ex.getBindingResult().getFieldErrors().stream()
@@ -13200,8 +13200,8 @@ public class CandidateFilterRequest {
     private Boolean type2Reference;
     private Boolean teamRecipe;
     @Builder.Default
-    @DecimalMax(&quot;100.0&quot;)
-    private BigDecimal maxGiAllowed = new BigDecimal(&quot;50.0&quot;);
+    @DecimalMax(&quot;55.0&quot;)
+    private BigDecimal maxGiAllowed = new BigDecimal(&quot;55.0&quot;);
     @Builder.Default
     private Set&lt;MedicalTag&gt; excludedMedicalTags = Set.of(MedicalTag.HIGH_GI);
     @Builder.Default
@@ -13349,7 +13349,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class SolverCoverageDiagnosticRequest {
-    @DecimalMax(&quot;100.0&quot;) private BigDecimal maxGiAllowed;
+    @DecimalMax(&quot;55.0&quot;) private BigDecimal maxGiAllowed;
     private Set&lt;MedicalTag&gt; excludedMedicalTags;
     private Set&lt;Long&gt; excludedRecentDishIds;
 }</code></pre></details>
@@ -14235,7 +14235,7 @@ public class FoodCatalogService {
 
     @Transactional(readOnly = true)
     public SolverCoverageDiagnosticResponse analyzeSolverCoverage(SolverCoverageDiagnosticRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;50.0&quot;);
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;55.0&quot;);
         Set&lt;MedicalTag&gt; excludedTags = (req.getExcludedMedicalTags() == null || req.getExcludedMedicalTags().isEmpty())
                 ? Set.of(MedicalTag.HIGH_GI) : req.getExcludedMedicalTags();
         boolean hasExIds = req.getExcludedRecentDishIds() != null &amp;&amp; !req.getExcludedRecentDishIds().isEmpty();
@@ -14565,7 +14565,7 @@ public class FoodCatalogService {
     // -------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public List&lt;DishSolverDto&gt; getCandidateDishesForSolver(CandidateFilterRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;50.0&quot;);
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal(&quot;55.0&quot;);
         Set&lt;Long&gt; mergedExcludedIds = new HashSet&lt;&gt;(req.getExcludedRecentDishIds() != null ? req.getExcludedRecentDishIds() : Set.of());
         Set&lt;Long&gt; mergedLikedIds = new HashSet&lt;&gt;(req.getLikedDishIds() != null ? req.getLikedDishIds() : Set.of());
 
@@ -14655,7 +14655,7 @@ public class FoodCatalogService {
             if (!quality.path(&quot;type2ReferenceEligible&quot;).asBoolean(false)
                     || !&quot;COMPARABLE_PUBLISHED_GI&quot;.equals(evidence.path(&quot;status&quot;).asText())
                     || !gi.isNumber() || !gl.isNumber() || gi.decimalValue().signum() &lt; 0
-                    || gi.decimalValue().compareTo(BigDecimal.valueOf(50)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
+                    || gi.decimalValue().compareTo(BigDecimal.valueOf(55)) &gt; 0 || gl.decimalValue().signum() &lt; 0)
                 return null;
             if (dish.isTeamRecipe() &amp;&amp; (dish.getEstimatedGi() == null || dish.getGlycemicLoad() == null
                     || dish.getEstimatedGi().compareTo(gi.decimalValue()) != 0
@@ -17723,7 +17723,7 @@ class Type2CatalogTest {
         assertEquals(expected, candidates.stream().map(DishSolverDto::getDishId).collect(Collectors.toSet()));
         for (var dish : candidates) {
             assertEquals(dish.getRole() == DishRole.SNACK, dish.getValidMealSlots().contains(MealSlot.SNACK));
-            assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(50)) &lt;= 0);
+            assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(55)) &lt;= 0);
             assertNotNull(dish.getReferenceGlX100());
             assertNotNull(dish.getSourceCarbsX100());
             assertTrue(dish.getEnergyX100() &gt; 0);
@@ -17779,7 +17779,7 @@ class Type2PortionTest {
     private final FoodCatalogService service = new FoodCatalogService(null, null, null, null, null, null, JsonMapper.builder().build());
     private static final String QUALITY = &quot;&quot;&quot;
             {&quot;type2ReferenceEligible&quot;:true,&quot;missingFields&quot;:[],&quot;glycemicEvidence&quot;:{
-            &quot;status&quot;:&quot;COMPARABLE_PUBLISHED_GI&quot;,&quot;reference&quot;:{&quot;gi&quot;:50},&quot;screeningGl&quot;:0}}
+            &quot;status&quot;:&quot;COMPARABLE_PUBLISHED_GI&quot;,&quot;reference&quot;:{&quot;gi&quot;:55},&quot;screeningGl&quot;:0}}
             &quot;&quot;&quot;;
 
     private Dish dish(String quality) {
@@ -17794,15 +17794,15 @@ class Type2PortionTest {
         for (String key : new String[]{&quot;energyKcal&quot;,&quot;carbohydrateG&quot;,&quot;proteinG&quot;,&quot;fatG&quot;,&quot;fiberG&quot;,&quot;cholesterolMg&quot;,&quot;sodiumMg&quot;}) {
             assertNull(service.type2Portion(dish(QUALITY.replace(&quot;[]&quot;, &quot;[\&quot;&quot; + key + &quot;\&quot;]&quot;))), key);
         }
-        assertNull(service.type2Portion(dish(QUALITY.replace(&quot;50&quot;, &quot;50.01&quot;))));
-        assertNull(service.type2Portion(dish(QUALITY.replace(&quot;50&quot;, &quot;null&quot;))));
+        assertNull(service.type2Portion(dish(QUALITY.replace(&quot;55&quot;, &quot;55.01&quot;))));
+        assertNull(service.type2Portion(dish(QUALITY.replace(&quot;55&quot;, &quot;null&quot;))));
         assertNull(service.type2Portion(dish(QUALITY.replace(&quot;:0&quot;, &quot;:null&quot;))));
         assertNull(service.type2Portion(dish(QUALITY.replace(&quot;COMPARABLE_PUBLISHED_GI&quot;, &quot;NOT_APPLICABLE&quot;))));
         assertNull(service.type2Portion(dish(&quot;{&quot;)));
         Dish team = dish(QUALITY);
         team.setSource(&quot;NHOM_RECIPE&quot;);
         assertNull(service.type2Portion(team));
-        team.setEstimatedGi(BigDecimal.valueOf(50));
+        team.setEstimatedGi(BigDecimal.valueOf(55));
         team.setGlycemicLoad(BigDecimal.ZERO);
         assertNotNull(service.type2Portion(team));
         team.setCholesterolMg(null);

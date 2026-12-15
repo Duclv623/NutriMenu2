@@ -18,8 +18,8 @@ public class CandidateFilterRequest {
     private Boolean type2Reference;
     private Boolean teamRecipe;
     @Builder.Default
-    @DecimalMax("100.0")
-    private BigDecimal maxGiAllowed = new BigDecimal("50.0");
+    @DecimalMax("55.0")
+    private BigDecimal maxGiAllowed = new BigDecimal("55.0");
     @Builder.Default
     private Set<MedicalTag> excludedMedicalTags = Set.of(MedicalTag.HIGH_GI);
     @Builder.Default

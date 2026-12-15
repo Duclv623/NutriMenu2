@@ -4,6 +4,7 @@ import com.example.foodcatalogservice.client.UserIdentityClient.DietaryProfile;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.entity.enums.PreferenceType;
 import com.example.foodcatalogservice.exception.BusinessRuleException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import com.example.foodcatalogservice.dto.request.CandidateFilterRequest;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
@@ -472,7 +473,7 @@ class CatalogSearchTest {
     void exportBenchmarkCandidates() throws java.io.IOException {
         var candidates = catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder()
                 .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build());
-        assertEquals(442, candidates.size());
+        assertEquals(505, candidates.size());
         json.writeValue(new java.io.File("target/energy-candidates.json"), candidates);
     }
 
@@ -481,9 +482,10 @@ class CatalogSearchTest {
         var request = com.example.foodcatalogservice.dto.request.CandidateFilterRequest.builder()
                 .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build();
         var candidates = catalog.getCandidateDishesForSolver(request);
-        assertEquals(442, candidates.size());
+        assertEquals(505, candidates.size());
+        assertTrue(candidates.stream().anyMatch(d -> d.getReferenceGi().compareTo(BigDecimal.valueOf(55)) == 0));
         assertTrue(candidates.stream().allMatch(d -> d.getCode().startsWith("NM_")
-                && d.getReferenceGi().signum() > 0 && d.getReferenceGi().intValue() <= 50
+                && d.getReferenceGi().signum() > 0 && d.getReferenceGi().compareTo(BigDecimal.valueOf(55)) <= 0
                 && d.getReferenceGlX100() != null && !d.getRawIngredientsPerServing().isEmpty()));
         var pho = candidates.stream().filter(d -> "NM_CO_002".equals(d.getCode())).findFirst().orElseThrow();
         assertEquals(2015L, pho.getReferenceGlX100());

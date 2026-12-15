@@ -10,7 +10,7 @@ class Type2PortionTest {
     private final FoodCatalogService service = new FoodCatalogService(null, null, null, null, null, null, JsonMapper.builder().build(), null, null);
     private static final String QUALITY = """
             {"type2ReferenceEligible":true,"missingFields":[],"glycemicEvidence":{
-            "status":"COMPARABLE_PUBLISHED_GI","reference":{"gi":50},"screeningGl":0}}
+            "status":"COMPARABLE_PUBLISHED_GI","reference":{"gi":55},"screeningGl":0}}
             """;
 
     private Dish dish(String quality) {
@@ -25,15 +25,15 @@ class Type2PortionTest {
         for (String key : new String[]{"energyKcal","carbohydrateG","proteinG","fatG","fiberG","cholesterolMg","sodiumMg"}) {
             assertNull(service.type2Portion(dish(QUALITY.replace("[]", "[\"" + key + "\"]"))), key);
         }
-        assertNull(service.type2Portion(dish(QUALITY.replace("50", "50.01"))));
-        assertNull(service.type2Portion(dish(QUALITY.replace("50", "null"))));
+        assertNull(service.type2Portion(dish(QUALITY.replace("55", "55.01"))));
+        assertNull(service.type2Portion(dish(QUALITY.replace("55", "null"))));
         assertNull(service.type2Portion(dish(QUALITY.replace(":0", ":null"))));
         assertNull(service.type2Portion(dish(QUALITY.replace("COMPARABLE_PUBLISHED_GI", "NOT_APPLICABLE"))));
         assertNull(service.type2Portion(dish("{")));
         Dish team = dish(QUALITY);
         team.setSource("NHOM_RECIPE");
         assertNull(service.type2Portion(team));
-        team.setEstimatedGi(BigDecimal.valueOf(50));
+        team.setEstimatedGi(BigDecimal.valueOf(55));
         team.setGlycemicLoad(BigDecimal.ZERO);
         assertNotNull(service.type2Portion(team));
         team.setCholesterolMg(null);

@@ -333,7 +333,7 @@ def run():
         general = post(url, dict(q, type2Reference=False))
         assert not any(row["dishId"] in identities for row in nin + general)
         assert not nin and not general
-        assert len(team) == 442
+        assert len(team) == 505
         solver_fields = ("caloriesX10", "netCarbX10", "fiberX10", "proteinX10", "fatX10", "glX10",
                          "sodiumX10", "cholesterolX10")
         for candidate in team:
@@ -376,7 +376,7 @@ def check_profile_plans(post, ports, query, nin, team):
     eligible = {row["code"] for row in library if row.get("type2PlanEligible")}
     assert {row["code"] for row in nin + team} == eligible
     for row in nin + team:
-        assert 0 < row["referenceGi"] <= 50
+        assert 0 < row["referenceGi"] <= 55
         assert row["energyX100"] > 0
         for key in ("sourceCarbsX100", "referenceGlX100", "proteinX10", "fatX10",
                     "fiberX10", "sodiumX100", "cholesterolX100"):

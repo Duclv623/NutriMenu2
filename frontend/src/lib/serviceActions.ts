@@ -183,12 +183,12 @@ const daily = [
   num("targetNetCarbG", "Mục tiêu Carbs thuần (g)", 220, 80, 350, 0.1),
   num("targetProteinG", "Mục tiêu đạm (g)", 70, 35, 200, 0.1),
   num("targetFatG", "Mục tiêu chất béo (g)", 48.9, 20, 120, 0.1),
-  num("maxGiAllowed", "GI tối đa", 50, 0, 100, 0.1),
+  num("maxGiAllowed", "GI tối đa", 55, 0, 55, 0.1),
   num("maxDailyGl", "GL tối đa mỗi ngày", 80, 0, undefined, 0.1),
   num(
     "maxDailySodiumMg",
     "Natri tối đa mỗi ngày (mg)",
-    2400,
+    2000,
     0,
     undefined,
     0.1,
@@ -262,7 +262,7 @@ const ingredient = [
   multi("allergenTags", "Nhãn dị ứng", allergens),
 ];
 const coverage = [
-  num("maxGiAllowed", "GI tối đa", 50, 0, 100, 0.1),
+  num("maxGiAllowed", "GI tối đa", 55, 0, 55, 0.1),
   multi("excludedMedicalTags", "Nhãn cần loại", tags),
   dishIds("excludedRecentDishIds", "Món cần loại"),
 ];

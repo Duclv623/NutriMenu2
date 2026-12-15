@@ -97,7 +97,7 @@ public class FoodCatalogIntegrationClient {
         if (!coversMainMeals(dishes, DishRole.VEGGIE_DISH)) missing.add("món rau (cần 2 món khác nhau)");
         if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.SNACK))) missing.add("bữa phụ");
         if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 50 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
+                "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 55 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
                 + String.join(", ", missing) + ".");
     }
 

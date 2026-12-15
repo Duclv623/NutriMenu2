@@ -39,7 +39,7 @@ public class CpSatMealOptimizationEngine {
         @Builder.Default
         private BigDecimal maxDailyGl = new BigDecimal("80.0");
         @Builder.Default
-        private BigDecimal maxDailySodiumMg = new BigDecimal("2400.0");
+        private BigDecimal maxDailySodiumMg = BigDecimal.valueOf(2000);
         @Builder.Default
         private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0");
         @Builder.Default
@@ -94,7 +94,7 @@ public class CpSatMealOptimizationEngine {
         CpModel model = new CpModel();
 
         List<DishSolverDto> candidates = ctx.isCombinedType2()
-                ? ctx.getCandidates().stream().filter(d -> d.supportsType2(BigDecimal.valueOf(50))).toList()
+                ? ctx.getCandidates().stream().filter(d -> d.supportsType2(BigDecimal.valueOf(55))).toList()
                 : ctx.getCandidates();
         LinearExprBuilder objective = LinearExpr.newBuilder();
         List<MealSlotTemplate> slots = ctx.getActiveSlots();
@@ -200,14 +200,16 @@ public class CpSatMealOptimizationEngine {
             }
         }
 
-        // 5. RÀNG BUỘC CỨNG TOÀN NGÀY: GL <= 80/day, NATRI < 2400mg/day, CHOLESTEROL < 300mg/day
+        // 5. RÀNG BUỘC CỨNG TOÀN NGÀY
         if (ctx.isCombinedType2()) {
             model.addLessOrEqual(totalGl, 80 * 200);
-            model.addLessOrEqual(totalSodium, 2400 * 200 - 1);
+            model.addLessOrEqual(totalSodium, 2000 * 200 - 1);
             model.addLessOrEqual(totalCholesterol, 300 * 200 - 1);
         } else {
             model.addLessOrEqual(totalGl, scaleToX20(Objects.requireNonNullElse(ctx.getMaxDailyGl(), BigDecimal.valueOf(80))));
-            model.addLessOrEqual(totalSodium, scaleToX20(Objects.requireNonNullElse(ctx.getMaxDailySodiumMg(), BigDecimal.valueOf(2400))));
+            BigDecimal sodiumLimit = Objects.requireNonNullElse(ctx.getMaxDailySodiumMg(), BigDecimal.valueOf(2000));
+            long sodiumLimitX20 = sodiumLimit.multiply(BigDecimal.valueOf(20)).setScale(0, RoundingMode.CEILING).longValue();
+            model.addLessThan(totalSodium, sodiumLimitX20);
             model.addLessOrEqual(totalCholesterol, scaleToX20(Objects.requireNonNullElse(ctx.getMaxDailyCholesterolMg(), BigDecimal.valueOf(300))));
         }
 

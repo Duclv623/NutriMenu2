@@ -70,6 +70,8 @@ public class CheckedMealChangeService {
         plan.setUpdatedAt(LocalDateTime.now());
         plan.recalculateTotalsFromItems();
         checkEnergy(plan, result.exactEnergy());
+        checkSodium(plan);
+        plan.setMaxDailySodiumMg(BigDecimal.valueOf(2000));
         MealPlan saved = plans.saveAndFlush(plan);
         MealPlanResponse response = MealPlanResponse.fromEntity(saved,null,List.of("Thay đổi đã được kiểm tra bằng CP-SAT với các món và khẩu phần còn lại được giữ nguyên."));
         response.setValidationPassed(true);
@@ -83,6 +85,12 @@ public class CheckedMealChangeService {
         if (!policy.allows(plan.getTargetCaloriesKcal(), exactEnergy, plan.getActualCaloriesKcal()))
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "Năng lượng cả ngày nằm ngoài khoảng ±" + policy.tolerancePct + "% của mục tiêu. Chưa lưu thay đổi.");
+    }
+
+    private void checkSodium(MealPlan plan) {
+        if (plan.getActualSodiumMg() == null || plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) >= 0)
+            throw error(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Tổng natri cả ngày phải dưới 2.000 mg. Chưa lưu thay đổi.");
     }
 
     private Validated validate(MealPlan plan, CheckedMealChangeRequest request, boolean confirming) {
@@ -181,6 +189,7 @@ public class CheckedMealChangeService {
                 .energyPolicyVersion(plan.getEnergyPolicyVersion()).items(previewItems).build();
         previewPlan.recalculateTotalsFromItems();
         checkEnergy(previewPlan, exactEnergy);
+        checkSodium(previewPlan);
         String digest;
         try { digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signature.toString().getBytes(StandardCharsets.UTF_8))); }
         catch (Exception exception) { throw new IllegalStateException(exception); }

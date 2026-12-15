@@ -199,6 +199,23 @@ class MealAssignmentSolverTest {
     }
 
     @Test
+    void simulationUsesAnExclusiveSodiumLimit() {
+        var input = context(false, true);
+        var solver = new CpSatMealOptimizationEngine();
+        var snack = input.getCandidates().getLast();
+        snack.setSodiumX10(19_929L);
+        assertEquals(SolverRunStatus.OPTIMAL, solver.solveOptimalMealPlan(input).getStatus());
+
+        snack.setSodiumX10(19_930L);
+        assertEquals(SolverRunStatus.INFEASIBLE, solver.solveOptimalMealPlan(input).getStatus());
+        input.setMaxDailySodiumMg(null);
+        assertEquals(SolverRunStatus.INFEASIBLE, solver.solveOptimalMealPlan(input).getStatus());
+
+        input.setMaxDailySodiumMg(new BigDecimal("2000.01"));
+        assertEquals(SolverRunStatus.OPTIMAL, solver.solveOptimalMealPlan(input).getStatus());
+    }
+
+    @Test
     void combinedBreakfastReservesFullGlucidWhenNoLoadIsAvailable() {
         var input = context(true, true);
         var breakfast = input.getActiveSlots().getFirst();

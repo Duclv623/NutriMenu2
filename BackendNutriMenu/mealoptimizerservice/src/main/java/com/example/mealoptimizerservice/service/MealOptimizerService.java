@@ -333,7 +333,8 @@ public class MealOptimizerService {
                 || !roles.getOrDefault(MealSlot.DINNER, Set.of()).containsAll(main)
                 || (pin != null && plan.getItems().stream().noneMatch(i -> pin.equals(i.getDishId())))
                 || plan.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) > 0
-                || plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) >= 0
+                || plan.getActualSodiumMg() == null
+                || plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) >= 0
                 || plan.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) >= 0)
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "Thực đơn chưa đủ bốn bữa, món đã chọn hoặc chưa đạt giới hạn dinh dưỡng.");
@@ -439,7 +440,8 @@ public class MealOptimizerService {
                 .generalReference(req.isGeneralReference())
                 .templateCode(req.getTemplateCode())
                 .maxDailyGl(req.getMaxDailyGl())
-                .maxDailySodiumMg(req.getMaxDailySodiumMg())
+                .maxDailySodiumMg(req.isCombinedType2() || req.getMaxDailySodiumMg() == null
+                        ? BigDecimal.valueOf(2000) : req.getMaxDailySodiumMg())
                 .maxDailyCholesterolMg(req.getMaxDailyCholesterolMg())
                 .minDailyFiberG(req.getMinDailyFiberG())
                 .excludedDishIds(new HashSet<>(req.getExcludedDishIds() == null ? Set.of() : req.getExcludedDishIds()))
@@ -494,8 +496,10 @@ public class MealOptimizerService {
         if (plan.getActualTotalGl() != null && plan.getActualTotalGl().compareTo(new BigDecimal("80.0")) > 0) {
             warnings.add("CẢNH BÁO TẢI ĐƯỜNG HUYẾT NGÀY: Tổng GL cả ngày = " + plan.getActualTotalGl() + " (vượt ngưỡng 80.0/ngày).");
         }
-        if (plan.getActualSodiumMg() != null && plan.getActualSodiumMg().compareTo(new BigDecimal("2400.0")) > 0) {
-            warnings.add("CẢNH BÁO MUỐI (NATRI): Tổng Natri cả ngày = " + plan.getActualSodiumMg() + "mg (vượt ngưỡng 2400mg/ngày).");
+        BigDecimal sodiumLimit = plan.getMaxDailySodiumMg();
+        if (plan.getActualSodiumMg() != null && plan.getActualSodiumMg().compareTo(sodiumLimit) >= 0) {
+            warnings.add("CẢNH BÁO MUỐI (NATRI): Tổng natri cả ngày là " + plan.getActualSodiumMg()
+                    + " mg (giới hạn dưới " + sodiumLimit.toPlainString() + " mg/ngày).");
         }
         if (warnings.isEmpty()) {
             warnings.add(String.format(

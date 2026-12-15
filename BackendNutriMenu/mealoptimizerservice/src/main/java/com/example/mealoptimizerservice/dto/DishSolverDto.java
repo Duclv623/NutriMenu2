@@ -46,7 +46,7 @@ public class DishSolverDto {
                 && stepServingX2 > 0 && validMealSlots != null && !validMealSlots.isEmpty()
                 && sourceCarbsX100 != null && sourceCarbsX100 >= 0
                 && referenceGi != null && referenceGi.signum() >= 0
-                && referenceGi.compareTo(maxGi.min(BigDecimal.valueOf(50))) <= 0
+                && referenceGi.compareTo(maxGi.min(BigDecimal.valueOf(55))) <= 0
                 && referenceGlX100 != null && referenceGlX100 >= 0
                 && energyX100 != null && energyX100 > 0 && sodiumX100 != null && sodiumX100 >= 0
                 && cholesterolX100 != null && cholesterolX100 >= 0

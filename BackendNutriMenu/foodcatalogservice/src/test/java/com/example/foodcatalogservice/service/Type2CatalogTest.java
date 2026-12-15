@@ -129,7 +129,7 @@ class Type2CatalogTest {
         assertEquals(expected, candidates.stream().map(DishSolverDto::getDishId).collect(Collectors.toSet()));
         for (var dish : candidates) {
             assertEquals(dish.getRole() == DishRole.SNACK, dish.getValidMealSlots().contains(MealSlot.SNACK));
-            assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(50)) <= 0);
+            assertTrue(dish.getReferenceGi().compareTo(BigDecimal.valueOf(55)) <= 0);
             assertNotNull(dish.getReferenceGlX100());
             assertNotNull(dish.getSourceCarbsX100());
             assertTrue(dish.getEnergyX100() > 0);

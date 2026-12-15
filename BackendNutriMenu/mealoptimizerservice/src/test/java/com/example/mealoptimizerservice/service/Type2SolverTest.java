@@ -97,7 +97,7 @@ class Type2SolverTest {
         var fixture = new java.io.File("../foodcatalogservice/target/energy-candidates.json");
         dishes.clear();
         dishes.addAll(Arrays.asList(new tools.jackson.databind.ObjectMapper().readValue(fixture, DishSolverDto[].class)));
-        assertEquals(442, dishes.size());
+        assertEquals(505, dishes.size());
         Set<Long> disliked = new HashSet<>();
         for (int i = 0; i < dishes.size(); i += 10) {
             var d = dishes.get(i);
@@ -131,7 +131,7 @@ class Type2SolverTest {
                         var energy = result.getActualCaloriesKcal();
                         assertTrue(energy.compareTo(result.getMinEnergyKcal()) >= 0 && energy.compareTo(result.getMaxEnergyKcal()) <= 0);
                         assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
-                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) < 0);
+                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
                         assertTrue(result.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
                         assertEquals(4, result.getMealsBySlot().size());
                         double outside = 0;
@@ -192,7 +192,7 @@ class Type2SolverTest {
                         assertTrue(result.getActualCaloriesKcal().compareTo(result.getMinEnergyKcal()) >= 0);
                         assertTrue(result.getActualCaloriesKcal().compareTo(result.getMaxEnergyKcal()) <= 0);
                         assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
-                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) < 0);
+                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
                         assertTrue(result.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
                         long count = result.getMealsBySlot().values().stream().flatMap(Collection::stream)
                                 .filter(item -> disliked.contains(item.getDishId())).count();
@@ -221,9 +221,19 @@ class Type2SolverTest {
         assertEquals(422, error.getStatus().value());
     }
 
+    @Test void giLimitAllowsStricterRequestsButNeverExceeds55() {
+        var snack = dishes.get(1);
+        snack.setReferenceGi(BigDecimal.valueOf(55));
+        assertTrue(snack.supportsType2(day.getMaxGiAllowed()));
+        assertFalse(snack.supportsType2(new BigDecimal("54.99")));
+        snack.setReferenceGi(new BigDecimal("55.01"));
+        assertFalse(snack.supportsType2(BigDecimal.valueOf(100)));
+    }
+
     @Test void exactDailyBoundsAndMissingEvidence() {
         var snack = dishes.get(1);
-        snack.setSodiumX100(239999L);
+        snack.setReferenceGi(BigDecimal.valueOf(55));
+        snack.setSodiumX100(199999L);
         snack.setCholesterolX100(29999L);
         snack.setEnergyX100(0L);
         rejected();
@@ -234,11 +244,15 @@ class Type2SolverTest {
         assertEquals(3, result.getEnergyTolerancePct());
         assertEquals(80, result.getActualTotalGl().intValueExact());
         assertEquals(new BigDecimal("299.99"), result.getActualCholesterolMg());
-        assertEquals(new BigDecimal("2399.99"), result.getActualSodiumMg());
+        assertEquals(new BigDecimal("1999.99"), result.getActualSodiumMg());
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        assertEquals(0, BigDecimal.valueOf(55).compareTo(saved.getValue().getMaxGiAllowed()));
+        assertEquals(BigDecimal.valueOf(2000), saved.getValue().getMaxDailySodiumMg());
         snack.setEnergyX100(20801L);
         rejected();
         snack.setEnergyX100(16000L);
-        snack.setSodiumX100(240000L);
+        snack.setSodiumX100(200000L);
         rejected();
         snack.setSodiumX100(0L);
         snack.setCholesterolX100(30000L);
@@ -249,7 +263,7 @@ class Type2SolverTest {
         snack.setReferenceGlX100(null);
         rejected();
         snack.setReferenceGlX100(0L);
-        snack.setReferenceGi(new BigDecimal("50.01"));
+        snack.setReferenceGi(new BigDecimal("55.01"));
         rejected();
         snack.setReferenceGi(null);
         rejected();
@@ -348,10 +362,10 @@ class Type2SolverTest {
         snack.setCaloriesX10(3200L);
         snack.setMinServingX2(1);
         snack.setMaxServingX2(1);
-        snack.setSodiumX100(479999L);
+        snack.setSodiumX100(399999L);
         rejected();
-        snack.setSodiumX100(479998L);
-        assertEquals(new BigDecimal("2399.99"), optimizer.generateOptimalDailyMealPlan(7L, day).getActualSodiumMg());
+        snack.setSodiumX100(399998L);
+        assertEquals(new BigDecimal("1999.99"), optimizer.generateOptimalDailyMealPlan(7L, day).getActualSodiumMg());
     }
 
     @Test void nutritionGoalsGuideSelectionButDoNotBlockAFeasibleDay() {
@@ -620,6 +634,44 @@ class Type2SolverTest {
 
     @Test void previewAndApplySingleSnack() {
         checkSwap(SNACK);
+    }
+
+    @Test void replacementUsesCurrentSodiumLimitForOlderPlans() {
+        optimizer.generateOptimalDailyMealPlan(7L, day);
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        plan.setMaxDailySodiumMg(BigDecimal.valueOf(2200));
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var original = plan.getItems().stream().filter(i -> i.getDishRole() == SNACK).findFirst().orElseThrow();
+        var replacement = dish(100, SNACK);
+        dishes.add(replacement);
+        var byId = new HashMap<Long, DishSolverDto>();
+        dishes.forEach(dish -> byId.put(dish.getDishId(), dish));
+        var input = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(original.getId())
+                .newDishId(100L).newServingScaledX2(2).build();
+
+        replacement.setSodiumX100(199999L);
+        assertTrue(ReplacementService.dayAllows(plan, original, replacement, 2, byId));
+        var preview = changes.preview(7L, 42L, input);
+        assertEquals(new BigDecimal("1999.99"), preview.getActualSodiumMg());
+        input.setPreviewSignature(preview.getChangeSignature());
+
+        replacement.setSodiumX100(200000L);
+        assertFalse(ReplacementService.dayAllows(plan, original, replacement, 2, byId));
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> changes.preview(7L, 42L, input)).getStatus().value());
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> changes.apply(7L, 42L, input)).getStatus().value());
+        assertEquals(2L, original.getDishId());
+        assertEquals(BigDecimal.valueOf(2200), plan.getMaxDailySodiumMg());
+
+        replacement.setSodiumX100(199999L);
+        var applied = changes.apply(7L, 42L, input);
+        assertEquals(new BigDecimal("1999.99"), applied.getActualSodiumMg());
+        assertEquals(BigDecimal.valueOf(2000), plan.getMaxDailySodiumMg());
     }
 
     private void checkSwap(DishRole role) {

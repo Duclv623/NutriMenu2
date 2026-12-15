@@ -263,12 +263,13 @@ class MealInsightsTest {
         var original = checkedDish(2, DishRole.VEGGIE_DISH, 100, 2);
         var other = checkedDish(3, DishRole.COMPOSITE_DISH, 1700, 77.5);
         var replacement = checkedDish(4, DishRole.VEGGIE_DISH, 100, 3);
+        replacement.setReferenceGi(valueOf(55));
         var target = MealPlanItem.builder().id(1L).mealSlot(MealSlot.DINNER).build();
         CheckedMealChangeService.writeItem(target, original, 2);
         var breakfast = MealPlanItem.builder().id(2L).mealSlot(MealSlot.BREAKFAST).build();
         CheckedMealChangeService.writeItem(breakfast, other, 2);
         var plan = com.example.mealoptimizerservice.entity.MealPlan.builder()
-                .targetCaloriesKcal(valueOf(1800)).maxGiAllowed(valueOf(50)).items(List.of(target, breakfast)).build();
+                .targetCaloriesKcal(valueOf(1800)).items(List.of(target, breakfast)).build();
         var candidates = List.of(original, other, replacement);
         var intent = new ReplacementService.Intent(false, true, false, null, null, null, null, null, null);
         var byId = Map.of(2L, original, 3L, other, 4L, replacement);
@@ -277,6 +278,9 @@ class MealInsightsTest {
         assertEquals(1, options.size());
         assertEquals(List.of(new BigDecimal("0.5")), options.getFirst().portions());
         assertEquals(new BigDecimal("0.5"), options.getFirst().amount());
+        replacement.setReferenceGi(new BigDecimal("55.01"));
+        assertFalse(ReplacementService.dayAllows(plan, target, replacement, 1, byId));
+        replacement.setReferenceGi(valueOf(55));
         other.setStepServingX2(3);
         assertFalse(ReplacementService.dayAllows(plan, target, replacement, 1, byId));
     }

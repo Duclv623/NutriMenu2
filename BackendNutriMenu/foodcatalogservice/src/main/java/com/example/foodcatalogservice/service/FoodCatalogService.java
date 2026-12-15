@@ -169,7 +169,7 @@ public class FoodCatalogService {
 
     @Transactional(readOnly = true)
     public SolverCoverageDiagnosticResponse analyzeSolverCoverage(SolverCoverageDiagnosticRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal("50.0");
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal("55.0");
         Set<MedicalTag> excludedTags = (req.getExcludedMedicalTags() == null || req.getExcludedMedicalTags().isEmpty())
                 ? Set.of(MedicalTag.HIGH_GI) : req.getExcludedMedicalTags();
         boolean hasExIds = req.getExcludedRecentDishIds() != null && !req.getExcludedRecentDishIds().isEmpty();
@@ -561,7 +561,7 @@ public class FoodCatalogService {
     // -------------------------------------------------------------------------
     @Transactional(readOnly = true)
     public List<DishSolverDto> getCandidateDishesForSolver(CandidateFilterRequest req) {
-        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal("50.0");
+        BigDecimal maxGi = req.getMaxGiAllowed() != null ? req.getMaxGiAllowed() : new BigDecimal("55.0");
         Set<Long> mergedExcludedIds = new HashSet<>(req.getExcludedRecentDishIds() != null ? req.getExcludedRecentDishIds() : Set.of());
         Map<Long, PreferenceType> preferences = new HashMap<>();
         if (req.getLikedDishIds() != null)
@@ -604,6 +604,7 @@ public class FoodCatalogService {
                             ? toType2ReferenceCandidate(d, preferences.get(d.getId()))
                             : toSolverDto(d, preferences.get(d.getId())))
                     .filter(Objects::nonNull)
+                    .filter(d -> !type2Reference || d.getReferenceGi().compareTo(maxGi) <= 0)
                     .filter(d -> !Collections.disjoint(d.getValidMealSlots(), slots)).toList();
         }
         int limitPerRole = (req.getMaxCandidatesPerRole() == null || req.getMaxCandidatesPerRole() <= 0)
@@ -678,7 +679,7 @@ public class FoodCatalogService {
 
     private static Type2Portion portion(Dish dish, BigDecimal gi, BigDecimal gl) {
         BigDecimal energy = dish.getCaloriesKcal();
-        if (gi.signum() < 0 || gi.compareTo(BigDecimal.valueOf(50)) > 0 || gl.signum() < 0
+        if (gi.signum() < 0 || gi.compareTo(BigDecimal.valueOf(55)) > 0 || gl.signum() < 0
                 || energy == null || energy.signum() <= 0 || Arrays.asList(dish.getNetCarbG(), dish.getSodiumMg(),
                 dish.getCholesterolMg(), dish.getFiberG(), dish.getProteinG(), dish.getFatG()).stream()
                 .anyMatch(value -> value == null || value.signum() < 0)) return null;

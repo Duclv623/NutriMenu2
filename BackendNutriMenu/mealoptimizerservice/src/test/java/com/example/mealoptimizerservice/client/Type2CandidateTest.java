@@ -20,7 +20,7 @@ class Type2CandidateTest {
         var response = new GlobalExceptionHandler().handleBusiness(error);
         assertEquals(422, response.getStatusCode().value());
         String reason = response.getBody().getMessage();
-        assertTrue(reason.contains("bữa sáng") && reason.contains("món đạm") && reason.contains("món rau") && reason.contains("GI"));
+        assertTrue(reason.contains("bữa sáng") && reason.contains("món đạm") && reason.contains("món rau") && reason.contains("GI ≤ 55"));
         assertFalse(reason.contains("tinh bột") || reason.contains("bữa phụ"));
     }
 }

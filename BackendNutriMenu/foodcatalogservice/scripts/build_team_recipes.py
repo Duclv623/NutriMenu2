@@ -516,7 +516,7 @@ def main():
         target.write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
         )
-    eligible = [d for d in recipes if d["giReference"] and d["giReference"]["gi"] <= 50
+    eligible = [d for d in recipes if d["giReference"] and d["giReference"]["gi"] <= 55
                 and all(d[k] is not None for k in ("gl", "fiber", "sodium", "cholesterol"))]
     print(
         len(foods),

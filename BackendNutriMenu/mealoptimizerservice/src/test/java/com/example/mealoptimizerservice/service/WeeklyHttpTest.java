@@ -64,11 +64,12 @@ class WeeklyHttpTest {
         for (var plan : schedule) {
             assertTrue(dates.add(plan.getPlanDate()));
             assertEquals(user, plan.getUserId());
+            assertEquals(0, plan.getMaxGiAllowed().compareTo(BigDecimal.valueOf(55)));
             assertEquals(4, plan.getItems().stream().map(i -> i.getMealSlot()).distinct().count());
             var delta = plan.getActualCaloriesKcal().subtract(plan.getTargetCaloriesKcal()).abs();
             assertTrue(delta.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("0.03"))) <= 0);
             assertTrue(plan.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
-            assertTrue(plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2400)) < 0);
+            assertTrue(plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
             assertTrue(plan.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
             for (var item : plan.getItems())
                 assertFalse(calendar.around(plan.getPlanDate()).ids().contains(item.getDishId()));

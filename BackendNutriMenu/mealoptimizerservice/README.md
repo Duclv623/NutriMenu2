@@ -57,7 +57,7 @@ Nếu hết thời gian ở một ngày, phản hồi HTTP 503 ghi rõ ngày và
 
 ## Điều kiện chung khi tạo và đổi
 
-[Kết quả kiểm thử với 442 món và bảy mức năng lượng](docs/kiem-thu-nang-luong.md) gồm thời gian tạo ngày và tuần, sai lệch từng mức và số lượt xuất hiện món không thích.
+[Kết quả kiểm thử ngày 14/12/2026 với 442 món và bảy mức năng lượng](docs/kiem-thu-nang-luong.md) gồm thời gian tạo ngày và tuần, sai lệch từng mức và số lượt xuất hiện món không thích.
 
 Mỗi ngày có ba bữa chính và một bữa phụ gồm đúng một món `SNACK`. Thực đơn cá nhân mới dùng khoảng ưu tiên theo tổng kcal thực tế của ngày. Sáng 18–30%, trưa và tối mỗi bữa 28–38%, phụ 7–14%. Chỉ phần nằm ngoài khoảng bị trừ điểm. API quản trị trả `preferredEnergyShare` chỉ đọc. Trường `calorieRatioPct` được giữ để tương thích với mẫu cũ.
 
@@ -69,7 +69,10 @@ Mỗi lần một món được chọn, bộ giải lấy điểm phổ biến c
 
 [retire-nutrients.sql](src/main/resources/db/retire-nutrients.sql) gỡ ba nhãn cũ về chất béo bão hòa, kali và purin khỏi `meal_plan_contraindications` trước khi đọc thực đơn. Các nhãn dị ứng và dữ liệu khẩu phần được giữ nguyên.
 
-- [Food Catalog](../foodcatalogservice/README.md) cung cấp công thức `estimate` từ Excel. GI và GL ước tính theo khẩu phần. Bộ gợi ý loại GI 0 (không áp dụng), kiểm tra nhãn dị ứng của món và nguyên liệu, đồng thời áp dụng các mục loại trừ trong hồ sơ. Bộ giải kiểm tra lại các chỉ số bắt buộc. GI ≤ 50 cho từng món, GL ≤ 80/ngày, natri < 2.400 mg/ngày, cholesterol < 300 mg/ngày.
+- [Food Catalog](../foodcatalogservice/README.md) cung cấp công thức `estimate` từ Excel. GI và GL ước tính theo khẩu phần. Bộ gợi ý loại GI 0 (không áp dụng), kiểm tra nhãn dị ứng của món và nguyên liệu, đồng thời áp dụng các mục loại trừ trong hồ sơ. Bộ giải kiểm tra lại các chỉ số bắt buộc. GI ≤ 55 cho từng món, GL ≤ 80/ngày, natri < 2.000 mg/ngày, cholesterol < 300 mg/ngày. Ngưỡng natri này cũng áp dụng cho ngày đã lưu khi người dùng đổi món hoặc khẩu phần.
+
+Mô phỏng quản trị mặc định dùng GI ≤ 55 và natri dưới 2.000 mg/ngày. Quản trị viên có thể hạ giới hạn GI hoặc nhập ngưỡng natri khác. Với PostgreSQL đã triển khai, chạy lại [tập lệnh cập nhật schema](schema/20261121_checked_meal_changes.sql) để cập nhật giá trị mặc định của hai cột `max_gi_allowed` và `max_daily_sodium_mg`. Thực đơn đã lưu vẫn giữ ngưỡng GI riêng khi đổi món hoặc khẩu phần.
+
 - Mục tiêu mềm theo năng lượng ngày gồm Carbs 50–60% (ưu tiên 55%), protein 15–20% (17,5%), lipid 20–30% (27,5%). Ưu tiên 20–25 g chất xơ và 100–200 g trái cây GI thấp khi có định lượng.
 - `POST /api/meal-plans/{id}/swap-preview` nhận `baseVersion`, `profileVersion`, `itemId`, `dishId` và `servingMultiplier` theo bước nửa suất. `POST /api/meal-plans/{id}/swap` nhận thêm `previewSignature` lấy từ `changeSignature`. Máy chủ kiểm tra lại toàn bộ ngày, giữ cố định các món còn lại.
 - `GET /api/meal-plans` vẫn đọc thực đơn cũ theo tài khoản. Đánh giá, danh sách mua sắm, khóa món, nhật ký đã ăn và thống kê vẫn dùng dữ liệu đã lưu.
