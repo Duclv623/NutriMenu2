@@ -1,6 +1,6 @@
 import type { MealGeneration, Plan } from "../../../types";
 import { addDays } from "../../../utils";
-import { MEAL_ORDER } from "../../../data/seed";
+import { energyBand } from "./energyBands";
 
 // Preview and apply return the whole plan. Only the selected row may change,
 // and the save must advance the version that was checked in the preview.
@@ -27,6 +27,14 @@ export function matchesMealChange(
   });
 }
 
+function hasExpectedMeals(plan: Plan) {
+  const band = energyBand(plan.target);
+  if (!band) return false;
+  const actual = new Set(plan.items.map(row => row.meal));
+  return actual.size === band.meals.length &&
+    band.meals.every(([meal]) => actual.has(meal));
+}
+
 export function matchesGeneration(plans: Plan[], draft: MealGeneration, profileVersion: number) {
   if (plans.length !== draft.days || new Set(plans.map(plan => plan.id)).size !== draft.days)
     return false;
@@ -36,6 +44,6 @@ export function matchesGeneration(plans: Plan[], draft: MealGeneration, profileV
     plan.profileVersion === profileVersion && !!plan.summary?.planned && !!plan.items?.length &&
     plan.items.every(row => !!row.id && !!row.dishId && Number.isFinite(row.servingMultiplier) && row.servingMultiplier > 0) &&
     new Set(plan.items.map(row => row.id)).size === plan.items.length &&
-    MEAL_ORDER.every(meal => plan.items.some(row => row.meal === meal)) &&
+    hasExpectedMeals(plan) &&
     dates.has(addDays(draft.date, offset)));
 }

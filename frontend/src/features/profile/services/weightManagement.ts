@@ -60,11 +60,11 @@ export function demoPaceOption(profile: Profile, pace: WeightPace): PaceOption {
   const raw = legacy ? settings.limit : Math.round(maintenanceKcal * nominalPercent / 100);
   const adjustmentKcal = (gaining ? 1 : losing ? -1 : 0) * Math.min(raw, settings.limit);
   const targetKcal = maintenanceKcal + adjustmentKcal;
-  const energy = targetKcal > 1200 && targetKcal <= 3500 ? { bmrKcal: Math.round(bmr), maintenanceKcal, targetKcal } : null;
+  const energy = targetKcal >= 1200 && targetKcal <= 3500 ? { bmrKcal: Math.round(bmr), maintenanceKcal, targetKcal } : null;
   return {
     pace, energy, days: estimatedGoalDays(profile, energy), nominalPercent, adjustmentKcal, limitKcal: settings.limit,
     capped: !legacy && raw >= settings.limit,
-    unavailableReason: energy ? null : "Mức năng lượng ngoài phạm vi hỗ trợ (trên 1.200 đến 3.500 kcal/ngày).",
+    unavailableReason: energy ? null : "Mức năng lượng ngoài phạm vi hỗ trợ (từ 1.200 đến 3.500 kcal/ngày).",
   };
 }
 

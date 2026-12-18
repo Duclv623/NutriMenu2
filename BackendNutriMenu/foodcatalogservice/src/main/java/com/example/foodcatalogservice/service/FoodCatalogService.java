@@ -177,7 +177,7 @@ public class FoodCatalogService {
 
         List<Dish> eligible = dishRepository.findCandidatesForSolver(
                 null, maxGi, EnumSet.allOf(MealSlot.class), hasExIds, safeExIds, excludedTags
-        );
+        ).stream().filter(this::hasWorkbookGiIfRequired).toList();
 
         Map<MealSlot, Map<DishRole, Integer>> matrix = new EnumMap<>(MealSlot.class);
         for (MealSlot slot : MealSlot.values()) {
@@ -299,7 +299,12 @@ public class FoodCatalogService {
     private DishDetailResponse reviewedDetail(Dish dish, boolean breakdown) {
         var detail = DishDetailResponse.fromEntity(dish, breakdown);
         if (dish.isCatalogRecipe()) detail.setGiLevel(GiLevel.valueOf(glycemia.level(dish)));
-        if (!dish.hasNinReferenceNutrition() && !dish.isTeamRecipe()) return detail;
+        if (!dish.hasNinReferenceNutrition() && !dish.isTeamRecipe()) {
+            if (detail.getGiLevel() == GiLevel.NONE && detail.getEstimatedGi() != null
+                    && detail.getEstimatedGi().signum() == 0)
+                detail.setEstimatedGi(null);
+            return detail;
+        }
         var review = glycemia.review(dish);
         detail.setEstimatedGi(review == null ? null : review.displayGi());
         detail.setGiModeled(review != null && review.usesModelGi());
@@ -492,9 +497,13 @@ public class FoodCatalogService {
                 .build();
     }
 
-    private static void addEstimatedGlCheck(Dish dish, BigDecimal limit, List<String> warnings) {
+    private boolean hasWorkbookGiIfRequired(Dish dish) {
+        return !dish.isCatalogRecipe() || glycemia.hasEstimatedGi(dish);
+    }
+
+    private void addEstimatedGlCheck(Dish dish, BigDecimal limit, List<String> warnings) {
         var gl = dish.getGlycemicLoad();
-        if (gl == null || dish.getEstimatedGi() == null || dish.getEstimatedGi().signum() <= 0) {
+        if (gl == null || !glycemia.hasEstimatedGi(dish)) {
             warnings.add("Chưa đủ dữ liệu để đối chiếu GL của một khẩu phần với giới hạn mỗi bữa.");
             return;
         }
@@ -516,8 +525,9 @@ public class FoodCatalogService {
                         current.getId(), current.getDishRole(), mealSlot,
                         minCarb, maxCarb, minCal, maxCal, current.getGlycemicLoad())
                 .stream()
+                .filter(this::hasWorkbookGiIfRequired)
                 .limit(10)
-                .map(d -> DishDetailResponse.fromEntity(d, false))
+                .map(d -> reviewedDetail(d, false))
                 .toList();
     }
 
@@ -545,8 +555,8 @@ public class FoodCatalogService {
         );
 
         return DishComparisonResponse.builder()
-                .dish1(DishDetailResponse.fromEntity(d1, false))
-                .dish2(DishDetailResponse.fromEntity(d2, false))
+                .dish1(reviewedDetail(d1, false))
+                .dish2(reviewedDetail(d2, false))
                 .netCarbDiffG(d1.getNetCarbG().subtract(d2.getNetCarbG()))
                 .fiberDiffG(d1.getFiberG().subtract(d2.getFiberG()))
                 .giDiff(d1.getEstimatedGi().subtract(d2.getEstimatedGi()))
@@ -615,6 +625,7 @@ public class FoodCatalogService {
         );
 
         Map<DishRole, List<Dish>> groupedByRole = rawCandidates.stream()
+                .filter(this::hasWorkbookGiIfRequired)
                 .collect(Collectors.groupingBy(Dish::getDishRole));
 
         List<DishSolverDto> result = new ArrayList<>();
@@ -641,7 +652,7 @@ public class FoodCatalogService {
     private static final Set<String> WORKBOOK_ESTIMATES =
             Set.of("REFERENCE_ESTIMATE", "WEIGHTED_ESTIMATE", "PROXY_ESTIMATE");
 
-    // Only use a workbook estimate in its own classification. GI 0 means not applicable.
+    // Preserve the source classification and require explicit evidence for GI 0.
     Type2Portion type2Portion(Dish dish) {
         if (dish.getNutritionQualityJson() == null || (glycemia != null && glycemia.unresolvedGlucid(dish))) return null;
         boolean estimate = CatalogSelection.isEstimate(dish);
@@ -657,10 +668,12 @@ public class FoodCatalogService {
             }
             var evidence = quality.path("glycemicEvidence");
             if (estimate) {
-                if (!WORKBOOK_ESTIMATES.contains(evidence.path("status").asText(""))
-                        || dish.getEstimatedGi() == null || dish.getEstimatedGi().signum() <= 0
-                        || dish.getGlycemicLoad() == null || dish.getIngredients().isEmpty()) return null;
-                return portion(dish, dish.getEstimatedGi(), dish.getGlycemicLoad());
+                var estimatedGi = dish.getEstimatedGi();
+                if (estimatedGi == null || dish.getGlycemicLoad() == null || dish.getIngredients().isEmpty()) return null;
+                boolean valid = estimatedGi.signum() == 0
+                        ? CatalogGlycemia.hasZeroEvidence(evidence, dish.getGlycemicLoad())
+                        : WORKBOOK_ESTIMATES.contains(evidence.path("status").asText(""));
+                return valid ? portion(dish, estimatedGi, dish.getGlycemicLoad()) : null;
             }
             var gi = evidence.path("reference").path("gi");
             var gl = evidence.path("screeningGl");

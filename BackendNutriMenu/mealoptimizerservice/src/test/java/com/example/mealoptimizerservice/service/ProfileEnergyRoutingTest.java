@@ -50,7 +50,24 @@ class ProfileEnergyRoutingTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"1806,248.3,79.0,55.2", "1875,257.8,82.0,57.3", "2427,333.7,106.2,74.2"})
+    @org.junit.jupiter.params.provider.ValueSource(ints = {1199, 3501})
+    void rejectsTargetsOutsideSupportedEnergyBands(int target) {
+        var error = assertThrows(OptimizerBusinessException.class,
+                () -> service.eligible(account(new WeightEnergy(target), 3).profile(), 3));
+        assertEquals(UNPROCESSABLE_CONTENT, error.getStatus());
+        verifyNoInteractions(optimizer);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1200,165.0,52.5,36.7",
+            "1800,247.5,78.8,55.0",
+            "1801,202.6,101.3,65.0",
+            "1806,203.2,101.6,65.2",
+            "1875,210.9,105.5,67.7",
+            "2427,273.0,136.5,87.6",
+            "2500,281.3,140.6,90.3",
+            "2501,218.8,140.7,118.1",
+            "3500,306.3,196.9,165.3"})
     void dailyAndWeeklyUseTheSameSavedTargetAndType2Filters(int target, BigDecimal carbs, BigDecimal protein, BigDecimal fat) {
         when(accounts.account("token")).thenReturn(account(new WeightEnergy(target), 3));
         var result = new MealPlanResponse();
@@ -67,6 +84,7 @@ class ProfileEnergyRoutingTest {
             assertEquals(3L, input.getSourceProfileVersion());
             assertTrue(input.isGeneralReference() && input.isCombinedType2());
             assertEquals(target, input.getTargetCaloriesKcal().intValueExact());
+            assertEquals("STANDARD_" + (target <= 1800 ? 4 : target <= 2500 ? 5 : 6) + "_MEALS", input.getTemplateCode());
             assertEquals(carbs, input.getTargetNetCarbG());
             assertEquals(protein, input.getTargetProteinG());
             assertEquals(fat, input.getTargetFatG());

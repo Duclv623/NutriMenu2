@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class CpSatMealOptimizationEngine {
     private static final int PERSONAL_SEARCH_SECONDS = 3;
+    public static final int MIN_FIBER_G = 20;
+    public static final int MAX_FIBER_G = 30;
 
     @Data
     @Builder(toBuilder = true)
@@ -55,6 +57,8 @@ public class CpSatMealOptimizationEngine {
         public boolean isWeeklyDay() { return weeklySearch != null; }
         @Builder.Default
         private EnergyPolicy energyPolicy = EnergyPolicy.FLEXIBLE;
+        @Builder.Default
+        private EnergyBand energyBand = EnergyBand.LOW;
         private Long includeDishId;
 
         @Builder.Default
@@ -111,12 +115,12 @@ public class CpSatMealOptimizationEngine {
             var fixed = ctx.getFixedServingsBySlot().getOrDefault(slot, Map.of());
             var forbidden = ctx.getForbiddenDishIdsBySlot().getOrDefault(slot, Set.of());
             for (var dish : candidates) {
-                boolean allowed = ctx.isCombinedType2() ? dish.fitsType2Slot(slot) : dish.getValidMealSlots().contains(slot);
+                boolean allowed = ctx.isCombinedType2() ? dish.fitsType2Slot(slot) : dish.getValidMealSlots().contains(slot.catalogSlot());
                 if (!allowed || forbidden.contains(dish.getDishId())) continue;
                 int noise = ctx.isEnableRandomPerturbation() ? ThreadLocalRandom.current().nextInt(-18, 19) : 0;
                 int score = dish.preferenceScore(noise);
                 for (int half = dish.getMinServingX2(); half <= dish.getMaxServingX2(); half++) {
-                    if (!dish.allowsPortion(half)) continue;
+                    if (ctx.isCombinedType2() ? !dish.allowsType2Portion(slot, half) : !dish.allowsPortion(half)) continue;
                     var pick = model.newBoolVar(slot + "_" + dish.getDishId() + "_" + half);
                     portions.add(new Portion(dish, half, pick, score));
                     if (!ctx.isCombinedType2() || dish.getRole() != DishRole.MAIN_STARCH)
@@ -166,7 +170,9 @@ public class CpSatMealOptimizationEngine {
         LinearExprBuilder totalSodium = LinearExpr.newBuilder();
         LinearExprBuilder totalCholesterol = LinearExpr.newBuilder();
         LinearExprBuilder totalPrefScore = LinearExpr.newBuilder();
-        LinearExprBuilder unwanted = LinearExpr.newBuilder();
+        // Early weekly success also requires all macro and meal energy ranges.
+        // This expression only gates early stopping. Deviations remain feasible.
+        LinearExprBuilder earlyStopMisses = LinearExpr.newBuilder();
 
         for (var entry : choices.entrySet()) {
             var meal = LinearExpr.newBuilder();
@@ -196,7 +202,7 @@ public class CpSatMealOptimizationEngine {
                 }
                 totalPrefScore.addTerm(pick, portion.score());
                 if (ctx.isWeeklyDay() && dish.getPreference() == DishSolverDto.Preference.DISLIKE
-                        && !dish.getDishId().equals(ctx.getIncludeDishId())) unwanted.add(pick);
+                        && !dish.getDishId().equals(ctx.getIncludeDishId())) earlyStopMisses.add(pick);
             }
         }
 
@@ -239,7 +245,7 @@ public class CpSatMealOptimizationEngine {
             // Shares are relative to the saved day. Both deviations are in 1/20,000 kcal.
             energyCost.addTerm(calOver, 100).addTerm(calUnder, 100);
             for (var entry : mealEnergy.entrySet()) {
-                var range = EnergyPolicy.preferredShare(entry.getKey());
+                var range = ctx.getEnergyBand().preferredShare(entry.getKey());
                 var meal = entry.getValue().build();
                 var outside = model.newIntVar(0, 100 * saved.getDomain().max(), "outside_" + entry.getKey());
                 model.addGreaterOrEqual(LinearExpr.newBuilder().addTerm(meal, 100).add(outside)
@@ -247,6 +253,7 @@ public class CpSatMealOptimizationEngine {
                 model.addLessOrEqual(LinearExpr.newBuilder().addTerm(meal, 100).addTerm(outside, -1)
                         .addTerm(saved, -range.maxPct()), 0);
                 energyCost.add(outside);
+                earlyStopMisses.add(outside);
             }
         } else {
             model.addEquality(LinearExpr.newBuilder().add(totalCalX20).add(calUnder).addTerm(calOver, -1), targetEnergy);
@@ -271,14 +278,15 @@ public class CpSatMealOptimizationEngine {
         if (ctx.isCombinedType2()) {
             // Preferred gram targets come from the profile. The percentage ranges
             // describe the energy actually supplied by the selected dishes.
-            var calories = totalCalX20.build();
-            addMacroPenalty(model, objective, calories, totalCarbX20.build(), 4, 50, 60,
+            var band = ctx.getEnergyBand();
+            addMacroPenalty(model, objective, earlyStopMisses, saved, totalCarbX20.build(), 4, band.carb.minPct(), band.carb.maxPct(),
                     wp.getWeightCarbDeviation(), "carb");
-            addMacroPenalty(model, objective, calories, totalProtX20.build(), 4, 15, 20,
+            addMacroPenalty(model, objective, earlyStopMisses, saved, totalProtX20.build(), 4, band.protein.minPct(), band.protein.maxPct(),
                     wp.getWeightProteinFatDeviation(), "protein");
-            addMacroPenalty(model, objective, calories, totalFatX20.build(), 9, 20, 30,
+            addMacroPenalty(model, objective, earlyStopMisses, saved, totalFatX20.build(), 9, band.fat.minPct(), band.fat.maxPct(),
                     wp.getWeightProteinFatDeviation(), "fat");
-            addRangePenalty(model, objective, totalFiberX20, 20 * 20, 25 * 20, wp.getWeightFiberBonus(), "fiber");
+            addRangePenalty(model, objective, totalFiberX20, MIN_FIBER_G * 20, MAX_FIBER_G * 20,
+                    wp.getWeightFiberBonus(), "fiber");
             addRangePenalty(model, objective, fruitX200, 100 * 200, 200 * 200, 1, "fruit");
         } else {
             objective.addTerm(totalGl.build(), wp.getWeightGlycemicLoad());
@@ -301,8 +309,16 @@ public class CpSatMealOptimizationEngine {
 
         // Keep the original relative weights (other kcal terms used x20).
         if (ctx.isCombinedType2()) {
-            model.minimize(LinearExpr.newBuilder().addTerm(objective.build(), 1000)
-                    .addTerm(energyCost.build(), wp.getWeightCalorieDeviation()));
+            var cost = LinearExpr.newBuilder().addTerm(objective.build(), 1000)
+                    .addTerm(energyCost.build(), wp.getWeightCalorieDeviation());
+            // Keep the relative preferences between sides without rewarding an extra item.
+            // One unit in the scaled objective breaks ties in favor of breakfast alone.
+            var sides = choices.getOrDefault(MealSlot.BREAKFAST, List.of()).stream()
+                    .filter(p -> p.dish().getRole() == DishRole.SNACK).toList();
+            int bestSideScore = Math.max(0, sides.stream().mapToInt(Portion::score).max().orElse(0));
+            long sideCost = 1000L * wp.getWeightPreferenceBonus() * bestSideScore + 1;
+            for (var side : sides) cost.addTerm(side.pick(), sideCost);
+            model.minimize(cost);
         } else model.minimize(objective);
 
         // 7. KÍCH HOẠT CP-SAT SOLVER
@@ -321,11 +337,11 @@ public class CpSatMealOptimizationEngine {
         solver.getParameters().setNumSearchWorkers(wp.getNumSearchWorkers());
         if (ctx.isCombinedType2()) {
             solver.getParameters().setCpModelPresolve(false).setSymmetryLevel(0)
-                    .setLinearizationLevel(2);
+                    .setCpModelProbingLevel(0).setLinearizationLevel(2);
         }
 
         CpSolverStatus status = weekly
-                ? ctx.getWeeklySearch().solve(solver, model, saved, targetEnergy, unwanted.build())
+                ? ctx.getWeeklySearch().solve(solver, model, saved, targetEnergy, earlyStopMisses.build())
                 : solver.solve(model);
         long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startTime);
         if (status == CpSolverStatus.UNKNOWN) {
@@ -391,17 +407,18 @@ public class CpSatMealOptimizationEngine {
         return exact + (exact & 1);
     }
 
-    private static void addMacroPenalty(CpModel model, LinearExprBuilder objective, LinearExpr calories,
-                                        LinearExpr grams, int kcalPerGram, int minPct, int maxPct,
-                                        long weight, String name) {
-        // All amounts use x20. Express deviation in grams so the weight has
-        // the same meaning as the point target, without dividing by a variable.
-        IntVar deviation = model.newIntVar(0, 100_000, name + "_range_deviation");
-        long factor = 100L * kcalPerGram;
-        model.addGreaterOrEqual(LinearExpr.newBuilder().addTerm(grams, factor).addTerm(deviation, factor)
-                .addTerm(calories, -minPct), 0);
-        model.addLessOrEqual(LinearExpr.newBuilder().addTerm(grams, factor).addTerm(deviation, -factor)
-                .addTerm(calories, -maxPct), 0);
+    private static void addMacroPenalty(CpModel model, LinearExprBuilder objective, LinearExprBuilder earlyStopMisses,
+                                        IntVar savedKcalX200, LinearExpr gramsX20, int kcalPerGram, int minPct,
+                                        int maxPct, long weight, String name) {
+        // Compare energy shares against the same rounded day the API returns.
+        // Score kcal outside the band (x20), in addition to the point target in grams.
+        IntVar deviation = model.newIntVar(0, 1_000_000, name + "_range_deviation");
+        earlyStopMisses.add(deviation);
+        long factor = 1000L * kcalPerGram;
+        model.addGreaterOrEqual(LinearExpr.newBuilder().addTerm(gramsX20, factor).addTerm(deviation, 1000)
+                .addTerm(savedKcalX200, -minPct), 0);
+        model.addLessOrEqual(LinearExpr.newBuilder().addTerm(gramsX20, factor).addTerm(deviation, -1000)
+                .addTerm(savedKcalX200, -maxPct), 0);
         objective.addTerm(deviation, weight);
     }
 
@@ -418,9 +435,11 @@ public class CpSatMealOptimizationEngine {
         var roles = new EnumMap<DishRole, List<Literal>>(DishRole.class);
         for (var p : portions) roles.computeIfAbsent(p.dish().getRole(), key -> new ArrayList<>()).add(p.pick());
         if (personal) {
-            // fitsType2Slot already restricts breakfast and snack to their own roles.
-            if (template.getMealSlot() == MealSlot.BREAKFAST || template.getMealSlot() == MealSlot.SNACK) {
-                model.addExactlyOne(portions.stream().map(Portion::pick).toList());
+            if (template.getMealSlot() == MealSlot.BREAKFAST) {
+                model.addExactlyOne(roles.getOrDefault(DishRole.COMPOSITE_DISH, List.of()));
+                model.addAtMostOne(roles.getOrDefault(DishRole.SNACK, List.of()));
+            } else if (template.getMealSlot().isSnack()) {
+                model.addExactlyOne(roles.getOrDefault(DishRole.SNACK, List.of()));
             } else {
                 for (var role : List.of(DishRole.MAIN_STARCH, DishRole.PROTEIN_DISH, DishRole.VEGGIE_DISH))
                     model.addExactlyOne(roles.getOrDefault(role, List.of()));

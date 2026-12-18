@@ -45,7 +45,7 @@ def reference_reply(profile, *, mock=False):
             "không có bệnh kèm, không mang thai và không cần chế độ ăn đặc biệt.",
             "needs_clarification", "Bạn hãy kiểm tra và xác nhận tình trạng sức khỏe trong hồ sơ nếu phù hợp nhé.")
     energy = profile.weight_energy
-    if not energy or not 1200 < energy.target_kcal <= 3500:
+    if not energy or not 1200 <= energy.target_kcal <= 3500:
         return EnergyReferenceReply(
             "Hồ sơ chưa có ước tính năng lượng phù hợp. Bạn hãy kiểm tra số đo, vận động, mục tiêu "
             "cân nặng và các xác nhận sức khỏe trong hồ sơ. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng nếu cần.", "needs_clarification")

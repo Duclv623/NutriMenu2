@@ -148,7 +148,10 @@
                   "BREAKFAST",
                   "LUNCH",
                   "DINNER",
-                  "SNACK"
+                  "SNACK",
+                  "MORNING_SNACK",
+                  "AFTERNOON_SNACK",
+                  "EVENING_SNACK"
                 ],
                 "type": "string"
               },
@@ -609,7 +612,10 @@
             "BREAKFAST",
             "LUNCH",
             "DINNER",
-            "SNACK"
+            "SNACK",
+            "MORNING_SNACK",
+            "AFTERNOON_SNACK",
+            "EVENING_SNACK"
           ],
           "title": "Mealtype",
           "type": "string"

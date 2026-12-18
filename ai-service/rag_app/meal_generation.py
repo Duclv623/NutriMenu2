@@ -143,9 +143,9 @@ def generation_settings(message, today, previous=None):
         return draft, "Hệ thống tạo được 1 ngày hoặc 7 ngày liên tiếp. Bạn muốn chọn khoảng nào?"
     if BUDGET.search(text):
         return None, "Danh mục món chưa có dữ liệu giá để bảo đảm tổng tiền cả ngày. Bạn có muốn bỏ điều kiện ngân sách và lập thực đơn theo hồ sơ không?"
-    restrictions = re.sub(r"\b(?:4 bua|bon bua|(?:tranh|khong) lap mon trong ngay)\b", "", text)
+    restrictions = re.sub(r"\b(?:tranh|khong) lap mon trong ngay\b", "", text)
     if re.search(r"\b(?:chay|khong (?:an|dung|chua|co (?!lap\b))|khong (?:co |can )?bua phu|bo bua|tranh|di ung|\d+ (?:phut|bua|nguoi)|it muoi|it duong)\b", restrictions):
-        return None, ("Mẫu đang tạo gồm bữa sáng, trưa, tối và bữa phụ. Điều kiện loại trừ món và dị ứng lấy từ hồ sơ đã lưu. "
+        return None, ("Hệ thống tự chọn 4, 5 hoặc 6 bữa theo mục tiêu năng lượng trong hồ sơ. Điều kiện loại trừ món và dị ứng lấy từ hồ sơ đã lưu. "
                       "Mình chưa thể áp dụng đầy đủ điều kiện riêng bạn vừa nêu qua chat. Bạn có thể cập nhật hồ sơ hoặc điều chỉnh yêu cầu.")
     draft.setdefault("date", today.isoformat())
     draft.setdefault("days", 1)

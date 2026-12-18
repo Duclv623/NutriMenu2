@@ -127,7 +127,10 @@ function renderReferences(card, result) {
   }
   for (const note of result.notes || []) card.append(node("p", note, "warning"));
 }
-const mealLabels = {BREAKFAST: "Bữa sáng", LUNCH: "Bữa trưa", DINNER: "Bữa tối", SNACK: "Bữa phụ"};
+const mealLabels = {
+  BREAKFAST: "Bữa sáng", MORNING_SNACK: "Bữa phụ sáng", LUNCH: "Bữa trưa",
+  SNACK: "Bữa phụ", AFTERNOON_SNACK: "Bữa phụ chiều", DINNER: "Bữa tối", EVENING_SNACK: "Bữa phụ tối"
+};
 const mealNutrients = {energyKcal: ["Năng lượng", "kcal"], carbohydrateG: ["Carbohydrate", "g"], proteinG: ["Chất đạm", "g"], fatG: ["Chất béo", "g"], fiberG: ["Chất xơ", "g"], sodiumMg: ["Natri", "mg"]};
 function mealNumber(value) {
   return value === null || value === undefined ? "Chưa có dữ liệu" : new Intl.NumberFormat("vi-VN", {maximumFractionDigits: 2}).format(value);

@@ -240,7 +240,7 @@ it("rejects a response that changes another row or repeats a generated plan", ()
   expect(matchesGeneration([plan], { date: plan.date, days: 1 }, plan.profileVersion + 1)).toBe(false);
   const valid = (items: typeof plan.items) => matchesGeneration([{ ...plan, items }], { date: plan.date, days: 1 }, plan.profileVersion);
   expect(valid(plan.items)).toBe(true);
-  expect(valid(plan.items.filter(item => item.meal !== "snack"))).toBe(false);
+  expect(valid(plan.items.filter(item => item.meal !== "afternoon_snack"))).toBe(false);
   expect(valid([...plan.items, first])).toBe(false);
   expect(valid([{ ...first, servingMultiplier: 0 }, ...plan.items.slice(1)])).toBe(false);
 });

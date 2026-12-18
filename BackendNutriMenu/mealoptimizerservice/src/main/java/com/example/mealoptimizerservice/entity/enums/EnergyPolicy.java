@@ -23,14 +23,6 @@ public enum EnergyPolicy {
 
     public record Range(int minPct, int maxPct) {}
 
-    public static Range preferredShare(MealSlot slot) {
-        return switch (slot) {
-            case BREAKFAST -> new Range(18, 30);
-            case LUNCH, DINNER -> new Range(28, 38);
-            case SNACK -> new Range(7, 14);
-        };
-    }
-
     public BigDecimal minimum(BigDecimal target) {
         return target.multiply(BigDecimal.valueOf(100 - tolerancePct, 2));
     }

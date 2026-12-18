@@ -19,7 +19,13 @@ UNAVAILABLE = {
     "đường tổng": r"duong", "muối": r"muoi", "cholesterol": r"cholesterol",
     "kali": r"kali", "canxi": r"canxi", "GI/GL": r"gi|gl|chi so duong huyet",
 }
-MEAL_QUALIFIER = r"(?:bua|mon|buoi) (?:sang|trua|toi|phu)"
+MEAL_NAMES = {
+    "sang": "BREAKFAST", "trua": "LUNCH", "toi": "DINNER", "phu": "SNACK",
+    "phu sang": "MORNING_SNACK", "phu chieu": "AFTERNOON_SNACK", "phu toi": "EVENING_SNACK",
+    "xe": "AFTERNOON_SNACK",
+}
+MEAL_NAME = r"(?:sang|trua|toi|phu(?: (?:sang|chieu|toi))?|xe)"
+MEAL_QUALIFIER = rf"(?:bua|mon|buoi) {MEAL_NAME}"
 AMOUNT_PATTERN = r"\b(?:con|xuong|len|o muc|thanh)\s*(\d+(?:[.,]\d+)?)\s*(mg|g|gam|gram|ml|suat|phan)\b"
 RELATIVE_AMOUNT_PATTERN = r"\b(giam|bot|tang)(?: them| di)?\s*(\d+(?:[.,]\d+)?)\s*%"
 PORTION_PATTERN = r"\b(?:khau phan|luong (?:an|com)|giam (?:luong|phan)|tang (?:luong|phan)|bot luong|them luong|nua suat|nua phan|an (?:it|nhieu) hon)\b"
@@ -82,7 +88,7 @@ def meal_dish_preference(message):
     """Return the ingredient and meal of an affirmative request, in either word order."""
     message = " ".join(unicodedata.normalize("NFC", message).split())
     text = fold(message)
-    meal = r"(?:(?:bua|buoi) (?P<slot>sang|trua|toi|phu|xe)(?: nay)?|(?P<today>sang|trua|toi) nay)"
+    meal = rf"(?:(?:bua|buoi) (?P<slot>{MEAL_NAME})(?: nay)?|(?P<today>sang|trua|toi) nay)"
     want = (r"(?:(?:(?:toi|minh|em) )?(?:muon|thich|them) (?:an|dung)"
             r"|(?:goi y|de xuat)(?: (?:cho|giup) (?:toi|minh|em))? (?:vai )?mon) ")
     dish = r"(?P<dish>[\w -]{1,80}?)"
@@ -98,8 +104,7 @@ def meal_dish_preference(message):
     meats = {"thit " + fold(meat): meat for meat in ("bò", "gà", "vịt", "lợn", "heo")}
     term = meats.get(fold(name), term)
     slot = match["slot"] or match["today"]
-    meals = {"sang": "BREAKFAST", "trua": "LUNCH", "toi": "DINNER", "phu": "SNACK", "xe": "SNACK"}
-    return (term, meals[slot]) if term else None
+    return (term, MEAL_NAMES[slot]) if term else None
 
 
 def dish_search_terms(message):
@@ -177,7 +182,7 @@ def swap_reference(message):
         return None
     # A meal qualifier such as 'bữa sáng giúp mình' has no replacement
     # connector. Only consider 'sáng' a possible typo after an actual dish.
-    if fold(match['source']).split()[-1] in {'bua', 'buoi', 'mon'} and fold(match['link']) == 'sang':
+    if fold(match['source']).split()[-1] in {'bua', 'buoi', 'mon', 'phu'} and fold(match['link']) == 'sang':
         return None
     source = re.sub(MEAL_QUALIFIER, ' ', fold(match['source']))
     source = re.sub(r'\b(?:sang|trua|toi) (?:nay|mai)\b', ' ', source)

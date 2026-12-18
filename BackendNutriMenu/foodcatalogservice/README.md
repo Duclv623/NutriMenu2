@@ -49,7 +49,7 @@ Mọi đường dẫn trong bảng đều bắt đầu sau `/api`.
 
 - Khi tìm kiếm, đổi `slot` thành `meal`, `giLevel` thành `gi`. Kết quả gồm `content`, `total` và `roles`. Trang đầu là 0, mặc định 12 món. Bộ lọc áp dụng trước khi nhóm món chung cùng tên. Dùng `GET /api/foods` nếu cần toàn bộ danh sách để tra cứu theo ID.
 - Đọc sở thích một lần để lấy cả hai mảng ID dạng chuỗi, ví dụ `{"favorites":["12"],"disliked":["34"]}`. Dùng `preference=favorite` hoặc `preference=dislike` khi cần tìm món theo trang. Các thao tác ghi sở thích trả 204. Chọn yêu thích thay thế không thích và ngược lại. Mỗi lệnh `DELETE` chỉ gỡ trạng thái tương ứng của tài khoản hiện tại.
-- Tính khẩu phần mặc định dùng `multiplier=1.0`. Kiểm tra an toàn kết hợp điều kiện gửi lên với dị ứng và thực phẩm loại trừ trong hồ sơ. Với món từ bảng tính và công thức cá nhân, dịch vụ đối chiếu GL ước tính của một khẩu phần với `maxAllowedGlPerMeal` (mặc định 20) nếu có GL và GI dương. Kết quả không thay thế cảnh báo dị ứng.
+- Tính khẩu phần mặc định dùng `multiplier=1.0`. Kiểm tra an toàn kết hợp điều kiện gửi lên với dị ứng và thực phẩm loại trừ trong hồ sơ. Với món từ bảng tính và công thức cá nhân, dịch vụ đối chiếu GL ước tính của một khẩu phần với `maxAllowedGlPerMeal` (mặc định 20) nếu có GL và GI dương. Dịch vụ cũng kiểm tra các món có GI 0 và GL 0 theo quy ước của bảng tính. Kết quả không thay thế cảnh báo dị ứng.
 - Khi gửi món cho bộ giải, `basePreferenceScore` là điểm phổ biến gốc. Trường `preference` có giá trị `FAVORITE`, `DISLIKE` hoặc trống. Optimizer xử lý điểm sở thích. Dị ứng và món kiêng trong hồ sơ vẫn được lọc bắt buộc.
 - Tạo công thức trả 200 cùng chi tiết món. Chỉ chủ sở hữu được xem, sửa và lưu trữ công thức cá nhân. Đánh dấu yêu thích hoặc không thích cho công thức cá nhân trả 422. Các dấu cũ trên công thức cá nhân được bỏ qua khi đọc và lọc sở thích.
 
@@ -67,6 +67,8 @@ Khi khởi động, [retire-nutrients.sql](src/main/resources/db/retire-nutrient
 
 `GET /api/foods` và `GET /api/foods/{id}` trả `catalogUse` và `type2PlanEligible`. Nhãn `estimate` cho phép xét món theo dữ liệu ước tính, `lookup` chỉ dùng để tra cứu và `reserve` ẩn món. Nhãn `type2` dành riêng cho các công thức đã duyệt với GI tham chiếu công bố. Trường `type2PlanEligible` cho biết món qua bước lọc ban đầu để tạo hoặc đổi món.
 
-Bộ gợi ý yêu cầu năng lượng dương, Carbs, đạm, chất béo, chất xơ, natri, cholesterol, GI và GL cùng khẩu phần. Với `estimate`, món phải có nguyên liệu, GI lớn hơn 0 và không vượt 55, GL không âm cùng trạng thái `REFERENCE_ESTIMATE`, `WEIGHTED_ESTIMATE` hoặc `PROXY_ESTIMATE`. Ba món có GI 0 thuộc diện không áp dụng. Có 505 món đạt bước lọc này trước khi xét hồ sơ, dị ứng, nguyên liệu loại trừ, sở thích, khung bữa và các giới hạn trong ngày.
+Bộ gợi ý yêu cầu năng lượng dương, Carbs, đạm, chất béo, chất xơ, natri, cholesterol, GI và GL cùng khẩu phần. Với `estimate`, món phải có nguyên liệu, 0 ≤ GI ≤ 55 và GL không âm. GI dương cần trạng thái `REFERENCE_ESTIMATE`, `WEIGHTED_ESTIMATE` hoặc `PROXY_ESTIMATE`. GI 0 cần GL 0 và hai trường nguồn `status=NOT_APPLICABLE`, `zeroIsCode=true`. Giao diện xếp các món này vào nhóm GI thấp và ghi rõ GI 0 là giá trị quy ước. GI thiếu vẫn thuộc nhóm chưa có dữ liệu.
+
+Trong 690 món từ bảng tính, 508 món qua bộ lọc ban đầu, gồm trứng gà luộc, trứng vịt luộc và trứng cút luộc có GI 0. Hồ sơ, dị ứng, nguyên liệu loại trừ, khung bữa và các giới hạn trong ngày vẫn có thể loại thêm món.
 
 `CatalogSearchTest` kiểm tra việc nạp lại trên PostgreSQL. Sau khi đóng gói Food Catalog và Meal Optimizer, chạy `python scripts/check_team_plans.py` với Java 21, `psycopg`, `requests` và PostgreSQL cục bộ để kiểm tra các hồ sơ giả lập. Script tự tạo và dọn hai cơ sở dữ liệu tạm.

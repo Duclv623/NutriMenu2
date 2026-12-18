@@ -1,6 +1,6 @@
 import { request } from "../../../lib/api";
 import type { IngredientGroup } from "../../../data/ingredientGroups";
-import type { CatalogNutrients, CookingIngredients, Food, MealType } from "../../../types";
+import type { CatalogMeal, CatalogNutrients, CookingIngredients, Food } from "../../../types";
 import { isCurrentCatalogCode } from "../../../utils";
 import { foodCategoryLabel } from "../utils/foodLabels";
 import catalogGuides from "../../../../../BackendNutriMenu/foodcatalogservice/src/main/resources/catalog/cooking-guides.json";
@@ -34,8 +34,9 @@ export type Dish = {
   minServingScaledX2: number; maxServingScaledX2: number; stepServingScaledX2: number;
 };
 
-const slots: Record<string, MealType> = {
-  BREAKFAST: "breakfast", LUNCH: "lunch", DINNER: "dinner", SNACK: "snack", AFTERNOON_SNACK: "snack", MORNING_SNACK: "snack",
+const slots: Record<string, CatalogMeal> = {
+  BREAKFAST: "breakfast", LUNCH: "lunch", DINNER: "dinner", SNACK: "snack",
+  MORNING_SNACK: "snack", AFTERNOON_SNACK: "snack", EVENING_SNACK: "snack",
 };
 
 export function toFood(dish: Dish): Food {

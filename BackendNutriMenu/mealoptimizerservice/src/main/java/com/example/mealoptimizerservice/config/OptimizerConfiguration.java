@@ -3,6 +3,7 @@ package com.example.mealoptimizerservice.config;
 import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.SolverWeightProfile;
 import com.example.mealoptimizerservice.entity.enums.MealSlot;
+import com.example.mealoptimizerservice.entity.enums.EnergyBand;
 import com.example.mealoptimizerservice.dao.repository.MealSlotTemplateRepository;
 import com.example.mealoptimizerservice.dao.repository.SolverWeightProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -81,12 +82,6 @@ public class OptimizerConfiguration {
                         SolverWeightProfile.builder()
                                 .code("STRICT_GLYCEMIC")
                                 .nameVi("Kiểm soát Đường huyết Nghiêm ngặt (Mặc định)")
-                                .weightCarbDeviation(60L)
-                                .weightGlycemicLoad(35L)
-                                .weightCalorieDeviation(10L)
-                                .weightProteinFatDeviation(8L)
-                                .weightFiberBonus(18L)
-                                .weightPreferenceBonus(12L)
                                 .maxTimeSeconds(1.5)
                                 .numSearchWorkers(2)
                                 .isDefault(true)
@@ -107,50 +102,25 @@ public class OptimizerConfiguration {
                 ));
             }
 
-            if (templateRepo.count() == 0) {
-                // Phân bổ chuẩn theo phác đồ: Sáng 30%, Trưa 30%, Tối 30%, Phụ 10%
-                templateRepo.saveAll(List.of(
-                        MealSlotTemplate.builder()
-                                .templateCode("STANDARD_4_MEALS")
-                                .mealSlot(MealSlot.BREAKFAST)
-                                .calorieRatioPct(new BigDecimal("30.0"))
-                                .minNetCarbG(new BigDecimal("30.0"))
-                                .maxNetCarbG(new BigDecimal("68.0"))
-                                .maxGl(new BigDecimal("24.0"))
-                                .allowCompositeDish(true)
-                                .build(),
-                        MealSlotTemplate.builder()
-                                .templateCode("STANDARD_4_MEALS")
-                                .mealSlot(MealSlot.LUNCH)
-                                .calorieRatioPct(new BigDecimal("30.0"))
-                                .minNetCarbG(new BigDecimal("30.0"))
-                                .maxNetCarbG(new BigDecimal("68.0"))
-                                .maxGl(new BigDecimal("24.0"))
-                                .allowCompositeDish(false)
-                                .reqMainStarch(1).reqProteinDish(1).reqVeggieDish(1).reqSoup(1).reqSnack(0)
-                                .build(),
-                        MealSlotTemplate.builder()
-                                .templateCode("STANDARD_4_MEALS")
-                                .mealSlot(MealSlot.SNACK)
-                                .calorieRatioPct(new BigDecimal("10.0"))
-                                .minNetCarbG(new BigDecimal("8.0"))
-                                .maxNetCarbG(new BigDecimal("25.0"))
-                                .maxGl(new BigDecimal("8.0"))
-                                .allowCompositeDish(false)
-                                .reqMainStarch(0).reqProteinDish(0).reqVeggieDish(0).reqSoup(0).reqSnack(1)
-                                .build(),
-                        MealSlotTemplate.builder()
-                                .templateCode("STANDARD_4_MEALS")
-                                .mealSlot(MealSlot.DINNER)
-                                .calorieRatioPct(new BigDecimal("30.0"))
-                                .minNetCarbG(new BigDecimal("30.0"))
-                                .maxNetCarbG(new BigDecimal("68.0"))
-                                .maxGl(new BigDecimal("24.0"))
-                                .allowCompositeDish(false)
-                                .reqMainStarch(1).reqProteinDish(1).reqVeggieDish(1).reqSoup(1).reqSnack(0)
-                                .build()
-                ));
+            for (var band : EnergyBand.values()) {
+                if (templateRepo.findByTemplateCodeOrderByIdAsc(band.templateCode()).isEmpty())
+                    templateRepo.saveAll(band.slots().stream().map(slot -> template(band, slot)).toList());
             }
         };
+    }
+
+    static MealSlotTemplate template(EnergyBand band, MealSlot slot) {
+        boolean snack = slot.isSnack();
+        boolean main = slot == MealSlot.LUNCH || slot == MealSlot.DINNER;
+        return MealSlotTemplate.builder()
+                .templateCode(band.templateCode()).mealSlot(slot)
+                .calorieRatioPct(BigDecimal.valueOf(band.nominalShare(slot)))
+                .minNetCarbG(BigDecimal.valueOf(snack ? 8 : 30))
+                .maxNetCarbG(BigDecimal.valueOf(snack ? 25 : 68))
+                .maxGl(BigDecimal.valueOf(snack ? 8 : 24))
+                .allowCompositeDish(slot == MealSlot.BREAKFAST)
+                .reqMainStarch(main ? 1 : 0).reqProteinDish(main ? 1 : 0)
+                .reqVeggieDish(main ? 1 : 0).reqSoup(main ? 1 : 0).reqSnack(snack ? 1 : 0)
+                .build();
     }
 }

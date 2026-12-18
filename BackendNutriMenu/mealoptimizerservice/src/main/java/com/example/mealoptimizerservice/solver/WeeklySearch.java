@@ -29,9 +29,9 @@ public final class WeeklySearch {
         if (active != null) active.stopSearch();
     }
 
-    synchronized void incumbent(long elapsedMs, long energy, long target, long unwanted) {
+    synchronized void incumbent(long elapsedMs, long energy, long target, long earlyStopMisses) {
         if (firstMs < 0) firstMs = elapsedMs;
-        good = Math.abs(energy - target) * 100 <= target && unwanted == 0;
+        good = Math.abs(energy - target) * 100 <= target && earlyStopMisses == 0;
         checkStop();
     }
 
@@ -56,14 +56,14 @@ public final class WeeklySearch {
         return alarm.completeOnTimeout(null, delayMs, TimeUnit.MILLISECONDS);
     }
 
-    CpSolverStatus solve(CpSolver solver, CpModel model, LinearArgument energy, long target, LinearArgument unwanted) {
+    CpSolverStatus solve(CpSolver solver, CpModel model, LinearArgument energy, long target, LinearArgument earlyStopMisses) {
         synchronized (this) {
             if (cancelled || Thread.currentThread().isInterrupted()) throw new CancellationException();
             active = solver;
         }
         var callback = new CpSolverSolutionCallback() {
             @Override public void onSolutionCallback() {
-                incumbent(Math.round(wallTime() * 1000), value(energy), target, value(unwanted));
+                incumbent(Math.round(wallTime() * 1000), value(energy), target, value(earlyStopMisses));
             }
         };
         var normal = alarm(settings.normalMs(), true);

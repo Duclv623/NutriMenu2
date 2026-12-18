@@ -53,7 +53,8 @@ public class FoodCatalogIntegrationClient {
             List<DishSolverDto> dishes = restClient.post()
                     .uri(DISHES_PATH + "/candidates")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds, requiredMealSlots,
+                    .body(new CandidateFilter(userId, maxGi, contraindications, excludedDishIds,
+                            requiredMealSlots.stream().map(MealSlot::catalogSlot).collect(java.util.stream.Collectors.toSet()),
                             generalReference, type2Reference, teamRecipe))
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<DishSolverDto>>() {});
@@ -85,17 +86,21 @@ public class FoodCatalogIntegrationClient {
                 .filter(d -> d.supportsType2(maxGi) && !excludedIds.contains(d.getDishId()))
                 .filter(d -> slots.stream().anyMatch(d::fitsType2Slot))
                 .toList();
-        requireMealGroups(eligible);
+        requireMealGroups(eligible, slots);
         return eligible;
     }
 
-    public static void requireMealGroups(List<DishSolverDto> dishes) {
+    public static void requireMealGroups(List<DishSolverDto> dishes, Set<MealSlot> slots) {
         var missing = new java.util.ArrayList<String>();
-        if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.BREAKFAST))) missing.add("món bữa sáng");
+        if (dishes.stream().noneMatch(d -> d.getRole() == DishRole.COMPOSITE_DISH
+                && d.fitsType2Slot(MealSlot.BREAKFAST))) missing.add("món bữa sáng");
         if (!coversMainMeals(dishes, DishRole.MAIN_STARCH)) missing.add("tinh bột");
         if (!coversMainMeals(dishes, DishRole.PROTEIN_DISH)) missing.add("món đạm (cần 2 món khác nhau)");
         if (!coversMainMeals(dishes, DishRole.VEGGIE_DISH)) missing.add("món rau (cần 2 món khác nhau)");
-        if (dishes.stream().noneMatch(d -> d.fitsType2Slot(MealSlot.SNACK))) missing.add("bữa phụ");
+        long snacks = slots.stream().filter(MealSlot::isSnack).count();
+        if (dishes.stream().filter(d -> d.fitsType2Slot(MealSlot.AFTERNOON_SNACK))
+                .map(DishSolverDto::getDishId).distinct().count() < snacks)
+            missing.add("bữa phụ (cần " + snacks + " món riêng)");
         if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                 "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 55 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
                 + String.join(", ", missing) + ".");
@@ -161,7 +166,7 @@ public class FoodCatalogIntegrationClient {
             BigDecimal maxGiAllowed,
             Set<MedicalTag> excludedMedicalTags,
             Set<Long> excludedRecentDishIds,
-            Set<MealSlot> requiredMealSlots,
+            Set<MealSlot.CatalogSlot> requiredMealSlots,
             boolean generalReference,
             boolean type2Reference, boolean teamRecipe) {
     }

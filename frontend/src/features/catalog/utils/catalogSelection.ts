@@ -3,12 +3,16 @@ import { number, servingLabel } from "../../../utils";
 
 export function dishGi(food: Food): number | null {
   const gi = food.glycemicReview?.gi ?? food.type2GiReference?.gi ?? food.estimatedGi;
-  return gi != null && Number.isFinite(gi) && gi > 0 ? gi : null;
+  return gi != null && Number.isFinite(gi) && gi >= 0 ? gi : null;
 }
 
 export function formatDishGi(gi: unknown, modeled = false) {
-  if (typeof gi !== "number" || !Number.isFinite(gi) || gi <= 0) return "—";
+  if (typeof gi !== "number" || !Number.isFinite(gi) || gi < 0) return "—";
   return (modeled ? "≈ " : "") + number(gi, 1);
+}
+
+export function workbookGiLabel(gi: number, digits: number) {
+  return gi === 0 ? "GI 0 (quy ước)" : "GI ước tính " + number(gi, digits);
 }
 
 export function isListedFood(food: Food) {

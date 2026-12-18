@@ -70,7 +70,7 @@ public class PersonalMealPlanService {
         eligible(profile, profileVersion);
         var defaults = GenerateDailyMealRequest.builder().build();
         var candidates = catalog.combinedType2Candidates(account.serviceUserId(), defaults.getMaxGiAllowed(),
-                        allergyTags(profile), exclusions(token, profile), EnumSet.allOf(MealSlot.class),
+                        allergyTags(profile), exclusions(token, profile), EnergyBand.forKcal(profile.weightEnergy().targetKcal()).slots(),
                         !profile.excludedFoods().isEmpty());
         var conflicts = new HashMap<String, LocalDate>();
         if (date != null) {
@@ -94,6 +94,7 @@ public class PersonalMealPlanService {
 
         // User Service already applied activity, weight goal and pace to this estimate.
         int kcal = profile.weightEnergy().targetKcal();
+        var band = EnergyBand.forKcal(kcal);
         var tags = allergyTags(profile);
         tags.add(MedicalTag.HIGH_GI);
         tags.add(MedicalTag.HIGH_GL);
@@ -102,8 +103,9 @@ public class PersonalMealPlanService {
                 .generalReference(true).combinedType2(true).teamRecipe(teamOnly)
                 .patientContraindications(tags).excludedDishIds(exclusions(token, profile))
                 .includeDishId(request.includeDishId())
-                .targetCaloriesKcal(BigDecimal.valueOf(kcal)).targetNetCarbG(round(kcal * .55 / 4))
-                .targetProteinG(round(kcal * .175 / 4)).targetFatG(round(kcal * .275 / 9))
+                .templateCode(band.templateCode()).targetCaloriesKcal(BigDecimal.valueOf(kcal))
+                .targetNetCarbG(band.carbG(kcal))
+                .targetProteinG(band.proteinG(kcal)).targetFatG(band.fatG(kcal))
                 .build();
         if (!validator.validate(daily).isEmpty())
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Mục tiêu trong hồ sơ nằm ngoài phạm vi hỗ trợ.");
@@ -165,12 +167,13 @@ public class PersonalMealPlanService {
             id = plans.findFirstByUserIdAndPlanDateOrderByIdDesc(account.serviceUserId(), day)
                     .orElseThrow(() -> new OptimizerBusinessException(NOT_FOUND, "Chưa có thực đơn ngày " + day)).getId();
         }
-        var plan = mapper.toResponse(account, optimizer.getMealPlanDetail(account.serviceUserId(), id));
+        var saved = optimizer.getMealPlanDetail(account.serviceUserId(), id);
+        var plan = mapper.toResponse(account, saved);
         if (plan.items().isEmpty() || !Set.of("OPTIMAL", "FEASIBLE").contains(plan.solverStatus()))
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Thực đơn chưa có kết quả sử dụng được");
         Map<String, JsonNode> dishes = new HashMap<>();
         plan.items().forEach(item -> dishes.computeIfAbsent(item.dishId(), key -> catalog.food(token, key)));
-        return mapper.snapshot(account.profile(), plan, dishes);
+        return mapper.snapshot(account.profile(), plan, dishes, saved);
     }
 
     private static long numericId(String text) {
@@ -186,7 +189,7 @@ public class PersonalMealPlanService {
         if (!profile.confirmed() || !profile.stableType2Only() || profile.age() < 18 || profile.pregnant() || profile.specialDiet())
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Chỉ hỗ trợ người trưởng thành đã xác nhận đái tháo đường típ 2 ổn định, không có bệnh kèm, không mang thai và không cần chế độ ăn đặc biệt. Hãy hỏi bác sĩ nếu chưa rõ.");
         var energy = profile.weightEnergy();
-        if (energy == null || energy.targetKcal() <= 1200 || energy.targetKcal() > 3500)
+        if (energy == null || energy.targetKcal() < 1200 || energy.targetKcal() > 3500)
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT,
                     "Chưa có mức năng lượng phù hợp để tạo thực đơn. Hãy kiểm tra số đo, mức vận động và mục tiêu trong hồ sơ hoặc hỏi chuyên gia dinh dưỡng.");
     }
@@ -245,5 +248,4 @@ public class PersonalMealPlanService {
         return Arrays.stream(text.split("[^\\p{L}]+")).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
     }
 
-    private BigDecimal round(double value) { return BigDecimal.valueOf(Math.round(value * 10), 1); }
 }

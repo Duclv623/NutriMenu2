@@ -1,7 +1,7 @@
 import { Clock3, Heart, HeartCrack, Plus } from "lucide-react";
 import { useState } from "react";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
-import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
+import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences, workbookGiLabel } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
@@ -239,8 +239,8 @@ function FoodDetailContent({
             {!food.browseStudyReference && <p className="fineprint">
               {sourceNutritionNote(food)}
             </p>}
-            {workbookRecipe && food.estimatedGi != null && food.estimatedGi > 0 && food.glycemicLoad != null && (
-              <p className="fineprint">GI ước tính {number(food.estimatedGi, 2)} · GL ước tính {number(food.glycemicLoad, 2)} mỗi khẩu phần.</p>
+            {workbookRecipe && food.estimatedGi != null && food.estimatedGi >= 0 && food.glycemicLoad != null && (
+              <p className="fineprint">{workbookGiLabel(food.estimatedGi, 2)} · GL ước tính {number(food.glycemicLoad, 2)} mỗi khẩu phần.</p>
             )}
             {portionReviewNote && <p className="fineprint">{portionReviewNote}{" "}
               {portionSources.map((url, index) => (

@@ -21,12 +21,11 @@ import { FoodDetail } from "../components/FoodDetail";
 import { FoodPhoto } from "../components/FoodPhoto";
 import { RecipeEditor } from "../components/RecipeEditor";
 import { MEALS } from "../../../data/seed";
+import { CATALOG_MEALS } from "../../meals/services/energyBands";
 const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
 function libraryGiLevel(food: Food) {
-  if (food.giLevel === "NA" || food.glycemicReview?.status === "NOT_APPLICABLE" ||
-      (food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING" && food.estimatedGi === 0)) return "NA";
   const gi = dishGi(food);
   if (gi == null) return "NONE";
   return gi <= 55 ? "LOW" : gi < 70 ? "MEDIUM" : "HIGH";
@@ -96,7 +95,7 @@ export function FoodLibraryView({
               : w.disliked?.includes(f.id)))) &&
           normalize(f.name).includes(normalize(search.trim())) &&
           (category === "Tất cả" || f.category === category) &&
-          (meal === "all" || f.meals.includes(meal as keyof typeof MEALS)) &&
+          (meal === "all" || f.meals.some(slot => slot === meal)) &&
           (giLevel === "all" || giLevel === libraryGiLevel(f)) &&
           (!compatible || allowedFood(f, w.profile)),
       )
@@ -303,9 +302,9 @@ export function FoodLibraryView({
           onChange={(e) => filter(() => setMeal(e.target.value))}
         >
           <option value="all">Tất cả bữa ăn</option>
-          {Object.entries(MEALS).map(([key, value]) => (
+          {CATALOG_MEALS.map(key => (
             <option value={key} key={key}>
-              {value.name}
+              {MEALS[key].name}
             </option>
           ))}
         </select>
@@ -326,7 +325,6 @@ export function FoodLibraryView({
           >
             <option value="all">Tất cả mức GI</option>
             <option value="NONE">Chưa có GI</option>
-            <option value="NA">GI không áp dụng</option>
             <option value="LOW">GI thấp</option>
             <option value="MEDIUM">GI trung bình</option>
             <option value="HIGH">GI cao</option>

@@ -15,6 +15,8 @@ from rag_app.meal_generation import BUDGET, CREATE_MENU, MANUAL_TARGET, NUMBER_W
 from rag_app.meal_models import ApplySwap, MealContext, Nutrients, SwapRequest, sum_nutrients
 from rag_app.meal_requests import (
     AMOUNT_PATTERN,
+    MEAL_NAMES,
+    MEAL_NAME,
     NUTRIENTS,
     RELATIVE_AMOUNT_PATTERN,
     decimal,
@@ -33,9 +35,12 @@ from rag_app.retrieval import fold
 from rag_app.routing import culinary_request, label_reading_request
 from rag_app.safety import is_glycemic_comparison, is_intake_advice, meal_capabilities
 
-LABELS = {"BREAKFAST": "Bữa sáng", "LUNCH": "Bữa trưa", "SNACK": "Bữa phụ", "DINNER": "Bữa tối"}
+LABELS = {"BREAKFAST": "Bữa sáng", "MORNING_SNACK": "Bữa phụ sáng", "LUNCH": "Bữa trưa",
+          "AFTERNOON_SNACK": "Bữa phụ chiều", "SNACK": "Bữa phụ", "DINNER": "Bữa tối", "EVENING_SNACK": "Bữa phụ tối"}
+SNACK_TIMES = ("MORNING_SNACK", "AFTERNOON_SNACK", "EVENING_SNACK")
 ITEM_STATUS_QUERY = re.compile(r"\b(?:xem|liet ke) (?:cac )?mon (?:an )?(?:da khoa|dang khoa|da an|da duoc khoa)\b")
-ENGLISH_MEALS = {"BREAKFAST": "Breakfast", "LUNCH": "Lunch", "DINNER": "Dinner", "SNACK": "Snack"}
+ENGLISH_MEALS = {"BREAKFAST": "Breakfast", "MORNING_SNACK": "Morning snack", "LUNCH": "Lunch",
+                 "AFTERNOON_SNACK": "Afternoon snack", "SNACK": "Snack", "DINNER": "Dinner", "EVENING_SNACK": "Evening snack"}
 ENGLISH_NUTRIENTS = {
     "energy_kcal": "energy", "carbohydrate_g": "Carbs", "protein_g": "protein",
     "fat_g": "fat", "fiber_g": "fiber", "sodium_mg": "sodium",
@@ -100,20 +105,51 @@ def english_meal_action(text, context, meals):
     return None
 
 
-def mentioned_meals(message):
-    text = fold(message)
-    patterns = {"BREAKFAST": r"\bbua sang\b|\bbuoi sang\b|\bsang nay\b|\bmon sang\b",
-                "LUNCH": r"\btrua\b", "DINNER": r"\bbua toi\b|\bbuoi toi\b|\btoi nay\b|\bmon toi\b",
-                "SNACK": r"\bbua (?:phu|xe)\b|\ban xe\b"}
-    if message_language(message) == "en":
+def plan_meals(plan):
+    """Include skipped meals without treating optional time slots as missing."""
+    active = {i.meal_type for i in plan.items} | set(plan.skipped_meals or [])
+    if not active.intersection(SNACK_TIMES):
+        return {"BREAKFAST", "LUNCH", "SNACK", "DINNER"}
+    return active | {"BREAKFAST", "LUNCH", "DINNER"}
+
+
+def resolve_snacks(meals, plan):
+    if plan is None or "SNACK" not in meals:
+        return meals
+    times = plan_meals(plan)
+    snacks = [slot for slot in SNACK_TIMES if slot in times] or ["SNACK"]
+    return list(dict.fromkeys(slot for meal in meals for slot in (snacks if meal == "SNACK" else [meal])))
+
+
+def mentioned_meals(message, plan=None):
+    # Match the whole snack name first. Its time must not also select breakfast/dinner.
+    text = fold(re.sub(r"\btôi\b", "tui", message, flags=re.I))
+    matches = {}
+    english = message_language(message) == "en"
+    if english:
+        timed = r"\b(morning|afternoon|evening) snacks?\b"
         patterns = {"BREAKFAST": r"\bbreakfast\b", "LUNCH": r"\blunch\b",
                     "DINNER": r"\b(?:dinner|supper)\b", "SNACK": r"\bsnacks?\b"}
-    matches = {key: match.start() for key, pattern in patterns.items() if (match := re.search(pattern, text))}
+    else:
+        timed = r"\b(?:bua|mon|an) (phu (?:sang|chieu|toi)|xe)\b"
+        patterns = {"BREAKFAST": r"\bbua sang\b|\bbuoi sang\b|\bsang nay\b|\bmon sang\b",
+                    "LUNCH": r"\btrua\b", "DINNER": r"\bbua toi\b|\bbuoi toi\b|\btoi nay\b|\bmon toi\b",
+                    "SNACK": r"\bbua phu\b"}
+    def timed_slot(match):
+        slot = match[1].upper() + "_SNACK" if english else MEAL_NAMES[match[1]]
+        matches.setdefault(slot, match.start())
+        return " " * len(match[0])
+
+    text = re.sub(timed, timed_slot, text)
+    for key, pattern in patterns.items():
+        if match := re.search(pattern, text):
+            matches[key] = match.start()
     # Preserve accents to distinguish evening (tối) from I (tôi).
-    for key, word in [("BREAKFAST", "sáng"), ("DINNER", "tối(?!\\s+đa)")]:
-        if key not in matches and (match := re.search(rf"\b{word}\b", message, re.I)):
-            matches[key] = len(fold(message[:match.start()]))
-    return sorted(matches, key=matches.get)
+    for key, word in [("BREAKFAST", "sáng"), ("DINNER", r"tối(?!\s+đa)")]:
+        for match in re.finditer(rf"\b{word}\b", message, re.I):
+            if key not in matches and not fold(message[:match.start()]).rstrip().endswith("phu"):
+                matches[key] = len(fold(message[:match.start()]))
+    return resolve_snacks(sorted(matches, key=matches.get), plan)
 
 
 def saved_day_nutrition(message):
@@ -461,7 +497,7 @@ def mixed_scope_nutrition(message, plan):
     scopes = []
     for part in parts:
         text = fold(part)
-        fields, meals = nutrient_fields(text), mentioned_meals(part)
+        fields, meals = nutrient_fields(text), mentioned_meals(part, plan)
         if not fields and not meals and not re.search(ALL_DAY, text):
             # Introductory or formatting clauses carry no nutrient or scope.
             continue
@@ -662,7 +698,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
     affirm_single = bool(task != "accept" and len(previous_choices) == 1 and not action and re.fullmatch(
         r'(?:dung(?: roi| vay)?|dong y|ok|oke|phai|chinh xac)[.!?\s]*', fold(message)))
     continuation = explicit_choice or affirm_single or bool(previous_choices and not action and re.fullmatch(
-        r"(?:minh |toi )?(?:(?:chon|doi|thay) )?(?:(?:bua )?(?:sang|trua|toi|phu)|mon [a-z0-9-]+|(?:mon |lua chon )?(?:so )?\d+)(?: (?:di|nhe|nha|giup minh))?[.!?\s]*",
+        rf"(?:minh |toi )?(?:(?:chon|doi|thay) )?(?:(?:bua )?{MEAL_NAME}|mon [a-z0-9-]+|(?:mon |lua chon )?(?:so )?\d+)(?: (?:di|nhe|nha|giup minh))?[.!?\s]*",
         fold(message),
     ))
     if continuation:
@@ -677,7 +713,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         return None
     if task in {"generate", "structure"}:
         if gateway.mode == 'http':
-            return MealReply('Thực đơn dùng mẫu bữa sáng, trưa, tối và bữa phụ. Mình có thể đổi món hoặc khẩu phần trong từng bữa. Hiện chưa thể thêm hoặc bỏ cả bữa qua chat.', status='integration_required')
+            return MealReply('Thực đơn có 3 bữa chính và 1 đến 3 bữa phụ theo mục tiêu năng lượng. Mình có thể đổi món hoặc khẩu phần trong từng bữa. Hiện chưa thể thêm hoặc bỏ cả bữa qua chat.', status='integration_required')
         answer = ("Phần tạo thực đơn mới hoặc thêm/bớt bữa chưa được kết nối, nên mình chưa lập hoặc lưu thực đơn cho bạn. Bạn vẫn có thể hỏi nguyên tắc chọn món hoặc tra thành phần thực phẩm."
                   if gateway.mode == 'disabled' else
                   "Hiện mình giúp xem và đề xuất đổi món trong thực đơn đã có. Phần tạo thực đơn mới hoặc thêm/bớt bữa chưa được kết nối, nên mình chưa thay đổi thực đơn của bạn nhé.")
@@ -770,7 +806,8 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         if re.search(r"\bbua nao (?:dang )?thieu\b", text):
             active_meals = {i.meal_type for i in plan.items}
             skipped = set(plan.skipped_meals or [])
-            absent = [label for meal, label in LABELS.items() if meal not in active_meals | skipped]
+            missing = plan_meals(plan) - active_meals - skipped
+            absent = [label for meal, label in LABELS.items() if meal in missing]
             skipped_only = [label for meal, label in LABELS.items() if meal in skipped - active_meals]
             lines = []
             if absent:
@@ -779,9 +816,9 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                     lines.append("Lịch chưa cung cấp trạng thái bỏ qua của các bữa này.")
             if skipped_only:
                 lines.append("Đã bỏ qua toàn bộ món ở " + ", ".join(skipped_only) + ".")
-            return MealReply(" ".join(lines) or "Đã có món trong cả bốn bữa theo lịch.", team_payload)
+            return MealReply(" ".join(lines) or f"Đã có món trong cả {len(active_meals)} bữa theo lịch.", team_payload)
         if re.search(r"\b(?:trung nhau|cung mon .*hai bua|lap lai.*bua)\b", text):
-            scope = mentioned_meals(message) or list(LABELS)
+            scope = mentioned_meals(message, plan) or list(LABELS)
             meals_by_recipe = {}
             for i in plan.items:
                 if i.meal_type in scope:
@@ -792,13 +829,15 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
             team_payload["selectedItemIds"] = [i.id for group in groups for i in group.values()]
             repeated = [next(iter(g.values())).name + " ở " + " và ".join(LABELS[k].lower() for k in LABELS if k in g) for g in groups]
             return MealReply("Món xuất hiện nhiều lần là " + ", ".join(repeated) + ". Mỗi bữa lưu khẩu phần riêng. Mình chưa có lý do chọn từng món từ bộ lập lịch.", team_payload)
-        if re.search(r"\btong (?:cac mon trong bua|bon bua|4 bua)\b", text):
+        if re.search(r"\btong (?:cac mon trong bua|(?:bon|nam|sau|[456]) bua)\b", text):
             totals = []
             for meal, label in LABELS.items():
+                if meal not in plan_meals(plan):
+                    continue
                 group = [i for i in plan.items if i.meal_type == meal]
                 kcal = sum_nutrients(group).energy_kcal if group else None
                 if kcal is None or plan.totals.energy_kcal is None:
-                    return MealReply("Mình chưa có đủ dữ liệu để kiểm tra tổng năng lượng của bốn bữa.", status="insufficient_evidence")
+                    return MealReply("Mình chưa có đủ dữ liệu để kiểm tra tổng năng lượng các bữa.", status="insufficient_evidence")
                 totals.append(f"{label} {number(kcal)} kcal")
             return MealReply(", ".join(totals) + f". Cộng từ các món đã lưu được {number(sum_nutrients(plan.items).energy_kcal)} kcal, "
                              f"tổng ngày ghi {number(plan.totals.energy_kcal)} kcal. Cộng các số đã làm tròn trên thẻ có thể lệch nhẹ.", team_payload)
@@ -808,7 +847,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         location = re.search(r"\bmon (.+?) (?:nay )?nam o bua nao\b", text)
         if match or location:
             term = (match or location)[1]
-            scope = mentioned_meals(message)
+            scope = mentioned_meals(message, plan)
             possible = [i for i in plan.items if not scope or i.meal_type in scope]
             found = [i for i in possible if any(re.search(r"\b"+re.escape(term)+r"\b", fold(name))
                      for name in [i.name, *([ing.name for ing in i.ingredients] if match else [])])]
@@ -818,7 +857,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
             return MealReply((detail + "." if detail else "Không tìm thấy trong dữ liệu thực đơn đang chọn.") + note, team_payload)
     if task == "explain" and not english and re.search(r"\b(?:kcal|calo|nang luong)\b", text) and re.search(r"\b(?:chi tiet|moi suat|mot suat|1 suat|thu vien)\b", text):
         matches = referenced_items(plan, text)
-        focus = mentioned_meals(message)
+        focus = mentioned_meals(message, plan)
         candidates = [i for i in (matches or plan.items) if (not focus or i.meal_type in focus)
                       and (matches or i.id == context.item_id or focus)]
         if len(candidates) != 1:
@@ -885,7 +924,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         return MealReply(f"Thực đơn ngày {plan.date:%d/%m/%Y} được lập theo hồ sơ cũ. "
                          f"Để {intent_text}, hãy chọn thực đơn được tạo theo hồ sơ hiện tại. "
                          "Mình chưa mở bản xem trước hay lưu thay đổi.", payload, status="needs_clarification")
-    text, meals = fold(message), mentioned_meals(message)
+    text, meals = fold(message), mentioned_meals(message, plan)
     previous_context = last.get('meal_context') or last_result.get('context') or {}
     if preference and previous_editor.get('baseVersion') != plan.version:
         return MealReply('Thực đơn đã thay đổi. Bạn chọn lại món muốn đổi trên thực đơn hiện tại nhé.', payload,
@@ -894,9 +933,13 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         return MealReply("Thực đơn đã thay đổi kể từ khi mình đưa ra danh sách đó. Bạn cho mình biết lại món muốn chọn trên thực đơn hiện tại nhé.", payload, status="needs_clarification", cancel_pending=True)
     previous_meal = previous_context.get('meal_type') if previous_context.get('plan_id') == plan.id else None
     if meal_preference:
-        meals = [meal_preference[1]]
+        meals = resolve_snacks([meal_preference[1]], plan)
+        if len(meals) > 1:
+            options = " hay ".join(LABELS[meal].lower() for meal in meals)
+            return MealReply(f"Bạn muốn đổi món ở {options}?", payload, status="needs_clarification")
+        meal_preference = (meal_preference[0], meals[0])
     if task == "swap" and len(meals) > 1 and "chi " in text:
-        restricted = mentioned_meals(re.split(r"\bchỉ\b|\bchi\b", message, flags=re.I)[-1])
+        restricted = mentioned_meals(re.split(r"\bchỉ\b|\bchi\b", message, flags=re.I)[-1], plan)
         if len(restricted) == 1:
             meals = restricted
     if not meals and re.search(r'\bbua (?:do|nay|ay)\b', text):
@@ -1493,7 +1536,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                              "Mình chưa có đủ số liệu cùng một chỉ tiêu của hai bữa để so sánh nhé.", payload, status="insufficient_evidence")
         values = sum_nutrients(items) if items else plan.totals
         if english:
-            scope = labels[meals[0]].lower() if len(meals) == 1 else "the whole day"
+            scope = " and ".join(labels[meal].lower() for meal in meals) if meals else "the whole day"
             if specific_item and items == [specific_item]:
                 scope = specific_item.name
             metrics = []

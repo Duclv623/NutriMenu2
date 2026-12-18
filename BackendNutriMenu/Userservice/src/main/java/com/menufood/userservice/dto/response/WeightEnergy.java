@@ -79,8 +79,8 @@ public record WeightEnergy(long bmrKcal, long maintenanceKcal, long targetKcal) 
         long raw = legacy ? pace.limitKcal : Math.round(maintenance * percent / 100.0);
         long delta = (gaining ? 1 : losing ? -1 : 0) * Math.min(raw, pace.limitKcal);
         long target = maintenance + delta;
-        String reason = target <= 1200 || target > 3500
-                ? "Mức năng lượng ngoài phạm vi hỗ trợ (trên 1.200 đến 3.500 kcal/ngày)." : null;
+        String reason = target < 1200 || target > 3500
+                ? "Mức năng lượng ngoài phạm vi hỗ trợ (từ 1.200 đến 3.500 kcal/ngày)." : null;
         WeightEnergy energy = reason == null ? new WeightEnergy(Math.round(bmr), maintenance, target) : null;
         return new Calculation(energy, percent, delta, pace.limitKcal, !legacy && raw >= pace.limitKcal, reason);
     }

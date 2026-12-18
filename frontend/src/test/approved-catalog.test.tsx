@@ -8,7 +8,7 @@ import { FoodLibraryView } from "../features/catalog/pages/FoodLibraryPage";
 import { toFood } from "../features/catalog/services/foodService";
 import { groupCatalogFoods, isListedFood } from "../features/catalog/utils/catalogSelection";
 import { canIncludePlanDish, canReplacePlanDish } from "../features/meals/services/planDishSelection";
-import { chatDishRestrictionReasons } from "../features/meals/services/mealChangeOptions";
+import { chatDishRestrictionReasons, replacementPortions } from "../features/meals/services/mealChangeOptions";
 import type { CookingIngredients, Food } from "../types";
 
 const state = createDemoData();
@@ -111,11 +111,38 @@ it("shows a single GI field only in dish details and keeps GI filters working", 
   expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^66$/);
   expect(detail.queryByText(/\bGL\b|GI (ước tính|giả định|tham chiếu)/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
-  fireEvent.change(filter, { target: { value: "NA" } });
-  expect(screen.getByRole("button", { name: "Thịt vịt luộc" })).toBeVisible();
+  expect(screen.queryByRole("option", { name: "GI không áp dụng" })).toBeNull();
   fireEvent.change(filter, { target: { value: "NONE" } });
+  expect(screen.getByRole("button", { name: "Thịt vịt luộc" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Bánh bao nhân thịt" }));
   expect(within(screen.getByRole("dialog")).getByText("GI").nextElementSibling).toHaveTextContent("—");
+});
+
+it("shows the three workbook GI zeros under low GI and keeps missing values separate", () => {
+  type WorkbookRow = Omit<Parameters<typeof toFood>[0], "id" | "role" | "energyKcal" | "recipeBreakdown" | "preparationSteps">
+    & { dishRole: string; caloriesKcal: number };
+  const workbook: { dishes: WorkbookRow[] } = current("food-catalog-vi-qa.json");
+  const rows = workbook.dishes.filter(d => d.estimatedGi === 0);
+  expect(rows.map(d => d.code).sort()).toEqual(["NM_PR_026", "NM_PR_028", "NM_PR_029"]);
+  const eggs = rows.map((d, i) =>
+    toFood({ ...d, id: i + 1, role: d.dishRole, energyKcal: d.caloriesKcal,
+      recipeBreakdown: [], preparationSteps: [], giLevel: "LOW", type2PlanEligible: true }));
+  state.foods = [...eggs, { ...eggs[0], id: "999", name: "Món thiếu GI", estimatedGi: null }];
+  library();
+  const filter = screen.getByLabelText("Lọc theo mức GI");
+  fireEvent.change(filter, { target: { value: "LOW" } });
+  expect(screen.queryByRole("button", { name: "Món thiếu GI" })).toBeNull();
+  for (const egg of eggs) {
+    fireEvent.click(screen.getByRole("button", { name: egg.name }));
+    const detail = within(screen.getByRole("dialog"));
+    expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^0$/);
+    fireEvent.click(detail.getByText("GI, GL và nguồn dữ liệu"));
+    expect(detail.getByText(/GI 0 \(quy ước\).*GL ước tính 0/)).toBeVisible();
+    fireEvent.click(detail.getByRole("button", { name: "Đóng" }));
+  }
+  fireEvent.change(filter, { target: { value: "NONE" } });
+  expect(screen.getByRole("button", { name: "Món thiếu GI" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Trứng gà luộc" })).toBeNull();
 });
 
 it("shows only the modeled GI in the existing detail field for all six tofu dishes", () => {
@@ -404,6 +431,11 @@ it("uses backend meal groups for filters and replacements and shows one legacy s
   expect(toFood({ ...base, mealSlots: ["SNACK"] }).meals).toEqual(["snack"]);
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };
   expect(canReplacePlanDish(snack, "COMBINED_TYPE2", "snack", profile)).toBe(true);
+  expect(canReplacePlanDish(snack, "COMBINED_TYPE2", "breakfast", profile)).toBe(true);
+  const choice = { ...snack, servingRules: { min: 0.5, max: 1.5, step: 0.5 } };
+  const item = { id: "1", dishId: snack.id, servingMultiplier: 1, locked: false };
+  expect(replacementPortions(choice, { ...item, meal: "breakfast" })).toEqual([0.5, 1]);
+  expect(replacementPortions(choice, { ...item, meal: "snack" })).toEqual([0.5, 1, 1.5]);
   expect(canReplacePlanDish(breakfast, "COMBINED_TYPE2", "breakfast", profile)).toBe(true);
   expect(canReplacePlanDish({ ...main, nutritionBasis: "NIN_SOURCE_PORTION" }, "COMBINED_TYPE2", "breakfast", profile)).toBe(false);
   for (const mode of ["COMBINED_TYPE2", "TYPE2_REFERENCE", "TEAM_TYPE2_REFERENCE"] as const) {

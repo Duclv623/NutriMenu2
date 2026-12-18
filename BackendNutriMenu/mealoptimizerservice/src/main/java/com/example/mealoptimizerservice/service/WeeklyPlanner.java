@@ -35,7 +35,7 @@ final class WeeklyPlanner {
     static SolverInputContext eligible(SolverInputContext base, MealRepetitionPolicy.Neighbors neighbors, Long pin) {
         neighbors.requireAllowed(null, pin);
         var filtered = base.getCandidates().stream().filter(d -> !neighbors.ids().contains(d.getDishId())).toList();
-        FoodCatalogIntegrationClient.requireMealGroups(filtered);
+        FoodCatalogIntegrationClient.requireMealGroups(filtered, base.getEnergyBand().slots());
         return base.toBuilder().candidates(filtered).includeDishId(pin).build();
     }
 

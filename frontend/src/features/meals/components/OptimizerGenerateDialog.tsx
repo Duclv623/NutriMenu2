@@ -7,6 +7,7 @@ import type { MealGeneration, Plan } from "../../../types";
 import { addDays, dateLabel, mealProfileIssue, number } from "../../../utils";
 import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { ACTIVITY_LEVELS, estimateWeightEnergy, GOALS } from "../../profile/services/weightManagement";
+import { energyBand } from "../services/energyBands";
 import { generateDemo } from "../services/demoMealPlan";
 import { mealPlanService } from "../services/mealPlanService";
 import { matchesGeneration } from "../services/mealChangeValidation";
@@ -64,8 +65,9 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
   const [saved, setSaved] = useState<Plan[]>([]);
   const demo = API_MODE === "demo";
   const energy = demo ? estimateWeightEnergy(profile) : profile.weightEnergy;
+  const band = energy && energyBand(energy.targetKcal);
   const issue = mealProfileIssue(profile) ||
-    (!energy
+    (!band
       ? "Chưa có mức năng lượng phù hợp để tạo thực đơn. Hãy kiểm tra số đo, mức vận động và mục tiêu cân nặng."
       : "");
   const nextStart = start && availableStart(plans, start, days);
@@ -179,6 +181,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
               <strong>{demo ? "Thực đơn minh họa" : "Tham khảo cho đái tháo đường típ 2"}</strong>
               <span>{GOALS[profile.goal]} · {ACTIVITY_LEVELS[profile.activityLevel]}</span>
               <span>{number(energy?.targetKcal)} kcal/ngày theo hồ sơ</span>
+              {band && <span>{band.meals.length} bữa/ngày · {band.macros}</span>}
               {!demo && <span>Mỗi ngày trong khoảng ±3% mục tiêu. Năng lượng từng bữa có thể thay đổi.</span>}
               {!!profile.allergies.length && <span>Dị ứng với {profile.allergies.join(", ")}</span>}
               {!!profile.excludedFoods.length && <span>Không ăn {profile.excludedFoods.join(", ")}</span>}

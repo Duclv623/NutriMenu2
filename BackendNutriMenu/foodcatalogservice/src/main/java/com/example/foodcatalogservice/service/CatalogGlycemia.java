@@ -101,7 +101,7 @@ public class CatalogGlycemia {
         }
 
         public String level() {
-            return "NOT_APPLICABLE".equals(status) ? "NA" : GiLevel.fromValue(displayGi()).name();
+            return GiLevel.fromValue(displayGi()).name();
         }
     }
 
@@ -266,9 +266,30 @@ public class CatalogGlycemia {
         return actual != null && expected.setScale(2, RoundingMode.HALF_UP).compareTo(actual) == 0;
     }
 
+    // The workbook explicitly codes some low-carb recipes as GI 0, GL 0.
+    // A default zero or a missing measurement alone is not enough.
+    static boolean hasZeroEvidence(JsonNode evidence, BigDecimal gl) {
+        return gl != null && gl.signum() == 0
+                && "NOT_APPLICABLE".equals(evidence.path("status").asText(""))
+                && evidence.path("zeroIsCode").isBoolean() && evidence.path("zeroIsCode").asBoolean();
+    }
+
+    boolean hasEstimatedGi(Dish dish) {
+        var gi = dish.getEstimatedGi();
+        if (gi == null || gi.signum() < 0) return false;
+        if (gi.signum() > 0) return true;
+        if (!dish.isCatalogRecipe() || dish.getNutritionQualityJson() == null) return false;
+        try {
+            var evidence = json.readTree(dish.getNutritionQualityJson()).path("glycemicEvidence");
+            return hasZeroEvidence(evidence, dish.getGlycemicLoad());
+        } catch (tools.jackson.core.JacksonException invalid) {
+            return false;
+        }
+    }
+
     public String level(Dish dish) {
         if (dish.isCatalogRecipe() && dish.getEstimatedGi() != null && dish.getEstimatedGi().signum() == 0)
-            return GiLevel.NA.name();
+            return hasEstimatedGi(dish) ? GiLevel.LOW.name() : GiLevel.NONE.name();
         if (!dish.hasNinReferenceNutrition() && !dish.isTeamRecipe()) return GiLevel.fromValue(dish.getEstimatedGi()).name();
         Review value = review(dish);
         return value == null ? "NONE" : value.level();

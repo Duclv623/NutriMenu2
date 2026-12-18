@@ -113,7 +113,8 @@ public class CheckedMealChangeService {
         neighbors.requireAllowed(target.getDishId(), request.getNewDishId());
         Set<MealSlot> slots = plan.getItems().stream().map(MealPlanItem::getMealSlot).collect(Collectors.toSet());
         List<MealSlotTemplate> active = templates.findByTemplateCodeOrderByIdAsc(plan.getTemplateCode());
-        if (!slots.equals(EnumSet.allOf(MealSlot.class)) || active.size() != slots.size()
+        var band = EnergyBand.forTemplate(plan.getTemplateCode());
+        if (!slots.equals(band.slots()) || active.size() != slots.size()
                 || !active.stream().map(MealSlotTemplate::getMealSlot).collect(Collectors.toSet()).equals(slots))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Thiếu cấu trúc bữa để kiểm tra thực đơn.");
         var policy = new MealEditPolicy(
@@ -142,8 +143,8 @@ public class CheckedMealChangeService {
             Long dishId = changed ? request.getNewDishId() : item.getDishId();
             int portions = changed ? request.getNewServingScaledX2() : item.getServingScaledX2();
             DishSolverDto dish = byId.get(dishId);
-            if (dish==null || dish.getRole()!=item.getDishRole() || !dish.fitsType2Slot(item.getMealSlot())
-                    || !dish.allowsPortion(portions))
+            if (dish==null || dish.getRole()!=item.getDishRole()
+                    || !dish.allowsType2Portion(item.getMealSlot(), portions))
                 throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Có món hoặc khẩu phần không đáp ứng quy tắc danh mục hiện tại.");
             if (!desiredIds.add(dishId) && !(plan.isCombinedType2() && dish.getRole() == DishRole.MAIN_STARCH)) throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món thay thế bị lặp trong ngày.");
             pins.computeIfAbsent(item.getMealSlot(), k->new HashMap<>()).put(dishId,portions);
@@ -172,7 +173,7 @@ public class CheckedMealChangeService {
         CpSatMealOptimizationEngine.SolverInputContext input = CpSatMealOptimizationEngine.SolverInputContext.builder()
                 .targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG())
-                .combinedType2(plan.isCombinedType2()).energyPolicy(energyPolicy)
+                .combinedType2(plan.isCombinedType2()).energyPolicy(energyPolicy).energyBand(band)
                 .activeSlots(active).candidates(eligible.stream().filter(d -> desiredIds.contains(d.getDishId())).toList())
                 .weightProfile(weights.findFirstByIsDefaultTrue().orElseThrow(() -> error(HttpStatus.SERVICE_UNAVAILABLE,"Thiếu cấu hình solver.")))
                 .fixedServingsBySlot(pins).forbiddenDishIdsBySlot(forbidden).enableRandomPerturbation(false).build();
@@ -186,7 +187,7 @@ public class CheckedMealChangeService {
                 .planDate(plan.getPlanDate()).targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG()).solverStatus(SolverRunStatus.FEASIBLE)
                 .generalReference(plan.isGeneralReference()).teamRecipe(plan.isTeamRecipe()).combinedType2(plan.isCombinedType2())
-                .energyPolicyVersion(plan.getEnergyPolicyVersion()).items(previewItems).build();
+                .templateCode(plan.getTemplateCode()).energyPolicyVersion(plan.getEnergyPolicyVersion()).items(previewItems).build();
         previewPlan.recalculateTotalsFromItems();
         checkEnergy(previewPlan, exactEnergy);
         checkSodium(previewPlan);

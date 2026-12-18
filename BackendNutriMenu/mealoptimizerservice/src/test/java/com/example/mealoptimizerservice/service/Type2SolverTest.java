@@ -33,7 +33,10 @@ class Type2SolverTest {
     private final ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
     private final CpSatMealOptimizationEngine engine = new CpSatMealOptimizationEngine();
     private static WeeklySettings settings(String strategy) {
-        return new WeeklySettings(WeeklySettings.Strategy.valueOf(strategy), 3, 700, 3000, 8000, 10000, 15000);
+        // Only the opt-in comparison uses the historical sequential time budget.
+        int budget = Boolean.getBoolean("weekly.benchmark") && "SEQUENTIAL".equals(strategy)
+                ? Integer.getInteger("weekly.sequentialBudgetMs", 15000) : 15000;
+        return new WeeklySettings(WeeklySettings.Strategy.valueOf(strategy), 3, 700, 3000, 8000, 10000, budget);
     }
     private final MealOptimizerService optimizer = new MealOptimizerService(weights, templates, plans,
             mock(SolverAuditLogRepository.class), catalog, engine, executor,
@@ -47,7 +50,8 @@ class Type2SolverTest {
 
     private static DishSolverDto dish(long id, DishRole role) {
         return DishSolverDto.builder().dishId(id).code("test-" + id).nameVi("Món " + id).role(role)
-                .validMealSlots(role == SNACK ? EnumSet.of(MealSlot.SNACK) : EnumSet.of(LUNCH, DINNER))
+                .validMealSlots(role == SNACK ? EnumSet.of(MealSlot.CatalogSlot.SNACK)
+                        : EnumSet.of(MealSlot.CatalogSlot.LUNCH, MealSlot.CatalogSlot.DINNER))
                 .caloriesX10(1600).energyX100(16000L).netCarbX10(220).sourceCarbsX100(2200L)
                 .proteinX10(70L).fatX10(49L).fiberX10(22L).referenceGi(BigDecimal.valueOf(50))
                 .referenceGlX100(800L).sodiumX100(0L).cholesterolX100(0L)
@@ -65,12 +69,12 @@ class Type2SolverTest {
         for (long id = 6; id < 16; id++) dishes.add(dish(id, PROTEIN_DISH));
         for (long id = 16; id < 19; id++) dishes.add(DishSolverDto.builder().dishId(id).code("breakfast-" + id).nameVi("Bữa sáng " + id).role(COMPOSITE_DISH)
                 .minServingX2(2).maxServingX2(2).stepServingX2(1).sodiumX100(0L).cholesterolX100(0L).referenceGi(BigDecimal.valueOf(50))
-                .validMealSlots(EnumSet.of(BREAKFAST)).caloriesX10(4800).energyX100(48000L)
+                .validMealSlots(EnumSet.of(MealSlot.CatalogSlot.BREAKFAST)).caloriesX10(4800).energyX100(48000L)
                 .referenceGlX100(2400L).netCarbX10(660).sourceCarbsX100(6600L)
                 .fiberX10(66L).proteinX10(210L).fatX10(147L).build());
-        var slots = List.of(BREAKFAST, LUNCH, MealSlot.SNACK, DINNER).stream()
+        var slots = List.of(BREAKFAST, LUNCH, MealSlot.AFTERNOON_SNACK, DINNER).stream()
                 .map(slot -> MealSlotTemplate.builder().mealSlot(slot)
-                        .calorieRatioPct(BigDecimal.valueOf(slot == MealSlot.SNACK ? 10 : 30)).build()).toList();
+                        .calorieRatioPct(BigDecimal.valueOf(slot == MealSlot.AFTERNOON_SNACK ? 10 : 30)).build()).toList();
         when(templates.findByTemplateCodeOrderByIdAsc("STANDARD_4_MEALS")).thenReturn(slots);
         when(weights.findFirstByIsDefaultTrue()).thenReturn(Optional.of(SolverWeightProfile.builder().build()));
         when(catalog.combinedType2Candidates(eq(7L), any(), anySet(), anySet(), anySet(), eq(false)))
@@ -94,51 +98,73 @@ class Type2SolverTest {
     @AfterEach void close() { executor.shutdown(); }
 
     private Set<Long> loadWorkbook() {
-        var fixture = new java.io.File("../foodcatalogservice/target/energy-candidates.json");
+        var fixture = new java.io.File(System.getProperty("energy.fixture", "../foodcatalogservice/target/energy-candidates.json"));
         dishes.clear();
         dishes.addAll(Arrays.asList(new tools.jackson.databind.ObjectMapper().readValue(fixture, DishSolverDto[].class)));
-        assertEquals(505, dishes.size());
+        assertEquals(508, dishes.size());
+        assertEquals(3, dishes.stream().filter(d -> d.getReferenceGi().signum() == 0).count());
         Set<Long> disliked = new HashSet<>();
         for (int i = 0; i < dishes.size(); i += 10) {
             var d = dishes.get(i);
             d.setPreference(DishSolverDto.Preference.DISLIKE);
             disliked.add(d.getDishId());
         }
-        when(weights.findFirstByIsDefaultTrue()).thenReturn(Optional.of(SolverWeightProfile.builder()
-                .weightCarbDeviation(60L).weightGlycemicLoad(35L).weightFiberBonus(18L).build()));
+        for (var band : EnergyBand.values()) {
+            var rows = band.slots().stream().map(slot -> MealSlotTemplate.builder().mealSlot(slot)
+                    .templateCode(band.templateCode()).calorieRatioPct(BigDecimal.valueOf(band.nominalShare(slot))).build()).toList();
+            when(templates.findByTemplateCodeOrderByIdAsc(band.templateCode())).thenReturn(rows);
+        }
         return disliked;
+    }
+
+    private GenerateDailyMealRequest workbookDay(int target, boolean noise) {
+        var band = EnergyBand.forKcal(target);
+        return day.toBuilder().includeDishId(null).targetCaloriesKcal(BigDecimal.valueOf(target))
+                .enableRandomPerturbation(noise).templateCode(band.templateCode())
+                .targetNetCarbG(band.carbG(target)).targetProteinG(band.proteinG(target))
+                .targetFatG(band.fatG(target)).build();
     }
 
     @Test
     @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "weekly.benchmark", matches = "true")
     void measureWeeklyStrategies() {
         var disliked = loadWorkbook();
+        // The chapter runner retains the denominator even when a request fails.
+        // Normal JUnit runs keep the strict assertions below.
+        boolean observe = Boolean.getBoolean("weekly.observe");
+        System.out.printf("REPORT_CONFIG %s %d %d %d%n", System.getProperty("weekly.testStrategy", "PARALLEL_EARLY_STOP"),
+                settings(System.getProperty("weekly.testStrategy", "PARALLEL_EARLY_STOP")).budgetMs(), dishes.size(), disliked.size());
         var os = (com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean();
         int failures = 0;
         for (int run = 0; run <= Integer.getInteger("weekly.runs", 5); run++) {
             for (int target : run == 0 ? new int[]{2306} : new int[]{1400,1800,2000,2306,2600,2800,3500}) {
-                var request = day.toBuilder().includeDishId(null).targetCaloriesKcal(BigDecimal.valueOf(target))
-                        .enableRandomPerturbation(true).targetNetCarbG(grams(target, .55, 4))
-                        .targetProteinG(grams(target, .175, 4)).targetFatG(grams(target, .275, 9)).build();
+                var request = workbookDay(target, true);
                 System.out.printf("BEGIN_WEEK %d %d%n", run, target);
                 long start = System.nanoTime(), cpu = os.getProcessCpuTime();
                 try {
                     var results = optimizer.generateWeeklyMealPlans(7L, request);
                     var elapsed = (System.nanoTime() - start) / 1_000_000;
+                    if (observe && (results.size() != 7 || results.stream()
+                            .map(r -> r.getPlanDate()).distinct().count() != 7)) {
+                        System.out.printf("BENCH_FAILED %d %d INCOMPLETE days=%d%n", run, target, results.size());
+                        continue;
+                    }
                     assertEquals(7, results.size());
                     var last = new ArrayDeque<Set<Long>>();
                     for (var result : results) {
                         var energy = result.getActualCaloriesKcal();
-                        assertTrue(energy.compareTo(result.getMinEnergyKcal()) >= 0 && energy.compareTo(result.getMaxEnergyKcal()) <= 0);
-                        assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
-                        assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
-                        assertTrue(result.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
-                        assertEquals(4, result.getMealsBySlot().size());
+                        if (!observe) {
+                            assertTrue(energy.compareTo(result.getMinEnergyKcal()) >= 0 && energy.compareTo(result.getMaxEnergyKcal()) <= 0);
+                            assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
+                            assertTrue(result.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) < 0);
+                            assertTrue(result.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) < 0);
+                            assertEquals(EnergyBand.forKcal(target).slots(), result.getMealsBySlot().keySet());
+                        }
                         double outside = 0;
                         int count = 0;
                         var avoid = new HashSet<Long>();
                         for (var slot : result.getMealsBySlot().entrySet()) {
-                            var range = EnergyPolicy.preferredShare(slot.getKey());
+                            var range = EnergyBand.forKcal(target).preferredShare(slot.getKey());
                             double kcal = 0;
                             for (var item : slot.getValue()) {
                                 kcal += item.getCaloriesKcal().doubleValue();
@@ -147,7 +173,16 @@ class Type2SolverTest {
                             }
                             outside += Math.max(0, Math.max(energy.doubleValue()*range.minPct()/100-kcal, kcal-energy.doubleValue()*range.maxPct()/100));
                         }
-                        for (var past : last) assertTrue(Collections.disjoint(avoid, past));
+                        boolean repeated = last.stream().anyMatch(past -> !Collections.disjoint(avoid, past));
+                        if (observe) {
+                            // Collected after timing. The Python summary recomputes each criterion.
+                            long meals = result.getMealsBySlot().values().stream().filter(items -> !items.isEmpty()).count();
+                            System.out.printf(Locale.ROOT, "BENCH_CHECK %d %d %s %d %.2f %.2f %.2f %d %.4f%n",
+                                    run, target, result.getPlanDate(), meals, result.getActualTotalGl(),
+                                    result.getActualSodiumMg(), result.getActualCholesterolMg(), repeated ? 1 : 0, outside);
+                        } else {
+                            assertFalse(repeated);
+                        }
                         last.add(avoid);
                         if (last.size() > 2) last.removeFirst();
                         System.out.printf(Locale.ROOT, "BENCH_DAY %d %d %s %.2f %d %.2f %.2f %.2f %.2f %d%n",
@@ -164,7 +199,7 @@ class Type2SolverTest {
                 }
             }
         }
-        assertEquals(0, failures);
+        if (!observe) assertEquals(0, failures);
     }
 
     // Opt-in timing run with the actual DTOs exported by CatalogSearchTest, without user data.
@@ -173,12 +208,12 @@ class Type2SolverTest {
     void measureWorkbookDaysAndWeeks() {
         var disliked = loadWorkbook();
         int attempts = 0, successes = 0;
-        for (int target : new int[]{3500, 2306, 1400, 1800, 2000, 2600, 2800}) {
+        int[] targets = Boolean.getBoolean("energy.report")
+                ? new int[]{1400, 1800, 2000, 2306, 2600, 2800, 3500, 1600}
+                : new int[]{3500, 2306, 1400, 1800, 2000, 2600, 2800};
+        for (int target : targets) {
             if (Integer.getInteger("energy.target", target) != target) continue;
-            var request = day.toBuilder().includeDishId(null).targetCaloriesKcal(BigDecimal.valueOf(target))
-                    .enableRandomPerturbation(Boolean.getBoolean("energy.noise"))
-                    .targetNetCarbG(grams(target, .55, 4)).targetProteinG(grams(target, .175, 4))
-                    .targetFatG(grams(target, .275, 9)).build();
+            var request = workbookDay(target, Boolean.getBoolean("energy.noise"));
             for (int days : Boolean.getBoolean("energy.quick") ? new int[]{1} : new int[]{1, 7}) {
                 attempts++;
                 long start = System.nanoTime();
@@ -189,6 +224,7 @@ class Type2SolverTest {
                     successes++;
                     for (var result : results) {
                         assertEquals(2, result.getEnergyPolicyVersion());
+                        WorkbookMealPlanTest.report(target, days, result.getPlanDate().getDayOfMonth(), 0, result);
                         assertTrue(result.getActualCaloriesKcal().compareTo(result.getMinEnergyKcal()) >= 0);
                         assertTrue(result.getActualCaloriesKcal().compareTo(result.getMaxEnergyKcal()) <= 0);
                         assertTrue(result.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
@@ -199,6 +235,17 @@ class Type2SolverTest {
                         System.out.printf(Locale.ROOT, "ENERGY %d %d %s %.2f %+.3f%% %dms disliked=%d%n",
                                 target, days, result.getPlanDate(), result.getActualCaloriesKcal(),
                                 100 * (result.getActualCaloriesKcal().doubleValue() / target - 1), result.getSolveTimeMs(), count);
+                        if (Boolean.getBoolean("energy.report")) {
+                            assertEquals(EnergyBand.forKcal(target).slots(), result.getMealsBySlot().keySet());
+                            System.out.printf(Locale.ROOT, "REPORT_DAY %d %.2f %.2f %.2f %.2f %d %d %s%n",
+                                    target, result.getActualCaloriesKcal(), result.getActualTotalGl(),
+                                    result.getActualSodiumMg(), result.getActualCholesterolMg(),
+                                    result.getSolveTimeMs(), count, result.getSolverStatus());
+                            result.getMealsBySlot().forEach((slot, items) -> items.forEach(item ->
+                                    System.out.printf(Locale.ROOT, "REPORT_ITEM %d %s %d %.1f %.2f %.2f%n",
+                                            target, slot, item.getDishId(), item.getServingMultiplier(),
+                                            item.getCaloriesKcal(), item.getGlycemicLoad())));
+                        }
                     }
                 } catch (OptimizerBusinessException ex) {
                     assertTrue(Set.of(422, 503).contains(ex.getStatus().value()));
@@ -212,6 +259,47 @@ class Type2SolverTest {
         assertEquals(attempts, successes, "Some workbook days or weeks could not be generated");
     }
 
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "energy.report", matches = "true")
+    void verifyReportPortions() {
+        loadWorkbook();
+        var ids = new HashMap<String, Long>();
+        dishes.forEach(d -> ids.put(d.getCode(), d.getDishId()));
+        // This experiment changes only the cherries in the separate snack, never the ten-item menu.
+        var sides = new HashSet<Long>();
+        dishes.stream().filter(d -> d.getRole() == SNACK).forEach(d -> sides.add(d.getDishId()));
+        var slots = templates.findByTemplateCodeOrderByIdAsc("STANDARD_4_MEALS");
+        for (int half : new int[]{3, 2, 1}) {
+            var fixed = Map.of(
+                    BREAKFAST, Map.of(ids.get("NM_CO_021"), 2),
+                    LUNCH, Map.of(ids.get("NM_ST_022"), 2, ids.get("NM_PR_015"), 1,
+                            ids.get("NM_VE_084"), 3, ids.get("NM_SO_014"), 2),
+                    MealSlot.AFTERNOON_SNACK, Map.of(ids.get("NM_SN_083"), half),
+                    DINNER, Map.of(ids.get("NM_ST_022"), 3, ids.get("NM_PR_083"), 1,
+                            ids.get("NM_VE_001"), 2, ids.get("NM_SO_006"), 2));
+            var input = CpSatMealOptimizationEngine.SolverInputContext.builder()
+                    .combinedType2(true).weightProfile(weights.findFirstByIsDefaultTrue().orElseThrow())
+                    .candidates(dishes).activeSlots(slots).fixedServingsBySlot(fixed)
+                    .forbiddenDishIdsBySlot(Map.of(BREAKFAST, sides))
+                    .targetCaloriesKcal(BigDecimal.valueOf(1600)).targetNetCarbG(grams(1600, .55, 4))
+                    .targetProteinG(grams(1600, .175, 4)).targetFatG(grams(1600, .275, 9)).build();
+            var answer = engine.solveOptimalMealPlan(input);
+            System.out.printf("REPORT_FIXED %d %s %d%n", half, answer.getStatus(),
+                    answer.getBreakdown().getTotalDecisionVariables());
+            if (half == 1) {
+                assertEquals(SolverRunStatus.INFEASIBLE, answer.getStatus());
+            } else {
+                assertTrue(Set.of(SolverRunStatus.OPTIMAL, SolverRunStatus.FEASIBLE).contains(answer.getStatus()));
+                assertEquals(10, answer.getSelectedDishes().size());
+                for (var item : answer.getSelectedDishes()) {
+                    var d = item.getDish();
+                    assertEquals(fixed.get(item.getMealSlot()).get(d.getDishId()).intValue(), item.getServingScaledX2());
+                    System.out.printf("REPORT_CHOICE %d %s %s %d%n", half, item.getMealSlot(), d.getCode(), item.getServingScaledX2());
+                }
+            }
+        }
+    }
+
     private static BigDecimal grams(int target, double share, int kcal) {
         return BigDecimal.valueOf(Math.round(target * share * 10 / kcal), 1);
     }
@@ -223,6 +311,11 @@ class Type2SolverTest {
 
     @Test void giLimitAllowsStricterRequestsButNeverExceeds55() {
         var snack = dishes.get(1);
+        snack.setReferenceGi(new BigDecimal("-0.01"));
+        assertFalse(snack.supportsType2(day.getMaxGiAllowed()));
+        snack.setReferenceGi(BigDecimal.ZERO);
+        snack.setReferenceGlX100(0L);
+        assertTrue(snack.supportsType2(BigDecimal.ZERO));
         snack.setReferenceGi(BigDecimal.valueOf(55));
         assertTrue(snack.supportsType2(day.getMaxGiAllowed()));
         assertFalse(snack.supportsType2(new BigDecimal("54.99")));
@@ -312,13 +405,13 @@ class Type2SolverTest {
         neutral.setBasePreferenceScore(100);
         dishes.add(neutral);
         var auto = day.toBuilder().includeDishId(null).build();
-        assertEquals(99L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.SNACK).getFirst().getDishId());
-        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, day).getMealsBySlot().get(MealSlot.SNACK).getFirst().getDishId());
+        assertEquals(99L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst().getDishId());
+        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, day).getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst().getDishId());
         snack.setPreference(DishSolverDto.Preference.FAVORITE);
-        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.SNACK).getFirst().getDishId());
+        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst().getDishId());
         dishes.remove(neutral);
         snack.setPreference(DishSolverDto.Preference.DISLIKE);
-        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.SNACK).getFirst().getDishId());
+        assertEquals(2L, optimizer.generateOptimalDailyMealPlan(7L, auto).getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst().getDishId());
     }
 
     @Test void olderPlansKeepTheirOriginalPolicyWhenReplacingADish() {
@@ -376,7 +469,7 @@ class Type2SolverTest {
         dishes.add(fruit);
         var input = day.toBuilder().includeDishId(null).build();
         var preferred = optimizer.generateOptimalDailyMealPlan(7L, input);
-        assertEquals(22L, preferred.getMealsBySlot().get(MealSlot.SNACK).getFirst().getDishId());
+        assertEquals(22L, preferred.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst().getDishId());
         dishes.remove(fruit);
         dishes.forEach(dish -> {
             dish.setFiberX10(0L);
@@ -406,10 +499,10 @@ class Type2SolverTest {
             for (var past : previous) assertTrue(Collections.disjoint(past, ids));
             previous.addLast(ids);
             if (previous.size() > 2) previous.removeFirst();
-            assertEquals(Set.of(BREAKFAST, LUNCH, MealSlot.SNACK, DINNER), meals.keySet());
-            assertEquals(1, meals.get(MealSlot.SNACK).size());
-            assertEquals(SNACK, meals.get(MealSlot.SNACK).getFirst().getDishRole());
-            assertEquals(160, meals.get(MealSlot.SNACK).getFirst().getCaloriesKcal().intValueExact());
+            assertEquals(Set.of(BREAKFAST, LUNCH, MealSlot.AFTERNOON_SNACK, DINNER), meals.keySet());
+            assertEquals(1, meals.get(MealSlot.AFTERNOON_SNACK).size());
+            assertEquals(SNACK, meals.get(MealSlot.AFTERNOON_SNACK).getFirst().getDishRole());
+            assertEquals(160, meals.get(MealSlot.AFTERNOON_SNACK).getFirst().getCaloriesKcal().intValueExact());
             assertEquals(1600, week.get(i).getActualCaloriesKcal().intValueExact());
         }
         verify(plans).saveAllAndFlush(anyList());
@@ -466,6 +559,104 @@ class Type2SolverTest {
         assertTrue(timeout.getMessage().contains("2030-01-01"));
         verify(plans, never()).saveAndFlush(any());
         verify(plans, never()).saveAllAndFlush(anyList());
+    }
+
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "energy.breakfast", matches = "true")
+    void checkBreakfastAcrossWorkbookEnergyTargets() {
+        loadWorkbook();
+        for (int target : new int[]{2200, 2400, 2600, 2800, 3500}) {
+            var request = workbookDay(target, false);
+            var result = optimizer.generateOptimalDailyMealPlan(7L, request);
+            var breakfast = result.getMealsBySlot().get(BREAKFAST);
+            var snack = result.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK);
+            assertEquals(1, snack.size());
+            assertEquals(1, breakfast.stream().filter(i -> i.getDishRole() == COMPOSITE_DISH).count());
+            assertTrue(breakfast.size() <= 2);
+            for (var item : breakfast) {
+                assertNotEquals(snack.getFirst().getDishId(), item.getDishId());
+                assertTrue(item.getServingScaledX2() == 2
+                        || (item.getDishRole() == SNACK && item.getServingScaledX2() == 1));
+            }
+            assertTrue(result.getActualCaloriesKcal().compareTo(result.getMinEnergyKcal()) >= 0);
+            assertTrue(result.getActualCaloriesKcal().compareTo(result.getMaxEnergyKcal()) <= 0);
+            System.out.printf(Locale.ROOT, "BREAKFAST target=%d day=%.2f items=%s%n", target,
+                    result.getActualCaloriesKcal(), breakfast.stream().map(i -> i.getDishCode()
+                            + " x " + i.getServingMultiplier() + " (" + i.getCaloriesKcal() + " kcal)").toList());
+        }
+    }
+
+    private void requireBreakfastSide() {
+        // The separate snack is only available at 1.5 servings. A half side reaches 1760.
+        var separate = dishes.get(1);
+        separate.setMinServingX2(3);
+        separate.setMaxServingX2(3);
+        separate.setReferenceGlX100(200L);
+        var side = dish(19, SNACK);
+        side.setMinServingX2(1);
+        side.setMaxServingX2(3);
+        side.setSodiumX100(1200L);
+        side.setCholesterolX100(600L);
+        dishes.addFirst(side);
+        day.setTargetCaloriesKcal(BigDecimal.valueOf(1760));
+    }
+
+    @Test void breakfastSideIsSavedOnceAndCanBeSwappedWithoutChangingTheSeparateSnack() {
+        requireBreakfastSide();
+        var result = optimizer.generateOptimalDailyMealPlan(7L, day);
+        var breakfast = result.getMealsBySlot().get(BREAKFAST);
+        assertEquals(2, breakfast.size());
+        assertEquals(COMPOSITE_DISH, breakfast.getFirst().getDishRole());
+        var side = breakfast.getLast();
+        assertEquals(SNACK, side.getDishRole());
+        assertEquals(19L, side.getDishId());
+        assertEquals(1, side.getServingScaledX2());
+        assertEquals(560, breakfast.stream().mapToInt(i -> i.getCaloriesKcal().intValueExact()).sum());
+        assertEquals(1760, result.getActualCaloriesKcal().intValueExact());
+        assertEquals(79, result.getActualTotalGl().intValueExact());
+        assertEquals(6, result.getActualSodiumMg().intValueExact());
+        assertEquals(3, result.getActualCholesterolMg().intValueExact());
+        var separate = result.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst();
+        assertEquals(2L, separate.getDishId());
+        assertEquals(3, separate.getServingScaledX2());
+
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var replacement = dish(20, SNACK);
+        replacement.setMinServingX2(1);
+        replacement.setMaxServingX2(3);
+        replacement.setEnergyX100(6000L);
+        replacement.setReferenceGlX100(100L);
+        dishes.add(replacement);
+        var edit = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(side.getItemId())
+                .newDishId(20L).newServingScaledX2(3).build();
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> changes.preview(7L, 42L, edit)).getStatus().value());
+        edit.setNewServingScaledX2(2);
+        var preview = changes.preview(7L, 42L, edit);
+        edit.setPreviewSignature(preview.getChangeSignature());
+        var updated = changes.apply(7L, 42L, edit);
+        assertEquals(1740, updated.getActualCaloriesKcal().intValueExact());
+        assertEquals(76, updated.getActualTotalGl().intValueExact());
+        assertEquals(0, updated.getActualSodiumMg().intValueExact());
+        assertEquals(separate, updated.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).getFirst());
+    }
+
+    @Test void weeklyBreakfastSideMustAlsoRespectDailyGlycemicLoad() {
+        requireBreakfastSide();
+        var week = optimizer.generateWeeklyMealPlans(7L, day);
+        assertEquals(7, week.size());
+        for (var plan : week) {
+            assertEquals(2, plan.getMealsBySlot().get(BREAKFAST).size());
+            assertEquals(1, plan.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).size());
+            assertEquals(1760, plan.getActualCaloriesKcal().intValueExact());
+        }
+        dishes.getFirst().setReferenceGlX100(1001L);
+        rejected();
     }
 
     @Test void cannotFillSnackWithAMainDishEvenIfMislabeled() {
@@ -690,7 +881,7 @@ class Type2SolverTest {
                 .newDishId(100L).newServingScaledX2(2).build();
         var preview = changes.preview(7L, 42L, input);
         assertTrue(preview.isValidationPassed());
-        assertEquals(1, preview.getMealsBySlot().get(MealSlot.SNACK).size());
+        assertEquals(1, preview.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK).size());
         assertEquals(previousId, original.getDishId());
         input.setPreviewSignature(preview.getChangeSignature());
         replacement.setReferenceGlX100(801L);
@@ -701,7 +892,7 @@ class Type2SolverTest {
         replacement.setReferenceGlX100(800L);
         var applied = changes.apply(7L, 42L, input);
         assertTrue(applied.isValidationPassed());
-        var snacks = applied.getMealsBySlot().get(MealSlot.SNACK);
+        var snacks = applied.getMealsBySlot().get(MealSlot.AFTERNOON_SNACK);
         assertEquals(1, snacks.size());
         assertEquals(role == SNACK ? 100L : 2L, snacks.getFirst().getDishId());
         assertEquals(100L, original.getDishId());

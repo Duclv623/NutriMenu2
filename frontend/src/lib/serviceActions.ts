@@ -182,7 +182,7 @@ const daily = [
   ),
   num("targetNetCarbG", "Mục tiêu Carbs thuần (g)", 220, 80, 350, 0.1),
   num("targetProteinG", "Mục tiêu đạm (g)", 70, 35, 200, 0.1),
-  num("targetFatG", "Mục tiêu chất béo (g)", 48.9, 20, 120, 0.1),
+  num("targetFatG", "Mục tiêu chất béo (g)", 48.9, 20, 175, 0.1),
   num("maxGiAllowed", "GI tối đa", 55, 0, 55, 0.1),
   num("maxDailyGl", "GL tối đa mỗi ngày", 80, 0, undefined, 0.1),
   num(
@@ -267,12 +267,12 @@ const coverage = [
   dishIds("excludedRecentDishIds", "Món cần loại"),
 ];
 const weights = [
-  num("weightCarbDeviation", "Trọng số sai lệch Carbs", 50),
-  num("weightGlycemicLoad", "Trọng số GL", 30),
-  num("weightCalorieDeviation", "Trọng số sai lệch năng lượng", 10),
-  num("weightProteinFatDeviation", "Trọng số sai lệch đạm và béo", 8),
-  num("weightFiberBonus", "Trọng số chất xơ", 15),
-  num("weightPreferenceBonus", "Trọng số sở thích", 12),
+  num("weightCarbDeviation", "Trọng số sai lệch Carbs", 180),
+  num("weightGlycemicLoad", "Trọng số GL", 35),
+  num("weightCalorieDeviation", "Trọng số sai lệch năng lượng", 30),
+  num("weightProteinFatDeviation", "Trọng số sai lệch đạm và béo", 45),
+  num("weightFiberBonus", "Trọng số chất xơ", 30),
+  num("weightPreferenceBonus", "Trọng số sở thích", 50),
   num("maxTimeSeconds", "Thời gian giải tối đa (giây)", 1.5, 0.1, 5, 0.1),
   num("numSearchWorkers", "Số luồng tính toán", 2, 1, 8),
 ];

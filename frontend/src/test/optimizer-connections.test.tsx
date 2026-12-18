@@ -14,7 +14,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 const templates = "/api/admin/optimizer/admin/optimizer/meal-templates";
 const snack = {
-  id: 42, mealSlot: "SNACK", templateCode: "STANDARD_4_MEALS",
+  id: 42, mealSlot: "AFTERNOON_SNACK", templateCode: "STANDARD_4_MEALS",
   preferredEnergyShare: { minPct: 7, maxPct: 14 },
   calorieRatioPct: 10, minNetCarbG: 8, maxNetCarbG: 25, maxGl: 8,
   allowCompositeDish: false, reqMainStarch: 0, reqProteinDish: 0,

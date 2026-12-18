@@ -320,24 +320,17 @@ export function DashboardPage() {
         <div className="today-meal-grid">
           {Object.entries(MEALS).map(([meal, info]) => {
             const group = items.filter((item) => item.meal === meal);
-            const nutrition = group.length ? planNutrition(plan, w.foods, group[0].meal) : null;
+            if (!group.length) return null;
+            const nutrition = planNutrition(plan, w.foods, group[0].meal);
             return (
               <section className="panel today-meal-card" key={meal}>
                 <div className="meal-card-heading">
                   <h3>{info.name}</h3>
                   <span>
-                    {group.length
-                      ? `${number(nutrition?.energyKcal)} kcal · ${number(nutrition?.netCarbG, 1)} g ${CARBS_LABEL}`
-                      : "Chưa có món"}
+                    {number(nutrition?.energyKcal)} kcal · {number(nutrition?.netCarbG, 1)} g {CARBS_LABEL}
                   </span>
                 </div>
-                {group.length ? (
-                  group.map((item) => mealRow(item))
-                ) : (
-                  <p className="meal-empty">
-                    Bữa này chưa có món trong thực đơn.
-                  </p>
-                )}
+                {group.map((item) => mealRow(item))}
               </section>
             );
           })}

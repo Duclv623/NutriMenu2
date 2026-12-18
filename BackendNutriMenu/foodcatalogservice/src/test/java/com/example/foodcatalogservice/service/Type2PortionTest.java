@@ -1,6 +1,7 @@
 package com.example.foodcatalogservice.service;
 
 import com.example.foodcatalogservice.entity.Dish;
+import com.example.foodcatalogservice.entity.DishIngredient;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
@@ -18,6 +19,36 @@ class Type2PortionTest {
                 .caloriesKcal(BigDecimal.TEN).netCarbG(BigDecimal.ZERO).fiberG(BigDecimal.ZERO)
                 .proteinG(BigDecimal.ONE).fatG(BigDecimal.ZERO).cholesterolMg(BigDecimal.ZERO)
                 .sodiumMg(BigDecimal.ZERO).build();
+    }
+
+    @Test void onlyAcceptsExplicitWorkbookZerosWithMatchingLoad() {
+        String quality = """
+                {"glycemicEvidence":{"status":"NOT_APPLICABLE","zeroIsCode":true}}
+                """;
+        var recipe = dish(quality);
+        recipe.setCatalogUse("estimate");
+        recipe.setNutritionBasis("INGREDIENT_SUM_PER_SERVING");
+        recipe.setEstimatedGi(BigDecimal.ZERO);
+        recipe.setGlycemicLoad(BigDecimal.ZERO);
+        assertNull(service.type2Portion(recipe));
+        recipe.getIngredients().add(DishIngredient.builder().build());
+        assertNotNull(service.type2Portion(recipe));
+        recipe.setNutritionQualityJson(quality.replace("true", "false"));
+        assertNull(service.type2Portion(recipe));
+        recipe.setNutritionQualityJson(quality.replace("NOT_APPLICABLE", "PROXY_ESTIMATE"));
+        assertNull(service.type2Portion(recipe));
+        recipe.setNutritionQualityJson(quality);
+        recipe.setGlycemicLoad(BigDecimal.ONE);
+        assertNull(service.type2Portion(recipe));
+        recipe.setGlycemicLoad(null);
+        assertNull(service.type2Portion(recipe));
+        recipe.setGlycemicLoad(BigDecimal.ZERO);
+        recipe.setEstimatedGi(null);
+        assertNull(service.type2Portion(recipe));
+        recipe.setEstimatedGi(new BigDecimal("-0.01"));
+        assertNull(service.type2Portion(recipe));
+        recipe.setEstimatedGi(BigDecimal.ONE);
+        assertNull(service.type2Portion(recipe));
     }
 
     @Test void onlyAcceptsCompleteServingEvidenceIncludingKnownZeros() {

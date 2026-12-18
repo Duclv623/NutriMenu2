@@ -25,6 +25,7 @@ import {
 import { groupCatalogFoods, isListedFood } from "../../catalog/utils/catalogSelection";
 import { mealPlanService } from "../../meals/services/mealPlanService";
 import { matchesMealChange } from "../../meals/services/mealChangeValidation";
+import { catalogMeal } from "../../meals/services/energyBands";
 import { RevealSequence } from "./ProgressiveResponse";
 import {
   chatDishAllowed,
@@ -133,7 +134,7 @@ export function ChatDishSuggestions({
     && remote.data?.length === 0;
   const referenceFoods = showReferences ? groupCatalogFoods(w.foods.filter(food =>
     food.id !== source.dishId && food.name !== sourceFood.name && food.role === sourceFood.role
-    && isListedFood(food) && food.meals.includes(source.meal)
+    && isListedFood(food) && food.meals.includes(sourceFood.role === "SNACK" ? "snack" : catalogMeal(source.meal))
     && chatDishAllowed(food, w.profile) && matchesRequestedIngredients(food, intent),
   )).map(group => group.find(food => !disliked.has(food.id)) ?? group[0])
     .sort((a, b) => Number(disliked.has(a.id)) - Number(disliked.has(b.id)))

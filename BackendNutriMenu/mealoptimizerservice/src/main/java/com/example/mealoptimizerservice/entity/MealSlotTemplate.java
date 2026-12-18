@@ -32,7 +32,7 @@ public class MealSlotTemplate {
     private BigDecimal calorieRatioPct; // Kept for legacy template clients.
 
     public EnergyPolicy.Range getPreferredEnergyShare() {
-        return mealSlot == null ? null : EnergyPolicy.preferredShare(mealSlot);
+        return mealSlot == null ? null : EnergyBand.forTemplate(templateCode).preferredShare(mealSlot);
     }
 
     @Column(name = "min_net_carb_g", nullable = false, precision = 5, scale = 2)

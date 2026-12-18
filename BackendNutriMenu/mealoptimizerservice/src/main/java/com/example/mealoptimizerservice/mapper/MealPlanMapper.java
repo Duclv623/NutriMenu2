@@ -4,6 +4,7 @@ import com.example.mealoptimizerservice.client.MealAccountClient.*;
 import com.example.mealoptimizerservice.dto.response.*;
 import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO.*;
 import com.example.mealoptimizerservice.entity.enums.MealItemStatus;
+import com.example.mealoptimizerservice.entity.enums.EnergyBand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -69,7 +70,26 @@ public class MealPlanMapper {
         return result;
     }
 
-    public ObjectNode snapshot(Profile profile, PersonalMealPlanResponseDTO plan, Map<String, JsonNode> dishes) {
+    private ObjectNode macroRange(EnergyBand.Macro macro) {
+        return object("minimum", macro.minPct(), "maximum", macro.maxPct());
+    }
+
+    private ObjectNode snapshotTarget(PersonalMealPlanResponseDTO plan, MealPlanResponse saved) {
+        var points = object("energy_kcal", plan.target());
+        var target = object("version", Long.toString(plan.version()), "sourceRefs", List.of("Meal Optimizer targetCaloriesKcal"),
+                "bounds", object(), "pointTargets", points);
+        if (saved.isCombinedType2()) {
+            var band = EnergyBand.forTemplate(saved.getTemplateCode());
+            target.set("energyPercent", object("carbohydrate_g", macroRange(band.carb),
+                    "protein_g", macroRange(band.protein), "fat_g", macroRange(band.fat)));
+            target.set("pointTargets", object("energy_kcal", plan.target(), "carbohydrate_g", saved.getTargetNetCarbG(),
+                    "protein_g", saved.getTargetProteinG(), "fat_g", saved.getTargetFatG()));
+        }
+        return target;
+    }
+
+    public ObjectNode snapshot(Profile profile, PersonalMealPlanResponseDTO plan, Map<String, JsonNode> dishes,
+                               MealPlanResponse saved) {
         boolean reference = !"MEDICAL".equals(plan.planningMode());
         ArrayNode items = json.createArrayNode();
         ObjectNode totals = object("energyKcal", 0, "carbohydrateG", 0, "proteinG", 0, "fatG", 0, "fiberG", 0, "sodiumMg", 0);
@@ -116,7 +136,6 @@ public class MealPlanMapper {
                         "catalogVersion", "java-catalog-unversioned", "date", plan.date(), "solverStatus", plan.solverStatus(), "validationPassed", false,
                         "limitations", List.of("Dinh dưỡng lấy từ thực đơn đã lưu. Nguyên liệu và cách chuẩn bị lấy từ danh mục hiện tại, chưa có phiên bản công thức tại ngày lập lịch.",
                                 "Chưa xác nhận đầy đủ ràng buộc cá nhân."),
-                        "target", object("version", Long.toString(plan.version()), "sourceRefs", List.of("Meal Optimizer targetCaloriesKcal"),
-                                "bounds", object(), "pointTargets", object("energy_kcal", plan.target())), "items", items, "totals", totals));
+                        "target", snapshotTarget(plan, saved), "items", items, "totals", totals));
     }
 }

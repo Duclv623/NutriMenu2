@@ -78,7 +78,7 @@ public class ReplacementService {
                 .withRecordedFilters(plan);
         // Use the same catalog, saved policy and serving increments as the signed preview.
         var candidates = catalog.combinedType2Candidates(account.serviceUserId(), plan.getMaxGiAllowed(),
-                policy.contraindications(), policy.excludedDishIds(), EnumSet.allOf(MealSlot.class), plan.isTeamRecipe());
+                policy.contraindications(), policy.excludedDishIds(), EnergyBand.forTemplate(plan.getTemplateCode()).slots(), plan.isTeamRecipe());
         var byId = new HashMap<Long, DishSolverDto>();
         candidates.forEach(d -> byId.putIfAbsent(d.getDishId(), d));
         var result = new ArrayList<Option>();
@@ -119,7 +119,7 @@ public class ReplacementService {
             var energyByPortion = new LinkedHashMap<String, BigDecimal>();
             Option closest = null;
             for (int half = Math.max(1, dish.getMinServingX2()); half <= Math.min(6, dish.getMaxServingX2()); half++) {
-                if (!dish.allowsPortion(half)) continue;
+                if (!dish.allowsType2Portion(target.getMealSlot(), half)) continue;
                 var amount = BigDecimal.valueOf(half).divide(BigDecimal.TWO);
                 var old = target.getServingMultiplier();
                 var requested = intent.requestedServings();
@@ -159,7 +159,7 @@ public class ReplacementService {
             var dish = changed ? replacement : byId.get(item.getDishId());
             int portions = changed ? half : item.getServingScaledX2();
             if (dish == null || !dish.supportsType2(plan.getMaxGiAllowed()) || dish.getRole() != item.getDishRole()
-                    || !dish.fitsType2Slot(item.getMealSlot()) || !dish.allowsPortion(portions)) return false;
+                    || !dish.allowsType2Portion(item.getMealSlot(), portions)) return false;
             if (proteinGroups.contains(dish.getIngredientGroup())
                     && !seen.add(item.getMealSlot() + ":" + dish.getIngredientGroup())) return false;
             var preview = new MealPlanItem();

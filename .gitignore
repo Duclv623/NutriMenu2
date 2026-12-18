@@ -35,6 +35,7 @@ coverage/
 htmlcov/
 
 # Local review artifacts and private backups
+/output/
 /outputs/
 /ai-service/docs/thesis_eval/
 /.runtime/*

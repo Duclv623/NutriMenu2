@@ -10,7 +10,9 @@ from pydantic.alias_generators import to_camel
 
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 Identifier = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[\w:.-]+$")]
-MealType = Literal["BREAKFAST", "LUNCH", "DINNER", "SNACK"]
+# SNACK remains readable on plans saved before the time-specific slots.
+MealType = Literal["BREAKFAST", "LUNCH", "DINNER", "SNACK",
+                   "MORNING_SNACK", "AFTERNOON_SNACK", "EVENING_SNACK"]
 
 
 class MealModel(BaseModel):

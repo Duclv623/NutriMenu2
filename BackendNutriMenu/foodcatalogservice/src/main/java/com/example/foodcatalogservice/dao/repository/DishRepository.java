@@ -26,7 +26,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
           AND (d.createdByUserId IS NULL OR substring(d.code, 1, 3) = 'QA_')
           AND d.estimatedGi <= :maxGi
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis <> 'INGREDIENT_SUM_PER_SERVING'
-               OR (d.catalogUse = 'estimate' AND d.estimatedGi > 0 AND d.glycemicLoad IS NOT NULL))
+               OR (d.catalogUse = 'estimate' AND d.estimatedGi >= 0 AND d.glycemicLoad IS NOT NULL))
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND ms IN :slots
           AND (:hasExcludedIds = false OR d.id NOT IN :excludedDishIds)
@@ -79,7 +79,7 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
           AND d.createdByUserId IS NULL
           AND d.id <> :currentDishId
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis <> 'INGREDIENT_SUM_PER_SERVING'
-               OR (d.catalogUse = 'estimate' AND d.estimatedGi > 0 AND d.glycemicLoad IS NOT NULL))
+               OR (d.catalogUse = 'estimate' AND d.estimatedGi >= 0 AND d.glycemicLoad IS NOT NULL))
           AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
           AND d.dishRole = :role
           AND (:slot IS NULL OR :slot MEMBER OF d.mealSlots)

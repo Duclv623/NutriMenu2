@@ -12,6 +12,37 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named = "OPTIMIZER_TEST_DB_URL", matches = "jdbc:postgresql://.+")
 class PlanTagMigrationTest {
     @Test
+    void oldSnackBecomesAfternoonAndRestartPreservesAllThreeTimes() throws Exception {
+        try (var connection = DriverManager.getConnection(System.getenv("OPTIMIZER_TEST_DB_URL"),
+                System.getenv("DB_USERNAME"), System.getenv("DB_PASSWORD"));
+             var sql = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            var tables = java.util.List.of("meal_slot_templates", "meal_plan_items");
+            for (String table : tables) {
+                sql.execute("CREATE TEMP TABLE " + table + " (id bigint, meal_slot varchar(30) "
+                        + "CHECK (meal_slot IN ('BREAKFAST','LUNCH','SNACK','DINNER'))) ON COMMIT DROP");
+                sql.execute("INSERT INTO " + table + " VALUES (1, 'SNACK')");
+            }
+            var script = new ResourceDatabasePopulator(new ClassPathResource("db/merge-snack.sql"));
+            script.setSeparator(";;");
+            script.populate(connection);
+            for (String table : tables)
+                sql.execute("INSERT INTO " + table + " VALUES (2, 'MORNING_SNACK'), (3, 'EVENING_SNACK')");
+            script.populate(connection);
+            for (String table : tables) {
+                try (var rows = sql.executeQuery("SELECT meal_slot FROM " + table + " ORDER BY id")) {
+                    for (String slot : java.util.List.of("AFTERNOON_SNACK", "MORNING_SNACK", "EVENING_SNACK")) {
+                        assertTrue(rows.next());
+                        assertEquals(slot, rows.getString(1));
+                    }
+                    assertFalse(rows.next());
+                }
+            }
+            connection.rollback();
+        }
+    }
+
+    @Test
     void energyPolicyUpgradeLeavesExistingPlansUnversioned() throws Exception {
         try (var connection = DriverManager.getConnection(System.getenv("OPTIMIZER_TEST_DB_URL"),
                 System.getenv("DB_USERNAME"), System.getenv("DB_PASSWORD"));

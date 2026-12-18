@@ -7,6 +7,9 @@ import com.example.foodcatalogservice.exception.BusinessRuleException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import com.example.foodcatalogservice.dto.request.CandidateFilterRequest;
+import com.example.foodcatalogservice.dto.request.SafetyCheckRequest;
+import com.example.foodcatalogservice.dto.request.SolverCoverageDiagnosticRequest;
+import com.example.foodcatalogservice.entity.enums.GiLevel;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
 import java.util.stream.Collectors;
 import java.util.Set;
@@ -473,8 +476,19 @@ class CatalogSearchTest {
     void exportBenchmarkCandidates() throws java.io.IOException {
         var candidates = catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder()
                 .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build());
-        assertEquals(505, candidates.size());
+        assertEquals(508, candidates.size());
         json.writeValue(new java.io.File("target/energy-candidates.json"), candidates);
+        if (Boolean.getBoolean("energy.report")) {
+            var profiles = java.util.List.of(Set.<MedicalTag>of(), Set.of(MedicalTag.ALLERGEN_PEANUT),
+                    Set.of(MedicalTag.ALLERGEN_FISH, MedicalTag.ALLERGEN_DAIRY, MedicalTag.ALLERGEN_PEANUT));
+            for (int i = 0; i < profiles.size(); i++) {
+                var filtered = catalog.getCandidateDishesForSolver(CandidateFilterRequest.builder()
+                        .generalReference(true).type2Reference(true).teamRecipe(true)
+                        .excludedMedicalTags(profiles.get(i)).build());
+                System.out.printf("REPORT_PROFILE %d %s%n", i, filtered.stream().map(d -> d.getCode())
+                        .sorted().collect(Collectors.joining(",")));
+            }
+        }
     }
 
     @Test
@@ -482,17 +496,21 @@ class CatalogSearchTest {
         var request = com.example.foodcatalogservice.dto.request.CandidateFilterRequest.builder()
                 .generalReference(true).type2Reference(true).teamRecipe(true).excludedMedicalTags(Set.of()).build();
         var candidates = catalog.getCandidateDishesForSolver(request);
-        assertEquals(505, candidates.size());
+        assertEquals(508, candidates.size());
+        assertEquals(508, candidates.stream().map(d -> d.getCode()).distinct().count());
         assertTrue(candidates.stream().anyMatch(d -> d.getReferenceGi().compareTo(BigDecimal.valueOf(55)) == 0));
         assertTrue(candidates.stream().allMatch(d -> d.getCode().startsWith("NM_")
-                && d.getReferenceGi().signum() > 0 && d.getReferenceGi().compareTo(BigDecimal.valueOf(55)) <= 0
+                && d.getReferenceGi().signum() >= 0 && d.getReferenceGi().compareTo(BigDecimal.valueOf(55)) <= 0
                 && d.getReferenceGlX100() != null && !d.getRawIngredientsPerServing().isEmpty()));
         var pho = candidates.stream().filter(d -> "NM_CO_002".equals(d.getCode())).findFirst().orElseThrow();
         assertEquals(2015L, pho.getReferenceGlX100());
         assertEquals(5026L, pho.getSourceCarbsX100());
         assertEquals(42137L, pho.getEnergyX100());
-        var egg = dishes.findByCode("NM_PR_026").orElseThrow();
-        assertFalse(catalog.libraryDetail(egg).isType2PlanEligible());
+        var eggs = Set.of("NM_PR_026", "NM_PR_028", "NM_PR_029");
+        assertEquals(eggs, candidates.stream().filter(d -> d.getReferenceGi().signum() == 0)
+                .map(d -> d.getCode()).collect(Collectors.toSet()));
+        request.setExcludedMedicalTags(Set.of(MedicalTag.ALLERGEN_EGG));
+        assertTrue(catalog.getCandidateDishesForSolver(request).stream().noneMatch(d -> eggs.contains(d.getCode())));
         search.classify(pho.getDishId(), "lookup");
         request.setExcludedMedicalTags(Set.of(com.example.foodcatalogservice.entity.enums.MedicalTag.ALLERGEN_FISH));
         var filtered = catalog.getCandidateDishesForSolver(request);
@@ -502,6 +520,38 @@ class CatalogSearchTest {
         for (var candidate : filtered) {
             var dish = dishes.findById(candidate.getDishId()).orElseThrow();
             assertTrue(java.util.Collections.disjoint(dish.getMedicalTags(), request.getExcludedMedicalTags()));
+        }
+    }
+
+    @Test
+    void workbookZerosAppearInLowGiSearchAndBothCandidatePaths() {
+        var expected = Set.of("NM_PR_026", "NM_PR_028", "NM_PR_029");
+        var request = CandidateFilterRequest.builder().maxGiAllowed(BigDecimal.ZERO)
+                .excludedMedicalTags(Set.of()).build();
+        assertEquals(3, catalog.analyzeSolverCoverage(SolverCoverageDiagnosticRequest.builder()
+                .maxGiAllowed(BigDecimal.ZERO).build()).getTotalEligibleDishes());
+        for (boolean personal : new boolean[]{false, true}) {
+            request.setGeneralReference(personal);
+            request.setTeamRecipe(personal);
+            request.setType2Reference(personal);
+            var zero = catalog.getCandidateDishesForSolver(request);
+            assertEquals(expected, zero.stream().map(d -> d.getCode()).collect(Collectors.toSet()));
+            if (personal) assertTrue(zero.stream().allMatch(d -> d.getReferenceGi().signum() == 0
+                    && d.getReferenceGlX100() == 0L));
+        }
+        for (var code : expected) {
+            var egg = dishes.findByCode(code).orElseThrow();
+            var results = search.search(800L, new CatalogSearch.Filters(
+                    egg.getNameVi(), "all", "all", "LOW", "all", "name", 0, 12), null);
+            var detail = results.content().stream().filter(d -> d.getCode().equals(code)).findFirst().orElseThrow();
+            assertTrue(detail.isType2PlanEligible());
+            assertEquals(GiLevel.LOW, detail.getGiLevel());
+            assertEquals(0, detail.getEstimatedGi().signum());
+            assertEquals(0, detail.getGlycemicLoad().signum());
+            var safety = catalog.checkPersonalizedSafety(egg.getId(),
+                    SafetyCheckRequest.builder().patientContraindications(Set.of(MedicalTag.ALLERGEN_EGG)).build());
+            assertTrue(safety.getConflictingTags().contains(MedicalTag.ALLERGEN_EGG));
+            assertTrue(safety.getDetailedWarnings().stream().anyMatch(w -> w.contains("GL ước tính")));
         }
     }
 

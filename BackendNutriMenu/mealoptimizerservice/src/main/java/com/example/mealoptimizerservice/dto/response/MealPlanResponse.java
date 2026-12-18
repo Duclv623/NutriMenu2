@@ -30,6 +30,7 @@ public class MealPlanResponse {
     private SolverRunStatus solverStatus;
     private Long solveTimeMs;
     private BigDecimal targetCaloriesKcal;
+    private String templateCode;
     private Integer energyPolicyVersion;
     private Integer energyTolerancePct;
     private BigDecimal minEnergyKcal;
@@ -59,6 +60,10 @@ public class MealPlanResponse {
             grouped.computeIfAbsent(item.getMealSlot(), k -> new ArrayList<>())
                     .add(row);
         }
+        // The catalog and JPA can return the side before the main breakfast dish.
+        var breakfast = grouped.get(MealSlot.BREAKFAST);
+        if (plan.isCombinedType2() && breakfast != null)
+            breakfast.sort(Comparator.comparing(row -> row.getDishRole() == DishRole.SNACK));
         var currentItems = plan.getItems().stream().filter(item -> item.getStatus() != MealItemStatus.SKIPPED).toList();
         var policy = plan.isCombinedType2() ? EnergyPolicy.recorded(plan.getEnergyPolicyVersion()) : null;
         var target = plan.getTargetCaloriesKcal();
@@ -77,6 +82,7 @@ public class MealPlanResponse {
                 .planDate(plan.getPlanDate())
                 .solverStatus(plan.getSolverStatus())
                 .solveTimeMs(plan.getSolveTimeMs())
+                .templateCode(plan.getTemplateCode())
                 .targetCaloriesKcal(plan.getTargetCaloriesKcal())
                 .actualCaloriesKcal(plan.getActualCaloriesKcal())
                 .targetNetCarbG(plan.getTargetNetCarbG())

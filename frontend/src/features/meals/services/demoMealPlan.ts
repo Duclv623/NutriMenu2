@@ -1,28 +1,30 @@
 import type { Plan, UserData } from "../../../types";
+import { MEALS } from "../../../data/seed";
 import { allowedFood, assertEligible, uid } from "../../../utils";
 import { estimateWeightEnergy } from "../../profile/services/weightManagement";
+import { catalogMeal, energyBand } from "./energyBands";
 
 export function generateDemo(date: string, state: UserData): Plan {
   assertEligible(state.profile);
   const target = estimateWeightEnergy(state.profile)?.targetKcal;
-  if (!target || target > 3500)
+  const band = target && energyBand(target);
+  if (!target || !band)
     throw new Error("Hãy kiểm tra số đo và mục tiêu trong hồ sơ dinh dưỡng.");
-  const meals = ["breakfast", "lunch", "dinner", "snack"] as const;
   const used = new Set<string>();
-  const items = meals.map((meal) => {
+  const items = band.meals.map(([meal, share]) => {
     const candidates = state.foods.filter(
       (f) =>
-        f.meals.includes(meal) &&
+        f.meals.includes(catalogMeal(meal)) &&
         allowedFood(f, state.profile) &&
         !used.has(f.id),
     );
     if (!candidates.length)
       throw new Error(
-        `Không có món cho ${meal === "breakfast" ? "bữa sáng" : meal === "lunch" ? "bữa trưa" : meal === "dinner" ? "bữa tối" : "bữa phụ"} phù hợp với hồ sơ đã lưu.`,
+        `Không có món cho ${MEALS[meal].name.toLocaleLowerCase("vi")} phù hợp với hồ sơ đã lưu.`,
       );
     const food = candidates[Math.floor(Math.random() * candidates.length)];
     used.add(food.id);
-    const mealTarget = target * { breakfast: 0.3, lunch: 0.3, dinner: 0.3, snack: 0.1 }[meal];
+    const mealTarget = target * share / 100;
     const rawServings =
       food.nutrition.energyKcal != null && Number.isFinite(food.nutrition.energyKcal) && food.nutrition.energyKcal > 0
         ? mealTarget / food.nutrition.energyKcal

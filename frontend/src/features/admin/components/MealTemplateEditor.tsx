@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { ENERGY_BANDS } from "../../meals/services/energyBands";
 import { ActionForm, asObject, serviceLabel } from "../../../components/common/ServiceAction";
 import { Alert, Button, Loading } from "../../../components/common/ui";
 import { callService, type Action } from "../../../lib/serviceActions";
@@ -12,6 +13,7 @@ type Template = Record<string, unknown> & {
 export function MealTemplateEditor({ action }: { action: Action }) {
   const [code, setCode] = useState("STANDARD_4_MEALS");
   const [draft, setDraft] = useState(code);
+  const band = ENERGY_BANDS.find(b => b.template === code);
   const load = useCallback((signal: AbortSignal) =>
     callService<Template[]>("optimizer", "GET", "admin/optimizer/meal-templates", {
       query: { templateCode: code }, signal,
@@ -27,15 +29,21 @@ export function MealTemplateEditor({ action }: { action: Action }) {
       }}>
         <label>
           Mã mẫu thực đơn
-          <input required value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <input required list="meal-template-codes" value={draft} onChange={(event) => setDraft(event.target.value)} />
         </label>
+        <datalist id="meal-template-codes">
+          {ENERGY_BANDS.map(b => (
+            <option key={b.template} value={b.template}>{b.meals.length} bữa · {b.min}–{b.max} kcal</option>
+          ))}
+        </datalist>
         <Button type="submit" variant="secondary" disabled={!draft.trim()}>Tải mẫu</Button>
       </form>
       <div hidden={draft.trim() !== code}>
+        {band && <p>{band.min}–{band.max} kcal · {band.meals.length} bữa/ngày · {band.macros}</p>}
         {error ? <Alert error>{error}</Alert> :
         !data ? <Loading /> :
         !data.length ? <Alert>Không tìm thấy bữa ăn trong mẫu này.</Alert> :
-        <TemplateFields action={action} templates={data} />}
+        <TemplateFields key={code} action={action} templates={data} />}
       </div>
     </div>
   );

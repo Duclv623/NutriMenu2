@@ -1,11 +1,14 @@
-import type { Food, MealType, Profile, UserData } from "../types";
+import type { CatalogMeal, Food, MealType, Profile, UserData } from "../types";
 import { localDate } from "../utils";
 import { estimateWeightEnergy } from "../features/profile/services/weightManagement";
 
 export const MEALS: Record<MealType, { name: string; time: string }> = {
   breakfast: { name: "Bữa sáng", time: "07:00" },
+  morning_snack: { name: "Bữa phụ sáng", time: "09:30" },
   lunch: { name: "Bữa trưa", time: "12:00" },
-  dinner: { name: "Bữa tối", time: "18:30" },
+  afternoon_snack: { name: "Bữa phụ chiều", time: "15:00" },
+  dinner: { name: "Bữa tối", time: "18:00" },
+  evening_snack: { name: "Bữa phụ tối", time: "20:30" },
   snack: { name: "Bữa phụ", time: "15:00" },
 };
 export const MEAL_ORDER = (Object.keys(MEALS) as MealType[]).sort(
@@ -16,7 +19,7 @@ const definitions: [
   string,
   string,
   string,
-  MealType[],
+  CatalogMeal[],
   number,
   number,
   number,
@@ -395,7 +398,14 @@ export function createDemoData(name = "Minh Anh"): UserData {
           {
             id: "demo-snack",
             dishId: "sua-chua",
-            meal: "snack",
+            meal: "afternoon_snack",
+            servingMultiplier: 1,
+            locked: false,
+          },
+          {
+            id: "demo-morning-snack",
+            dishId: "oi",
+            meal: "morning_snack",
             servingMultiplier: 1,
             locked: false,
           },

@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from rag_app.config import Settings
 from rag_app.domain import ChatRequest
 from rag_app.main import create_app
-from rag_app.meal_chat import handle_meal_chat, meal_action
+from rag_app.meal_chat import handle_meal_chat, meal_action, mentioned_meals, plan_meals
 from rag_app.meal_gateway import (
     HttpMealGateway,
     MealServiceError,
@@ -46,6 +46,28 @@ def meal_client(tmp_path):
 def swap_request(snapshot, instruction="Đổi món sáng", item_id="breakfast-1"):
     return SwapRequest(plan_id=snapshot.plan.id, base_version=snapshot.plan.version,
                        item_id=item_id, instruction=instruction)
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Bữa phụ sáng nay có gì?", ["MORNING_SNACK"]),
+    ("Bữa phụ chiều của tôi bao nhiêu kcal?", ["AFTERNOON_SNACK"]),
+    ("Bữa phụ tối nay ăn món gì?", ["EVENING_SNACK"]),
+    ("Bữa sáng và bữa phụ sáng", ["BREAKFAST", "MORNING_SNACK"]),
+    ("So sánh bữa phụ chiều và bữa phụ tối", ["AFTERNOON_SNACK", "EVENING_SNACK"]),
+    ("What is in my evening snack?", ["EVENING_SNACK"]),
+])
+def test_separate_snack_times(text, expected):
+    assert mentioned_meals(text) == expected
+
+
+@pytest.mark.parametrize("snacks", [("SNACK",), ("AFTERNOON_SNACK",),
+    ("MORNING_SNACK", "AFTERNOON_SNACK"), ("MORNING_SNACK", "AFTERNOON_SNACK", "EVENING_SNACK")])
+def test_generic_snack_question_follows_the_saved_schedule(meals, snacks):
+    plan = meals.snapshot("snack-test").plan
+    samples = [plan.items[0].model_copy(update={"id": s, "meal_type": s}) for s in snacks]
+    plan = plan.model_copy(update={"items": samples, "skipped_meals": []})
+    assert mentioned_meals("Các bữa phụ có gì?", plan) == list(snacks)
+    assert plan_meals(plan) == set(snacks) | {"BREAKFAST", "LUNCH", "DINNER"}
 
 
 def test_doc_example_and_missing_values_are_not_zero(meals):

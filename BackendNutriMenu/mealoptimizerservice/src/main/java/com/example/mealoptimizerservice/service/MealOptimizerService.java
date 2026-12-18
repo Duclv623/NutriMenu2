@@ -122,7 +122,7 @@ public class MealOptimizerService {
             MealSlot slot = slotTpl.getMealSlot();
             if (Boolean.TRUE.equals(slotTpl.getAllowCompositeDish())) {
                 long count = candidates.stream()
-                        .filter(d -> d.getValidMealSlots().contains(slot) && d.getRole() == DishRole.COMPOSITE_DISH)
+                        .filter(d -> d.getValidMealSlots().contains(slot.catalogSlot()) && d.getRole() == DishRole.COMPOSITE_DISH)
                         .count();
                 if (count == 0) {
                     conflicts.add("Khung giờ [" + slot + "] yêu cầu món COMPOSITE_DISH nhưng kho ứng viên sau khi lọc = 0.");
@@ -327,8 +327,13 @@ public class MealOptimizerService {
                 throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT, "Trùng món hoặc nhóm món trong ngày.");
         }
         var main = EnumSet.of(DishRole.MAIN_STARCH, DishRole.PROTEIN_DISH, DishRole.VEGGIE_DISH);
-        if (!Set.of(DishRole.COMPOSITE_DISH).equals(roles.get(MealSlot.BREAKFAST))
-                || !Set.of(DishRole.SNACK).equals(roles.get(MealSlot.SNACK))
+        var expected = EnergyBand.forTemplate(plan.getTemplateCode()).slots();
+        var breakfast = roles.getOrDefault(MealSlot.BREAKFAST, Set.of());
+        if (!breakfast.contains(DishRole.COMPOSITE_DISH)
+                || !Set.of(DishRole.COMPOSITE_DISH, DishRole.SNACK).containsAll(breakfast)
+                || !roles.keySet().equals(expected)
+                || expected.stream().filter(MealSlot::isSnack)
+                        .anyMatch(slot -> !Set.of(DishRole.SNACK).equals(roles.get(slot)))
                 || !roles.getOrDefault(MealSlot.LUNCH, Set.of()).containsAll(main)
                 || !roles.getOrDefault(MealSlot.DINNER, Set.of()).containsAll(main)
                 || (pin != null && plan.getItems().stream().noneMatch(i -> pin.equals(i.getDishId())))
@@ -337,7 +342,7 @@ public class MealOptimizerService {
                 || plan.getActualSodiumMg().compareTo(BigDecimal.valueOf(2000)) >= 0
                 || plan.getActualCholesterolMg().compareTo(BigDecimal.valueOf(300)) >= 0)
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                    "Thực đơn chưa đủ bốn bữa, món đã chọn hoặc chưa đạt giới hạn dinh dưỡng.");
+                    "Thực đơn chưa đủ các bữa theo mẫu, món đã chọn hoặc chưa đạt giới hạn dinh dưỡng.");
     }
 
     private MealPlanResponse savedResponse(MealPlan plan) {
@@ -373,10 +378,11 @@ public class MealOptimizerService {
         Set<Long> allExcludedDishIds = Objects.requireNonNullElse(req.getExcludedDishIds(), Set.of());
         if (userId != null && !req.isCombinedType2())
             throw new OptimizerBusinessException(HttpStatus.BAD_REQUEST, "Cần tạo thực đơn từ hồ sơ.");
+        var band = EnergyBand.forTemplate(req.getTemplateCode());
         Set<MealSlot> requiredSlots = mealSlotsOf(slots);
         if (req.isCombinedType2() && (slots.size() != requiredSlots.size()
-                || !requiredSlots.equals(EnumSet.allOf(MealSlot.class))))
-            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT, "Thiếu cấu hình bốn bữa của thực đơn.");
+                || !requiredSlots.equals(band.slots())))
+            throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT, "Thiếu cấu hình bữa ăn cho mẫu thực đơn đã chọn.");
         List<DishSolverDto> candidates = req.isCombinedType2()
                 ? catalogClient.combinedType2Candidates(userId, req.getMaxGiAllowed(), req.getPatientContraindications(),
                         allExcludedDishIds, requiredSlots, req.isTeamRecipe())
@@ -402,7 +408,7 @@ public class MealOptimizerService {
                 .enableRandomPerturbation(req.isEnableRandomPerturbation())
                 .includeDishId(req.getIncludeDishId())
                 .combinedType2(req.isCombinedType2())
-                .energyPolicy(EnergyPolicy.FLEXIBLE)
+                .energyPolicy(EnergyPolicy.FLEXIBLE).energyBand(band)
                 .build();
     }
 
@@ -454,8 +460,9 @@ public class MealOptimizerService {
         for (CpSatMealOptimizationEngine.SelectedDishSolution sel : result.getSelectedDishes()) {
             if (req.isCombinedType2()) {
                 var dish = sel.getDish();
-                if (!dish.supportsType2(req.getMaxGiAllowed()) || !dish.fitsType2Slot(sel.getMealSlot())
-                        || !dish.allowsPortion(sel.getServingScaledX2()) || plan.getExcludedDishIds().contains(dish.getDishId()))
+                if (!dish.supportsType2(req.getMaxGiAllowed())
+                        || !dish.allowsType2Portion(sel.getMealSlot(), sel.getServingScaledX2())
+                        || plan.getExcludedDishIds().contains(dish.getDishId()))
                     throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                             "Món hoặc khẩu phần chưa đáp ứng điều kiện bắt buộc.");
                 exactEnergy = exactEnergy.add(dish.exactEnergy(sel.getServingScaledX2()));

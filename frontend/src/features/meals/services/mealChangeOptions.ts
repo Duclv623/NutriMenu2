@@ -7,6 +7,7 @@ import type {
 } from "../../../types";
 import { allowedFood, allergyScreeningIssue, hasFishIngredient, sumNutrition } from "../../../utils";
 import { canReplacePlanDish } from "./planDishSelection";
+import { catalogMeal } from "./energyBands";
 import {
   foodAllergenLabel,
   foodAllergenTag,
@@ -97,6 +98,8 @@ export function replacementFoods(
       (!intent?.keepDish || food.id === item.dishId) &&
       (!intent?.replaceDish || food.id !== item.dishId) &&
       (!current?.role || food.role === current.role) &&
+      ((food.role !== "SNACK" && catalogMeal(item.meal) !== "snack") ||
+        !plan.items.some(other => other.id !== item.id && other.dishId === food.id)) &&
       matchesRequestedIngredients(food, intent),
   );
 }
@@ -121,6 +124,8 @@ export function replacementPortions(
   ).filter(
     (amount) =>
       (!api || (Number.isInteger(amount * 2) && amount <= 3)) &&
+      (item.meal !== "breakfast" || food.role !== "SNACK" || amount === 0.5 || amount === 1) &&
+      (item.meal !== "breakfast" || food.role !== "COMPOSITE_DISH" || amount === 1) &&
       (requested === undefined || Math.abs(requested - amount) < 1e-8) &&
       (!intent?.servingDirection ||
         Math.sign(amount - item.servingMultiplier) === intent.servingDirection),

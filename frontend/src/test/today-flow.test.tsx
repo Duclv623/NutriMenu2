@@ -432,6 +432,16 @@ it("asks for a profile update when the server has no eligible energy estimate", 
   expect(generate).not.toHaveBeenCalled();
 });
 
+it("shows GI and GL zeros for a planned half serving of boiled chicken eggs", async () => {
+  const data = createDemoData();
+  const egg: Food = { ...data.foods[0], name: "Trứng gà luộc", role: "PROTEIN_DISH", catalogUse: "estimate",
+    nutritionBasis: "INGREDIENT_SUM_PER_SERVING", estimatedGi: 0, glycemicLoad: 0 };
+  const plan: Plan = { ...data.plans[0], date: localDate(), planningMode: "COMBINED_TYPE2",
+    items: [{ ...data.plans[0].items[0], meal: "lunch", dishId: egg.id, servingMultiplier: 0.5, glycemicLoad: 0 }] };
+  openApp(savedProfile, [plan], "/thuc-don", [egg]);
+  expect(await screen.findByText(/GI 0 \(quy ước\).*GL ước tính 0/)).toBeVisible();
+});
+
 it("loads occupied dates from the catalog and includes the selected dish on the first day", async () => {
   const data = createDemoData();
   const dish: Food = {

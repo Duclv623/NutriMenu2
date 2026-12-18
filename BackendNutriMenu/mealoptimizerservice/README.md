@@ -28,7 +28,11 @@ Máy chủ đọc `weightEnergy.targetKcal` sau khi kiểm tra xác nhận, tu�
 | 500 | Mô hình tính thực đơn không hợp lệ |
 | 503 | Dịch vụ phụ thuộc hoặc bộ giải tạm thời không sẵn sàng, hoặc hết thời gian tìm lời giải |
 
-Khi thiếu nhóm món, trường `message` liệt kê các nhóm còn thiếu sau khi lọc. Sáng có một món tổng hợp. Trưa và tối mỗi bữa có một món tinh bột, một món đạm, một món rau và tối đa một món canh. Chỉ món tinh bột được lặp trong ngày. Món đạm, món tổng hợp và canh phải cách nhau ít nhất ba ngày theo lịch. Quy tắc áp dụng khi tạo ngày, tạo tuần và đổi món, kể cả ở hai đầu tuần. Chỉ tính các dòng thuộc danh mục hiện tại có trạng thái PLANNED, COMPLETED hoặc MODIFIED. Món SKIPPED và dữ liệu cũ thiếu dấu hiệu catalogDish được bỏ qua. Những mã món này chỉ dùng khi kiểm tra lịch và được tách khỏi danh sách kiêng ăn.
+Khi thiếu nhóm món, trường `message` liệt kê các nhóm còn thiếu sau khi lọc. Bữa sáng có một suất món tổng hợp (`COMPOSITE_DISH`) và có thể thêm một món ăn kèm từ nhóm `SNACK` với 0,5 hoặc 1 suất theo quy tắc của món. Bộ giải cân đối cả ngày khi chọn món ăn kèm. Khi các phương án có điểm bằng nhau, bộ giải ưu tiên bữa sáng chỉ có món tổng hợp.
+
+Món ăn kèm được lưu ở `BREAKFAST`. Năng lượng và các chất dinh dưỡng của món này được tính một lần trong tổng bữa sáng, từ đó tính vào tổng ngày. Bữa phụ riêng vẫn có đúng một món khác, theo khẩu phần trong danh mục (hiện là 0,5, 1 hoặc 1,5 suất). Khi đổi món, món tổng hợp và món ăn kèm phải giữ đúng nhóm và mức khẩu phần cho phép của từng nhóm.
+
+Trưa và tối mỗi bữa có một món tinh bột, một món đạm, một món rau và tối đa một món canh. Chỉ món tinh bột được lặp trong ngày. Món đạm, món tổng hợp và canh phải cách nhau ít nhất ba ngày theo lịch. Quy tắc áp dụng khi tạo ngày, tạo tuần và đổi món, kể cả ở hai đầu tuần. Chỉ tính các dòng thuộc danh mục hiện tại có trạng thái PLANNED, COMPLETED hoặc MODIFIED. Món SKIPPED và dữ liệu cũ thiếu dấu hiệu catalogDish được bỏ qua. Những mã món này chỉ dùng khi kiểm tra lịch và được tách khỏi danh sách kiêng ăn.
 
 `GET /api/meal-plans/generation-options?profileVersion=3&date=2030-01-01` trả danh sách ID có thể chọn. Bỏ ngày để dùng bộ lọc hồ sơ như trước. Thêm `&details=true` cùng ngày để nhận `{ids, conflicts}`, trong đó `conflicts` ánh xạ mã món sang ngày trùng đầu tiên theo ISO. Máy chủ luôn kiểm tra lại khi tạo.
 
@@ -49,7 +53,7 @@ Mặc định dùng `PARALLEL_EARLY_STOP`. Cấu hình `weekly.strategy` trong [
 | PARALLEL | Đợt 1 gồm 1, 4, 7. Đợt 2 gồm 2, 5. Đợt 3 gồm 3, 6 | Không |
 | PARALLEL_EARLY_STOP | Cùng ba đợt như PARALLEL | Có |
 
-Dịch vụ dùng một danh mục chung và loại trừ theo lịch đã lưu lẫn kết quả tạm của những đợt trước. Mỗi ngày chạy một mô hình riêng. Từ `early-ms` (700), CP-SAT có thể dừng khi tổng kcal đã làm tròn từng khẩu phần lệch tối đa 1% và không có món không thích ngoài món được chỉ định. Sau `normal-ms` (3.000), bộ giải trả nghiệm tốt nhất hiện có hoặc dừng khi tìm được nghiệm đầu tiên. Nghiệm tối ưu hoặc kết luận vô nghiệm có thể đến sớm hơn. Trần tìm kiếm `search-ms` là 8.000 và trần chờ `task-ms` là 10.000, gồm cả xếp hàng.
+Dịch vụ dùng một danh mục chung và loại trừ theo lịch đã lưu lẫn kết quả tạm của những đợt trước. Mỗi ngày chạy một mô hình riêng. Từ `early-ms` (700), CP-SAT có thể dừng khi tổng kcal đã làm tròn từng khẩu phần lệch tối đa 1%, cả ba tỷ lệ C/P/L và tỷ lệ năng lượng từng bữa đều trong khoảng ưu tiên và không có món không thích ngoài món được chỉ định. Sau `normal-ms` (3.000), bộ giải trả nghiệm tốt nhất hiện có hoặc dừng khi tìm được nghiệm đầu tiên. Nghiệm tối ưu hoặc kết luận vô nghiệm có thể đến sớm hơn. Trần tìm kiếm `search-ms` là 8.000 và trần chờ `task-ms` là 10.000, gồm cả xếp hàng.
 
 Cả tuần dùng chung `budget-ms` (15.000) tính từ lúc bắt đầu giải, gồm cả thời gian xếp hàng và thử lại. Nếu đợt sau thiếu nhóm món hoặc vô nghiệm, dịch vụ bỏ kết quả tạm và thử ghép tuần tự tối đa một lần trong phần thời gian còn lại. Lỗi mô hình, hết giờ hoặc món bắt buộc không hợp lệ sẽ dừng ngay. Thời gian HTTP bao gồm cả đọc hồ sơ, danh mục và giao dịch. Xem [kết quả kiểm thử tuần](docs/kiem-thu-tao-tuan.md).
 
@@ -57,23 +61,35 @@ Nếu hết thời gian ở một ngày, phản hồi HTTP 503 ghi rõ ngày và
 
 ## Điều kiện chung khi tạo và đổi
 
+[Kiểm thử ba mốc trên kho 508 món](docs/kiem-thu-3-moc-nang-luong.md) ghi lại hai lượt tạo ngày, tạo tuần và đổi từng bữa phụ.
+
 [Kết quả kiểm thử ngày 14/12/2026 với 442 món và bảy mức năng lượng](docs/kiem-thu-nang-luong.md) gồm thời gian tạo ngày và tuần, sai lệch từng mức và số lượt xuất hiện món không thích.
 
-Mỗi ngày có ba bữa chính và một bữa phụ gồm đúng một món `SNACK`. Thực đơn cá nhân mới dùng khoảng ưu tiên theo tổng kcal thực tế của ngày. Sáng 18–30%, trưa và tối mỗi bữa 28–38%, phụ 7–14%. Chỉ phần nằm ngoài khoảng bị trừ điểm. API quản trị trả `preferredEnergyShare` chỉ đọc. Trường `calorieRatioPct` được giữ để tương thích với mẫu cũ.
+[EnergyBand](src/main/java/com/example/mealoptimizerservice/entity/enums/EnergyBand.java) chọn mẫu theo mục tiêu kcal nguyên của hồ sơ. Thực đơn lưu mã mẫu để khi đổi món vẫn giữ đúng lịch bữa ban đầu.
+
+| Kcal/ngày | Số bữa | Bữa phụ | C | P | L | Sáng | Trưa, tối mỗi bữa |
+|---|---:|---|---|---|---|---|---|
+| 1.200–1.800 | 4 | Chiều | 50–60% | 15–20% | 20–30% | 18–30% | 28–38% |
+| 1.801–2.500 | 5 | Sáng, chiều | 40–50% | 20–25% | 30–40% | 18–25% | 25–35% |
+| 2.501–3.500 | 6 | Sáng, chiều, tối | 30–40% | 20–25% | 35–45% | 15–25% | 20–30% |
+
+Mỗi bữa phụ ưu tiên 7–14% năng lượng ngày và có đúng một món từ kho `SNACK`. Các tỷ lệ trên là mục tiêu mềm theo tổng kcal thực tế của ngày. Bộ giải tính thêm độ lệch theo gam so với các điểm C/P/L lần lượt là 55/17,5/27,5%, 45/22,5/32,5% và 35/22,5/42,5% của kcal mục tiêu. Hệ số đổi ra năng lượng tương ứng là 4, 4 và 9 kcal/g. API quản trị trả `preferredEnergyShare` chỉ đọc. Trường `calorieRatioPct` được giữ để tương thích với mẫu cũ.
+
+Ba mẫu `STANDARD_4_MEALS`, `STANDARD_5_MEALS` và `STANDARD_6_MEALS` dùng chung cấu hình trọng số mặc định. Khi khởi tạo mới, cấu hình A đặt wE = 30, wC = 180, wP = 45, wX = 30 và wS = 50. Quản trị viên có thể sửa trọng số. Dịch vụ giữ nguyên cấu hình đã lưu khi khởi động lại.
 
 Phiên bản 2 yêu cầu từng ngày đạt 97–103% mục tiêu. Cận dưới dùng tổng chưa làm tròn, cận trên dùng tổng sau khi làm tròn từng khẩu phần đến 0,01 kcal. Cả tuần chỉ được ghi khi đủ bảy ngày hợp lệ. Khi đổi món, danh sách lựa chọn, xem trước và xác nhận đều theo phiên bản lưu cùng thực đơn. Bản cũ có `energy_policy_version` trống được đọc là phiên bản 1 với biên ±10%. Môi trường tắt tự cập nhật schema cần chạy [nâng cấp PostgreSQL](schema/20261214_energy_policy.sql) trước khi chạy phiên bản mới.
 
-Mỗi lần một món được chọn, bộ giải lấy điểm phổ biến cộng nhiễu từ −18 đến 18, áp sàn 10, sau đó cộng 150 cho yêu thích hoặc trừ 300 cho không thích. Trọng số sở thích mặc định là 12. Người dùng vẫn có thể chỉ định món không thích đủ điều kiện. Danh sách đổi món đặt chúng sau các lựa chọn khác.
+Mỗi lần một món được chọn, bộ giải lấy điểm phổ biến cộng nhiễu từ −18 đến 18, áp sàn 10, sau đó cộng 150 cho yêu thích hoặc trừ 300 cho không thích. Người dùng vẫn có thể chỉ định món không thích đủ điều kiện. Danh sách đổi món đặt chúng sau các lựa chọn khác.
 
-[Bước chuyển đổi PostgreSQL](src/main/resources/db/merge-snack.sql) chạy khi khởi động, trước khi đọc dữ liệu. Nếu một thực đơn cũ có cả hai bữa phụ, từng món vẫn giữ ID, khẩu phần, số liệu dinh dưỡng và trạng thái đã ăn. Chỉ các dòng cấu hình bữa phụ trùng trong cùng mẫu được gộp.
+[Bước chuyển đổi PostgreSQL](src/main/resources/db/merge-snack.sql) chạy khi khởi động, trước khi đọc dữ liệu. Chỉ dịch vụ tối ưu cập nhật ràng buộc mã bữa để lưu `MORNING_SNACK`, `AFTERNOON_SNACK` và `EVENING_SNACK`. Mã cũ `SNACK` được chuyển thành `AFTERNOON_SNACK`, giữ nguyên ID và khẩu phần. Danh mục món vẫn dùng mã chung `SNACK`.
 
 [retire-nutrients.sql](src/main/resources/db/retire-nutrients.sql) gỡ ba nhãn cũ về chất béo bão hòa, kali và purin khỏi `meal_plan_contraindications` trước khi đọc thực đơn. Các nhãn dị ứng và dữ liệu khẩu phần được giữ nguyên.
 
-- [Food Catalog](../foodcatalogservice/README.md) cung cấp công thức `estimate` từ Excel. GI và GL ước tính theo khẩu phần. Bộ gợi ý loại GI 0 (không áp dụng), kiểm tra nhãn dị ứng của món và nguyên liệu, đồng thời áp dụng các mục loại trừ trong hồ sơ. Bộ giải kiểm tra lại các chỉ số bắt buộc. GI ≤ 55 cho từng món, GL ≤ 80/ngày, natri < 2.000 mg/ngày, cholesterol < 300 mg/ngày. Ngưỡng natri này cũng áp dụng cho ngày đã lưu khi người dùng đổi món hoặc khẩu phần.
+- [Food Catalog](../foodcatalogservice/README.md) cung cấp công thức `estimate` từ Excel. Trong 508 món qua bộ lọc ban đầu có 3 món trứng luộc mang giá trị quy ước GI 0 và GL 0. Bộ gợi ý kiểm tra nhãn dị ứng của món và nguyên liệu, đồng thời áp dụng các mục loại trừ trong hồ sơ. Bộ giải kiểm tra lại các chỉ số bắt buộc. GI ≤ 55 cho từng món, GL ≤ 80/ngày, natri < 2.000 mg/ngày, cholesterol < 300 mg/ngày. Ngưỡng natri này cũng áp dụng cho ngày đã lưu khi người dùng đổi món hoặc khẩu phần.
 
 Mô phỏng quản trị mặc định dùng GI ≤ 55 và natri dưới 2.000 mg/ngày. Quản trị viên có thể hạ giới hạn GI hoặc nhập ngưỡng natri khác. Với PostgreSQL đã triển khai, chạy lại [tập lệnh cập nhật schema](schema/20261121_checked_meal_changes.sql) để cập nhật giá trị mặc định của hai cột `max_gi_allowed` và `max_daily_sodium_mg`. Thực đơn đã lưu vẫn giữ ngưỡng GI riêng khi đổi món hoặc khẩu phần.
 
-- Mục tiêu mềm theo năng lượng ngày gồm Carbs 50–60% (ưu tiên 55%), protein 15–20% (17,5%), lipid 20–30% (27,5%). Ưu tiên 20–25 g chất xơ và 100–200 g trái cây GI thấp khi có định lượng.
+- Ngoài các mục tiêu mềm theo mốc năng lượng, bộ giải ưu tiên 20–30 g chất xơ và 100–200 g trái cây GI thấp khi có định lượng.
 - `POST /api/meal-plans/{id}/swap-preview` nhận `baseVersion`, `profileVersion`, `itemId`, `dishId` và `servingMultiplier` theo bước nửa suất. `POST /api/meal-plans/{id}/swap` nhận thêm `previewSignature` lấy từ `changeSignature`. Máy chủ kiểm tra lại toàn bộ ngày, giữ cố định các món còn lại.
 - `GET /api/meal-plans` vẫn đọc thực đơn cũ theo tài khoản. Đánh giá, danh sách mua sắm, khóa món, nhật ký đã ăn và thống kê vẫn dùng dữ liệu đã lưu.
 

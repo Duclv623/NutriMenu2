@@ -30,6 +30,7 @@ import {
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
 import { MEAL_PLANS, callService } from "../../../lib/serviceActions";
+import { catalogMeal } from "../services/energyBands";
 import { MEALS, MEAL_ORDER } from "../../../data/seed";
 import {
   Alert,
@@ -42,6 +43,7 @@ import {
 } from "../../../components/common/ui";
 import { FoodDetail } from "../../catalog/components/FoodDetail";
 import { FoodPhoto } from "../../catalog/components/FoodPhoto";
+import { workbookGiLabel } from "../../catalog/utils/catalogSelection";
 import { MealChangeModal } from "../components/MealChangeModal";
 import { PlanToolDialog, type PlanTool } from "../components/PlanTools";
 import { OptimizerGenerateDialog } from "../components/OptimizerGenerateDialog";
@@ -315,7 +317,7 @@ export function MealPlannerPage() {
                   const items = plan.items.filter((i) => i.meal === meal);
                   if (!items.length) return null;
                   const mealTotal = planNutrition(plan, w.foods, meal);
-                  const carbsLimit = meal === "snack" ? plan.snackCarbsLimitG : plan.mainMealCarbsLimitG;
+                  const carbsLimit = catalogMeal(meal) === "snack" ? plan.snackCarbsLimitG : plan.mainMealCarbsLimitG;
                   return (
                     <section className="panel meal-panel" key={meal}>
                       <div className="meal-panel-heading">
@@ -366,6 +368,7 @@ export function MealPlannerPage() {
                                 )}
                                 {w.disliked?.includes(item.dishId) && <p className="fineprint">Bạn đã đánh dấu không thích món này.</p>}
                                 <p>
+                                  {meal === "breakfast" && food?.role === "SNACK" && "Món ăn kèm · "}
                                   {item.householdUnitDisplay || (food?.householdUnitLabel ? servingLabel(food, item.servingMultiplier) : number(item.servingMultiplier, 2) + " khẩu phần")}
                                   {food && food.grams != null && (
                                     <>
@@ -404,9 +407,9 @@ export function MealPlannerPage() {
                                     </strong>
                                   </span>
                                 </div>
-                                {type2Reference && food?.catalogUse === "estimate" && food.estimatedGi != null && food.estimatedGi > 0 && (
+                                {type2Reference && food?.catalogUse === "estimate" && food.estimatedGi != null && food.estimatedGi >= 0 && (
                                   <small className="fineprint">
-                                    GI ước tính {number(food.estimatedGi, 1)}
+                                    {workbookGiLabel(food.estimatedGi, 1)}
                                     {item.glycemicLoad != null && <> · GL ước tính {number(item.glycemicLoad, 2)}</>}
                                   </small>
                                 )}

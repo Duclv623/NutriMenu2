@@ -1,6 +1,7 @@
 package com.example.mealoptimizerservice.service;
 
 import com.example.mealoptimizerservice.client.MealAccountClient;
+import com.example.mealoptimizerservice.entity.enums.EnergyBand;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
 import com.example.mealoptimizerservice.dto.request.GenerateMealPlanRequestDTO;
 import org.junit.jupiter.api.Test;
@@ -65,7 +66,8 @@ class WeeklyHttpTest {
             assertTrue(dates.add(plan.getPlanDate()));
             assertEquals(user, plan.getUserId());
             assertEquals(0, plan.getMaxGiAllowed().compareTo(BigDecimal.valueOf(55)));
-            assertEquals(4, plan.getItems().stream().map(i -> i.getMealSlot()).distinct().count());
+            assertEquals(EnergyBand.forKcal(plan.getTargetCaloriesKcal().intValueExact()).slots(),
+                    plan.getItems().stream().map(i -> i.getMealSlot()).collect(java.util.stream.Collectors.toSet()));
             var delta = plan.getActualCaloriesKcal().subtract(plan.getTargetCaloriesKcal()).abs();
             assertTrue(delta.compareTo(plan.getTargetCaloriesKcal().multiply(new BigDecimal("0.03"))) <= 0);
             assertTrue(plan.getActualTotalGl().compareTo(BigDecimal.valueOf(80)) <= 0);
@@ -80,18 +82,31 @@ class WeeklyHttpTest {
     @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "weekly.httpBenchmark", matches = "true")
     void httpMatrix() {
         int cases = 0;
+        boolean observe = Boolean.getBoolean("weekly.observe");
         var failures = new ArrayList<String>();
         for (int run = 0; run <= Integer.getInteger("weekly.runs", 5); run++) {
             for (int target : run == 0 ? new int[]{2306} : new int[]{1400, 1800, 2000, 2306, 2600, 2800, 3500}) {
                 long user = base + cases++;
                 profile(user, target, Set.of(), Set.of());
                 var name = "matrix-" + run + "-" + target;
+                if (observe) System.out.println("HTTP_BEGIN " + name);
                 int status = generate(user, start, 7, null, name);
                 if (status != 200) failures.add(name);
-                validate(user, status == 200 ? 7 : 0);
+                if (observe) {
+                    int saved = plans.findScheduleWithItems(user, start, start.plusDays(6)).size();
+                    try {
+                        validate(user, status == 200 ? 7 : 0);
+                        System.out.printf("HTTP_CHECK %s %d OK%n", name, saved);
+                    } catch (AssertionError error) {
+                        System.out.printf("HTTP_CHECK %s %d INVALID%n", name, saved);
+                        System.out.println("HTTP_INVALID " + name + " " + error.getMessage());
+                    }
+                } else {
+                    validate(user, status == 200 ? 7 : 0);
+                }
             }
         }
-        assertTrue(failures.isEmpty(), failures.toString());
+        if (!observe) assertTrue(failures.isEmpty(), failures.toString());
     }
 
     @Test void serializedWritesAndConcurrentWeeks() throws Exception {

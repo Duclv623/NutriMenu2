@@ -17,7 +17,7 @@ public class DishSolverDto {
     private String nameVi;
     private DishRole role;
     private IngredientGroup ingredientGroup;
-    private Set<MealSlot> validMealSlots;
+    private Set<MealSlot.CatalogSlot> validMealSlots;
     private long caloriesX10;
     private long netCarbX10;
     @JsonAlias("sourceGlucidX100")
@@ -26,9 +26,14 @@ public class DishSolverDto {
     private BigDecimal referenceGi;
 
     public boolean fitsType2Slot(MealSlot slot) {
-        if (validMealSlots == null || !validMealSlots.contains(slot)) return false;
-        return switch (slot) {
-            case BREAKFAST -> role == DishRole.COMPOSITE_DISH;
+        // A breakfast side comes from the regular snack pool. Its catalog slot stays SNACK.
+        if (slot == MealSlot.BREAKFAST && role == DishRole.SNACK) {
+            return validMealSlots != null && validMealSlots.contains(MealSlot.CatalogSlot.SNACK)
+                    && (allowsPortion(1) || allowsPortion(2));
+        }
+        if (validMealSlots == null || !validMealSlots.contains(slot.catalogSlot())) return false;
+        return switch (slot.catalogSlot()) {
+            case BREAKFAST -> role == DishRole.COMPOSITE_DISH && allowsPortion(2);
             case SNACK -> role == DishRole.SNACK;
             case LUNCH, DINNER -> role == DishRole.MAIN_STARCH || role == DishRole.PROTEIN_DISH
                     || role == DishRole.VEGGIE_DISH || role == DishRole.SOUP;
@@ -38,6 +43,12 @@ public class DishSolverDto {
     public boolean allowsPortion(int halfServings) {
         return halfServings >= minServingX2 && halfServings <= maxServingX2
                 && stepServingX2 > 0 && halfServings % stepServingX2 == 0;
+    }
+
+    public boolean allowsType2Portion(MealSlot slot, int halfServings) {
+        if (!fitsType2Slot(slot) || !allowsPortion(halfServings)) return false;
+        if (slot != MealSlot.BREAKFAST) return true;
+        return halfServings == 2 || (role == DishRole.SNACK && halfServings == 1);
     }
 
     // Set only after verifying all source nutrients for the same serving.

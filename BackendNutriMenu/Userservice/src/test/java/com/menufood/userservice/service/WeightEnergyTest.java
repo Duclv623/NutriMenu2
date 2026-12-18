@@ -63,10 +63,11 @@ class WeightEnergyTest {
                 .targetWeight(BigDecimal.valueOf(53)).activityLevel(ActivityLevel.SEDENTARY).build()));
     }
 
-    @Test void acceptsOnlyTargetsAbove1200AndAtMost3500AndRoundsHalfUp() {
+    @Test void acceptsOnlyTargetsFrom1200AndAtMost3500AndRoundsHalfUp() {
         var low = profile().goal(WeightGoal.MAINTAIN_WEIGHT).height(BigDecimal.valueOf(145)).age(80)
                 .activityLevel(ActivityLevel.SEDENTARY);
-        assertNull(WeightEnergy.estimate(low.weight(BigDecimal.valueOf(54.44)).build()));
+        assertNull(WeightEnergy.estimate(low.weight(BigDecimal.valueOf(54.34)).build()));
+        assertEquals(1200, WeightEnergy.estimate(low.weight(BigDecimal.valueOf(54.44)).build()).targetKcal());
         assertEquals(1201, WeightEnergy.estimate(low.weight(BigDecimal.valueOf(54.5)).build()).targetKcal());
         var high = profile().goal(WeightGoal.MAINTAIN_WEIGHT).activityLevel(ActivityLevel.HIGH);
         assertEquals(3500, WeightEnergy.estimate(high.weight(BigDecimal.valueOf(100.89)).build()).targetKcal());

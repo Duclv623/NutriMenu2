@@ -8,7 +8,9 @@ export type Nutrients = {
   fiberG: number;
   sodiumMg: number;
 };
-export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
+export type CatalogMeal = "breakfast" | "lunch" | "dinner" | "snack";
+// Older plans may still use the catalog's generic snack slot.
+export type MealType = CatalogMeal | "morning_snack" | "afternoon_snack" | "evening_snack";
 export type CatalogNutrients = { [K in keyof Nutrients]: number | null };
 export type Ingredient = {
   ingredientGroup?: IngredientGroup;
@@ -61,7 +63,7 @@ export type Food = {
   image: string;
   minutes: number | null;
   grams: number | null;
-  meals: MealType[];
+  meals: CatalogMeal[];
   allergens: string[];
   allergenScreening?: {
     basis: "image" | "suggested" | "recipe" | "unavailable";

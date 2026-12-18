@@ -35,7 +35,8 @@ def test_energy_routing_does_not_capture_other_quantities(query):
 @pytest.mark.parametrize("status,age,target,expected", [
     ("eligible", 18, 1806, "answered"), ("unknown", 40, 1806, "needs_clarification"),
     ("out_of_scope", 40, 1806, "safety"), ("eligible", 17, 1806, "safety"),
-    ("eligible", 40, None, "needs_clarification"), ("eligible", 40, 1200, "needs_clarification"),
+    ("eligible", 40, None, "needs_clarification"), ("eligible", 40, 1199, "needs_clarification"),
+    ("eligible", 40, 1200, "answered"), ("eligible", 40, 3500, "answered"),
     ("eligible", 40, 3501, "needs_clarification"),
 ])
 def test_only_echoes_supported_backend_energy(status, age, target, expected):
@@ -43,7 +44,7 @@ def test_only_echoes_supported_backend_energy(status, age, target, expected):
     profile = NutritionProfile(profile_version=1, age=age, scope_status=status, weight_energy=energy)
     result = reference_reply(profile)
     assert result.status == expected
-    assert ("1806 kcal/ngày" in result.answer) == (expected == "answered")
+    assert (f"{target} kcal/ngày" in result.answer) == (expected == "answered")
     assert "lý tưởng" not in result.answer
 
 

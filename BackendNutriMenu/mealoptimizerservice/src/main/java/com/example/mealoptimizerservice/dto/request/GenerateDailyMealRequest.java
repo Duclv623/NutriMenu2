@@ -28,7 +28,7 @@ public class GenerateDailyMealRequest {
     @Builder.Default
     private BigDecimal targetProteinG = new BigDecimal("70.0"); // 17.5% của 1600 kcal
 
-    @NotNull @DecimalMin("20.0") @DecimalMax("120.0")
+    @NotNull @DecimalMin("20.0") @DecimalMax("175.0")
     @Builder.Default
     private BigDecimal targetFatG = new BigDecimal("48.9");     // 27.5% của 1600 kcal
 
@@ -46,7 +46,7 @@ public class GenerateDailyMealRequest {
     private BigDecimal maxDailyCholesterolMg = new BigDecimal("300.0"); // < 300 mg/ngày
 
     @Builder.Default
-    private BigDecimal minDailyFiberG = new BigDecimal("20.0"); // Chất xơ 20-25g/ngày
+    private BigDecimal minDailyFiberG = new BigDecimal("20.0"); // Thực đơn cá nhân ưu tiên 20–30 g chất xơ/ngày
 
     @Builder.Default
     private Set<MedicalTag> patientContraindications = new HashSet<>();
