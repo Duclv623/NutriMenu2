@@ -35,6 +35,9 @@ coverage/
 htmlcov/
 
 # Local review artifacts and private backups
+/Kiem-thu-Chuong-3.cmd
+/Kiem-thu-ho-so.cmd
+/Kiem-thu-NutriMenu.cmd
 /output/
 /outputs/
 /ai-service/docs/thesis_eval/
