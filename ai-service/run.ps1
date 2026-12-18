@@ -11,6 +11,7 @@ if (-not (Test-Path -LiteralPath $ragPython)) {
 $ragIndexJson = & $ragPython -X utf8 -c @'
 import json
 from rag_app.config import Settings
+from rag_app.document_catalog import DocumentCatalog
 from rag_app.ingestion import corpus_fingerprint
 from rag_app.store import Store
 
@@ -18,10 +19,11 @@ cfg = Settings()
 key = cfg.gemini_api_key if cfg.embedding_mode == 'gemini' else cfg.openai_api_key
 with Store.from_settings(cfg) as store:
     chunks, _, meta = store.load_index(include_vectors=False)
+manifest = DocumentCatalog(cfg).read_manifest()
 print(json.dumps({
     'compatible': bool(chunks) and meta.get('mode') == 'dense'
         and meta.get('embedding_identity') == cfg.embedding_identity
-        and meta.get('corpus_fingerprint') == corpus_fingerprint(cfg),
+        and meta.get('corpus_fingerprint') == corpus_fingerprint(cfg, manifest),
     'missingDevKey': cfg.app_env == 'development' and not key.get_secret_value().strip(),
     'keyName': cfg.embedding_mode.upper() + '_API_KEY',
 }))

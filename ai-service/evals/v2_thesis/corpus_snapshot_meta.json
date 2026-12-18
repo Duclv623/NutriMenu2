@@ -1,0 +1,5 @@
+{
+  "revision": "6cd3befe-66b7-49a3-bf7a-6d463839c9ec",
+  "chunk_count": 193,
+  "embedding_identity": "gemini:gemini-embedding-2:dims=768:retrieval-v1"
+}

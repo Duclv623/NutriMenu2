@@ -32,23 +32,47 @@ GET document navigation also supports the scoped HttpOnly JWT cookie.
 .\.venv\Scripts\python.exe -m uvicorn rag_app.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-The service initializes its history schema/tables when it starts. PostgreSQL must
-be reachable and the configured role must have the required schema privileges.
+The service initializes its PostgreSQL schema and seeds the document catalog on
+first startup. The configured role needs permission to create tables and migrate
+existing history. Chat history and feedback require PostgreSQL. If the catalog
+cannot be read, document previews and reviewed references use the packaged manifest.
 Frontend calls /api/chatbot through Java Gateway. Use one browser hostname consistently.
+
+The PostgreSQL schema has four tables:
+
+- `sessions` holds conversation ownership and creation time.
+- `messages` holds each question, the JSONB response with citations, and a nullable `rating`.
+- `document_types` classifies approved nutrition sources.
+- `documents` holds the catalog, source file names, and ingestion metadata.
+
+To upgrade an existing installation, back up PostgreSQL and stop processes using
+the old version of the AI service. Run this command against the target database
+before starting the new version:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m rag_app.cli init-postgres --retire-feedback
+```
+
+The command copies legacy ratings into `messages.rating` and removes `feedback`.
+Without `--retire-feedback`, initialization can be used to stage the new schema
+while retaining the legacy table. Stop the old version before any backfill so
+old processes cannot write new ratings to `feedback` after it is copied.
 
 ## Corpus
 
 By default Gemini Embedding 2 embeds both document passages and queries. Chroma ranks candidates by cosine similarity. GPT-4.1-mini generates the answer when the request calls for a language model.
 
 ```powershell
+.\.venv\Scripts\python.exe -X utf8 -m rag_app.cli sync-documents
 .\.venv\Scripts\python.exe -m rag_app.cli ingest --mode dense
 ```
 
-Ingestion can call a paid embedding provider. Run it when creating/updating the
-corpus; existing indexes are not silently replaced on each startup.
-Keep rag_app/, web/, config/ and data/: they contain runtime code, source-preview
-assets, manifests, original references and reproducible catalog inputs.
-Chroma stores corpus/vectors; PostgreSQL stores account-scoped conversation history.
+Run `sync-documents` after reviewing changes to `config/sources.json` and its
+referenced files. It publishes the approved manifest to PostgreSQL. When the inputs
+to the index change, run `ingest`, which reads the published catalog and can call a
+paid embedding provider. Importing the same catalog preserves the index fingerprint.
+Original references are files under `data/`. Chroma stores chunk text, metadata and
+vectors. Keep `config/sources.json` for initialization and offline tools.
 Do not delete database files or configured storage as part of source cleanup.
 
 `scripts/` contains offline data collection and evaluation tools. The evaluation

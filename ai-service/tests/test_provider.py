@@ -43,7 +43,8 @@ class SequenceEndpoint:
 
 def test_empty_meal_draft_retries_partial_principles_and_reviews_them(system):
     from rag_app.nutrition_reference import CDC_REFERENCES, nutrition_reference_hits
-    hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2], system.cfg.source_manifest, system.store)
+    hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2],
+                                    system.app.state.service.document_catalog.read_manifest, system.store)
     assert hits
     empty = GeneratedAnswer(supported=False, blocks=[], uncertainty='Chưa có riêng món phở.')
     partial = GeneratedAnswer(supported=True, blocks=[AnswerBlock(

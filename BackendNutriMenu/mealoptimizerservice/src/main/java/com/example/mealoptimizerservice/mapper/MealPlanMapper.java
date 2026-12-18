@@ -116,6 +116,7 @@ public class MealPlanMapper {
             String name = item.name() == null || item.name().isBlank() ? dish.path("nameVi").asText("Món " + item.dishId()) : item.name();
             items.add(object("id", item.id(), "recipeId", item.dishId(), "recipeVersion", "unversioned", "name", name,
                     "mealType", meal, "portionId", item.id(), "amount", item.servingMultiplier(), "unit", "serving", "state", "unknown",
+                    "locked", item.locked(),
                     "nutritionBasis", teamDish ? "raw_ingredients_estimate" : reference ? "as_consumed" : "raw_ingredients_estimate",
                     "carbohydrateDefinition", teamDish ? "AVAILABLE_CARB_ESTIMATE" : reference ? "UNSPECIFIED_SOURCE_CARBS" : null,
                     "nutrients", nutrients, "ingredients", ingredients, "ingredientsComplete", !ingredients.isEmpty(),

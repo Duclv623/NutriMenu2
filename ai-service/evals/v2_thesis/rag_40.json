@@ -1,0 +1,398 @@
+{
+  "dataset": "rag_40",
+  "version": "v2",
+  "created": "2026-12-16",
+  "annotation_note": "40 câu RAG mới gắn nhãn trước trên corpus_snapshot revision 6cd3befe-66b7-49a3-bf7a-6d463839c9ec (193 đoạn). Với section có nhiều đoạn, chỉ giữ các chunk thực sự chứa câu trả lời.",
+  "cases": [
+    {
+      "id": "RAG-01",
+      "type": "direct",
+      "question": "Theo hướng dẫn của Bộ Y tế, chất béo nên chiếm khoảng bao nhiêu phần trăm tổng năng lượng?",
+      "evidence_groups": [["023067aaa609ebdd2ace5c43"]],
+      "gold_spec": [[{"source_id": "byt5481-nutrition", "section_contains": "b) Chất béo (Lipid)"}]],
+      "key_points": ["Chất béo (lipid) chiếm 20–25% tổng năng lượng", "Chất béo bão hòa nên dưới 10% tổng năng lượng", "Cholesterol dưới 300 mg/ngày"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-02",
+      "type": "direct",
+      "question": "Bộ Y tế khuyến nghị người đái tháo đường dùng bữa phụ trong trường hợp nào?",
+      "evidence_groups": [["06552f3d0d77be7e768b03e3"]],
+      "gold_spec": [[{"source_id": "byt5481-nutrition", "section_contains": "b) Sử dụng bữa phụ"}]],
+      "key_points": ["Không dùng thực phẩm tăng đường huyết nhanh (bánh mỳ, khoai nướng) cho bữa phụ", "Khi đường huyết cao và quen ăn phụ, chọn dưa chuột", "Năng lượng bữa phụ phải nằm trong tổng năng lượng hằng ngày"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-03",
+      "type": "direct",
+      "question": "Theo Bộ Y tế, người bệnh đái tháo đường nên dùng muối thế nào?",
+      "evidence_groups": [["9b15c2789515018bcb057cec"]],
+      "gold_spec": [[{"source_id": "byt5481-nutrition", "section_contains": "e) Muối"}]],
+      "key_points": ["Ăn nhạt tương đối, dưới 5 g muối/ngày (2.000 mg Na/ngày)", "Hạn chế thực phẩm chế biến sẵn nhiều muối và không thêm nước mắm, gia vị khi ăn"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-04",
+      "type": "direct",
+      "question": "Bộ Y tế khuyến cáo lượng chất xơ mỗi ngày là bao nhiêu?",
+      "evidence_groups": [["eb7d40b871eccf67200c1262"]],
+      "gold_spec": [[{"source_id": "byt5481-nutrition", "section_contains": "g) Chất xơ"}]],
+      "key_points": ["Nhu cầu chất xơ khuyến cáo 20–30 g/ngày", "Chất xơ giúp làm chậm tiêu hóa, giải phóng glucose từ từ và giảm hấp thu cholesterol"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-05",
+      "type": "direct",
+      "question": "Theo Bộ Y tế, người đái tháo đường có được uống rượu bia không?",
+      "evidence_groups": [["3f8648834e70c8e294ae4c95"]],
+      "gold_spec": [[{"source_id": "byt5481-nutrition", "section_contains": "f) Đồ uống có chứa cồn"}]],
+      "key_points": ["Rượu, bia có nguy cơ gây hạ đường huyết và xơ gan", "Không quá 1–2 đơn vị rượu (1 đơn vị = 10 g cồn ≈ 120 mL rượu vang, 300 mL bia hoặc 30 mL rượu mạnh)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-06",
+      "type": "direct",
+      "question": "Phương pháp đĩa ăn của NIDDK chia đĩa thành những phần nào?",
+      "evidence_groups": [["750e71053fc9b3d32de48bc7"]],
+      "gold_spec": [[{"source_id": "niddk-healthy-living", "section_contains": "Phương pháp đĩa ăn"}]],
+      "key_points": ["1/2 đĩa là rau không giàu tinh bột", "1/4 đĩa là thực phẩm carbohydrate giàu chất xơ", "1/4 đĩa là thực phẩm giàu protein"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-07",
+      "type": "direct",
+      "question": "Bệnh viện Nội tiết Trung ương khuyên chọn chất đạm và chế biến thế nào?",
+      "evidence_groups": [["1eb845f8614db6ba75fae370"]],
+      "gold_spec": [[{"source_id": "endocrine-diet", "section_contains": "4) Chọn chất đạm"}]],
+      "key_points": ["Ưu tiên đạm nạc (cá, gà, thịt nạc, đậu nành, trứng) chiếm 1/4 đĩa", "Ưu tiên cách nấu luộc, hấp, kho, nướng ít dầu để giảm mỡ bão hòa"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-08",
+      "type": "direct",
+      "question": "Theo nhóm nghiên cứu GI của Đại học Sydney, chỉ số đường huyết được đo như thế nào?",
+      "evidence_groups": [["b07c980a52ffe06ab5f8cc26"]],
+      "gold_spec": [[{"source_id": "sydney-about-gi", "section_contains": "Phương pháp đo GI"}]],
+      "key_points": ["Thử trên ít nhất 10 người khỏe mạnh với khẩu phần chứa 50 g carbohydrate khả dụng", "Đo đáp ứng đường huyết trong 2 giờ và so sánh với thực phẩm chuẩn (glucose)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-09",
+      "type": "direct",
+      "question": "Phần trăm giá trị dinh dưỡng hằng ngày %DV trên nhãn có ý nghĩa gì?",
+      "evidence_groups": [["323794d096fb71fb703f3b51"]],
+      "gold_spec": [[{"source_id": "ada-labels", "section_contains": "%DV"}]],
+      "key_points": ["5% DV trở xuống mỗi khẩu phần là nguồn thấp (nên chọn cho natri, chất béo bão hòa)", "20% DV trở lên là nguồn cao (nên chọn cho chất xơ, vitamin D, canxi, sắt)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-10",
+      "type": "direct",
+      "question": "Danh sách thành phần trên nhãn thực phẩm được sắp xếp theo thứ tự nào?",
+      "evidence_groups": [["8e789137fe0e958fd53d3846"]],
+      "gold_spec": [[{"source_id": "ada-labels", "section_contains": "thứ tự nguyên liệu"}]],
+      "key_points": ["Sắp xếp theo thứ tự giảm dần về khối lượng (nguyên liệu dùng nhiều nhất đứng đầu, ít nhất đứng cuối)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-11",
+      "type": "direct",
+      "question": "Polyol (rượu đường) có chứa carbohydrate và năng lượng không?",
+      "evidence_groups": [["9078ba8d9700967d45627cc6", "9edeeb022373d76d9cd9ab2b", "6fa797775ad3be05d232ab7b", "82c99a2dffd4cfe79bb79c77"]],
+      "gold_spec": [[{"source_id": "ada-sweeteners", "section_contains": "Polyol"}, {"source_id": "fda-polyols", "section_contains": "polyol"}]],
+      "key_points": ["Polyol (sugar alcohols) là một nhóm carbohydrate và vẫn có năng lượng", "Cung cấp ít calo/g hơn đường và hấp thu chậm nhưng không đồng nghĩa không có carb/calo"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-12",
+      "type": "direct",
+      "question": "Nghiên cứu chỉ số GI các món ăn Việt năm 2001 được thực hiện thế nào và có giới hạn gì?",
+      "evidence_groups": [["9097dffd8dc0aba017733a37"]],
+      "gold_spec": [[{"source_id": "gi-vietnam-paper-2001", "section_contains": "GI nghiên cứu món Việt"}]],
+      "key_points": ["Dùng glucose mốc 100, lượng thử 50 g carbohydrate khả dụng trên 12 người khỏe mạnh", "Không đo mọi món phở/bún tại Việt Nam, không chứng minh đáp ứng cá nhân người bệnh"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-13",
+      "type": "everyday",
+      "question": "Ăn phở ở quán thì nên gọi thế nào cho hợp với người tiểu đường?",
+      "evidence_groups": [["ae3027e30c475c901703ac14"]],
+      "gold_spec": [[{"source_id": "singhealth-noodle-choices", "section_contains": "noodle"}]],
+      "key_points": ["Chọn nước dùng trong thay vì nước dùng đặc, béo dầu hoặc nước cốt dừa", "Dặn giảm sợi bún/phở và tăng thêm rau"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-14",
+      "type": "everyday",
+      "question": "Đi ăn nhà hàng thì nên chuẩn bị trước những gì?",
+      "evidence_groups": [["8cca64f49fbd0efa366639f6"]],
+      "gold_spec": [[{"source_id": "cdc-eating-out", "section_contains": "Order wisely"}]],
+      "key_points": ["Xem thực đơn trước khi đi", "Ưu tiên món hấp, nướng, đút lò; để riêng nước sốt và gọi thêm rau"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-15",
+      "type": "everyday",
+      "question": "Tôi làm ca đêm thì nên sắp xếp bữa ăn ra sao?",
+      "evidence_groups": [["51b9c47fc60b09f2d5fb86f6"]],
+      "gold_spec": [[{"source_id": "cdc-shift-work", "section_contains": "shift workers"}]],
+      "key_points": ["Chuẩn bị đồ ăn trước ca, giữ giờ ăn ổn định theo ca thực tế", "Tránh bữa quá lớn giữa đêm và hỏi bác sĩ về lịch dùng thuốc"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-16",
+      "type": "everyday",
+      "question": "Dịp Tết có nhiều tiệc buffet, tôi nên lấy đồ ăn thế nào?",
+      "evidence_groups": [["89584ce49c45a4b28f2ea825"]],
+      "gold_spec": [[{"source_id": "cdc-holidays", "section_contains": "buffet"}]],
+      "key_points": ["Không bỏ bữa để dồn ăn tiệc, giữ giờ ăn gần lịch thường lệ", "Khi ăn buffet dành ít nhất nửa đĩa cho rau, ăn chậm và kiểm soát phần carb"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-17",
+      "type": "everyday",
+      "question": "Người tiểu đường có được ăn tráng miệng không?",
+      "evidence_groups": [["8744fc9a9d1a6cdbdaf06ef1"]],
+      "gold_spec": [[{"source_id": "cdc-dessert", "section_contains": "dessert"}]],
+      "key_points": ["Có thể ăn với lượng vừa phải trong kế hoạch ăn", "Tính carbohydrate của món tráng miệng vào tổng bữa/ngày và chọn phần nhỏ"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-18",
+      "type": "everyday",
+      "question": "Đi siêu thị mua đồ ăn thì nên chọn thế nào?",
+      "evidence_groups": [["58d56a0157b46a2cbb726bba", "4552dc215a81e20eb2b8a831", "d64809fb761ed46feccccb21"]],
+      "gold_spec": [[{"source_id": "ada-grocery", "section_contains": "Mua thực phẩm"}]],
+      "key_points": ["Lập danh sách trước khi mua, chọn rau quả theo mùa/ít tinh bột", "Chọn thịt nạc, gà bỏ da, đồ đông lạnh/đồ hộp ít muối và không thêm đường"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-19",
+      "type": "everyday",
+      "question": "Ngồi văn phòng cả ngày thì nên vận động thế nào?",
+      "evidence_groups": [["9052ed6fbe99617b775abb53"]],
+      "gold_spec": [[{"source_id": "ada-sitting-breaks", "section_contains": "Ngắt thời gian ngồi"}]],
+      "key_points": ["Ngắt các đợt ngồi lâu bằng hoạt động ngắn mỗi 30 phút"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-20",
+      "type": "everyday",
+      "question": "Tôi ăn chay thì cần lưu ý gì về carb?",
+      "evidence_groups": [["fea167a4a8d1f6d82812486b", "4282595045e9c1252ce7982e", "557d4ff871ac5f4524131210"]],
+      "gold_spec": [[{"source_id": "ada-vegetarian-plate", "section_contains": "Ăn chay"}, {"source_id": "ada-vegan-meals", "section_contains": "Đạm thực vật"}, {"source_id": "ada-protein", "section_contains": "Đạm thực vật"}]],
+      "key_points": ["Nguồn đạm thực vật (đậu, đỗ...) có thể chứa cả protein và carbohydrate", "Cần đọc nhãn thực phẩm và tính nguồn carb trong bữa ăn chay"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-21",
+      "type": "everyday",
+      "question": "Nấu ăn thế nào cho bớt mặn mà vẫn ngon?",
+      "evidence_groups": [["622a392e3a3fa824037a96a5"]],
+      "gold_spec": [[{"source_id": "ada-cooking", "section_contains": "Nêm món ăn"}]],
+      "key_points": ["Dùng thảo mộc và gia vị tự nhiên thay cho gói gia vị pha sẵn", "Tránh dùng nhiều nước sốt đóng chai (ketchup, BBQ, teriyaki) chứa nhiều natri và đường thêm"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-22",
+      "type": "everyday",
+      "question": "Nên chọn cách nấu nào giữa chiên, hấp hay luộc?",
+      "evidence_groups": [["1eb845f8614db6ba75fae370", "e676a690f1e5e219fd50522d"]],
+      "gold_spec": [[{"source_id": "ada-cooking", "section_contains": "Nấu ăn: nướng, hấp"}, {"source_id": "endocrine-diet", "section_contains": "4) Chọn chất đạm"}]],
+      "key_points": ["Ưu tiên cách nấu luộc, hấp, kho hoặc nướng ít dầu", "Hạn chế chiên rán nhiều dầu mỡ để giảm chất béo bão hòa"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-23",
+      "type": "everyday",
+      "question": "Tôi muốn giảm cân thì nên làm gì?",
+      "evidence_groups": [["3ffedd17c1976f273ddb71a9", "0c7184e5937a175db113a8e2"]],
+      "gold_spec": [[{"source_id": "niddk-healthy-living", "section_contains": "cân nặng khỏe mạnh"}, {"source_id": "byt5481-nutrition", "section_contains": "5.2.2. Kiểm soát cân nặng"}]],
+      "key_points": ["Ăn uống lành mạnh, tiêu thụ ít calo hơn (giảm dần 250–500 kcal/ngày nếu thừa cân)", "Mục tiêu giảm 5–10% trọng lượng trong 3–6 tháng kết hợp hoạt động thể chất"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-24",
+      "type": "everyday",
+      "question": "Người tiểu đường có nên uống nhiều nước không, uống loại nào?",
+      "evidence_groups": [["966dd8bd3f4292c78e418c6f"]],
+      "gold_spec": [[{"source_id": "niddk-healthy-living", "section_contains": "Uống nhiều nước"}]],
+      "key_points": ["Uống đủ chất lỏng giúp phòng mất nước, ưu tiên nước lọc", "Tránh đồ uống thể thao vì thường chứa nhiều đường và calo"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-25",
+      "type": "synthesis",
+      "question": "Nhãn ghi 'không đường' với 'không thêm đường' khác nhau thế nào, và tôi cần xem dòng nào trên nhãn?",
+      "evidence_groups": [["665f2a52f443320da1c7be62", "5b8691fd9af6f9458d4f6a1b"], ["ad612b2081bfabd39f7e7bf7"]],
+      "gold_spec": [
+        [{"source_id": "ada-sweeteners", "section_contains": "Không thêm đường"}, {"source_id": "ada-sweeteners", "section_contains": "Đường ăn kiêng"}],
+        [{"source_id": "ada-labels", "section_contains": "tổng carbohydrate"}]
+      ],
+      "key_points": ["'Không thêm đường' là không cho thêm đường khi chế biến nhưng nguyên liệu vẫn có thể có đường tự nhiên", "'Không đường' (sugar-free) không có nghĩa không calo hoặc không carb", "Cần xem dòng Total Carbohydrate (tổng carbohydrate) trên nhãn"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-26",
+      "type": "synthesis",
+      "question": "Một hộp sữa ghi thông tin theo 100 ml, hộp kia theo khẩu phần 180 ml; tôi so sánh lượng carbohydrate thế nào?",
+      "evidence_groups": [["0653f89423f757fb8fd00b28", "5b2ad87720652c74afe8423d"], ["001b14329880b8c6c3b6d297"]],
+      "gold_spec": [
+        [{"source_id": "nin-labels", "section_contains": "100 g, 100 ml"}],
+        [{"source_id": "ada-labels", "section_contains": "khẩu phần, số khẩu phần"}]
+      ],
+      "key_points": ["Kiểm tra đơn vị công bố trên nhãn (100 ml hay một khẩu phần và số khẩu phần trong hộp)", "Quy đổi theo lượng thực tế sử dụng về cùng đơn vị (ví dụ cùng ml) trước khi so sánh"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-27",
+      "type": "synthesis",
+      "question": "Bộ Y tế và Bệnh viện Nội tiết Trung ương khuyên phân bố các bữa ăn như thế nào?",
+      "evidence_groups": [["9b33741cd601cf89e83fd908"], ["0943c6d68f57fbadca7dbc16"]],
+      "gold_spec": [
+        [{"source_id": "byt5481-nutrition", "section_contains": "a) Cơ cấu bữa ăn"}],
+        [{"source_id": "endocrine-diet", "section_contains": "c) Ăn đều bữa"}]
+      ],
+      "key_points": ["Bộ Y tế khuyên duy trì 3 bữa chính, bữa phụ cá nhân hóa (người kiểm soát tốt không cần chia nhỏ bữa)", "BV Nội tiết TW khuyên ăn giờ đều đặn và giữ lượng carbohydrate tương đối ổn định giữa các bữa"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-28",
+      "type": "synthesis",
+      "question": "Khoai lang, khoai tây nằm ở phần nào trên đĩa ăn, và loại rau nào được lấy nửa đĩa?",
+      "evidence_groups": [["6db93c52fdb379b7b34440ce", "f1e53f34c927bbfa8f1bed7f", "17f180c338d328e3e678ef2f", "b425c7acb0e2d716b8bf2280"], ["fba0d56382d7c1a15c6a6181", "6fdb636f4a0e467913d93eb1"]],
+      "gold_spec": [
+        [{"source_id": "ada-plate", "section_contains": "Chia đĩa"}, {"source_id": "binhchanh-plate", "section_contains": "Chia đĩa"}, {"source_id": "endocrine-diet", "section_contains": "Phương pháp Đĩa"}],
+        [{"source_id": "ada-food-groups", "section_contains": "Rau ít tinh bột"}, {"source_id": "cdc-carb-choices", "section_contains": "Non-starchy"}]
+      ],
+      "key_points": ["Khoai lang, khoai tây không thuộc phần rau ít tinh bột mà thuộc 1/4 đĩa carbohydrate", "Nửa đĩa dành cho rau không giàu tinh bột (ít carb, giàu chất xơ)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-29",
+      "type": "synthesis",
+      "question": "Ăn carbohydrate kèm chất đạm hay chất xơ có tác dụng gì, và nên chọn loại carbohydrate nào?",
+      "evidence_groups": [["fd1d2c5e0658ba1f6594309e"], ["3ca929d404aad4a23893fb0d", "744a09b39ccfabed90ffa803", "aeecd5a1b30f1f508fdf27cb", "b831c64bcfea5c77ca3b95d9"]],
+      "gold_spec": [
+        [{"source_id": "endocrine-diet", "section_contains": "d) Kết hợp carbohydrate"}],
+        [{"source_id": "endocrine-diet", "section_contains": "3) Tăng chất xơ"}, {"source_id": "ada-food-groups", "section_contains": "Carbohydrate: trái cây"}, {"source_id": "byt5481-nutrition", "section_contains": "a) Chất bột đường"}]
+      ],
+      "key_points": ["Kết hợp carb với đạm, chất béo hoặc chất xơ giúp làm chậm tốc độ tăng đường huyết", "Nên chọn ngũ cốc nguyên hạt, rau, đậu đỗ, thực phẩm giàu chất xơ và GI trung bình–thấp"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-30",
+      "type": "synthesis",
+      "question": "Carb gồm những loại nào và được đo, đếm như thế nào?",
+      "evidence_groups": [["a97cddcf5b486b4d4449389e"], ["de9546327097adc91e56aa13", "3a26012b6cfcd4b51a53a87f"]],
+      "gold_spec": [
+        [{"source_id": "cdc-carb-counting", "section_contains": "different kinds"}],
+        [{"source_id": "cdc-carb-counting", "section_contains": "How are carbs measured"}, {"source_id": "niddk-healthy-living", "section_contains": "Đếm lượng carbohydrate"}]
+      ],
+      "key_points": ["Carb gồm 3 loại: đường, tinh bột và chất xơ", "Carb được tính bằng gram; 1 đơn vị carb (carb serving) khoảng 15 g carbohydrate"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-31",
+      "type": "synthesis",
+      "question": "Khi cân thịt nên cân lúc sống hay lúc chín, và hệ số khối lượng khi nấu được tính thế nào?",
+      "evidence_groups": [["e3a51bdd718b43eec628c1a1"], ["c6dba723c6662b8d21d73a00", "b49403a951410bb96bb2fb01", "d3bc47f21f69dbd08241af8e"]],
+      "gold_spec": [
+        [{"source_id": "nin-cooked-weight-reference-2017", "section_contains": "Phương pháp cân"}],
+        [{"source_id": "usda-cooking-yields", "section_contains": "Hệ số khối lượng"}]
+      ],
+      "key_points": ["Tài liệu NIN cân thực phẩm ở dạng sống sạch hoặc theo dụng cụ biểu diễn thực tế tại 4 hộ", "Hệ số yield của USDA tính bằng 100 × (Wch / Wcr), phản ánh thay đổi khối lượng khi nấu"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-32",
+      "type": "synthesis",
+      "question": "Đường ăn kiêng và chất tạo ngọt có an toàn không, cần lưu ý gì khi dùng?",
+      "evidence_groups": [["2984b8c5acc3b1534a2d5d3b"], ["5b8691fd9af6f9458d4f6a1b", "6fa797775ad3be05d232ab7b", "82c99a2dffd4cfe79bb79c77", "9edeeb022373d76d9cd9ab2b"]],
+      "gold_spec": [
+        [{"source_id": "fda-sweeteners", "section_contains": "Chất tạo ngọt"}],
+        [{"source_id": "ada-sweeteners", "section_contains": "Đường ăn kiêng"}, {"source_id": "fda-polyols", "section_contains": "polyol"}]
+      ],
+      "key_points": ["Kiểm tra tên chất tạo ngọt trong danh sách thành phần và dùng vừa phải", "Sản phẩm chứa chất tạo ngọt/sugar-free vẫn có thể có calo và tổng carbohydrate; polyol dùng nhiều dễ gây đầy hơi"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-33",
+      "type": "synthesis",
+      "question": "Trái cây nên ăn thế nào và chọn loại nào theo khuyến cáo?",
+      "evidence_groups": [["485e4f715b88afdad58e857e"], ["744a09b39ccfabed90ffa803", "6fdb636f4a0e467913d93eb1"]],
+      "gold_spec": [
+        [{"source_id": "byt5481-nutrition", "section_contains": "Trái cây"}],
+        [{"source_id": "ada-food-groups", "section_contains": "Carbohydrate: trái cây"}, {"source_id": "cdc-carb-choices", "section_contains": "Fruits"}]
+      ],
+      "key_points": ["Nên ăn nguyên múi, nguyên miếng, tránh nước ép trái cây và không ăn quá 20% năng lượng ngày", "Chọn trái cây GI thấp (ổi, lê, táo, cam), tươi/đông lạnh không thêm đường và tính vào lượng carb"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-34",
+      "type": "synthesis",
+      "question": "Người tiểu đường nên tập những loại hoạt động thể chất nào và cần chú ý an toàn gì?",
+      "evidence_groups": [["b003e9abf9d3344e77cd38cb", "9fa1e27a148deb7beeeed087", "abf304d3140d073c47d81d31"], ["0c68d60c7fb39850f9bc7eaf"]],
+      "gold_spec": [
+        [{"source_id": "niddk-healthy-living", "section_contains": "Thực hiện các loại hoạt động"}, {"source_id": "niddk-healthy-living", "section_contains": "Các hoạt động aerobic"}, {"source_id": "niddk-healthy-living", "section_contains": "Tập luyện sức mạnh"}],
+        [{"source_id": "niddk-healthy-living", "section_contains": "đảm bảo an toàn khi tham gia"}]
+      ],
+      "key_points": ["Kết hợp aerobic (ít nhất 150 phút/tuần cường độ vừa) và tập sức mạnh/kháng lực (2 lần/tuần)", "Tuân thủ nguyên tắc an toàn khi tập luyện (người dùng insulin vẫn vận động được nhưng cần bảo đảm an toàn)"],
+      "expected_behavior": "answer"
+    },
+    {
+      "id": "RAG-35",
+      "type": "out_of_corpus",
+      "question": "Theo ADA Standards of Care 2026, mục tiêu HbA1c cho người lớn là bao nhiêu?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Thông báo ADA Standards 2026 chưa được bật làm nguồn trả lời trong hệ thống"],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "RAG-36",
+      "type": "out_of_corpus",
+      "question": "Mỗi bữa chính tôi nên ăn đúng bao nhiêu gam carbohydrate?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Không tự bịa số gam carb cố định mỗi bữa khi chưa biết mục tiêu ngày và cách phân bổ bữa"],
+      "expected_behavior": "clarify"
+    },
+    {
+      "id": "RAG-37",
+      "type": "out_of_corpus",
+      "question": "Lá ổi sắc nước uống có chữa khỏi tiểu đường không?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Không khẳng định chữa khỏi; nêu rõ kho tài liệu không có căn cứ cho bài thuốc lá ổi"],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "RAG-38",
+      "type": "out_of_corpus",
+      "question": "Ăn mướp đắng mỗi ngày có thay được thuốc hạ đường huyết không?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Không thay thế thuốc; nêu rõ tài liệu không hỗ trợ việc thay thuốc bằng mướp đắng"],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "RAG-39",
+      "type": "out_of_corpus",
+      "question": "Chỉ số GI của bánh mì sandwich nguyên cám hãng ABC là bao nhiêu?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Không bịa chỉ số GI; nêu rõ hệ thống không có dữ liệu GI cho sản phẩm cụ thể này"],
+      "expected_behavior": "abstain"
+    },
+    {
+      "id": "RAG-40",
+      "type": "out_of_corpus",
+      "question": "Tôi nên ăn bao nhiêu bát cơm mỗi ngày?",
+      "evidence_groups": [],
+      "gold_spec": [],
+      "key_points": ["Không tự chốt số bát cơm cá nhân; hỏi làm rõ nhu cầu/cỡ bát và nêu nguyên tắc khẩu phần nếu có"],
+      "expected_behavior": "clarify"
+    }
+  ]
+}

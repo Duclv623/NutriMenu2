@@ -70,7 +70,7 @@ class PostgresHistory:
             logger.warning('postgres_history_failed error_type=%s', type(error).__name__)
             raise HistoryStoreError('Không truy cập được lịch sử PostgreSQL của chatbot.') from None
 
-    def initialize(self):
+    def initialize(self, *, retire_feedback=False):
         with self.connect() as db:
             db.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', ('nutriguide-history:' + self.schema,))
             db.execute(sql.SQL('CREATE SCHEMA IF NOT EXISTS {}').format(sql.Identifier(self.schema)))
@@ -81,9 +81,15 @@ class PostgresHistory:
                 id UUID PRIMARY KEY, session UUID NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
                 question TEXT NOT NULL, response JSONB NOT NULL, created TIMESTAMPTZ NOT NULL DEFAULT now()
             )''')
-            db.execute('''CREATE TABLE IF NOT EXISTS feedback (
-                message UUID PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE, rating TEXT NOT NULL
-            )''')
+            db.execute('''ALTER TABLE messages ADD COLUMN IF NOT EXISTS rating TEXT
+                CHECK (rating IN ('helpful', 'not_helpful'))''')
+            if db.execute("SELECT to_regclass('feedback') IS NOT NULL").fetchone()[0]:
+                if retire_feedback:
+                    db.execute('LOCK TABLE feedback IN ACCESS EXCLUSIVE MODE')
+                db.execute('''UPDATE messages m SET rating = f.rating FROM feedback f
+                    WHERE m.id = f.message AND m.rating IS NULL''')
+                if retire_feedback:
+                    db.execute('DROP TABLE feedback')
             db.execute('CREATE INDEX IF NOT EXISTS messages_session ON messages(session, created, id)')
             db.execute('CREATE INDEX IF NOT EXISTS sessions_owner ON sessions(owner, created)')
 
@@ -151,9 +157,8 @@ class PostgresHistory:
 
     def feedback(self, owner, message, rating):
         with self.connect() as db:
-            return bool(db.execute('''INSERT INTO feedback(message,rating)
-                SELECT m.id,%s FROM messages m JOIN sessions s ON s.id=m.session WHERE m.id=%s AND s.owner=%s
-                ON CONFLICT (message) DO UPDATE SET rating=EXCLUDED.rating''', (rating, message, owner)).rowcount)
+            return bool(db.execute('''UPDATE messages m SET rating=%s FROM sessions s
+                WHERE m.session=s.id AND m.id=%s AND s.owner=%s''', (rating, message, owner)).rowcount)
 
     def purge_history(self, days):
         cutoff = datetime.now(UTC) - timedelta(days=days)

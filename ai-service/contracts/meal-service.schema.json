@@ -607,6 +607,18 @@
           "title": "Ingredientscomplete",
           "type": "boolean"
         },
+        "locked": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locked"
+        },
         "mealType": {
           "enum": [
             "BREAKFAST",

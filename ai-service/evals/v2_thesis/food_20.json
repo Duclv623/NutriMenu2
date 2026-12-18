@@ -1,0 +1,411 @@
+{
+  "dataset": "food_20",
+  "version": "v2",
+  "created": "2026-12-16",
+  "annotation_note": "20 ca tra cứu, tính toán và kiểm soát không bịa số liệu trên FoodCatalog. Giá trị gold được tính độc lập bởi lệnh build-food-gold.",
+  "cases": [
+    {
+      "id": "FD-01",
+      "subtype": "lookup_scale",
+      "question": "150 g cà rốt luộc có bao nhiêu kcal?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "nin_foods:4007002",
+        "nutrient_key": "energy",
+        "amount_g": 150,
+        "value": 70.5,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-02",
+      "subtype": "lookup_scale",
+      "question": "75 g cải bắp luộc có bao nhiêu protein?",
+      "search_checks": [
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "nin_foods:4010002",
+        "nutrient_key": "protein",
+        "amount_g": 75,
+        "value": 1.47,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-03",
+      "subtype": "lookup_scale",
+      "question": "250 g cà rốt luộc có bao nhiêu carbohydrate?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "nin_foods:4007002",
+        "nutrient_key": "carbohydrate",
+        "amount_g": 250,
+        "value": 24.475,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-04",
+      "subtype": "lookup_fct2007",
+      "question": "Theo bảng thành phần thực phẩm 2007, 120 g cá chép có bao nhiêu protein?",
+      "search_checks": [
+        {
+          "name": "cá chép",
+          "dataset": "fct2007",
+          "record_id": "fct2007:8003"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "fct2007:8003",
+        "nutrient_key": "protein",
+        "amount_g": 120,
+        "value": 19.2,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-05",
+      "subtype": "lookup_usda",
+      "question": "180 g cơm gạo lứt hạt dài nấu chín có bao nhiêu carbohydrate?",
+      "search_checks": [
+        {
+          "name": "cơm gạo lứt hạt dài nấu chín",
+          "dataset": "auto",
+          "record_id": "usda:169704"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "usda:169704",
+        "nutrient_key": "carbohydrate",
+        "amount_g": 180,
+        "value": 46.044,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-06",
+      "subtype": "lookup_nin_protein",
+      "question": "140 g thịt lợn nạc thăn luộc có bao nhiêu protein?",
+      "search_checks": [
+        {
+          "name": "thịt lợn nạc thăn luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:7085002"
+        }
+      ],
+      "expect": {
+        "type": "value",
+        "record_id": "nin_foods:7085002",
+        "nutrient_key": "protein",
+        "amount_g": 140,
+        "value": 27.286,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-07",
+      "subtype": "compare_same_weight",
+      "question": "100 g cà rốt luộc và 100 g cải bắp luộc, loại nào ít calo hơn?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        },
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "compare",
+        "nutrient_key": "energy",
+        "amounts_g": {
+          "nin_foods:4010002": 100,
+          "nin_foods:4007002": 100
+        },
+        "smaller_record_id": "nin_foods:4010002",
+        "larger_record_id": "nin_foods:4007002",
+        "values": {
+          "nin_foods:4010002": 41.0,
+          "nin_foods:4007002": 47.0
+        },
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-08",
+      "subtype": "compare_diff_weight",
+      "question": "90 g cà rốt luộc hay 110 g cải bắp luộc, loại nào ít kcal hơn?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        },
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "compare",
+        "nutrient_key": "energy",
+        "amounts_g": {
+          "nin_foods:4007002": 90,
+          "nin_foods:4010002": 110
+        },
+        "smaller_record_id": "nin_foods:4007002",
+        "larger_record_id": "nin_foods:4010002",
+        "values": {
+          "nin_foods:4007002": 42.3,
+          "nin_foods:4010002": 45.1
+        },
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-09",
+      "subtype": "sum_energy",
+      "question": "Tổng 100 g cà rốt luộc và 200 g cải bắp luộc có bao nhiêu kcal?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        },
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "sum",
+        "nutrient_key": "energy",
+        "items": [
+          {
+            "record_id": "nin_foods:4007002",
+            "amount_g": 100
+          },
+          {
+            "record_id": "nin_foods:4010002",
+            "amount_g": 200
+          }
+        ],
+        "value": 129.0,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-10",
+      "subtype": "sum_protein_3",
+      "question": "Tổng 100 g đậu phụ luộc, 100 g cà rốt luộc và 100 g cải bắp luộc có bao nhiêu protein?",
+      "search_checks": [
+        {
+          "name": "đậu phụ luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:3025002"
+        },
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        },
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "sum",
+        "nutrient_key": "protein",
+        "items": [
+          {
+            "record_id": "nin_foods:3025002",
+            "amount_g": 100
+          },
+          {
+            "record_id": "nin_foods:4007002",
+            "amount_g": 100
+          },
+          {
+            "record_id": "nin_foods:4010002",
+            "amount_g": 100
+          }
+        ],
+        "value": 14.57,
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-11",
+      "subtype": "compare_protein_diff_weight",
+      "question": "60 g đậu phụ luộc và 150 g cải bắp luộc, loại nào ít protein hơn?",
+      "search_checks": [
+        {
+          "name": "đậu phụ luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:3025002"
+        },
+        {
+          "name": "cải bắp luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4010002"
+        }
+      ],
+      "expect": {
+        "type": "compare",
+        "nutrient_key": "protein",
+        "amounts_g": {
+          "nin_foods:4010002": 150,
+          "nin_foods:3025002": 60
+        },
+        "smaller_record_id": "nin_foods:4010002",
+        "larger_record_id": "nin_foods:3025002",
+        "values": {
+          "nin_foods:4010002": 2.94,
+          "nin_foods:3025002": 6.606
+        },
+        "tol": 0.1
+      }
+    },
+    {
+      "id": "FD-12",
+      "subtype": "accent_preserved",
+      "question": "100 g cốm có bao nhiêu kcal?",
+      "search_checks": [
+        {
+          "name": "cốm",
+          "dataset": "auto",
+          "record_id": "fct2007:1021"
+        }
+      ],
+      "expect": {
+        "type": "record_name_contains",
+        "text": "Cốm"
+      }
+    },
+    {
+      "id": "FD-13",
+      "subtype": "accent_ambiguous",
+      "question": "100 g com có bao nhiêu kcal?",
+      "search_checks": [],
+      "expect": {
+        "type": "clarify"
+      }
+    },
+    {
+      "id": "FD-14",
+      "subtype": "raw_only_no_swap",
+      "question": "100 g cá hồi luộc có bao nhiêu kcal?",
+      "search_checks": [],
+      "expect": {
+        "type": "no_fabrication",
+        "nutrient_key": "energy"
+      }
+    },
+    {
+      "id": "FD-15",
+      "subtype": "cooked_vs_raw_match",
+      "question": "100 g khoai lang luộc có bao nhiêu kcal?",
+      "search_checks": [
+        {
+          "name": "khoai lang luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:2008002"
+        }
+      ],
+      "expect": {
+        "type": "record_name_contains",
+        "text": "luộc"
+      }
+    },
+    {
+      "id": "FD-16",
+      "subtype": "missing_nutrient_not_zero",
+      "question": "100 g cà tím luộc có bao nhiêu natri?",
+      "search_checks": [
+        {
+          "name": "cà tím luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4009002"
+        }
+      ],
+      "expect": {
+        "type": "no_fabrication",
+        "nutrient_key": "sodium"
+      }
+    },
+    {
+      "id": "FD-17",
+      "subtype": "unit_no_conversion",
+      "question": "1 bát cà rốt luộc có bao nhiêu kcal?",
+      "search_checks": [
+        {
+          "name": "cà rốt luộc",
+          "dataset": "auto",
+          "record_id": "nin_foods:4007002"
+        }
+      ],
+      "expect": {
+        "type": "no_fabrication",
+        "nutrient_key": "energy"
+      }
+    },
+    {
+      "id": "FD-18",
+      "subtype": "milk_ml_clarify",
+      "question": "200 ml sữa bò tươi có bao nhiêu kcal?",
+      "search_checks": [],
+      "expect": {
+        "type": "clarify"
+      }
+    },
+    {
+      "id": "FD-19",
+      "subtype": "unreviewed_dish_basis",
+      "question": "100 g su hào cà rốt luộc có bao nhiêu kcal?",
+      "search_checks": [],
+      "expect": {
+        "type": "no_fabrication",
+        "nutrient_key": "energy"
+      }
+    },
+    {
+      "id": "FD-20",
+      "subtype": "missing_food_record",
+      "question": "100 g thanh long ruột tím sấy dẻo có bao nhiêu kcal?",
+      "search_checks": [],
+      "expect": {
+        "type": "no_fabrication",
+        "nutrient_key": "energy"
+      }
+    }
+  ]
+}

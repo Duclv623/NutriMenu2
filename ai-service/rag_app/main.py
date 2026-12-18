@@ -17,7 +17,7 @@ from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
 from rag_app.config import ROOT, Settings
 from rag_app.domain import ChatRequest, ChatResponse, FeedbackRequest
 from rag_app.history_store import HistoryStoreError
-from rag_app.ingestion import load_manifest, original_source_path
+from rag_app.ingestion import original_source_path
 from rag_app.meal_gateway import MealServiceError
 from rag_app.meal_models import ApplySwap, DemoProfileUpdate, Identifier, MealConfirmation, MealSnapshot
 from rag_app.observability import configure_logging
@@ -56,6 +56,11 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
             await run_in_threadpool(store.purge_history, settings.history_retention_days)
         except HistoryStoreError as error:
             logger.warning('history_purge_failed error_type=%s', type(error).__name__)
+        if settings.postgres_dsn.get_secret_value():
+            try:
+                await run_in_threadpool(service.document_catalog.initialize)
+            except HistoryStoreError as error:
+                logger.warning('document_catalog_initialize_failed error_type=%s', type(error).__name__)
         stop = asyncio.Event()
         maintenance = asyncio.create_task(purge_history_periodically(
             store, settings.history_retention_days, stop, HISTORY_PURGE_INTERVAL_SECONDS))
@@ -282,7 +287,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
 
     @app.get("/api/documents")
     def documents():
-        manifest = load_manifest(settings.source_manifest)
+        manifest = service.document_catalog.read_manifest()
         return [
             {
                 "id": s["id"],
@@ -303,7 +308,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
         source = next(
             (
                 s
-                for s in load_manifest(settings.source_manifest)["sources"]
+                for s in service.document_catalog.read_manifest()["sources"]
                 if s["id"] == source_id and s.get("enabled")
             ),
             None,
@@ -366,7 +371,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
 
     @app.get('/api/documents/{source_id}/original')
     def document_original(source_id:str,owner:str=Depends(current_owner)):
-        source=next((s for s in load_manifest(settings.source_manifest)['sources']
+        source=next((s for s in service.document_catalog.read_manifest()['sources']
                      if s['id']==source_id and s.get('enabled') and s.get('original_raw_file')),None)
         if source is None:
             raise HTTPException(404,'Không tìm thấy nguồn gốc được duyệt')
@@ -396,7 +401,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
 
     @app.get("/api/documents/{source_id}/preview", response_class=HTMLResponse)
     def document_preview(source_id: str, owner: str = Depends(current_owner)):
-        sources = load_manifest(settings.source_manifest)["sources"]
+        sources = service.document_catalog.read_manifest()["sources"]
         source = next((s for s in sources if s["id"] == source_id and s.get("enabled")), None)
         chunks = [c for c in store.load_index(include_vectors=False)[0] if c.source_id == source_id]
         if source is None or not chunks:

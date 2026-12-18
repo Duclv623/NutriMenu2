@@ -24,7 +24,10 @@ def original_source_path(source):
 
 
 def load_manifest(path: Path) -> dict:
-    manifest = json.loads(path.read_text(encoding="utf-8"))
+    return validate_manifest(json.loads(path.read_text(encoding="utf-8")))
+
+
+def validate_manifest(manifest: dict) -> dict:
     if manifest.get("schema_version") != 1 or not isinstance(manifest.get("sources"), list):
         raise ValueError("Manifest phải có schema_version=1 và sources")
     ids = set()
@@ -42,9 +45,10 @@ def load_manifest(path: Path) -> dict:
     return manifest
 
 
-def corpus_fingerprint(settings: Settings) -> str:
+def corpus_fingerprint(settings: Settings, manifest: dict | None = None) -> str:
     """Check original files and identify all inputs that require rebuilding the index."""
-    manifest = load_manifest(settings.source_manifest)
+    if manifest is None:
+        manifest = load_manifest(settings.source_manifest)
     inputs = {'manifest': manifest, 'chunk_tokens': settings.chunk_tokens,
               'chunk_overlap': settings.chunk_overlap, 'files': {}}
     for source in manifest['sources']:
@@ -153,9 +157,10 @@ def chunk_unit(text: str, limit: int, overlap: int) -> list[str]:
     return result
 
 
-def build_chunks(settings: Settings) -> tuple[list[Chunk], dict]:
-    fingerprint = corpus_fingerprint(settings)
-    manifest = load_manifest(settings.source_manifest)
+def build_chunks(settings: Settings, manifest: dict | None = None) -> tuple[list[Chunk], dict]:
+    if manifest is None:
+        manifest = load_manifest(settings.source_manifest)
+    fingerprint = corpus_fingerprint(settings, manifest)
     encoding = tiktoken.get_encoding("cl100k_base")
     chunks = []
     reports = []

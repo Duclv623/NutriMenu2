@@ -37,6 +37,11 @@ FOOD_ALIASES = {
     'nin_foods:4007': ('cà rốt', 'cà rốt tươi', 'cà rốt sống'),
     'nin_foods:4010002': ('bắp cải luộc',),
     'nin_foods:4007002': ('cà rốt luộc',),
+    'nin_foods:1020': ('bún tươi chưa chan nước', 'bún tươi không chan nước'),
+    'nin_foods:3015': ('hạt điều khô chưa chiên',),
+    'nin_foods:4100002': ('súp lơ xanh sau khi luộc',),
+    'nin_foods:5040': ('ổi chín', 'ổi chín tươi'),
+    'nin_foods:7094003': ('bắp bò hấp', 'bắp bò đã hấp chín'),
 }
 ENERGY_TERM = r'(?:calo|kcal|năng lượng|nang luong)'
 COMPARED_WITH = r'\s+(?:so với|so voi|với|voi|hay|và|va|vs\.?)\s+'
@@ -355,6 +360,8 @@ class FoodCatalog:
     def simple_lookup(self, question):
         """Parse only explicit single-food quantity + nutrient questions.
         Complex/free-form requests still go through the real model planner."""
+        question = re.sub(r'\s+(?:bn|bnh)\s+', ' bao nhiêu ', question, flags=re.I)
+        question = re.sub(r'\s+(?:v|vậy|nhỉ)\s*(?=[?!.]*$)', '', question, flags=re.I)
         summed = re.fullmatch(r'\s*(?:tổng|tính tổng)\s+(.+?)\s+(?:có\s+)?bao nhiêu\s+(.+?)[?!.]*\s*', question, re.I)
         if summed:
             parts = re.split(r'\s+và\s+|\s*\+\s*', summed[1], flags=re.I)
@@ -374,13 +381,24 @@ class FoodCatalog:
                 return FoodPlan(operation='sum', items=items, nutrients=fields)
             return None
         quantity = r'(?P<amount>\d+(?:[.,]\d+)?)\s*(?P<unit>g|gram|gam|kg|ml)'
-        suffix = r'\s+(?:có\s+)?bao nhiêu\s+(?P<nutrients>.+?)[?!.]*\s*'
+        suffix = (r'\s+(?:có\s+)?(?:bao nhiêu|bao nhieu|mấy)\s+'
+                  r'(?:(?:gam|gram|g)\s+)?(?P<nutrients>.+?)[?!.]*\s*')
         match = re.fullmatch(rf'\s*{quantity}\s+(?P<name>.+?){suffix}', question, re.I)
         if not match:
             match = re.fullmatch(rf'\s*(?P<name>.+?)\s+{quantity}{suffix}', question, re.I)
         if not match:
+            match = re.fullmatch(
+                rf'\s*(?:(?:tôi|mình|em)\s+)?(?:đã\s+)?(?:cân|cắt)\s+(?:được\s+)?'
+                rf'{quantity}\s+(?P<name>[^.!?]+?)(?:\s+để ăn)?[.!]\s*'
+                r'(?:(?:riêng\s+)?phần\s+[^.!?]+?\s+có\s+(?:bao nhiêu|mấy)\s+(?:(?:gam|gram|g)\s+)?'
+                r'(?P<nutrients>[^.!?]+)|(?:tính|cho biết)(?:\s+giúp\s+(?:tôi|mình))?\s+(?P<estimated>[^.!?]+?)\s+'
+                r'(?:của\s+)?phần\s+(?:này|đó))[?!.]*\s*', question, re.I,
+            )
+        if not match:
             return None
         amount, unit, name, nutrients = (match[key] for key in ("amount", "unit", "name", "nutrients"))
+        if nutrients is None:
+            nutrients = match['estimated']
         if re.search(r'\b(?:va|voi|tong|so sanh|theo|2007|bang|sach)\b', fold(name)):
             return None
         fields = [s.strip(' ?!.') for s in re.split(r'\s+và\s+|,', nutrients, flags=re.I)]

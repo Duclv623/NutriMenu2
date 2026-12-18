@@ -112,6 +112,7 @@ class PlanItem(MealModel):
     amount: Annotated[float, Field(gt=0)]
     unit: Literal["g", "ml", "serving"]
     state: Literal["raw", "cooked", "ready_to_eat", "unknown"]
+    locked: bool | None = None
     nutrition_basis: Literal["as_consumed", "raw_ingredients_estimate", "unknown"]
     carbohydrate_definition: Annotated[str, Field(max_length=120)] | None = None
     nutrients: Nutrients

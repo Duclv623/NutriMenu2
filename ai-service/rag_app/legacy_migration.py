@@ -39,8 +39,7 @@ def migrate_sqlite(source, store):
                     raise ValueError('Trùng mã tin nhắn với nội dung khác trong PostgreSQL.')
                 totals['messages'] = totals.get('messages', 0) + 1
             for mid, rating in old.execute('SELECT message,rating FROM feedback'):
-                db.execute('INSERT INTO feedback(message,rating) VALUES (%s,%s) ON CONFLICT (message) DO NOTHING',
-                           (mid, rating))
+                db.execute('UPDATE messages SET rating=%s WHERE id=%s AND rating IS NULL', (rating, mid))
                 totals['feedback'] = totals.get('feedback', 0) + 1
 
         for key, vector in old.execute('SELECT key,vector FROM embedding_cache'):

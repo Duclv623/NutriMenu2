@@ -23,7 +23,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
   - `disabled`: tắt tích hợp thực đơn.
 - **Lưu trữ kép (`Store`)**:
   - **ChromaDB** (`storage/chroma`): lưu vector corpus đã duyệt (`nutriguide-active` trỏ tới collection theo `revision`, ví dụ `nutriguide-<uuid_hex>`, metric `cosine`) và cache vector embedding (`nutriguide-embedding-cache`).
-  - **PostgreSQL** (`schema chatbot` theo `POSTGRES_DSN`): lưu lịch sử hội thoại theo `owner` trong 3 bảng `sessions`, `messages`, `feedback`.
+  - **PostgreSQL** (`schema chatbot` theo `POSTGRES_DSN`): lưu lịch sử theo `owner` trong `sessions` và `messages`, cùng danh mục nguồn trong `document_types` và `documents`. `messages.rating` lưu đánh giá. PDF/DOCX gốc ở `data/`.
 - **Nguyên tắc thiết kế cốt lõi**:
   - **Không dùng LLM để tính toán dinh dưỡng**: mọi phép tính khối lượng, so sánh calo, tổng bữa, đọc nhãn tự nhập, công thức năng lượng BYT 2020 đều chạy bằng code Python thuần (`Decimal`) trên dữ liệu đã kiểm checksum SHA-256.
   - **Tách rạch ròi tầng an toàn y khoa**: cấp cứu (`emergency`), thuốc/liều (`medication`), đối tượng ngoài phạm vi (`special_population`) được chặn bằng luật deterministic và chạy được kể cả khi không có mạng/API key.
@@ -48,7 +48,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 | [README.md](README.md) | Hướng dẫn cài đặt, chạy dịch vụ, ingest corpus và vai trò thư mục. |
 | [docs/README.md](docs/README.md) | Mục lục tài liệu hiện hành trong `docs/`. |
 | [docs/TEAM_INTEGRATION.md](docs/TEAM_INTEGRATION.md) | Mô tả hợp đồng tích hợp giữa `ai-service` với Gateway, User Service và Meal Optimizer của nhóm. |
-| [config/sources.json](config/sources.json) | Manifest trung tâm khai báo 37 nguồn tài liệu (33 nguồn `enabled: true` và 4 nguồn `enabled: false`), kèm `sha256`, định dạng (`pdf`, `docx`, `curated`), trang/mục được duyệt và `original_sha256`. |
+| [config/sources.json](config/sources.json) | Bản danh mục được duyệt để khởi tạo hoặc đồng bộ bảng `documents` bằng `sync-documents`. Khai báo 37 nguồn, trong đó 33 nguồn được bật, cùng SHA-256 và phạm vi trích xuất. |
 | [config/portion_energy_v1.json](config/portion_energy_v1.json) | Bảng năng lượng phần mẫu cố định (3 món: ổ bánh mì thịt 461 kcal, đĩa cơm tấm chả 592 kcal, tô phở bò chín 456 kcal) trích từ MITC 2020 bảng 2, được khóa hash SHA-256 trong `nutrition_reference.py`. |
 | [contracts/meal-service.schema.json](contracts/meal-service.schema.json) | JSON Schema (draft 2020-12) mô tả hợp đồng dữ liệu trao đổi thực đơn (`MealSnapshot`, `SwapRequest`, `SwapProposal`, `ApplySwap`, `NutritionProfile`, `MealPlan`, `PlanItem`, `Nutrients`). |
 | [data/fixtures/meal_demo.json](data/fixtures/meal_demo.json) | Fixture thực đơn mẫu toán học (`fictional-v1`, món A/B/C/D từ `recom.docx` và các món thay A2/A3) dùng khi `MEAL_SERVICE_MODE=mock` và `MEAL_DEMO_DATASET=mathematical`. |
@@ -159,7 +159,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 ### 2.1. Luồng A — Khởi động service & Vòng đời ứng dụng
 1. Khi chạy `.\run.ps1`:
    - Kiểm tra `.venv\Scripts\python.exe`.
-   - Chạy Python snippet kiểm tra `Store.from_settings(cfg).load_index(include_vectors=False)`: corpus có `chunks` không, `mode == 'dense'`, `embedding_identity == cfg.embedding_identity` và `corpus_fingerprint == corpus_fingerprint(cfg)` hay không.
+   - Đọc danh mục qua `DocumentCatalog` và so sánh fingerprint của danh mục cùng file nguồn với chỉ mục Chroma hiện có. Kiểm tra chỉ mục có chunk, dùng `dense` và đúng cấu hình embedding.
    - Nếu có cờ `-Reindex` hoặc index chưa sẵn sàng/không khớp, gọi `python -m rag_app.cli ingest --mode dense`.
    - Khởi chạy `uvicorn rag_app.main:create_app --factory --host 127.0.0.1 --port $Port`.
 2. Trong [`rag_app/main.py:create_app`](rag_app/main.py#L41-L72):
@@ -168,6 +168,7 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
    - Khi FastAPI vào `lifespan`:
      - Chạy `store.initialize_history()` trên threadpool để tạo schema/bảng PostgreSQL nếu chưa có.
      - Chạy `store.purge_history(settings.history_retention_days)` xóa hội thoại quá hạn (mặc định 7 ngày).
+     - Tạo bảng `document_types` và `documents` nếu cần, rồi nạp danh mục ban đầu. Lần khởi động sau giữ dữ liệu danh mục trong PostgreSQL.
      - Khởi tạo background task `purge_history_periodically()` lặp mỗi `HISTORY_PURGE_INTERVAL_SECONDS = 3600` giây.
    - Khi FastAPI shutdown: set `stop`, đợi task nền dừng, đóng `provider`, `service.meals`, và `store`.
 
@@ -175,8 +176,8 @@ Tài liệu này phân tích toàn bộ mã nguồn trong `ai-service/` theo 3 l
 
 ### 2.2. Luồng B — Nạp và Index Corpus (`ingest`)
 1. `rag_app/cli.py:main()` nhận lệnh `ingest --mode dense`.
-2. Gọi `ingestion.py:build_chunks(settings)`:
-   - Gọi `corpus_fingerprint(settings)` để kiểm tra tồn tại file và đối chiếu toàn bộ SHA-256 của file gốc lẫn file curated trong `config/sources.json`.
+2. Đọc danh mục PostgreSQL khi có cấu hình kết nối và gọi `ingestion.py:build_chunks(settings, manifest)`:
+   - Gọi `corpus_fingerprint(settings, manifest)` để kiểm tra tồn tại file và đối chiếu SHA-256 của file nguồn đã duyệt.
    - Lặp qua từng source `enabled == True` trong manifest:
      - `vtn-fct-2007`: gọi `food_data.verify_fct()` xác minh 526 bản ghi và 567 trang, rồi chỉ chunk các trang hướng dẫn (`kind != 'food_record'`) trong `pages.json`.
      - `format == "docx"`: gọi `documents.prepare_docx()` trích paragraph/table theo `body_ranges` & `text_corrections`, rồi `build_docx_chunks()` gom theo heading/bảng và chia token bằng `chunk_unit()`.
@@ -415,15 +416,15 @@ Có 2 chế độ chạy khác nhau trong `meal_chat.py` và `meal_gateway.py`:
 - `L14-15`: `class HistoryStoreError(RuntimeError)`.
 - `L18-137`: `class PostgresHistory`:
   - `connect()` (`L23-33`): mở kết nối `psycopg` (`connect_timeout=5`), set `SET LOCAL search_path TO <schema>, pg_catalog`, bắt `psycopg.Error` và ném `HistoryStoreError` đã ẩn chi tiết DB.
-  - `initialize()` (`L35-50`): dùng `pg_advisory_xact_lock` theo schema để khởi tạo an toàn khi nhiều worker chạy song song; tạo schema và 3 bảng `sessions`, `messages`, `feedback` + 2 index (`messages_session`, `sessions_owner`).
+  - `initialize()`: dùng `pg_advisory_xact_lock` theo schema để tạo `sessions`, `messages` và các index. Nếu có bảng `feedback` cũ, chuyển đánh giá vào `messages.rating`. Tùy chọn `init-postgres --retire-feedback` hoàn tất việc bỏ bảng cũ theo hướng dẫn trong [README](README.md).
   - `save_message(owner, session, message, question, response, *, existing_only=False)` (`L52-61`): nếu `not existing_only` thì `INSERT INTO sessions ... ON CONFLICT DO NOTHING`; sau đó `SELECT owner FROM sessions WHERE id=%s FOR UPDATE` để khóa dòng và xác minh đúng chủ sở hữu (tránh tái tạo session vừa bị xóa khi request đang chạy dở), rồi ghi `response` vào cột `JSONB`.
   - `confirm_meal(owner, session, message, plan, receipt)` (`L63-94`): khóa bản ghi `messages` (`FOR UPDATE OF m`), kiểm tra chữ ký xác nhận idempotent, kiểm tra `plan.version == receipt.version` và lượt chat trước khớp yêu cầu `generation` hoặc `editor`, cập nhật câu trả lời thành `"Đã lưu ..."` và `meal_result = {"view": "applied", ...}`.
-  - `session_exists()` (`L96-98`), `history()` (`L100-109`, trả tối đa `limit=50` tin theo thứ tự thời gian), `sessions()` (`L111-117`, tối đa 50 phiên gần nhất có tin nhắn), `delete_session()` (`L119-121`), `feedback()` (`L123-127`, upsert `helpful`/`not_helpful` chỉ nếu tin nhắn thuộc `owner`).
+  - `session_exists()`, `history()`, `sessions()` và `delete_session()` đọc hoặc quản lý phiên. `feedback()` cập nhật `messages.rating` thành `helpful` hoặc `not_helpful` nếu tin nhắn thuộc `owner`.
   - `purge_history(days)` (`L129-137`): xóa các message cũ hơn `now() - days`, rồi dùng `FOR UPDATE SKIP LOCKED` xóa các session rỗng.
 
 #### 10. [`rag_app/legacy_migration.py`](rag_app/legacy_migration.py) (69 dòng)
 - `L15-69`: `migrate_sqlite(source, store)` — mở SQLite nguồn ở chế độ read-only (`?mode=ro`, `BEGIN` snapshot nhất quán):
-  - Copy toàn bộ `sessions`, `messages`, `feedback` sang PostgreSQL, báo lỗi nếu trùng ID mà khác `owner` hoặc khác nội dung.
+  - Nhập `sessions` và `messages` sang PostgreSQL, báo lỗi nếu trùng ID mà khác `owner` hoặc khác nội dung. Nhập đánh giá từ `feedback` cũ vào `messages.rating`.
   - Copy `embedding_cache` sang Chroma cache.
   - Nếu Chroma chưa có index (`store.index_revision() is None`), đọc `chunks` và vector (từ SQLite blob hoặc Chroma cũ) nạp qua `store.replace_index()`.
 

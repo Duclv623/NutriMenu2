@@ -9,7 +9,6 @@ from decimal import Decimal
 from rag_app.config import ROOT
 from rag_app.domain import Citation, Hit
 from rag_app.food_data import FoodItem, FoodPlan, food_hits
-from rag_app.ingestion import load_manifest
 from rag_app.retrieval import fold
 from rag_app.routing import label_reading_request
 
@@ -19,6 +18,11 @@ CDC_REFERENCES = {
         "What are the different kinds of carbs?",
         "Carbs (chất bột đường) là nhóm chất gồm đường, tinh bột và chất xơ. "
         "Ví dụ, cơm có tinh bột, trái cây có đường tự nhiên và rau có chất xơ. [C1]",
+    ),
+    "carb_counting": (
+        "niddk-healthy-living",
+        "Đếm lượng carbohydrate",
+        "Đếm carb là lập kế hoạch và theo dõi lượng carbohydrate trong đồ ăn, thức uống ở từng bữa chính hoặc bữa phụ. [C1]",
     ),
     "plate": (
         "cdc-meal-planning",
@@ -374,7 +378,7 @@ def everyday_topic(message, history):
         return "gi_method"
     if re.search(r"\bGI\b", message) and "gap doi" in q and "khau phan" in q:
         return "gi_gl"
-    if re.search(r"\bgi\b.*\bgl\b|\bgl\b.*\bgi\b", q) and re.search(r"\b(?:khac nhau|phan biet|khac gi)\b", q):
+    if re.search(r"\bgl\b|\btai luong duong huyet\b", q) and re.search(r"\bGI\b", message):
         return "gi_gl"
     if (re.search(r"\bglucid\b", q) and re.search(r"\b(?:carbs?|carbohydrate)\b", q)
             and re.search(r"\b(?:ten goi|chu|khac nhau|giong nhau|co phai|dong nghia|nghia la)\b", q)):
@@ -408,7 +412,7 @@ def everyday_topic(message, history):
     return None
 
 
-def noodle_order_summary(message, history, profile, manifest, store):
+def noodle_order_summary(message, history, profile, read_manifest, store):
     if not re.search(r"\b(?:goi|dan) (?:mon |quan )?(?:the nao|sao|nhu the nao)\b", fold(message)):
         return None
     # Use only user-supplied dishes and bowl sizes in the active conversation.
@@ -418,7 +422,7 @@ def noodle_order_summary(message, history, profile, manifest, store):
         return None
     portions = re.findall(r"\b(?:tô|bát) (?:nhỏ|vừa|lớn)\b", prior.lower())
     hits = nutrition_reference_hits("singhealth-noodle-choices", "When having noodle dishes — eating out choices",
-                                    manifest, store, required_excerpt="less noodles")
+                                    read_manifest, store, required_excerpt="less noodles")
     if not hits:
         return None
     bowl = portions[-1] if portions else "một tô"
@@ -430,7 +434,7 @@ def noodle_order_summary(message, history, profile, manifest, store):
     return answer, hits
 
 
-def everyday_reference(topic, manifest, store):
+def everyday_reference(topic, read_manifest, store):
     # Use only enabled sections from the current, checksum-matched corpus.
     fruit = None
     if isinstance(topic, tuple):
@@ -453,14 +457,13 @@ def everyday_reference(topic, manifest, store):
     for source, title in refs[topic]:
         required = {"water_volume": "Water is the best drink", "fruit_choices": "xoài", "fruit_juice": "ép",
                     "micronutrients": "trong tự nhiên", "rice_portions": "yêu thích" if source == portions[0] else None}
-        found = nutrition_reference_hits(source, title, manifest, store, required_excerpt=required.get(topic))
+        found = nutrition_reference_hits(source, title, read_manifest, store, required_excerpt=required.get(topic))
         if not found:
             return "Mình chưa tìm được đủ đoạn nguồn đã duyệt để trả lời câu này.", []
         hits.extend(found)
     answers = {
         "gi_gl": "GI so sánh đáp ứng đường huyết ở cùng lượng carbohydrate khả dụng với glucose làm mốc. [C1] "
-                 "GL tính theo phần ăn, bằng GI × số gam carbohydrate khả dụng trong phần đó ÷ 100. "
-                 "Nếu tăng gấp đôi cùng phần ăn thì GL tính toán tăng gấp đôi, GI giữ nguyên. Cần có đủ dữ liệu GI và carbohydrate phù hợp để tính.",
+                 "Đoạn tài liệu này chỉ giải thích GI. Mình chưa có nguồn đã duyệt để giải thích hoặc tính GL.",
         "carb_terms": "Glucid và carb (viết tắt của carbohydrate) đều chỉ nhóm chất bột đường. Đường là một phần của nhóm này, bên cạnh tinh bột và chất xơ. [C1] Không lấy số glucid làm số gam đường tổng. Hãy xem dòng đường tổng riêng và so trên cùng khẩu phần. [C2]",
         "gi_method": ("Theo Đại học Sydney, ít nhất 10 người khỏe mạnh ăn một phần thực phẩm chứa 50 g carbohydrate "
                       "khả dụng. Vào buổi khác, cùng những người đó dùng lượng carbohydrate tương đương từ glucose. "
@@ -536,6 +539,8 @@ def nutrition_reference_topic(message):
         text,
     ):
         return "carbohydrate"
+    if re.fullmatch(r"(?:giai thich )?dem (?:luong )?(?:carbs?|carbohydrate) (?:la gi|nghia la gi)(?: vay)?", text):
+        return "carb_counting"
     if re.fullmatch(
         r"(?:(?:cho (?:minh|em|toi) )?(?:(?:mot |1 )?nguyen tac(?: de nho)? khi chon bua an|"
         r"(?:huong dan )?cach chia dia(?: an)?) cho nguoi (?:tieu duong|dai thao duong)(?: type 2)?|"
@@ -553,17 +558,17 @@ def nutrition_reference_topic(message):
     return None
 
 
-def nutrition_reference_reply(topic, source_manifest, store, foods, *, language="vi"):
+def nutrition_reference_reply(topic, read_manifest, store, foods, *, language="vi"):
     if isinstance(topic, tuple) and topic[0] == "meal_plate":
         _, vegetable, protein = topic
-        hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2], source_manifest, store)
+        hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2], read_manifest, store)
         if hits:
             return (f"Với bữa cơm này, dành nửa đĩa cho {vegetable} nếu là rau ít tinh bột, "
                     f"một phần tư cho {protein} và một phần tư cho cơm. "
                     "Các phần này tính theo diện tích trên đĩa. [C1]", hits)
         return "Mình chưa có đoạn nguồn đã duyệt để đối chiếu cách chia đĩa.", []
     if topic == "whole_fruit":
-        hits = nutrition_reference_hits(*WHOLE_FRUIT_SECTION, source_manifest, store,
+        hits = nutrition_reference_hits(*WHOLE_FRUIT_SECTION, read_manifest, store,
                                         required_excerpt="Fruits (whole")
         if not hits:
             return ("I don't have a verified reference on whole fruit for this question." if language == "en" else
@@ -582,7 +587,7 @@ def nutrition_reference_reply(topic, source_manifest, store, foods, *, language=
             hits,
         )
     if topic == "fiber":
-        hits = nutrition_reference_hits(*FIBER_SECTION, source_manifest, store)
+        hits = nutrition_reference_hits(*FIBER_SECTION, read_manifest, store)
         if not hits:
             return "Mình chưa có đoạn tài liệu đã duyệt về vai trò của chất xơ để đối chiếu.", []
         return (
@@ -592,7 +597,7 @@ def nutrition_reference_reply(topic, source_manifest, store, foods, *, language=
             hits,
         )
     if topic == "less_salty_stew":
-        hits = nutrition_reference_hits(*SEASONING_SECTION, source_manifest, store)
+        hits = nutrition_reference_hits(*SEASONING_SECTION, read_manifest, store)
         if not hits:
             return "Mình chưa có đoạn hướng dẫn nêm nấu đã duyệt để đối chiếu câu này.", []
         return (
@@ -626,7 +631,7 @@ def nutrition_reference_reply(topic, source_manifest, store, foods, *, language=
         return answer, food_hits(result)[:1]
 
     if topic in {"sugar_label_claims", "sugar_label_comparison"}:
-        hits = nutrition_reference_hits(*SUGAR_LABEL_SECTION, source_manifest, store)
+        hits = nutrition_reference_hits(*SUGAR_LABEL_SECTION, read_manifest, store)
         if not hits:
             return "Mình chưa có đoạn hướng dẫn đọc nhãn đã duyệt để đối chiếu câu này.", []
         if topic == "sugar_label_claims":
@@ -670,14 +675,14 @@ def nutrition_reference_reply(topic, source_manifest, store, foods, *, language=
         return answer, food_hits(result)
 
     source_id, section, answer = CDC_REFERENCES[topic]
-    hits = nutrition_reference_hits(source_id, section, source_manifest, store)
+    hits = nutrition_reference_hits(source_id, section, read_manifest, store)
     if hits:
         return answer, hits
     return "Mình chưa có đoạn nguồn CDC đã duyệt trong chỉ mục để dẫn chứng cho câu hỏi này.", []
 
 
-def nutrition_reference_hits(source_id, section, source_manifest, store, *, required_excerpt=None):
-    sources = load_manifest(source_manifest)["sources"]
+def nutrition_reference_hits(source_id, section, read_manifest, store, *, required_excerpt=None):
+    sources = read_manifest()["sources"]
     approved = next((source for source in sources if source["id"] == source_id and source["enabled"]), None)
     if approved:
         chunks, _, _ = store.load_index(include_vectors=False)

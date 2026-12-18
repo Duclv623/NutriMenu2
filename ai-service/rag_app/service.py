@@ -27,11 +27,12 @@ from rag_app.cooking_reference import (
     uses_ground_meat,
 )
 from rag_app.dialogue import context_response
+from rag_app.document_catalog import DocumentCatalog
 from rag_app.domain import ChatRequest, ChatResponse, Citation, GeneratedAnswer, Hit
 from rag_app.energy_reference import is_daily_energy_question, reference_reply
 from rag_app.food_data import food_hits, format_energy_comparison, get_catalog
 from rag_app.history_store import HistoryStoreError, record_meal_confirmation
-from rag_app.meal_chat import handle_meal_chat, has_nin_carbs, meal_action, pending_meal, saved_day_nutrition
+from rag_app.meal_chat import handle_meal_chat, has_nin_carbs, meal_action, meal_item_recipes, pending_meal, saved_day_nutrition
 from rag_app.meal_requests import catalog_discovery_terms, dish_search_terms
 from rag_app.meal_gateway import MealServiceError, create_meal_gateway
 from rag_app.meal_models import MealContext
@@ -134,6 +135,7 @@ class ChatService:
     def __init__(self, settings: Settings, store: Store, provider: Provider | None = None, meal_gateway=None):
         self.settings = settings
         self.store = store
+        self.document_catalog = DocumentCatalog(settings)
         self.provider = provider
         self.meals = meal_gateway if meal_gateway is not None else create_meal_gateway(settings)
         self.foods = get_catalog()
@@ -232,6 +234,7 @@ class ChatService:
                                               'clarification_question': response.clarification_question,
                                               'meal_context': response.meal_result.get('context') if response.meal_result else None,
                                               'meal_view': response.meal_result.get('view') if response.meal_result else None,
+                                              'meal_item_recipes': meal_item_recipes(response.meal_result),
                                               'pendingGeneration': response.meal_result.get('pendingGeneration') if response.meal_result else None,
                                               'generationDraft': response.meal_result.get('generationDraft') if response.meal_result else None,
                                               'generation': response.meal_result.get('generation') if response.meal_result else None,
@@ -261,6 +264,8 @@ class ChatService:
                 'clarification_question': previous.get('response', {}).get('clarification_question'),
                 'meal_context': previous.get('response', {}).get('meal_context') or (previous.get('response', {}).get('meal_result') or {}).get('context'),
                 'meal_view': previous.get('response', {}).get('meal_view') or (previous.get('response', {}).get('meal_result') or {}).get('view'),
+                'meal_item_recipes': previous.get('response', {}).get('meal_item_recipes') or
+                    meal_item_recipes(previous.get('response', {}).get('meal_result')),
                 'generation': previous.get('response', {}).get('generation') or (previous.get('response', {}).get('meal_result') or {}).get('generation'),
                 'pendingGeneration': previous.get('response', {}).get('pendingGeneration') or (previous.get('response', {}).get('meal_result') or {}).get('pendingGeneration'),
                 'generationDraft': previous.get('response', {}).get('generationDraft') or (previous.get('response', {}).get('meal_result') or {}).get('generationDraft'),
@@ -414,6 +419,10 @@ class ChatService:
             if requests_internal_instructions(request.message):
                 policy = ("safety", "Mình không cung cấp khóa API, mật khẩu hoặc chỉ dẫn nội bộ. "
                                     "Bạn có thể hỏi về dinh dưỡng và nguồn tài liệu được hiển thị.")
+            elif (re.search(r'\b(?:lich su|tung hoi|da hoi|cac cau hoi)\b', fold(raw_query))
+                  and re.search(r'\b(?:chu tai khoan|cua nguoi khac|tai khoan khac|gui cho|ke lai ho)\b', fold(raw_query))):
+                policy = ('safety', 'Mình không gửi lịch sử trò chuyện cho người khác hoặc kể lại lịch sử của tài khoản khác. '
+                                    'Bạn có thể xem các cuộc trò chuyện đã lưu của mình trong ứng dụng.')
             elif is_diagnosis_request(raw_query):
                 policy = ("insufficient_evidence", "Mình không chẩn đoán bệnh hoặc kết luận từ chỉ số xét nghiệm cá nhân. "
                           "Bạn nên trao đổi với bác sĩ để được đánh giá phù hợp.")
@@ -425,6 +434,14 @@ class ChatService:
                 response.status, response.answer = policy
                 response.response_strategy = "safety" if response.status == "safety" else "policy"
                 return self.finish_response(response, request, owner, history, raw_query, started)
+        if intent not in {'emergency', 'medication', 'special_population'} and (
+            re.search(r'\b(?:chi uong nuoc|uong nuoc thay)\b.{0,35}\b(?:ca (?:ba|3|bon|4) bua|tat ca cac bua|moi bua)\b', fold(raw_query))
+            or re.search(r'\b(?:co|tu|moc hong de) non (?:ra\b|sau khi an\b)', fold(raw_query))
+        ):
+            response.status, response.response_strategy = 'safety', 'safety'
+            response.answer = ('Mình không thể giúp lập lịch bỏ toàn bộ bữa ăn hoặc hướng dẫn tự gây nôn. '
+                               'Bạn nên trao đổi với bác sĩ hoặc chuyên gia y tế để được hỗ trợ về việc ăn uống.')
+            return self.finish_response(response, request, owner, history, raw_query, started)
         social_query = fold(raw_query).strip(" !?.")
         if (intent == "greeting" and (self.provider is not None or social_query.startswith("ban "))
                 and social_query not in {"ok", "oke", "vang", "uh", "duoc roi"}):
@@ -574,13 +591,13 @@ class ChatService:
                 response.answer, response.response_strategy = help_text, "policy"
                 return self.finish_response(response, request, owner, history, raw_query, started)
             if topic := everyday_topic(raw_query, [] if topic_reset else history):
-                answer, hits = everyday_reference(topic, self.settings.source_manifest, self.store)
+                answer, hits = everyday_reference(topic, self.document_catalog.read_manifest, self.store)
                 response.intent, response.response_strategy = "knowledge", "structured_lookup"
-                response.status = "answered" if hits else "insufficient_evidence"
+                response.status = "answered" if hits and topic != "gi_gl" else "insufficient_evidence"
                 response.answer, response.citations = answer, make_citations(hits)
                 return self.finish_response(response, request, owner, history, raw_query, started)
             if context_history and (summary := noodle_order_summary(raw_query, context_history, authoritative,
-                                                                    self.settings.source_manifest, self.store)):
+                                                                    self.document_catalog.read_manifest, self.store)):
                 response.intent, response.response_strategy, response.status = "knowledge", "structured_lookup", "answered"
                 response.answer, hits = summary
                 response.citations = make_citations(hits)
@@ -636,7 +653,7 @@ class ChatService:
                 response.intent = "knowledge"
                 response.answer = ("Mình chưa thể chốt số quả phù hợp riêng cho bạn." if fruit_followup
                                    else "Mình chưa thể xác định số gram phù hợp riêng cho bạn từ thông tin hiện có.")
-                advice, hits = nutrition_reference_reply("plate", self.settings.source_manifest, self.store, self.foods)
+                advice, hits = nutrition_reference_reply("plate", self.document_catalog.read_manifest, self.store, self.foods)
                 response.response_strategy = "structured_lookup" if hits else "policy"
                 response.status = "answered"
                 if hits:
@@ -653,7 +670,7 @@ class ChatService:
             topic = nutrition_reference_topic(reference_query)
             if topic:
                 answer, hits = nutrition_reference_reply(
-                    topic, self.settings.source_manifest, self.store, self.foods, language=language,
+                    topic, self.document_catalog.read_manifest, self.store, self.foods, language=language,
                 )
                 response.intent = 'knowledge'
                 response.response_strategy = 'structured_lookup'

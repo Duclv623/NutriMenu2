@@ -1,5 +1,7 @@
 # Canonical source line endings; preserve corpus checksums on every OS.
 * text=auto eol=lf
+# Keep frozen thesis dataset SHA-256 hashes identical on every platform.
+ai-service/evals/v2_thesis/*.json -text
 ai-service/data/** text=auto eol=crlf
 *.pdf -text
 *.docx -text
