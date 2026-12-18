@@ -2,6 +2,7 @@ import { API_MODE } from "../../../lib/config";
 import { ApiError } from "../../../lib/api";
 import { useSceneTransition } from "../../../lib/useSceneTransition";
 import { useState, type FormEvent } from "react";
+import { usePageQuery } from "../../../lib/usePageQuery";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -25,11 +26,18 @@ import { Alert, Button, IconButton } from "../../../components/common/ui";
 export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, login } = useApp();
   const navigate = useNavigate();
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(
-    null,
-  );
+  const { params, change } = usePageQuery();
+  const [pendingEmail, setPendingEmail] = useState("");
+  const verificationEmail = API_MODE === "api" && params.get("view") === "verify" ? pendingEmail : null;
   const [notice, setNotice] = useState("");
-  const [recovering, setRecovering] = useState(false);
+  const recovering = !register && API_MODE === "api" && params.get("view") === "recover";
+  function setRecovering(open: boolean) {
+    change({ view: open ? "recover" : null }, open ? "push" : "close");
+  }
+  function setVerificationEmail(email: string) {
+    setPendingEmail(email);
+    change({ view: "verify" });
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
@@ -130,16 +138,16 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               initialEmail={verificationEmail}
               onBack={() => {
                 void transition(() => {
-                  setVerificationEmail(null);
-                  navigate("/dang-nhap");
+                  setPendingEmail("");
+                  navigate("/dang-nhap", { replace: true });
                 });
               }}
               onComplete={() => {
                 void transition(() => {
-                  setVerificationEmail(null);
+                  setPendingEmail("");
                   setError("");
                   setNotice("Xác thực email thành công. Bạn có thể đăng nhập.");
-                  navigate("/dang-nhap");
+                  navigate("/dang-nhap", { replace: true });
                 });
               }}
             />

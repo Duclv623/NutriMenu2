@@ -779,10 +779,6 @@ export function ProfilePage() {
                 Khi thay đổi hồ sơ, thực đơn cũ được giữ để xem lại. Bạn cần tạo
                 thực đơn mới để áp dụng các điều kiện mới.
               </p>
-              <span>
-                <Check size={15} />
-                Không bỏ qua dị ứng đã khai báo
-              </span>
             </div>
           </aside>
         )}

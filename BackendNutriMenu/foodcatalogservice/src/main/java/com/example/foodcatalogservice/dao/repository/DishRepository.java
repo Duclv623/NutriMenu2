@@ -1,6 +1,5 @@
 package com.example.foodcatalogservice.dao.repository;
 import com.example.foodcatalogservice.entity.*;
-import com.example.foodcatalogservice.entity.enums.DishRole;
 import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -72,30 +71,4 @@ public interface DishRepository extends JpaRepository<Dish, Long> {
         ORDER BY d.glycemicLoad ASC, d.popularityScore DESC
     """)
     List<Dish> findFoodLibrary(@Param("userId") long userId);
-
-    @Query("""
-        SELECT d FROM Dish d
-        WHERE d.isActive = true
-          AND d.createdByUserId IS NULL
-          AND d.id <> :currentDishId
-          AND (d.nutritionBasis IS NULL OR d.nutritionBasis <> 'INGREDIENT_SUM_PER_SERVING'
-               OR (d.catalogUse = 'estimate' AND d.estimatedGi >= 0 AND d.glycemicLoad IS NOT NULL))
-          AND (d.nutritionBasis IS NULL OR d.nutritionBasis NOT IN ('NIN_SOURCE_PORTION','NHOM_RECIPE'))
-          AND d.dishRole = :role
-          AND (:slot IS NULL OR :slot MEMBER OF d.mealSlots)
-          AND d.giLevel IN ('NONE', 'LOW', 'MEDIUM')
-          AND d.netCarbG BETWEEN :minCarb AND :maxCarb
-          AND d.caloriesKcal BETWEEN :minCal AND :maxCal
-        ORDER BY ABS(d.glycemicLoad - :targetGl) ASC
-    """)
-    List<Dish> findSimilarAlternatives(
-            @Param("currentDishId") Long currentDishId,
-            @Param("role") DishRole role,
-            @Param("slot") MealSlot slot,
-            @Param("minCarb") BigDecimal minCarb,
-            @Param("maxCarb") BigDecimal maxCarb,
-            @Param("minCal") BigDecimal minCal,
-            @Param("maxCal") BigDecimal maxCal,
-            @Param("targetGl") BigDecimal targetGl
-    );
 }

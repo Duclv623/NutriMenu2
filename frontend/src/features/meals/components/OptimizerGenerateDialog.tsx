@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { Alert, Button, Modal } from "../../../components/common/ui";
 import { API_MODE } from "../../../lib/config";
 import { useApp } from "../../../store/UserDataProvider";
-import type { MealGeneration, Plan } from "../../../types";
-import { addDays, dateLabel, mealProfileIssue, number } from "../../../utils";
+import type { Plan } from "../../../types";
+import { usePageQuery } from "../../../lib/usePageQuery";
+import { validDate, addDays, dateLabel, mealProfileIssue, number } from "../../../utils";
 import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { ACTIVITY_LEVELS, estimateWeightEnergy, GOALS } from "../../profile/services/weightManagement";
 import { energyBand } from "../services/energyBands";
@@ -26,7 +27,10 @@ function availableStart(plans: Plan[], date: string, days: number) {
   return start;
 }
 
+export const clearGeneration = { start: null, duration: null, include: null };
+
 type GenerateDialogProps = {
+  localOnly?: boolean;
   date: string;
   initialDishId?: string;
   onClose: () => void;
@@ -54,12 +58,17 @@ export function OptimizerGenerateDialog(props: GenerateDialogProps) {
   return <GeneratePlanForm {...props} />;
 }
 
-function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps) {
+function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateDialogProps) {
   const { userData, update } = useApp();
   const { profile, plans, foods } = userData;
-  const [days, setDays] = useState<MealGeneration["days"]>(1);
-  const [start, setStart] = useState(() => availableStart(plans, date, 1));
-  const [dishId, setDishId] = useState(initialDishId ?? "");
+  const { params, change } = usePageQuery(localOnly);
+  const days = params.get("duration") === "7" ? 7 : 1;
+  const requested = params.get("start");
+  const start = validDate(requested) ? requested : availableStart(plans, date, 1);
+  const include = params.get("include");
+  const dishId = include === "none" ? "" : include ?? initialDishId ?? "";
+  const setDishId = (id: string) => change({ include: id || "none" }, "replace");
+  const setStart = (value: string) => change({ start: value }, "replace");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Plan[]>([]);
@@ -114,7 +123,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
               <span>{dateLabel(plan.date)}
                 {plan.summary?.planned?.energyKcal != null && <> · {number(plan.summary.planned.energyKcal, 2)} kcal</>}
               </span>
-              <Link className="text-link" onClick={onClose}
+              <Link className="text-link" replace
                 to={"/thuc-don?" + new URLSearchParams({ date: plan.date, plan: plan.id })}>
                 Xem thực đơn
               </Link>
@@ -124,7 +133,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
       ) : issue ? (
         <Alert error>
           {issue}{" "}
-          <Link className="text-link" to="/ho-so" onClick={onClose}>Mở hồ sơ dinh dưỡng</Link>
+          <Link className="text-link" to="/ho-so">Mở hồ sơ dinh dưỡng</Link>
         </Alert>
       ) : (
         <form className="stack meal-generation" onSubmit={submit}>
@@ -132,7 +141,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
             {([1, 7] as const).map(value => (
               <Button key={value} type="button" disabled={busy} aria-pressed={days === value}
                 variant={days === value ? "primary" : "secondary"}
-                onClick={() => { setDays(value); setError(""); }}>
+                onClick={() => { change({ duration: value }, "replace"); setError(""); }}>
                 {value} ngày
               </Button>
             ))}
@@ -186,7 +195,7 @@ function GeneratePlanForm({ date, initialDishId, onClose }: GenerateDialogProps)
               {!!profile.allergies.length && <span>Dị ứng với {profile.allergies.join(", ")}</span>}
               {!!profile.excludedFoods.length && <span>Không ăn {profile.excludedFoods.join(", ")}</span>}
             </div>
-            {!busy && <Link to="/ho-so" onClick={onClose}>Sửa hồ sơ</Link>}
+            {!busy && <Link to="/ho-so">Sửa hồ sơ</Link>}
           </div>
           {error && <Alert error>{error}</Alert>}
           <div className="modal-actions">

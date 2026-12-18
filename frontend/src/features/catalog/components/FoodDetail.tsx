@@ -1,17 +1,18 @@
 import { Clock3, Heart, HeartCrack, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { queryChoice, usePageQuery } from "../../../lib/usePageQuery";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
-import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences, workbookGiLabel } from "../utils/catalogSelection";
+import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
-import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
+import { OptimizerGenerateDialog, clearGeneration } from "../../meals/components/OptimizerGenerateDialog";
 import { chatDishRestrictionReasons } from "../../meals/services/mealChangeOptions";
 import { useApp } from "../../../store/UserDataProvider";
 import { API_MODE } from "../../../lib/config";
 import {
   carbsText,
+  ingredientWeightLabel,
   number,
-  ingredientAmount,
   isPublishedGiCode,
   isSourceFood,
   safeUrl,
@@ -31,15 +32,18 @@ import { serviceAction, type Action } from "../../../lib/serviceActions";
 import type { ReactNode } from "react";
 import { ActionForm, serviceLabel } from "../../../components/common/ServiceAction";
 import {
-  AlternativesResult,
   ComparisonResult,
-  SafetyResult,
   ServingResult,
   useFoodPreference,
 } from "./CatalogTools";
 
+export const clearDishView = {
+  dishTab: null, whole: null, add: null, multiplier: null, compare: null, ...clearGeneration,
+};
+
 export function FoodDetail({
-  food: original,
+  localOnly = false,
+  food,
   onClose,
   plannedItem,
   referenceOnly = false,
@@ -48,27 +52,19 @@ export function FoodDetail({
   onClose: () => void;
   plannedItem?: PlanItem;
   referenceOnly?: boolean;
+  localOnly?: boolean;
 }) {
-  const { userData } = useApp();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const food =
-    userData.foods.find((entry) => entry.id === selectedId) ?? original;
-  const nutrients = plannedItem && itemNutrition(plannedItem, original);
+  const nutrients = plannedItem && itemNutrition(plannedItem, food);
   return (
     <Modal title="Chi tiết món ăn" onClose={onClose} wide>
-      {food.id !== original.id && (
-        <Button variant="ghost" onClick={() => setSelectedId(null)}>
-          Quay lại {original.name}
-        </Button>
-      )}
-      <DishHeader food={food} referenceOnly={referenceOnly} />
-      {plannedItem && food.id === original.id && (
+      <DishHeader food={food} referenceOnly={referenceOnly} localOnly={localOnly} />
+      {plannedItem && (
         <p className="fineprint">
           {plannedItem.name && plannedItem.name !== food.name && <>Tên trong thực đơn đã lưu là {plannedItem.name}. </>}
           Nguyên liệu và cách chuẩn bị bên dưới lấy từ danh mục hiện tại.
         </p>
       )}
-      {plannedItem && food.id === original.id && (
+      {plannedItem && (
         <details className="chat-planned-portion dish-planned-portion">
           <summary><h3>Khẩu phần trong thực đơn</h3> · {plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}
             {nutrients?.energyKcal != null && <> · {number(nutrients.energyKcal, 1)} kcal</>}
@@ -76,18 +72,18 @@ export function FoodDetail({
           {nutrients && <Nutrition compact value={nutrients} />}
         </details>
       )}
-      <FoodDetailContent key={food.id} food={food} onSelect={setSelectedId} />
+      <FoodDetailContent key={food.id} food={food} localOnly={localOnly} />
     </Modal>
   );
 }
 
-function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolean }) {
-  const { userData, loadMealData, toast } = useApp();
+function DishHeader({ food, referenceOnly, localOnly }: { food: Food; referenceOnly: boolean; localOnly: boolean }) {
+  const { userData } = useApp();
+  const { params, change } = usePageQuery(localOnly);
   const favorite = userData.favorites.includes(food.id);
   const disliked = userData.disliked?.includes(food.id);
   const { pending, toggle } = useFoodPreference();
   const busy = pending.includes(food.id);
-  const [generate, setGenerate] = useState(false);
   const restrictions = chatDishRestrictionReasons(food, userData.profile);
   const canInclude = !referenceOnly && API_MODE === "api" && food.type2PlanEligible === true
     && !food.isHistoricalOnly && !restrictions.length;
@@ -97,7 +93,6 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
       <div className="dish-overview-info">
         <Badge tone="neutral">{foodCategoryLabel(food.category)}</Badge>
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
-        {food.catalogUse === "estimate" && <Badge tone="neutral">Dinh dưỡng ước tính</Badge>}
         <h2>{food.name}</h2>
         {disliked && <p className="fineprint">Bạn đã đánh dấu không thích món này. Hệ thống sẽ ưu tiên món khác khi lên thực đơn.</p>}
         {!!restrictions.length && <Alert>Chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
@@ -131,33 +126,43 @@ function DishHeader({ food, referenceOnly }: { food: Food; referenceOnly: boolea
               {disliked ? "Bỏ đánh dấu không thích" : "Không thích"}
             </Button>
           )}
-          {canInclude && <Button onClick={() => void loadMealData().then(() => setGenerate(true)).catch((e: Error) => toast(e.message))}><Plus size={17} />Thêm vào thực đơn</Button>}
+          {canInclude && <Button onClick={() => change({ add: 1 })}><Plus size={17} />Thêm vào thực đơn</Button>}
         </div>}
       </div>
-      {generate && <OptimizerGenerateDialog date={localDate()} initialDishId={food.id} onClose={() => setGenerate(false)} />}
+      {canInclude && params.get("add") === "1" && <OptimizerGenerateDialog localOnly={localOnly} date={localDate()} initialDishId={food.id}
+        onClose={() => change({ add: null, ...clearGeneration }, "close")} />}
     </header>
   );
 }
 
-function FoodDetailContent({
-  food,
-  onSelect,
-}: {
-  food: Food;
-  onSelect: (id: string) => void;
-}) {
-  const { userData, loadMealData, toast } = useApp();
-  const [tab, setTab] = useState("ingredients");
-  const [wholeRecipe, setWholeRecipe] = useState(false);
+function FoodDetailContent({ food, localOnly }: { food: Food; localOnly: boolean }) {
+  const { userData, loadMealData, chatMealsReady } = useApp();
+  const { params, change } = usePageQuery(localOnly);
+  const tab = queryChoice(params.get("dishTab"),
+    API_MODE === "api" && !food.browseStudyReference && !(food.catalogUse === "personal" && food.isHistoricalOnly)
+      ? ["ingredients", "steps", "serving", "compare"] : ["ingredients", "steps"], "ingredients");
+  function setTab(id: string) {
+    change({ dishTab: id === "ingredients" ? null : id, whole: null, multiplier: null, compare: null }, "replace");
+  }
+  const wholeRecipe = params.get("whole") === "1";
+  const [compareError, setCompareError] = useState("");
+  useEffect(() => {
+    if (tab !== "compare" || chatMealsReady) return;
+    let active = true;
+    setCompareError("");
+    void loadMealData().catch((error: Error) => {
+      if (active) setCompareError(error.message);
+    });
+    return () => { active = false; };
+  }, [tab, chatMealsReady, loadMealData]);
   const cooking = food.cookingIngredients;
   const cookingItems = cooking?.items ?? food.ingredients.map(item => ({
     name: item.name,
-    amount: item.recipeWeightG != null
-      ? `${number(wholeRecipe ? item.recipeWeightG : item.grams, 2)} g`
-      : ingredientAmount(item),
+    amount: wholeRecipe && item.recipeWeightG != null
+      ? item.recipeWeightG
+      : item.grams ?? item.sourceAmountText,
   }));
   let sourceAnnotations: string[] = [];
-  const workbookRecipe = food.nutritionBasis === "INGREDIENT_SUM_PER_SERVING";
   let portionReviewNote = "";
   let portionSources: string[] = [];
   let referenceNutritionUrl: string | undefined;
@@ -184,7 +189,6 @@ function FoodDetailContent({
     title: string;
     action: Action;
     fixed: Record<string, string>;
-    advanced?: string[];
     render: (value: unknown) => ReactNode;
   }[] = [
     {
@@ -194,23 +198,6 @@ function FoodDetailContent({
       fixed: { "{id}": food.id },
       render: (value: unknown) => (
         <ServingResult value={value} />
-      ),
-    },
-    {
-      id: "safety",
-      title: "Đối chiếu hồ sơ",
-      action: serviceAction("catalog", "POST", "dishes/{id}/safety-check"),
-      fixed: { "{id}": food.id },
-      advanced: ["maxAllowedGlPerMeal", "patientContraindications"],
-      render: (value: unknown) => <SafetyResult value={value} />,
-    },
-    {
-      id: "similar",
-      title: "Món tương đương",
-      action: serviceAction("catalog", "GET", "dishes/{id}/alternatives"),
-      fixed: { "{id}": food.id },
-      render: (value: unknown) => (
-        <AlternativesResult value={value} onSelect={onSelect} />
       ),
     },
     {
@@ -230,18 +217,15 @@ function FoodDetailContent({
         <h3>{food.catalogUse === "personal" ? "Dinh dưỡng ước tính mỗi khẩu phần" : "Dinh dưỡng mỗi khẩu phần"}</h3>
         <Nutrition knownOnly gi={formatDishGi(dishGi(food), food.giModeled)} value={food.nutrition} carbLabel={food.catalogUse === "personal" ? "Carbs thuần" : undefined} />
       </section>}
-      {(workbookRecipe || isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
+      {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
         <details className="dish-evidence">
-          <summary>{workbookRecipe ? "GI, GL và nguồn dữ liệu" : "Nguồn dữ liệu"}</summary>
+          <summary>Nguồn dữ liệu</summary>
           <div className="stack">
             <p>{food.recipeSource && `Mã món ${food.recipeSource}`}
               {food.sourceRecordId && food.sourceRecordId !== food.recipeSource && ` · Bản ghi ${food.sourceRecordId}`}</p>
             {!food.browseStudyReference && <p className="fineprint">
               {sourceNutritionNote(food)}
             </p>}
-            {workbookRecipe && food.estimatedGi != null && food.estimatedGi >= 0 && food.glycemicLoad != null && (
-              <p className="fineprint">{workbookGiLabel(food.estimatedGi, 2)} · GL ước tính {number(food.glycemicLoad, 2)} mỗi khẩu phần.</p>
-            )}
             {portionReviewNote && <p className="fineprint">{portionReviewNote}{" "}
               {portionSources.map((url, index) => (
                 <a key={url} href={safeUrl(url)} target="_blank" rel="noreferrer">
@@ -269,7 +253,7 @@ function FoodDetailContent({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {workbookRecipe ? "Xem nguồn tham khảo" : isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
+                {isPublishedGiCode(food.recipeSource) ? "Xem báo cáo thử nghiệm" : "Xem nguồn Viện Dinh dưỡng"}
               </a>
             )}
           </div>
@@ -293,7 +277,7 @@ function FoodDetailContent({
         <Alert>
           Thành phần có thể gây dị ứng:{" "}
           <strong>{food.allergens.map(foodAllergenLabel).join(", ")}</strong>. Kiểm tra đầy đủ nguyên
-          liệu và nguy cơ nhiễm chéo trước khi dùng.
+          liệu trước khi dùng.
         </Alert>
       )}
       {!food.browseStudyReference && <><div className="tabs workflow-tabs" aria-label="Thông tin món ăn">
@@ -318,22 +302,20 @@ function FoodDetailContent({
               key={entry.id}
               className={tab === entry.id ? "active" : ""}
               aria-pressed={tab === entry.id}
-              onClick={() => {
-                if (entry.id === "compare" || entry.id === "similar") {
-                  void loadMealData().then(() => setTab(entry.id)).catch((e: Error) => toast(e.message));
-                } else setTab(entry.id);
-              }}
+              onClick={() => setTab(entry.id)}
             >
               {entry.title}
             </button>
           ))}
       </div>
-      {tool ? (
+      {tab === "compare" && !chatMealsReady ? (
+        compareError ? <Alert error>{compareError}</Alert> : <p role="status">Đang tải danh sách món…</p>
+      ) : tool ? (
         <ActionForm
           key={tool.id}
+          localOnly={localOnly}
           action={tool.action}
           fixed={tool.fixed}
-          advanced={tool.advanced}
           choices={{
             "?dish2": dishChoices(userData.foods.filter(item => isListedFood(item) && item.id !== food.id)),
           }}
@@ -345,7 +327,7 @@ function FoodDetailContent({
             <p className="fineprint">
               Khối lượng sống cho {wholeRecipe ? `cả món (${food.recipeServings} khẩu phần)` : "một khẩu phần"}.{" "}
               {(food.recipeServings ?? 1) > 1 && (
-                <button type="button" className="text-link" onClick={() => setWholeRecipe(!wholeRecipe)}>
+                <button type="button" className="text-link" onClick={() => change({ whole: wholeRecipe ? null : 1 }, "replace")}>
                   {wholeRecipe ? "Xem một phần" : "Xem cả món"}
                 </button>
               )}
@@ -379,12 +361,17 @@ function FoodDetailContent({
           {cookingItems.map((i, index) => (
             <div key={`${i.name}-${index}`}>
               <span>{i.name}</span>
-              <strong>{i.amount}</strong>
+              <strong>{ingredientWeightLabel(i.amount)}</strong>
             </div>
           ))}
           {!!cooking?.additional?.length && <>
             <h3>{cooking.basis === "team" ? "Nước dùng để nấu" : "Nguyên liệu gợi ý thêm để tự làm"}</h3>
-            {cooking.additional.map(i => <div key={i.name}><span>{i.name}</span><strong>{i.amount}</strong></div>)}
+            {cooking.additional.map(i => (
+              <div key={i.name}>
+                <span>{i.name}</span>
+                <strong>{ingredientWeightLabel(i.amount)}</strong>
+              </div>
+            ))}
           </>}
         </div>
       ) : (

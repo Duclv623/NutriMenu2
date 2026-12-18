@@ -322,15 +322,6 @@ export const serviceActions: Action[] = [
     "Tính dinh dưỡng theo khẩu phần",
     [dish(), num("?multiplier", "Số khẩu phần", 1, 0.25, 4, 0.25)],
   ),
-  catalog("POST", "dishes/{id}/safety-check", "Đối chiếu món với hồ sơ", [
-    dish(),
-    num("maxAllowedGlPerMeal", "GL tối đa của bữa", 20, 0, undefined, 0.1),
-    multi("patientContraindications", "Nhãn cần loại bổ sung", tags),
-  ]),
-  catalog("GET", "dishes/{id}/alternatives", "Tìm món tương đương", [
-    dish(),
-    choice("?mealSlot", "Bữa ăn", slots),
-  ]),
   catalog("GET", "dishes/compare", "So sánh hai món", [
     dish("?dish1", "Món thứ nhất"),
     dish("?dish2", "Món thứ hai"),
@@ -457,11 +448,6 @@ export const serviceActions: Action[] = [
       ["PLANNED", "COMPLETED", "SKIPPED", "MODIFIED"],
       true,
     ),
-  ]),
-  meal("POST", "/{id}/rate", "Đánh giá thực đơn", [
-    plan,
-    num("rating", "Số sao", 5, 1, 5),
-    str("feedback", "Nhận xét"),
   ]),
   optimizer(
     "GET",

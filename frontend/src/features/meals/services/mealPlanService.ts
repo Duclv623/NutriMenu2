@@ -15,9 +15,10 @@ export const mealPlanService = {
       body: json({ date, days, profileVersion, includeDishId }),
       signal,
     }),
-  previewSwap: (plan: Plan, itemId: string, dishId: string, servingMultiplier: number, intent?: MealChangeIntent) =>
+  previewSwap: (plan: Plan, itemId: string, dishId: string, servingMultiplier: number, intent?: MealChangeIntent, signal?: AbortSignal) =>
     request<Plan>(`/meal-plans/${encodeURIComponent(plan.id)}/swap-preview`, {
       method: "POST",
+      signal,
       body: json({
         baseVersion: plan.version,
         profileVersion: plan.profileVersion,

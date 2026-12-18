@@ -7,7 +7,6 @@ import com.example.foodcatalogservice.exception.BusinessRuleException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import com.example.foodcatalogservice.dto.request.CandidateFilterRequest;
-import com.example.foodcatalogservice.dto.request.SafetyCheckRequest;
 import com.example.foodcatalogservice.dto.request.SolverCoverageDiagnosticRequest;
 import com.example.foodcatalogservice.entity.enums.GiLevel;
 import com.example.foodcatalogservice.entity.enums.MedicalTag;
@@ -548,10 +547,6 @@ class CatalogSearchTest {
             assertEquals(GiLevel.LOW, detail.getGiLevel());
             assertEquals(0, detail.getEstimatedGi().signum());
             assertEquals(0, detail.getGlycemicLoad().signum());
-            var safety = catalog.checkPersonalizedSafety(egg.getId(),
-                    SafetyCheckRequest.builder().patientContraindications(Set.of(MedicalTag.ALLERGEN_EGG)).build());
-            assertTrue(safety.getConflictingTags().contains(MedicalTag.ALLERGEN_EGG));
-            assertTrue(safety.getDetailedWarnings().stream().anyMatch(w -> w.contains("GL ước tính")));
         }
     }
 

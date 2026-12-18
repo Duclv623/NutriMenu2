@@ -39,7 +39,7 @@ function openCatalog(source = dish) {
     if (url === base + "dishes/17") return Response.json(copy);
     throw new Error(url);
   }));
-  render(<CatalogReview />);
+  render(<MemoryRouter><CatalogReview /></MemoryRouter>);
   return save;
 }
 

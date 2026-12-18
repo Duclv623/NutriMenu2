@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Loading, Modal } from "../../../components/common/ui";
 import { ActionForm, serviceLabel } from "../../../components/common/ServiceAction";
+import { usePageQuery, queryNumber, queryChoice } from "../../../lib/usePageQuery";
 import { json, request } from "../../../lib/api";
 import { serviceAction } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
@@ -102,13 +103,20 @@ function RecipeDialog({ row, copy, close, saved }: {
 
 export function CatalogReview({ recipesOnly = false }: { recipesOnly?: boolean }) {
   const { reload, toast } = useApp();
-  const [keyword, setKeyword] = useState("");
-  const [usage, setUsage] = useState("all");
-  const [page, setPage] = useState(0);
+  const { params, change } = usePageQuery();
+  const keyword = (params.get("q") ?? "").slice(0, 200);
+  const usage = queryChoice(params.get("usage"), Object.keys(labels), "all");
+  const page = queryNumber(params.get("page"), 100000) - 1;
+  const setPage = (index: number, mode: "push" | "replace" = "push") =>
+    change({ page: index ? index + 1 : null }, mode);
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Page>();
   const [saving, setSaving] = useState(false);
-  const [editing, setEditing] = useState<{ row: Row; copy: boolean }>();
+  const current = data?.content.find(row => String(row.id) === params.get("edit"));
+  const editing = current && { row: current, copy: params.get("copy") === "1" };
+  function setEditing(value?: { row: Row; copy: boolean }) {
+    change({ edit: value?.row.id ?? null, copy: value?.copy ? 1 : null }, value ? "push" : "close");
+  }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -131,7 +139,7 @@ export function CatalogReview({ recipesOnly = false }: { recipesOnly?: boolean }
           if (controller.signal.aborted) return;
           setData(result);
           if (!result.content.length && page > 0)
-            setPage(Math.max(0, Math.ceil(result.total / size) - 1));
+            setPage(Math.max(0, Math.ceil(result.total / size) - 1), "replace");
         } catch (failure) {
           if (!controller.signal.aborted) {
             setData(undefined);
@@ -189,8 +197,7 @@ export function CatalogReview({ recipesOnly = false }: { recipesOnly?: boolean }
           value={keyword}
           maxLength={200}
           onChange={(event) => {
-            setKeyword(event.target.value);
-            setPage(0);
+            change({ q: event.target.value, page: null }, "replace");
           }}
         />
       </label>
@@ -199,8 +206,7 @@ export function CatalogReview({ recipesOnly = false }: { recipesOnly?: boolean }
         <select
           value={usage}
           onChange={(event) => {
-            setUsage(event.target.value);
-            setPage(0);
+            change({ usage: event.target.value === "all" ? null : event.target.value, page: null });
           }}
         >
           <option value="all">Tất cả món chung</option>

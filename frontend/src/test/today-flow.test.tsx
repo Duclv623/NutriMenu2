@@ -420,9 +420,80 @@ it.each([1, 7])("creates %i days using only dates and the saved profile version"
   expect(links.at(-1)).toHaveAttribute("href", "/thuc-don?date=" + addDays("2026-12-29", days - 1) + "&plan=" + days);
   fireEvent.click(links[0]);
   await screen.findByText("Cả ngày của bạn");
-  expect(screen.getByText("1.890 kcal (+0,8%)")).toBeVisible();
-  expect(screen.getByText(/Khoảng khi tạo thực đơn.*1\.818,75–1\.931,25 kcal/)).toBeVisible();
+  expect(screen.queryByText(/Tổng dự kiến|1\.890 kcal \(\+0,8%\)/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Đánh giá thực đơn" })).toBeNull();
+  expect(screen.getByText("Carbs", { selector: "dt" })).toBeVisible();
+  expect(screen.queryByText(/Khoảng khi tạo thực đơn/)).toBeNull();
+  expect(screen.getByText("Mục tiêu năng lượng").nextElementSibling).toHaveTextContent("1.875 kcal");
+  expect(screen.getByRole("button", { name: "Chi tiết dinh dưỡng" })).toBeVisible();
   expect(screen.getByText("· 20%")).toBeVisible();
+});
+
+it("keeps swaps and meal logging available without lock or skip controls", async () => {
+  const base = createDemoData().plans[0];
+  const item = { ...base.items[0], id: "25", completed: false };
+  const plan: Plan = { ...base, id: "42", planningMode: "COMBINED_TYPE2", items: [item] };
+  openApp(savedProfile, [plan], "/thuc-don");
+  const swap = await screen.findByRole("button", { name: "Đổi món / khẩu phần" });
+  expect(swap).toBeEnabled();
+  expect(screen.queryByRole("button", { name: /^(Giữ|Bỏ giữ) / })).toBeNull();
+  expect(screen.queryByText(/Tùy chọn món|Bỏ qua món/)).toBeNull();
+
+  const fetchStatus = vi.spyOn(globalThis, "fetch");
+  for (const completed of [true, false]) {
+    fetchStatus.mockImplementationOnce(async () => {
+      item.completed = completed;
+      return new Response(null, { status: 204 });
+    });
+    click(completed ? "Ghi nhận đã ăn" : "Đã ăn");
+    expect(await screen.findByRole("button", { name: completed ? "Đã ăn" : "Ghi nhận đã ăn" })).toBeEnabled();
+    expect(fetchStatus).toHaveBeenCalledWith(
+      "/api/meal-plans/tools/users/me/meal-plans/42/items/25/status",
+      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ status: completed ? "COMPLETED" : "PLANNED" }) }),
+    );
+    expect(swap).toHaveProperty("disabled", completed);
+  }
+});
+
+it("respects saved restrictions without showing old item controls", async () => {
+  const base = createDemoData().plans[0];
+  const plan: Plan = {
+    ...base, planningMode: "COMBINED_TYPE2",
+    items: [{ ...base.items[0], locked: true }, base.items[1]],
+    skippedItems: [base.items[2]],
+  };
+  openApp(savedProfile, [plan], "/thuc-don");
+  expect(await screen.findByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^(Giữ |Bỏ giữ |Khôi phục)/ })).toBeNull();
+  expect(screen.queryByText(/Tùy chọn món|Bỏ qua món|Món đã bỏ qua/)).toBeNull();
+  for (const swap of screen.getAllByRole("button", { name: "Đổi món / khẩu phần" })) {
+    expect(swap).toBeDisabled();
+  }
+});
+
+it("opens a rated plan's nutrition in one click and retries a failed request", async () => {
+  const plan = { ...createDemoData().plans[0], id: "42", date: localDate(), rating: 4 };
+  openApp(savedProfile, [plan], "/thuc-don");
+  const details = await screen.findByRole("button", { name: "Chi tiết dinh dưỡng" });
+  expect(screen.queryByRole("button", { name: /Sửa đánh giá/ })).toBeNull();
+  const fetchDetails = vi.fn()
+    .mockResolvedValueOnce(Response.json({ actualCaloriesKcal: 1890, actualNetCarbG: 225.3, actualTotalGl: 0 }))
+    .mockResolvedValueOnce(Response.json({ message: "Lỗi tải số liệu" }, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ actualCholesterolMg: 145 }));
+  vi.stubGlobal("fetch", fetchDetails);
+  fireEvent.click(details);
+  const dialog = within(screen.getByRole("dialog", { name: "Chi tiết dinh dưỡng" }));
+  expect(await dialog.findByText("225,3 g")).toBeVisible();
+  expect(dialog.getByText("Tải lượng đường huyết").nextElementSibling).toHaveTextContent(/^0$/);
+  expect(dialog.queryByRole("button", { name: "Xem số liệu" })).toBeNull();
+  expect(fetchDetails).toHaveBeenCalledExactlyOnceWith(
+    "/api/meal-plans/tools/users/me/meal-plans/42", expect.objectContaining({ method: "GET" }),
+  );
+  fireEvent.click(dialog.getByRole("button", { name: "Đóng" }));
+  fireEvent.click(details);
+  await screen.findByText("Lỗi tải số liệu");
+  click("Thử lại");
+  expect(await screen.findByText("145 mg")).toBeVisible();
 });
 
 it("asks for a profile update when the server has no eligible energy estimate", async () => {

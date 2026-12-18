@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { usePageQuery, queryChoice } from "../../../lib/usePageQuery";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { UserData } from "../../../types";
@@ -47,7 +48,8 @@ function InsightPanel({ insights }: { insights: Insight[] }) {
 }
 
 export function DashboardTrends({ workspace, today }: { workspace: UserData; today: string }) {
-  const [range, setRange] = useState(7);
+  const { params, change } = usePageQuery();
+  const range = Number(queryChoice(params.get("trends"), ["7", "14", "30"], "7"));
   const load = useCallback((signal: AbortSignal) => mealInsightsService.trends(today, range, signal),
     [today, range, workspace.profile.version, workspace.plans]);
   const { data, error, retry } = useApiResource(API_MODE === "api" ? load : null);
@@ -76,7 +78,7 @@ export function DashboardTrends({ workspace, today }: { workspace: UserData; tod
           <select
             aria-label="Khoảng thời gian biểu đồ dinh dưỡng"
             value={range}
-            onChange={(e) => setRange(Number(e.target.value))}
+            onChange={(e) => change({ trends: e.target.value })}
           >
             <option value={7}>7 ngày</option>
             <option value={14}>14 ngày</option>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePageQuery } from "../../../lib/usePageQuery";
 import { CatalogReview } from "../components/CatalogReview";
 import { MealTemplateEditor } from "../components/MealTemplateEditor";
 import { Carrot, ChevronRight, ListChecks, Search, SlidersHorizontal, UtensilsCrossed } from "lucide-react";
@@ -101,10 +102,16 @@ export function ServiceAdministration() {
   const { user } = useApp();
   const [role, setRole] = useState("");
   const [error, setError] = useState("");
-  const [group, setGroup] =
-    useState<(typeof groups)[number]["id"]>("ingredients");
-  const [selected, setSelected] = useState("");
-  const [search, setSearch] = useState("");
+  const { params, change } = usePageQuery();
+  const group = groups.find(item => item.id === params.get("group"))?.id ?? "ingredients";
+  const selected = params.get("tool");
+  const search = params.get("tools") ?? "";
+  const clearTool = {
+    q: null, page: null, usage: null, edit: null, copy: null, template: null, slot: null, result: null,
+    ...Object.fromEntries([...params.keys()].filter(key => key.startsWith("filter_")).map(key => [key, null])),
+  };
+  const setSelected = (tool: string) => change({ ...clearTool, tool });
+  const setSearch = (tools: string) => change({ tools }, "replace");
   useEffect(() => {
     if (API_MODE !== "api") return;
     let active = true;
@@ -142,9 +149,7 @@ export function ServiceAdministration() {
           <button type="button" key={id} aria-pressed={id === group}
             onClick={() => {
               if (group === id) return;
-              setGroup(id);
-              setSelected("");
-              setSearch("");
+              change({ ...clearTool, group: id, tool: null, tools: null });
             }}>
             <Icon size={20} aria-hidden="true" />
             {title}

@@ -1,4 +1,5 @@
-import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
+import { usePageQuery } from "../../../lib/usePageQuery";
+import { OptimizerGenerateDialog, clearGeneration } from "../../meals/components/OptimizerGenerateDialog";
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
 import { demoReply, lookupChoices, loadConversation, rag, ragDocumentUrl, type MealReceipt } from "../services/chatService";
 import {
@@ -43,7 +44,7 @@ import type {
 import { MealChangeModal } from "../../meals/components/MealChangeModal";
 import { mealPlanService } from "../../meals/services/mealPlanService";
 import { matchesGeneration } from "../../meals/services/mealChangeValidation";
-import { FoodDetail } from "../../catalog/components/FoodDetail";
+import { FoodDetail, clearDishView } from "../../catalog/components/FoodDetail";
 import { profileService } from "../../profile/services/profileService";
 import { ChatItemStatus, ChatMealDishes, ChatMealPlan, mealPlanIntroduction } from "../components/ChatMealPlan";
 import { ChatDishSuggestions } from "../components/ChatDishSuggestions";
@@ -61,6 +62,7 @@ import {
   planOptionLabel,
   number,
   carbsText,
+  validDate,
 } from "../../../utils";
 import {
   Alert,
@@ -119,6 +121,8 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const previousMode = useRef(mode);
   const location = useLocation();
   const [params, setParams] = useSearchParams();
+  const view = usePageQuery(mode !== "full");
+  const linkedChat = mode === "full" ? params.get("conversation") : null;
   const linkedPlan = mode === "full" ? params.get("plan") : null;
   const initialPlan = linkedPlan !== null
     ? linkedPlan || undefined
@@ -136,14 +140,29 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const [citation, setCitation] = useState<Citation | null>(null);
   const [deleteChat, setDeleteChat] = useState<Conversation | null>(null);
   const [applying, setApplying] = useState("");
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [generation, setGeneration] = useState<string>();
+  const helpOpen = mode === "full" && params.get("help") === "1";
+  const setHelpOpen = (open: boolean) => view.change({ help: open ? 1 : null }, open ? "push" : "close");
+  const generation = view.params.get("create");
+  const setGeneration = (date: string) => view.change({ create: date });
   const [creating, setCreating] = useState("");
   const generationRequest = useRef<AbortController | null>(null);
   const [creationErrors, setCreationErrors] = useState<Record<string, {
     text: string; retry?: boolean; profile?: boolean; existing?: GeneratedMealDay[];
   }>>({});
-  const [foodDetail, setFoodDetail] = useState<{ food: Food; item?: PlanItem; referenceOnly?: boolean } | null>(null);
+  type Detail = { food: Food; item?: PlanItem; referenceOnly?: boolean };
+  const [lastDetail, rememberDetail] = useState<Detail>();
+  function setFoodDetail(detail: Detail) {
+    rememberDetail(detail);
+    view.change({ dish: detail.food.id, item: detail.item?.id ?? null, reference: detail.referenceOnly ? 1 : null });
+  }
+  const dishId = view.params.get("dish");
+  const itemId = view.params.get("item");
+  const dish = w.foods.find(food => food.id === dishId);
+  const foodDetail = lastDetail?.food.id === dishId && (lastDetail.item?.id ?? null) === itemId
+    ? lastDetail : dish && {
+      food: dish, referenceOnly: view.params.get("reference") === "1",
+      item: w.plans.flatMap(plan => plan.items).find(item => item.id === itemId && item.dishId === dishId),
+    };
   const [pendingReceipts, setPendingReceipts] = useState<Record<string, {
     session: string; message: string; receipt: MealReceipt;
   }>>({});
@@ -187,10 +206,17 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     pendingLink.current = null;
     setChat(current => current.planId === planId ? current : { ...current, planId });
   }, [busy, applying, mode, location.key, linkedPlan]);
-  function reflectPlan(planId?: string) {
+  function reflectPlan(planId?: string, conversation?: string | null, replace = true) {
     waitingForInitialPlan.current = false;
     if (!active.current || route.current.mode !== "full" || pendingLink.current !== null) return;
-    route.current.setParams({ plan: planId || "" }, { replace: true });
+    route.current.setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (next.get("plan") !== planId) next.delete("date");
+      next.set("plan", planId || "");
+      if (conversation === null) next.delete("conversation");
+      else if (conversation) next.set("conversation", conversation);
+      return next;
+    }, { replace });
   }
   useEffect(() => {
     const expandedFromPanel = previousMode.current === "compact" && mode === "full";
@@ -213,10 +239,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   useEffect(() => {
     if (mode !== "hidden") return;
     setEditing(null);
-    setFoodDetail(null);
-    setHelpOpen(false);
+    rememberDetail(undefined);
+    view.change({ dish: null, item: null, reference: null, create: null });
     setCitation(null);
-    setGeneration(undefined);
     setDeleteChat(null);
   }, [mode]);
   useEffect(() => {
@@ -373,7 +398,20 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         ],
       }));
   }
-  async function open(saved: Conversation, earlier = false) {
+  const restoredChat = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linkedChat) {
+      restoredChat.current = null;
+      return;
+    }
+    if (busy || applying || restoredChat.current === linkedChat) return;
+    const saved = w.conversations.find(c => (c.sessionId || c.id) === linkedChat);
+    if (!saved) return;
+    restoredChat.current = linkedChat;
+    if (chat.id !== saved.id) void open(saved, false, true);
+  }, [linkedChat, w.conversations, busy, applying, chat.id]);
+
+  async function open(saved: Conversation, earlier = false, fromLink = false) {
     if (!earlier) setInterrupted(undefined);
     setShowLatest(false);
     setBusy(true);
@@ -386,10 +424,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           ? await loadConversation(saved.sessionId, saved)
           : saved;
       if (!active.current) return;
-      setChat(next);
+      setChat(fromLink && linkedPlan !== null ? { ...next, planId: linkedPlan || undefined } : next);
       update(s => ({ ...s, conversations: s.conversations.map(c => c.id === saved.id ? next : c) }));
       if (!earlier) {
-        reflectPlan(next.planId);
+        if (!fromLink) reflectPlan(next.planId, next.sessionId || next.id, false);
         setInput("");
       }
     } catch (e) {
@@ -407,7 +445,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     setChat(fresh(planId));
     setInput("");
     setError("");
-    reflectPlan(planId);
+    reflectPlan(planId, null);
     setEditing(null);
   }
   function selectPlan(planId?: string) {
@@ -417,7 +455,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     setError("");
     setEditing(null);
     keep({ ...chat, planId }, chat.messages.some((message) => message.historySaved));
-    reflectPlan(planId);
+    reflectPlan(planId, undefined, false);
   }
   async function send(
     e?: FormEvent,
@@ -1310,7 +1348,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           onSaved={changeSaved}
         />
       )}
-      {foodDetail && <FoodDetail food={foodDetail.food} plannedItem={foodDetail.item} referenceOnly={foodDetail.referenceOnly} onClose={() => setFoodDetail(null)} />}
+      {foodDetail && <FoodDetail food={foodDetail.food} plannedItem={foodDetail.item}
+        localOnly={compact} referenceOnly={foodDetail.referenceOnly}
+        onClose={() => view.change({ dish: null, item: null, reference: null, ...clearDishView }, "close")} />}
       {helpOpen && (
         <Modal
           title="Cách hỏi và đổi thực đơn"
@@ -1382,9 +1422,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           </div>
         </Modal>
       )}
-      {generation && <OptimizerGenerateDialog
+      {validDate(generation) && <OptimizerGenerateDialog
+        localOnly={compact}
         date={generation}
-        onClose={() => setGeneration(undefined)}
+        onClose={() => view.change({ create: null, ...clearGeneration }, "close")}
       />}
       {deleteChat && (
         <Confirm

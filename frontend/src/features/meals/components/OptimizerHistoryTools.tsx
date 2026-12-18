@@ -1,48 +1,27 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePageQuery, queryChoice, queryNumber } from "../../../lib/usePageQuery";
+import { useApiResource } from "../../../lib/useApiResource";
 import { Alert, Button, Loading } from "../../../components/common/ui";
 import { useApp } from "../../../store/UserDataProvider";
 import { number } from "../../../utils";
-import { mealInsightsService, type Analytics } from "../services/mealInsightsService";
+import { mealInsightsService } from "../services/mealInsightsService";
 
 export function OptimizerHistoryTools() {
   const { userData } = useApp();
-  const [days, setDays] = useState("7");
-  const [recentDays, setRecentDays] = useState("3");
-  const [analytics, setAnalytics] = useState<Analytics | null>(null);
-  const [recent, setRecent] = useState<number[] | null>(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [recentLoading, setRecentLoading] = useState(false);
-  const [recentError, setRecentError] = useState("");
+  const { params, change } = usePageQuery();
+  const days = queryChoice(params.get("days"), ["7", "14", "30", "90"], "7");
+  const recentQuery = queryNumber(params.get("recent"), 90, 0);
+  const [recentDays, setRecentDays] = useState(String(recentQuery || 3));
   useEffect(() => {
-    const controller = new AbortController();
-    setAnalytics(null);
-    setError("");
-    setLoading(true);
-    void mealInsightsService.analytics(days, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setAnalytics(data);
-      })
-      .catch((failure: Error) => {
-        if (!controller.signal.aborted) setError(failure.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [days]);
-  async function loadRecent() {
-    setRecentLoading(true);
-    setRecentError("");
-    setRecent(null);
-    try {
-      setRecent(await mealInsightsService.recent(Number(recentDays)));
-    } catch (failure) {
-      setRecentError((failure as Error).message);
-    } finally {
-      setRecentLoading(false);
-    }
-  }
+    if (recentQuery) setRecentDays(String(recentQuery));
+  }, [recentQuery]);
+  const loadAnalytics = useCallback((signal: AbortSignal) =>
+    mealInsightsService.analytics(days, signal), [days]);
+  const loadRecent = useCallback((signal: AbortSignal) =>
+    mealInsightsService.recent(recentQuery, signal), [recentQuery]);
+  const { data: analytics, error } = useApiResource(loadAnalytics);
+  const { data: recent, error: recentError, retry } = useApiResource(recentQuery ? loadRecent : null);
+  const recentLoading = !!recentQuery && !recent && !recentError;
   return (
     <div className="workflow-comparison">
       <section className="panel workflow-panel stack">
@@ -51,7 +30,7 @@ export function OptimizerHistoryTools() {
           Khoảng thống kê
           <select
             value={days}
-            onChange={(event) => setDays(event.target.value)}
+            onChange={(event) => change({ days: event.target.value })}
           >
             {["7", "14", "30", "90"].map((value) => (
               <option key={value} value={value}>
@@ -60,7 +39,7 @@ export function OptimizerHistoryTools() {
             ))}
           </select>
         </label>
-        {loading && <Loading />}
+        {!analytics && !error && <Loading />}
         {error && <Alert error>{error}</Alert>}
         {analytics &&
           (analytics.completedItemsCount ? (
@@ -95,7 +74,8 @@ export function OptimizerHistoryTools() {
           className="stack"
           onSubmit={(event) => {
             event.preventDefault();
-            void loadRecent();
+            if (recentQuery === Number(recentDays)) retry();
+            else change({ recent: recentDays });
           }}
         >
           <label>
@@ -109,8 +89,7 @@ export function OptimizerHistoryTools() {
               value={recentDays}
               onChange={(event) => {
                 setRecentDays(event.target.value);
-                setRecent(null);
-                setRecentError("");
+                if (recentQuery) change({ recent: null }, "replace");
               }}
             />
           </label>

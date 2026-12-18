@@ -86,7 +86,7 @@ it("limits recent dishes to 1–90 days and only uses the current user's endpoin
     throw new Error("Unexpected request " + url);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<OptimizerHistoryTools />);
+  render(<MemoryRouter><OptimizerHistoryTools /></MemoryRouter>);
   await screen.findByText(/Chưa có món đã ăn/);
   const input = screen.getByRole("spinbutton", { name: /Số ngày/ });
   const submit = screen.getByRole("button", { name: "Xem món gần đây" });

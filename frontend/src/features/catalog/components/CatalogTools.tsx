@@ -1,13 +1,13 @@
 import { foodService } from "../services/foodService";
-import { formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
+import { formatDishGi, supportsFoodPreferences } from "../utils/catalogSelection";
 import { useState } from "react";
 import type { Food } from "../../../types";
 import { API_MODE } from "../../../lib/config";
 import { callService } from "../../../lib/serviceActions";
 import { useApp } from "../../../store/UserDataProvider";
-import { number } from "../../../utils";
-import { Alert, Button, Empty } from "../../../components/common/ui";
-import { asObject, serviceLabel } from "../../../components/common/ServiceAction";
+import { ingredientWeightLabel, number } from "../../../utils";
+import { Alert } from "../../../components/common/ui";
+import { asObject } from "../../../components/common/ServiceAction";
 
 export function useFoodPreference() {
   const { userData, update, toast } = useApp();
@@ -88,69 +88,12 @@ export function ServingResult({ value }: { value: unknown }) {
           {ingredients.map((item, index) => (
             <div key={String(item.ingredientId ?? index)}>
               <span>{String(item.ingredientNameVi)}</span>
-              <strong>{formatted(item.rawWeightG, "g sống")}</strong>
+              <strong>{ingredientWeightLabel(item.rawWeightG)}</strong>
             </div>
           ))}
         </div>
       )}
     </>
-  );
-}
-
-export function SafetyResult({ value }: { value: unknown }) {
-  if (!asObject(value)) return <Alert error>Chưa có kết quả đối chiếu.</Alert>;
-  const passed = (value.isSafeForPatient ?? value.safeForPatient) === true;
-  return (
-    <Alert error={!passed}>
-      <strong>
-        {passed
-          ? "Chưa thấy xung đột theo dữ liệu hiện có."
-          : "Có điểm cần kiểm tra với hồ sơ của bạn."}
-      </strong>
-      {Array.isArray(value.detailedWarnings) &&
-        value.detailedWarnings.map((warning) => (
-          <p key={String(warning)}>{String(warning)}</p>
-        ))}
-      {Array.isArray(value.conflictingTags) &&
-        !!value.conflictingTags.length && (
-          <p>
-            Nhãn xung đột{" "}
-            {value.conflictingTags
-              .map((tag) => serviceLabel(String(tag)))
-              .join(", ")}
-          </p>
-        )}
-      {Array.isArray(value.cookingAdjustmentTips) &&
-        value.cookingAdjustmentTips.map((tip) => (
-          <p key={String(tip)}>{String(tip)}</p>
-        ))}
-    </Alert>
-  );
-}
-
-export function AlternativesResult({
-  value,
-  onSelect,
-}: {
-  value: unknown;
-  onSelect: (id: string) => void;
-}) {
-  const { userData } = useApp();
-  const listed = new Set(userData.foods.filter(isListedFood).map(food => food.id));
-  const rows = Array.isArray(value) ? value.filter(asObject).filter(row => listed.has(String(row.id))) : [];
-  if (!rows.length) return <Empty title="Chưa có món tương đương" />;
-  return (
-    <div className="workflow-result-list">
-      {rows.map((row) => (
-        <Button
-          key={String(row.id)}
-          variant="secondary"
-          onClick={() => onSelect(String(row.id))}
-        >
-          {String(row.nameVi)}
-        </Button>
-      ))}
-    </div>
   );
 }
 

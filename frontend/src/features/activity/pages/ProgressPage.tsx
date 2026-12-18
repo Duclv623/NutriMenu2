@@ -4,6 +4,7 @@ import { estimateWeightEnergy } from "../../profile/services/weightManagement";
 import { API_MODE } from "../../../lib/config";
 import { activityService } from "../services/activityService";
 import { useState } from "react";
+import { usePageQuery, queryChoice } from "../../../lib/usePageQuery";
 
 import { Link } from "react-router-dom";
 
@@ -23,9 +24,10 @@ import { DashboardTrends } from "../../dashboard/components/DashboardTrends";
 
 export function ProgressPage() {
   const { userData: w, update, toast, user } = useApp();
-  const [open, setOpen] = useState(false);
+  const { params, change: changeView } = usePageQuery();
+  const open = params.get("checkIn") === "1";
   const [remove, setRemove] = useState<CheckIn | null>(null);
-  const [range, setRange] = useState(30);
+  const range = Number(queryChoice(params.get("range"), ["7", "30", "90", "365"], "30"));
   const today = localDate();
   const cutoff = addDays(today, -range);
   const start = w.profile.energyReviewStartedOn;
@@ -51,7 +53,7 @@ export function ProgressPage() {
         title="Theo dõi sức khỏe"
         description="Lưu các chỉ số bạn tự ghi nhận, để hiểu hơn hành trình của mình."
         actions={
-          <Button onClick={() => setOpen(true)}>
+          <Button onClick={() => changeView({ checkIn: 1 })}>
             <Plus size={16} />
             Thêm ghi nhận
           </Button>
@@ -116,7 +118,7 @@ export function ProgressPage() {
           </Link>
         )}
         {(review.first === null || review.recent === null) && (
-          <Button type="button" variant="secondary" onClick={() => setOpen(true)}>Bổ sung số đo</Button>
+          <Button type="button" variant="secondary" onClick={() => changeView({ checkIn: 1 })}>Bổ sung số đo</Button>
         )}
       </section>}
       <section className="panel chart-panel">
@@ -128,7 +130,7 @@ export function ProgressPage() {
           <select
             aria-label="Khoảng thời gian"
             value={range}
-            onChange={(e) => setRange(Number(e.target.value))}
+            onChange={(e) => changeView({ range: e.target.value })}
           >
             <option value={7}>7 ngày</option>
             <option value={30}>30 ngày</option>
@@ -142,7 +144,7 @@ export function ProgressPage() {
           <Empty
             title="Bắt đầu từ một lần ghi nhận"
             action={
-              <Button variant="secondary" onClick={() => setOpen(true)}>
+              <Button variant="secondary" onClick={() => changeView({ checkIn: 1 })}>
                 <Plus size={16} />
                 Ghi nhận cân nặng
               </Button>
@@ -217,7 +219,7 @@ export function ProgressPage() {
         Các chỉ số do bạn tự nhập, chưa được thiết bị hoặc chuyên gia xác minh.
         Trang này không phân loại hay diễn giải kết quả xét nghiệm.
       </Alert>
-      {open && <CheckInModal onClose={() => setOpen(false)} />}
+      {open && <CheckInModal onClose={() => changeView({ checkIn: null }, "close")} />}
       {remove && (
         <Confirm
           title="Xóa bản ghi này?"

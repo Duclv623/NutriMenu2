@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Modal } from "./ui";
+import { usePageQuery } from "../../lib/usePageQuery";
+import { Alert, Button } from "./ui";
 import {
-  actionKey,
   findRecipeIngredients,
   isAdminAction,
   runServiceAction,
@@ -115,10 +115,8 @@ const labels: Record<string, string> = {
   sodiumMg: "Natri (mg)",
   totalRawWeightG: "Tổng khối lượng sống (g)",
   servingMultiplier: "Số khẩu phần",
-  isSafeForPatient: "Phù hợp theo dữ liệu kiểm tra",
   solverStatus: "Trạng thái bộ giải",
   medicalWarnings: "Lưu ý",
-  detailedWarnings: "Kết quả đối chiếu",
   mealsBySlot: "Món theo bữa",
   recipeBreakdown: "Thành phần",
   computedClinicalTargets: "Mục tiêu tính từ hồ sơ",
@@ -676,6 +674,7 @@ const changesUserData = (action: Action) =>
       !/\/(simulate-nutrition|solver-coverage)$/.test(action.path)));
 
 type ActionFormProps = {
+  localOnly?: boolean;
   action: Action;
   onSuccess?: (value: unknown) => void;
   fixed?: Values;
@@ -687,7 +686,45 @@ type ActionFormProps = {
   submitLabel?: string;
 };
 
-export function ActionForm({
+export function ActionForm(props: ActionFormProps) {
+  if (props.action.method === "GET" && !props.localOnly) return <LinkedLookup {...props} />;
+  return <ServiceForm {...props} />;
+}
+
+// Only read-only lookups can run from a link. Ignore fields outside this action.
+function LinkedLookup(props: ActionFormProps) {
+  const { params, change } = usePageQuery();
+  const { action, fixed = {} } = props;
+  const fields = action.fields.filter(field => !(field.name in fixed));
+  const single = action.path === "dishes/compare" ? "compare"
+    : action.path === "dishes/{id}/calculate-serving" ? "multiplier" : null;
+  const keyFor = (name: string) => single ?? "filter_" + name.replace(/[?{}]/g, "");
+  const initial: Values = { ...props.initial };
+  let active = single ? params.has(single) : params.get("result") === "1";
+  for (const field of fields) {
+    const raw = params.get(keyFor(field.name));
+    if (raw === null) continue;
+    const n = Number(raw);
+    if (raw.length > 300 || (field.kind === "number" && (!Number.isFinite(n) ||
+        n < (field.min ?? 0) || n > (field.max ?? 100000) || (field.step && !Number.isInteger(n / field.step)))) ||
+        (field.options && !field.options.includes(raw))) {
+      active = false;
+    } else initial[field.name] = raw;
+  }
+  function search(values: Values) {
+    const next: Record<string, string | null> = single ? {} : { result: "1" };
+    for (const { name } of fields) next[keyFor(name)] = String(values[name] ?? "") || null;
+    if (Object.keys(next).every(key => params.get(key) === next[key])) return false;
+    change(next, single ? "replace" : "push");
+    return true;
+  }
+  return <ServiceForm {...props} key={JSON.stringify([active, initial, fixed])}
+    initial={initial} loadOnOpen={active} onSearch={search} />;
+}
+
+function ServiceForm({
+  loadOnOpen,
+  onSearch,
   action,
   onSuccess,
   fixed = {},
@@ -697,7 +734,7 @@ export function ActionForm({
   renderResult,
   description,
   submitLabel,
-}: ActionFormProps) {
+}: ActionFormProps & { loadOnOpen?: boolean; onSearch?: (values: Values) => boolean }) {
   const { userData: workspace, reload } = useApp();
   const [values, setValues] = useState(() => ({ ...initialValues(action), ...initial, ...fixed }));
   const [busy, setBusy] = useState(false);
@@ -727,7 +764,14 @@ export function ActionForm({
     setConfirmed(false);
   }
 
-  async function submit(pageOffset?: number) {
+  useEffect(() => {
+    if (!loadOnOpen || action.method !== "GET") return;
+    const controller = new AbortController();
+    void submit(undefined, controller.signal);
+    return () => controller.abort();
+  }, []);
+
+  async function submit(pageOffset?: number, signal?: AbortSignal) {
     if (busy || (destructive && !confirmed)) return;
     setBusy(true);
     setError("");
@@ -743,12 +787,15 @@ export function ActionForm({
         query.get("dish1") === query.get("dish2")
       )
         throw new Error("Chọn hai món khác nhau để so sánh.");
+      if (!signal && onSearch?.(submitted)) return;
       const response = await runServiceAction(
         action,
         path,
         query,
         rootBody ?? (Object.keys(body).length ? body : undefined),
+        signal,
       );
+      if (signal?.aborted) return;
       setResult({ data: response });
       onSuccess?.(response);
       if (pageOffset !== undefined) setValues(submitted);
@@ -763,9 +810,9 @@ export function ActionForm({
         }
       }
     } catch (failure) {
-      setError((failure as Error).message);
+      if (!signal?.aborted) setError((failure as Error).message);
     } finally {
-      setBusy(false);
+      if (!signal?.aborted) setBusy(false);
     }
   }
 
@@ -859,16 +906,5 @@ export function ActionForm({
         </section>
       )}
     </div>
-  );
-}
-
-export function ServiceActionDialog({
-  onClose,
-  ...props
-}: ActionFormProps & { onClose: () => void }) {
-  return (
-    <Modal title={props.action.label} onClose={onClose} wide>
-      <ActionForm key={actionKey(props.action)} {...props} />
-    </Modal>
   );
 }

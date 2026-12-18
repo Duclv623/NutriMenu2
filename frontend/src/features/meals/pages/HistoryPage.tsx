@@ -1,6 +1,7 @@
 import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
 import { useState } from "react";
+import { usePageQuery, queryChoice } from "../../../lib/usePageQuery";
 
 import { Link } from "react-router-dom";
 
@@ -21,8 +22,9 @@ import { OptimizerHistoryTools } from "../components/OptimizerHistoryTools";
 
 export function HistoryPage() {
   const { userData: w, update, toast } = useApp();
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
+  const { params, change } = usePageQuery();
+  const query = params.get("q") ?? "";
+  const filter = queryChoice(params.get("type"), ["api", "demo", "all"], "all");
   const [remove, setRemove] = useState<Plan | null>(null);
   const plans = w.plans
     .filter(
@@ -71,13 +73,13 @@ export function HistoryPage() {
             aria-label="Tìm thực đơn"
             placeholder="Tìm theo tên món hoặc ngày YYYY-MM-DD…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => change({ q: e.target.value }, "replace")}
           />
         </div>
         <select
           aria-label="Loại thực đơn"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          onChange={(e) => change({ type: e.target.value === "all" ? null : e.target.value })}
         >
           <option value="all">Tất cả thực đơn</option>
           <option value="demo">Thực đơn mẫu</option>

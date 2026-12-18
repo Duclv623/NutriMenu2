@@ -2,7 +2,9 @@ import { API_MODE } from "../../../lib/config";
 import { mealPlanService } from "../services/mealPlanService";
 import { matchesMealChange } from "../services/mealChangeValidation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useApiResource } from "../../../lib/useApiResource";
+import { usePageQuery } from "../../../lib/usePageQuery";
 import { useApp } from "../../../store/UserDataProvider";
 import type { MealChangeIntent, Plan, PlanItem, MealResult } from "../../../types";
 
@@ -31,7 +33,7 @@ export function MealChangeModal({
   const requested = editor?.requestedServings ??
     (API_MODE === "demo" && editor?.servingFactor !== undefined
       ? item.servingMultiplier * editor.servingFactor : undefined);
-  const intent: MealChangeIntent | undefined = editor && {
+  const intent = useMemo<MealChangeIntent | undefined>(() => editor && {
     keepDish: editor.keepDish,
     replaceDish: editor.replaceDish,
     requestedServings: editor.requestedServings,
@@ -41,13 +43,13 @@ export function MealChangeModal({
     wholeDay: editor.wholeDay,
     preferredTerms: editor.preferredTerms,
     excludedTerms: editor.excludedTerms,
-  };
-  const [dishId, setFoodId] = useState(initialDishId ?? item.dishId);
-  const [selectedAmount, setServings] = useState<number>();
-  const [busy, setBusy] = useState(false);
+  }, [editor]);
+  const { params, change } = usePageQuery(!!editor);
+  const dishId = initialDishId ?? params.get("target") ?? item.dishId;
+  const amount = Number(params.get("portion"));
+  const selectedAmount = Number.isFinite(amount) && amount > 0 ? amount : undefined;
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState(false);
-  const [checkedPreview, setCheckedPreview] = useState<Plan | null>(null);
   const currentFood = w.foods.find((f) => f.id === item.dishId);
   const remote = useReplacementOptions(plan, item.id, intent);
   const matchingOptions = remote.data?.filter(option => option.itemId === item.id);
@@ -71,41 +73,32 @@ export function MealChangeModal({
   const previewKcal = API_MODE === "api"
     ? chosen?.energyByPortion?.[servingMultiplier]
     : food?.nutrition.energyKcal == null ? null : food.nutrition.energyKcal * servingMultiplier;
-  const items = API_MODE === "demo" ? plan.items.map((i) =>
-    i.id === item.id ? { ...i, dishId, servingMultiplier, nutrition: undefined } : i,
-  ) : plan.items;
-  const after = preview && (checkedPreview || API_MODE === "demo")
-    ? planNutrition(checkedPreview ?? { ...plan, items }, w.foods)
-    : null;
-  async function checkPreview() {
-    setBusy(true);
-    setError("");
-    setCheckedPreview(null);
-    try {
-      assertEligible(w.profile);
-      if (!changed || !food || !validPortion)
-        throw new Error("Hãy chọn món hoặc khẩu phần hợp lệ khác.");
-      if (API_MODE === "api") {
-        const result = await mealPlanService.previewSwap(
-          plan,
-          item.id,
-          dishId,
-          servingMultiplier,
-          intent,
-        );
-        if (!matchesMealChange(plan, result, item.id, dishId, servingMultiplier, "preview"))
-          throw new Error("Máy chủ chưa xác nhận phương án thay đổi.");
-        setCheckedPreview(result);
-      }
-      setPreview(true);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+  // A restored preview must be checked again. Its signature stays in memory.
+  const requestedPreview = params.get("preview") === "1" && changed && !!food && validPortion;
+  const loadPreview = useCallback(async (signal: AbortSignal): Promise<Plan> => {
+    assertEligible(w.profile);
+    if (API_MODE === "demo") {
+      const items = plan.items.map(row => row.id === item.id
+        ? { ...row, dishId, servingMultiplier, nutrition: undefined } : row);
+      return { ...plan, items };
     }
+    const result = await mealPlanService.previewSwap(plan, item.id, dishId, servingMultiplier, intent, signal);
+    if (!matchesMealChange(plan, result, item.id, dishId, servingMultiplier, "preview"))
+      throw new Error("Máy chủ chưa xác nhận phương án thay đổi.");
+    return result;
+  }, [plan, item.id, dishId, servingMultiplier, intent, w.profile]);
+  const { data: checkedPreview, error: previewError, retry } = useApiResource(requestedPreview ? loadPreview : null);
+  const busy = saving || (requestedPreview && !checkedPreview && !previewError);
+  const after = checkedPreview && planNutrition(checkedPreview, w.foods);
+
+  function checkPreview() {
+    setError("");
+    if (requestedPreview) retry();
+    else change({ target: dishId, portion: servingMultiplier, preview: 1 }, "replace");
   }
   async function apply() {
-    setBusy(true);
+    if (!checkedPreview || saving) return;
+    setSaving(true);
     setError("");
     try {
       assertEligible(w.profile);
@@ -133,7 +126,7 @@ export function MealChangeModal({
         next = {
           ...plan,
           version: plan.version + 1,
-          items,
+          items: checkedPreview.items,
           solverStatus: "NOT_RUN",
           notes: [
             "Thực đơn minh họa đã đổi món/khẩu phần; chưa chạy lại CP-SAT.",
@@ -147,11 +140,10 @@ export function MealChangeModal({
       onSaved?.(next);
       onClose();
     } catch (e) {
-      setCheckedPreview(null);
-      setPreview(false);
+      change({ preview: null }, "replace");
       setError((e as Error).message);
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   }
   return (
@@ -179,11 +171,10 @@ export function MealChangeModal({
             value={dishId}
             disabled={busy}
             onChange={(e) => {
-              setFoodId(e.target.value);
-              const allowed = amountsFor(e.target.value);
-              setServings(API_MODE === "api" ? undefined : allowed[0]);
-              setPreview(false);
-              setCheckedPreview(null);
+              const target = e.target.value;
+              const portion = API_MODE === "api" ? null : amountsFor(target)[0] ?? null;
+              change({ target, portion, preview: null }, "replace");
+              setError("");
             }}
           >
             {!food && (
@@ -205,9 +196,8 @@ export function MealChangeModal({
             value={servingMultiplier}
             disabled={busy}
             onChange={(e) => {
-              setServings(Number(e.target.value));
-              setPreview(false);
-              setCheckedPreview(null);
+              change({ portion: e.target.value, preview: null }, "replace");
+              setError("");
             }}
           >
             {!validPortion && (
@@ -234,7 +224,7 @@ export function MealChangeModal({
             </div>
           </div>
         )}
-        {preview && food && after && (
+        {food && after && (
           <>
             <h3>Thay đổi dự kiến</h3>
             <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
@@ -254,13 +244,13 @@ export function MealChangeModal({
           </>
         )}
         </>}
-        {error && <Alert error>{error}</Alert>}
+        {(error || previewError) && <Alert error>{error || previewError}</Alert>}
         <div className="modal-actions">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             <ArrowLeft size={15} />
             Hủy
           </Button>
-          {options.length > 0 && (preview ? (
+          {options.length > 0 && (checkedPreview ? (
             <Button busy={busy} disabled={!food} onClick={() => void apply()}>
               Áp dụng thay đổi
             </Button>
@@ -268,7 +258,7 @@ export function MealChangeModal({
             <Button
               busy={busy}
               disabled={!food || !changed || !validPortion}
-              onClick={() => void checkPreview()}
+              onClick={checkPreview}
             >
               Xem trước thay đổi
               <ArrowRight size={16} />

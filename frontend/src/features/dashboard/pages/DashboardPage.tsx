@@ -31,12 +31,13 @@ import {
 } from "../../../utils";
 import { reviewStage } from "../../activity/services/energyReview";
 import { mealPlanService } from "../../meals/services/mealPlanService";
-import { FoodDetail } from "../../catalog/components/FoodDetail";
+import { usePageQuery } from "../../../lib/usePageQuery";
+import { FoodDetail, clearDishView } from "../../catalog/components/FoodDetail";
 
 export function DashboardPage() {
   const { userData: w, update, reload, toast } = useApp();
   const [pending, setPending] = useState<string | null>(null);
-  const [detail, setDetail] = useState<PlanItem | null>(null);
+  const { params, change } = usePageQuery();
   const today = localDate();
   const stage = reviewStage(w.profile.energyReviewStartedOn, today);
   const reviewLink = stage && (
@@ -125,6 +126,7 @@ export function DashboardPage() {
     MEALS[a.meal].time.localeCompare(MEALS[b.meal].time),
   );
   const next = items.find((item) => !recorded.has(`${plan.id}:${item.id}`));
+  const detail = plan.items.find(item => item.id === params.get("item"));
   const detailFood =
     detail && w.foods.find((food) => food.id === detail.dishId);
 
@@ -167,7 +169,7 @@ export function DashboardPage() {
             type="button"
             className="today-food-photo"
             aria-label={`Xem chi tiết ${name}`}
-            onClick={() => setDetail(item)}
+            onClick={() => change({ item: item.id })}
           >
             <FoodMark food={food} small={!featured} />
           </button>
@@ -178,7 +180,7 @@ export function DashboardPage() {
             <button
               type="button"
               className="meal-name"
-              onClick={() => setDetail(item)}
+              onClick={() => change({ item: item.id })}
             >
               {name}
             </button>
@@ -352,7 +354,7 @@ export function DashboardPage() {
         <FoodDetail
           food={detailFood}
           plannedItem={detail}
-          onClose={() => setDetail(null)}
+          onClose={() => change({ item: null, ...clearDishView }, "close")}
         />
       )}
     </div>

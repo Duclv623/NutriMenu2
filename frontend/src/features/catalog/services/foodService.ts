@@ -164,8 +164,8 @@ export const foodService = {
     return { ...page, content: page.content.map(toFood) };
   },
   list: async () => (await request<Dish[]>("/foods")).map(toFood),
-  get: async (id: string, historical = false) =>
-    toFood(await request<Dish>("/foods/" + encodeURIComponent(id) + (historical ? "?historical=true" : ""))),
+  get: async (id: string, historical = false, signal?: AbortSignal) =>
+    toFood(await request<Dish>("/foods/" + encodeURIComponent(id) + (historical ? "?historical=true" : ""), { signal })),
   preferences: () => request<{ favorites: string[]; disliked: string[] }>("/foods/preferences"),
   favorite: (id: string, selected: boolean) =>
     request<void>(`/me/favorites/${encodeURIComponent(id)}`, {

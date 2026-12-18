@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageQuery, queryChoice } from "../../../lib/usePageQuery";
 import {
   Download,
   HeartPulse,
@@ -18,7 +19,9 @@ import { ChangePasswordForm } from "./ChangePasswordForm";
 export function SettingsPage() {
   const { user, userData: w, update, toast } = useApp();
   const [reset, setReset] = useState(false);
-  const [tab, setTab] = useState("health");
+  const { params, change } = usePageQuery();
+  const tab = queryChoice(params.get("tab"), ["health", "account", "privacy"], "health");
+  const setTab = (id: string) => change({ tab: id === "health" ? null : id });
   const tabs = [
     ["health", "Hồ sơ sức khỏe"],
     ["account", "Tài khoản & bảo mật"],

@@ -62,8 +62,6 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/foods/tools/users/me/dishes/:dishId/dislike` | Đánh dấu không thích, thay thế yêu thích nếu có. Trả 204 khi thành công, 422 với công thức cá nhân của người dùng. |
 | DELETE | `/foods/tools/users/me/dishes/:dishId/dislike` | Gỡ đánh dấu không thích của tài khoản hiện tại, giữ nguyên yêu thích nếu có. Trả 204 kể cả khi đã gỡ. |
 | GET | `/foods/tools/dishes/:dishId/calculate-serving` | Tính khẩu phần với `multiplier` từ 0,25 đến 4, mặc định 1. |
-| POST | `/foods/tools/dishes/:dishId/safety-check` | Đối chiếu dị ứng, thực phẩm loại trừ và giới hạn GL. Món từ bảng tính và công thức cá nhân trả kết quả so sánh GL ước tính với `maxAllowedGlPerMeal` trong `detailedWarnings` khi đủ dữ liệu. |
-| GET | `/foods/tools/dishes/:dishId/alternatives` | Tìm món thay thế, có thể lọc theo `mealSlot`. |
 | GET | `/foods/tools/dishes/compare?dish1=…&dish2=…` | So sánh hai món người dùng có quyền xem. Năng lượng nằm trong `dish1.energyKcal` và `dish2.energyKcal`. Khẩu phần dùng `caloriesKcal`. |
 | GET | `/admin/catalog/admin/dishes`, `/admin/catalog/admin/dishes/:id` | Danh sách và chi tiết món chung cho quản trị. `recipeLocked` chặn sửa công thức nguồn. |
 | POST, PUT | `/admin/catalog/admin/dishes`, `/admin/catalog/admin/dishes/:id` | Sao chép bằng POST với mã mới, sửa bản sao bằng PUT. Gửi `recipeItems` theo một khẩu phần và `preparationSteps` theo thứ tự. Mã trùng hoặc sửa món nguồn trả 409. |

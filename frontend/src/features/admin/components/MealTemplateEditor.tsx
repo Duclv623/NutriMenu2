@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { usePageQuery } from "../../../lib/usePageQuery";
 import { ENERGY_BANDS } from "../../meals/services/energyBands";
 import { ActionForm, asObject, serviceLabel } from "../../../components/common/ServiceAction";
 import { Alert, Button, Loading } from "../../../components/common/ui";
@@ -11,8 +12,10 @@ type Template = Record<string, unknown> & {
 };
 
 export function MealTemplateEditor({ action }: { action: Action }) {
-  const [code, setCode] = useState("STANDARD_4_MEALS");
+  const { params, change } = usePageQuery();
+  const code = params.get("template")?.trim().slice(0, 100) || "STANDARD_4_MEALS";
   const [draft, setDraft] = useState(code);
+  useEffect(() => setDraft(code), [code]);
   const band = ENERGY_BANDS.find(b => b.template === code);
   const load = useCallback((signal: AbortSignal) =>
     callService<Template[]>("optimizer", "GET", "admin/optimizer/meal-templates", {
@@ -25,7 +28,7 @@ export function MealTemplateEditor({ action }: { action: Action }) {
       <form className="actions" onSubmit={(event) => {
         event.preventDefault();
         if (draft.trim() === code) retry();
-        else setCode(draft.trim());
+        else change({ template: draft.trim(), slot: null });
       }}>
         <label>
           Mã mẫu thực đơn
@@ -51,7 +54,8 @@ export function MealTemplateEditor({ action }: { action: Action }) {
 
 function TemplateFields({ action, templates }: { action: Action; templates: Template[] }) {
   const [rows, setRows] = useState(templates);
-  const [id, setId] = useState("");
+  const { params, change } = usePageQuery();
+  const id = params.get("slot") ?? "";
   const row = rows.find((entry) => String(entry.id) === id);
   return (
     <div className="stack">
@@ -66,7 +70,7 @@ function TemplateFields({ action, templates }: { action: Action; templates: Temp
       </section>
       <label>
         Bữa cần sửa
-        <select value={id} onChange={(event) => setId(event.target.value)}>
+        <select value={id} onChange={(event) => change({ slot: event.target.value })}>
           <option value="">Chọn bữa ăn</option>
           {rows.map((entry) => (
             <option key={entry.id} value={entry.id}>{serviceLabel(entry.mealSlot)} (ID {entry.id})</option>

@@ -11,7 +11,6 @@ import java.util.Map;
 import java.math.BigDecimal;
 import com.example.foodcatalogservice.dto.request.*;
 import com.example.foodcatalogservice.dto.response.*;
-import com.example.foodcatalogservice.entity.enums.MealSlot;
 import com.example.foodcatalogservice.service.IngredientService;
 import com.example.foodcatalogservice.service.PersonalRecipeService;
 import jakarta.validation.Valid;
@@ -79,43 +78,6 @@ public class FoodLibraryController {
                                           @RequestParam(defaultValue = "1.0") BigDecimal multiplier) {
         food(token, id);
         return catalog.calculateDynamicServing(id, multiplier);
-    }
-
-    @PostMapping("/foods/tools/dishes/{id}/safety-check")
-    public SafetyCheckResponse safety(@RequestHeader("Authorization") String token, @PathVariable long id, @Valid @RequestBody SafetyCheckRequest request) {
-        var dish = food(token, id);
-        var profile = accounts.profile(token);
-        var labels = CatalogSearch.ALLERGENS;
-        var tags = java.util.EnumSet.noneOf(com.example.foodcatalogservice.entity.enums.MedicalTag.class);
-        if (request.getPatientContraindications() != null) tags.addAll(request.getPatientContraindications());
-        boolean unknown = false;
-        for (String allergy : profile.allergies()) {
-            try { tags.add(com.example.foodcatalogservice.entity.enums.MedicalTag.valueOf(labels.getOrDefault(allergy, allergy))); }
-            catch (IllegalArgumentException error) { unknown = true; }
-        }
-        request.setPatientContraindications(tags);
-        var result = catalog.checkPersonalizedSafety(id, request);
-        var names = new java.util.ArrayList<String>();
-        names.add(dish.getNameVi());
-        dish.getRecipeBreakdown().forEach(row -> names.add(row.getIngredientNameVi()));
-        boolean excluded = profile.excludedFoods().stream().anyMatch(term -> names.stream().anyMatch(name ->
-                normalize(name).contains(normalize(term))));
-        if (unknown || excluded || (!profile.excludedFoods().isEmpty() && dish.getRecipeBreakdown().isEmpty())) {
-            result.setSafeForPatient(false);
-            result.getDetailedWarnings().add(excluded ? "Món có thực phẩm bạn đã loại trừ." : "Thiếu dữ liệu để xác nhận món phù hợp với hồ sơ.");
-        }
-        return result;
-    }
-
-    private static String normalize(String text) {
-        return java.text.Normalizer.normalize(text.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").replace('đ', 'd').trim();
-    }
-
-    @GetMapping("/foods/tools/dishes/{id}/alternatives")
-    public List<DishDetailResponse> alternatives(@RequestHeader("Authorization") String token, @PathVariable long id, @RequestParam(required = false) MealSlot mealSlot) {
-        food(token, id);
-        return catalog.findAlternatives(id, mealSlot);
     }
 
     @GetMapping("/foods/tools/dishes/compare")

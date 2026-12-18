@@ -358,7 +358,8 @@ export function ChatDishSuggestions({
   const choosingReasons = choosing ? applicationReasons(choosing) : [];
   const optionsStatus = <>
     {skipped && plan && <Alert>
-      Mở <Link to={`/thuc-don?date=${plan.date}&plan=${plan.id}`} onClick={() => setChoosing(null)}>Xem thực đơn</Link>, chọn Khôi phục trong mục Món đã bỏ qua trước khi đổi món.
+      Thực đơn này không hỗ trợ đổi món hoặc khẩu phần.{" "}
+      <Link to={`/thuc-don?date=${plan.date}&plan=${plan.id}`} onClick={() => setChoosing(null)}>Xem thực đơn</Link>
     </Alert>}
     {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
     {API_MODE === "api" && optionsPlan && !remote.data && !remote.error &&
@@ -432,7 +433,7 @@ export function ChatDishSuggestions({
                   {blockedItems.map(item => (
                     <p key={item.id}>
                       <strong>{item.name || w.foods.find(food => food.id === item.dishId)?.name} · {MEALS[item.meal].name}.</strong>{" "}
-                      {item.locked && "Món đang được giữ. Chọn “Bỏ giữ” nếu bạn muốn đổi món. "}
+                      {item.locked && "Bạn không thể thay món này hoặc chỉnh khẩu phần. "}
                       {recordedAsEaten(item) && "Món đã được ghi nhận là đã ăn. Nếu ghi nhầm, nhấn lại “Đã ăn” để bỏ ghi nhận."}
                     </p>
                   ))}

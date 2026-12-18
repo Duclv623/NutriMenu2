@@ -4,7 +4,6 @@ import com.example.foodcatalogservice.controller.AdminCatalogController;
 import com.example.foodcatalogservice.dao.repository.DishRepository;
 import com.example.foodcatalogservice.dao.repository.IngredientRepository;
 import com.example.foodcatalogservice.dao.repository.YieldFactorRepository;
-import com.example.foodcatalogservice.dto.request.SafetyCheckRequest;
 import com.example.foodcatalogservice.entity.Dish;
 import com.example.foodcatalogservice.entity.DishIngredient;
 import com.example.foodcatalogservice.entity.Ingredient;
@@ -19,7 +18,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -33,7 +31,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class AdminCatalogTest {
     private static final String ADMIN = "/api/v1/admin/";
-    @Autowired FoodCatalogService catalog;
     @Autowired AdminCatalogController controller;
     @Autowired DishRepository dishes;
     @Autowired IngredientRepository ingredients;
@@ -127,23 +124,6 @@ class AdminCatalogTest {
         mvc.perform(put(path + "/" + editable).contentType(APPLICATION_JSON).content(row.replace("LOCKED", "NEW")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.sourceLocked").value(false));
         mvc.perform(delete(path + "/" + editable)).andExpect(status().isNoContent());
-    }
-
-    @Test
-    void comparesEstimatedGlWithoutClearingSafetyWarnings() {
-        var dish = sourceDish("GL", sourceIngredient("GL_RICE"));
-        var request = new SafetyCheckRequest(Set.of(), BigDecimal.TEN);
-        var result = catalog.checkPersonalizedSafety(dish.getId(), request);
-        assertThat(result.isSafeForPatient()).isFalse();
-        assertThat(result.getDetailedWarnings()).anyMatch(s -> s.contains(") vượt giới hạn"))
-                .anyMatch(s -> s.contains("tiếp xúc chéo"));
-        request.setMaxAllowedGlPerMeal(new BigDecimal("12"));
-        assertThat(catalog.checkPersonalizedSafety(dish.getId(), request).getDetailedWarnings())
-                .anyMatch(s -> s.contains("không vượt"));
-        dish.setEstimatedGi(BigDecimal.ZERO);
-        dishes.save(dish);
-        assertThat(catalog.checkPersonalizedSafety(dish.getId(), request).getDetailedWarnings())
-                .anyMatch(s -> s.contains("Chưa đủ dữ liệu để đối chiếu GL"));
     }
 
     @Test

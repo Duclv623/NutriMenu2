@@ -2010,13 +2010,6 @@ body:has(> .modal-backdrop) {
   line-height: 1.9;
   color: var(--text-secondary);
 }
-.profile-help > span {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-caption);
-  margin-top: var(--space-2);
-}
 /* Chat */
 .chat-layout {
   display: grid;
@@ -3571,12 +3564,8 @@ td {
   .planned-actions .button.ghost {
     gap: var(--space-1);
   }
-  .planned-actions .actions {
-    gap: 2px;
+  .planned-actions .button:last-child {
     margin-left: auto;
-  }
-  .planned-actions .icon-button {
-    width: 26px;
   }
   .meal-panel-heading {
     padding: var(--space-3) var(--space-4);
@@ -3920,9 +3909,6 @@ td > div > a {
 .planned-food-copy > p,
 .meal-panel-heading {
   flex-wrap: wrap;
-}
-.planned-actions > .actions {
-  max-width: 100%;
 }
 @media (max-width: 1200px) {
   .overview-grid,
@@ -5376,8 +5362,7 @@ button.chat-dish-preview:hover,
   gap: 1rem;
 }
 
-.workflow-tool-list,
-.workflow-result-list {
+.workflow-tool-list {
   display: grid;
   gap: 0.5rem;
 }
@@ -5406,11 +5391,6 @@ button.chat-dish-preview:hover,
 
 .workflow-details[open] > :not(summary) {
   margin-top: 0.75rem;
-}
-
-.planned-more {
-  margin: 0 0 0.75rem;
-  font-size: 0.875rem;
 }
 
 .workflow-result {

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { usePageQuery } from "../../../lib/usePageQuery";
 import {
   ArrowRight,
   Check,
@@ -7,14 +8,12 @@ import {
   ChevronRight,
   Clock3,
   Download,
-  LockKeyhole,
   Plus,
   RefreshCw,
   ShoppingBasket,
-  UnlockKeyhole,
 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
-import type { Food, PlanItem } from "../../../types";
+import type { PlanItem } from "../../../types";
 import {
   addDays,
   CARBS_LABEL,
@@ -26,9 +25,9 @@ import {
   planNutrition,
   itemNutrition,
   servingLabel,
+  validDate,
 } from "../../../utils";
 import { API_MODE } from "../../../lib/config";
-import { mealPlanService } from "../services/mealPlanService";
 import { MEAL_PLANS, callService } from "../../../lib/serviceActions";
 import { catalogMeal } from "../services/energyBands";
 import { MEALS, MEAL_ORDER } from "../../../data/seed";
@@ -41,12 +40,12 @@ import {
   Nutrition,
   PageTitle,
 } from "../../../components/common/ui";
-import { FoodDetail } from "../../catalog/components/FoodDetail";
+import { FoodDetail, clearDishView } from "../../catalog/components/FoodDetail";
 import { FoodPhoto } from "../../catalog/components/FoodPhoto";
 import { workbookGiLabel } from "../../catalog/utils/catalogSelection";
 import { MealChangeModal } from "../components/MealChangeModal";
-import { PlanToolDialog, type PlanTool } from "../components/PlanTools";
-import { OptimizerGenerateDialog } from "../components/OptimizerGenerateDialog";
+import { PlanNutritionDialog } from "../components/PlanNutritionDialog";
+import { OptimizerGenerateDialog, clearGeneration } from "../components/OptimizerGenerateDialog";
 const solverLabels = {
   OPTIMAL: "Tối ưu",
   FEASIBLE: "Có phương án",
@@ -57,32 +56,24 @@ const solverLabels = {
 };
 export function MealPlannerPage() {
   const { userData: w, update, reload, toast } = useApp();
-  const [params, setParams] = useSearchParams();
-  const validDate =
-    /^\d{4}-\d{2}-\d{2}$/.test(params.get("date") || "") &&
-    !Number.isNaN(new Date(params.get("date") + "T12:00:00").valueOf());
-  const date = validDate ? params.get("date")! : localDate();
+  const { params, change } = usePageQuery();
+  const requestedDate = params.get("date");
+  const date = validDate(requestedDate) ? requestedDate : localDate();
   const plan =
     (params.get("plan")
       ? w.plans.find((p) => p.id === params.get("plan") && p.date === date)
       : undefined) || w.plans.find((p) => p.date === date);
   const generateOpen = params.get("create") === "1";
-  function setGenerateOpen(open: boolean) {
-    const next = new URLSearchParams(params);
-    if (open) next.set("create", "1");
-    else next.delete("create");
-    setParams(next, { replace: true });
-  }
-  const [tool, setTool] = useState<PlanTool | null>(null);
-  const [swap, setSwap] = useState<PlanItem | null>(null);
-  const [detail, setDetail] = useState<{ food: Food; item: PlanItem } | null>(null);
+  const nutritionOpen = !generateOpen && params.get("nutrition") === "1" && API_MODE === "api";
+  const viewItems = !generateOpen && !nutritionOpen ? plan?.items : undefined;
+  const detail = viewItems?.find(item => item.id === params.get("item"));
+  const detailFood = detail && w.foods.find(food => food.id === detail.dishId);
   const [busy, setBusy] = useState("");
   const setDate = (value: string) => {
-    setParams({ date: value });
+    if (validDate(value)) change({ date: value, plan: null });
   };
   const totals = plan && planNutrition(plan, w.foods);
   const kcal = totals?.energyKcal;
-  const deltaPct = kcal != null && plan && plan.target > 0 ? (kcal - plan.target) * 100 / plan.target : null;
   const teamRecipe = plan?.planningMode === "TEAM_TYPE2_REFERENCE";
   const type2Reference = teamRecipe || plan?.planningMode === "TYPE2_REFERENCE" || plan?.planningMode === "COMBINED_TYPE2";
   const usesSourcePortions = type2Reference || plan?.planningMode === "GENERAL_REFERENCE";
@@ -94,65 +85,37 @@ export function MealPlannerPage() {
   const rejected =
     plan &&
     ["INFEASIBLE", "UNKNOWN", "MODEL_INVALID"].includes(plan.solverStatus);
-  async function lock(item: PlanItem) {
-    if (!plan) return;
-    setBusy(item.id);
-    try {
-      let next = {
-        ...plan,
-        version: plan.version + 1,
-        items: plan.items.map((i) =>
-          i.id === item.id ? { ...i, locked: !i.locked } : i,
-        ),
-      };
-      if (API_MODE === "api")
-        next = await mealPlanService.lock(plan, item.id, !item.locked);
-      update((s) => ({
-        ...s,
-        plans: s.plans.map((p) => (p.id === next.id ? next : p)),
-      }));
-    } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy("");
-    }
+  function canSwap(item: PlanItem) {
+    return plan && !stale && !hasSkipped && !item.locked &&
+      !w.completedMeals.includes(`${plan.id}:${item.id}`) &&
+      w.capabilities?.swap !== false &&
+      (API_MODE !== "api" || plan.planningMode === "COMBINED_TYPE2");
   }
+  const swap = !detail && viewItems?.find(item => item.id === params.get("swap") &&
+    canSwap(item) && w.foods.some(food => food.id === item.dishId));
+
   async function complete(item: PlanItem) {
     if (!plan) return;
     const key = `${plan.id}:${item.id}`;
     const selected = !w.completedMeals.includes(key);
-    if (API_MODE === "api") {
-      await setItemStatus(item, selected ? "COMPLETED" : "PLANNED");
-      return;
-    }
     setBusy(item.id);
     try {
-      update((s) => ({
-        ...s,
-        completedMeals: selected
-          ? [...s.completedMeals, key]
-          : s.completedMeals.filter((k) => k !== key),
-      }));
-    } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy("");
-    }
-  }
-  async function setItemStatus(
-    item: PlanItem,
-    status: "PLANNED" | "COMPLETED" | "SKIPPED",
-  ) {
-    if (!plan) return;
-    setBusy(item.id);
-    try {
+      if (API_MODE !== "api") {
+        update((s) => ({
+          ...s,
+          completedMeals: selected
+            ? [...s.completedMeals, key]
+            : s.completedMeals.filter((k) => k !== key),
+        }));
+        return;
+      }
       await callService(
         "optimizer",
         "PATCH",
         MEAL_PLANS + "/{id}/items/{itemId}/status",
         {
           ids: { id: plan.id, itemId: item.id },
-          body: { status },
+          body: { status: selected ? "COMPLETED" : "PLANNED" },
         },
       );
       try {
@@ -213,7 +176,7 @@ export function MealPlannerPage() {
                 Tạo danh sách đi chợ
               </Link>
             )}
-            <Button onClick={() => setGenerateOpen(true)}>
+            <Button onClick={() => change({ create: 1 })}>
               <Plus size={17} />
               Tạo thực đơn
             </Button>
@@ -295,7 +258,7 @@ export function MealPlannerPage() {
         <Empty
           title="Chưa có thực đơn"
           action={
-            <Button onClick={() => setGenerateOpen(true)}>
+            <Button onClick={() => change({ create: 1 })}>
               <Plus size={17} />
               Tạo thực đơn cho ngày này
             </Button>
@@ -312,6 +275,9 @@ export function MealPlannerPage() {
         <>
           <div className="planner-layout">
             <div className="stack">
+              {hasSkipped && (
+                <Alert>Thực đơn này không hỗ trợ đổi món hoặc khẩu phần.</Alert>
+              )}
               {MEAL_ORDER.map(
                 (meal) => {
                   const items = plan.items.filter((i) => i.meal === meal);
@@ -357,7 +323,7 @@ export function MealPlannerPage() {
                                 {food ? (
                                   <button
                                     className="food-name"
-                                    onClick={() => setDetail({ food, item })}
+                                    onClick={() => change({ item: item.id })}
                                   >
                                     {food.name}
                                   </button>
@@ -426,69 +392,22 @@ export function MealPlannerPage() {
                             <div className="planned-actions">
                               <Button
                                 variant="ghost"
-                                disabled={
-                                  !!stale ||
-                                  !!busy ||
-                                  !food ||
-                                  (API_MODE === "api" && plan.planningMode !== "COMBINED_TYPE2") ||
-                                  hasSkipped ||
-                                  item.locked ||
-                                  w.completedMeals.includes(
-                                    `${plan.id}:${item.id}`,
-                                  ) ||
-                                  w.capabilities?.swap === false
-                                }
-                                onClick={() => setSwap(item)}
+                                disabled={!!busy || !food || !canSwap(item)}
+                                onClick={() => change({ swap: item.id })}
                               >
                                 <RefreshCw size={14} />
                                 Đổi món / khẩu phần
                               </Button>
-                              <div className="actions">
-                                <IconButton
-                                  aria-pressed={item.locked}
-                                  label={
-                                    item.locked
-                                      ? `Bỏ giữ ${food?.name ?? item.name ?? "món"}`
-                                      : `Giữ ${food?.name ?? item.name ?? "món"}`
-                                  }
-                                  disabled={!!busy}
-                                  onClick={() => void lock(item)}
-                                >
-                                  {item.locked ? (
-                                    <LockKeyhole size={16} />
-                                  ) : (
-                                    <UnlockKeyhole size={16} />
-                                  )}
-                                </IconButton>
-                                <Button
-                                  aria-pressed={completed}
-                                  variant={completed ? "primary" : "secondary"}
-                                  disabled={!!busy}
-                                  onClick={() => void complete(item)}
-                                >
-                                  <Check size={14} />
-                                  {completed ? "Đã ăn" : "Ghi nhận đã ăn"}
-                                </Button>
-                              </div>
+                              <Button
+                                aria-pressed={completed}
+                                variant={completed ? "primary" : "secondary"}
+                                disabled={!!busy}
+                                onClick={() => void complete(item)}
+                              >
+                                <Check size={14} />
+                                {completed ? "Đã ăn" : "Ghi nhận đã ăn"}
+                              </Button>
                             </div>
-                            {API_MODE === "api" && (
-                              <details className="workflow-details planned-more">
-                                <summary>Tùy chọn món</summary>
-                                <div className="actions">
-                                  <Button
-                                    variant="ghost"
-                                    disabled={
-                                      !!busy || item.locked || completed
-                                    }
-                                    onClick={() =>
-                                      void setItemStatus(item, "SKIPPED")
-                                    }
-                                  >
-                                    Bỏ qua món
-                                  </Button>
-                                </div>
-                              </details>
-                            )}
                           </div>
                         );
                       })}
@@ -496,69 +415,23 @@ export function MealPlannerPage() {
                   );
                 },
               )}
-              {!!plan.skippedItems?.length && (
-                <section className="panel workflow-panel stack">
-                  <h3>Món đã bỏ qua</h3>
-                  <p className="fineprint">
-                    Khôi phục các món đã bỏ qua trước khi đổi món hoặc khẩu
-                    phần.
-                  </p>
-                  {plan.skippedItems.map((item) => (
-                    <div key={item.id} className="workflow-result-row">
-                      <span>
-                        {item.name ||
-                          w.foods.find((food) => food.id === item.dishId)
-                            ?.name ||
-                          "Món đã bỏ"}{" "}
-                        · {MEALS[item.meal].name}
-                      </span>
-                      <Button
-                        variant="secondary"
-                        disabled={!!busy}
-                        onClick={() => void setItemStatus(item, "PLANNED")}
-                      >
-                        Khôi phục
-                      </Button>
-                    </div>
-                  ))}
-                </section>
-              )}
             </div>
             <aside className="stack planner-summary">
               <section className="panel">
                 <span className="eyebrow">TỔNG DINH DƯỠNG</span>
                 <h2>Cả ngày của bạn</h2>
-                {totals && <Nutrition value={totals} compact
-                  carbLabel={carbsLabel} />}
+                {totals && <Nutrition value={totals} compact />}
                 <div className="summary-target">
                   <span>Mục tiêu năng lượng</span>
                   <strong>{number(plan.target)} kcal</strong>
                 </div>
-                {deltaPct != null && <div className="summary-target">
-                  <span>Tổng dự kiến</span>
-                  <strong>{number(kcal, 2)} kcal ({deltaPct > 0 ? "+" : ""}{number(deltaPct, 2)}%)</strong>
-                </div>}
-                {plan.energyTolerancePct != null && plan.minEnergyKcal != null && plan.maxEnergyKcal != null && (
-                  <p className="fineprint">
-                    Khoảng khi tạo thực đơn (±{plan.energyTolerancePct}%) · {number(plan.minEnergyKcal, 2)}–{number(plan.maxEnergyKcal, 2)} kcal
-                    {!!plan.skippedItems?.length && ". Tổng dự kiến đã trừ các món bỏ qua."}
-                  </p>
-                )}
                 {API_MODE === "api" && (
                   <div className="actions workflow-plan-actions">
                     <Button
                       variant="secondary"
-                      onClick={() => setTool({ kind: "nutrition" })}
+                      onClick={() => change({ nutrition: 1 })}
                     >
                       Chi tiết dinh dưỡng
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => setTool({ kind: "rate" })}
-                    >
-                      {plan.rating
-                        ? `Sửa đánh giá (${plan.rating}/5)`
-                        : "Đánh giá thực đơn"}
                     </Button>
                   </div>
                 )}
@@ -587,23 +460,20 @@ export function MealPlannerPage() {
         </>
       )}
       {generateOpen && (
-        <OptimizerGenerateDialog date={date} onClose={() => setGenerateOpen(false)} />
+        <OptimizerGenerateDialog date={date} onClose={() => change({ create: null, ...clearGeneration }, "close")} />
       )}
-      {tool && (
-        <PlanToolDialog
-          tool={tool}
-          plan={plan}
-          onClose={() => setTool(null)}
-        />
+      {nutritionOpen && plan && !rejected && (
+        <PlanNutritionDialog plan={plan} onClose={() => change({ nutrition: null }, "close")} />
       )}
-      {swap && plan && (
+      {swap && plan && !rejected && (
         <MealChangeModal
+          key={swap.id}
           plan={plan}
           item={swap}
-          onClose={() => setSwap(null)}
+          onClose={() => change({ swap: null, target: null, portion: null, preview: null }, "close")}
         />
       )}
-      {detail && <FoodDetail food={detail.food} plannedItem={detail.item} onClose={() => setDetail(null)} />}
+      {detail && detailFood && !rejected && <FoodDetail food={detailFood} plannedItem={detail} onClose={() => change({ item: null, ...clearDishView }, "close")} />}
     </div>
   );
 }

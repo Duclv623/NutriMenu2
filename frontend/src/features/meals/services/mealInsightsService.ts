@@ -29,6 +29,6 @@ export const mealInsightsService = {
     request<Trends>("/meal-plans/trends?" + new URLSearchParams({ toDate, days: String(days) }), { signal }),
   analytics: (days: string, signal: AbortSignal) =>
     request<Analytics>("/meal-plans/analytics?" + new URLSearchParams({ days }), { signal }),
-  recent: (days: number) =>
-    request<number[]>("/meal-plans/recent-dishes?" + new URLSearchParams({ days: String(days) })),
+  recent: (days: number, signal?: AbortSignal) =>
+    request<number[]>("/meal-plans/recent-dishes?" + new URLSearchParams({ days: String(days) }), { signal }),
 };

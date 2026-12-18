@@ -16,6 +16,9 @@ export function localDate(value = new Date()) {
   const d = new Date(value);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+export function validDate(value: string | null): value is string {
+  return !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value;
+}
 export function dateLabel(
   date: string,
   options: Intl.DateTimeFormatOptions = {
@@ -70,6 +73,16 @@ export function servingLabel(food: Food, servingMultiplier = 1) {
   );
   if (servingMultiplier !== 1 && label) return `${number(servingMultiplier, 2)} × ${label}`;
   return label || "Chưa có khối lượng khẩu phần";
+}
+export function ingredientWeightLabel(amount: unknown) {
+  // Older cooking guides can provide a text amount instead of a numeric weight.
+  if (typeof amount === "string") {
+    const grams = amount.trim().match(/(?:^|\()(\d+(?:[.,]\d+)?)\s*g(?:\s+đề xuất)?\)?$/i);
+    if (grams) amount = Number(grams[1].replace(",", "."));
+  }
+  return typeof amount === "number" && Number.isFinite(amount)
+    ? `${number(amount, 2)} g`
+    : "—";
 }
 export function ingredientAmount(ingredient: Ingredient, servingMultiplier = 1) {
   if (ingredient.sourceAmountText && servingMultiplier === 1)

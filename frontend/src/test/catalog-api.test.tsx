@@ -92,7 +92,7 @@ it("publishes lookup-only dishes from the admin list without offering unverified
       Response.json({ content: [{ ...row, catalogUse: "lookup" }], total: 1 }),
     );
   vi.stubGlobal("fetch", fetcher);
-  render(<CatalogReview />);
+  render(<MemoryRouter><CatalogReview /></MemoryRouter>);
   const input = await screen.findByLabelText("Phân loại Món mới");
   expect(input.querySelector('option[value="type2"]')).toBeDisabled();
   fireEvent.change(input, { target: { value: "lookup" } });

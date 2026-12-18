@@ -199,7 +199,7 @@ it("distinguishes target plans on the same date and lets users leave a skipped d
   fireEvent.change(select, { target: { value: skipped.id } });
   expect(props.onSelectPlan).toHaveBeenCalledWith(skipped.id);
   view.rerender(<MemoryRouter><ChatDishSuggestions {...props} plan={skipped} /></MemoryRouter>);
-  expect(screen.getByText(/Khôi phục trong mục Món đã bỏ qua/)).toBeVisible();
+  expect(screen.getByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
   expect(select).toBeEnabled();
   expect(choose).toBeDisabled();
   fireEvent.change(select, { target: { value: plan.id } });
@@ -603,10 +603,11 @@ it.each(["plan", "portion", "version", "save"])("refuses a mismatched %s respons
   expect(onSaved).not.toHaveBeenCalled();
 });
 
-it("prevents changes on a skipped plan and points to restore", () => {
+it("prevents changes on a skipped plan without suggesting removed controls", () => {
   const { props, plan, item } = setup();
   render(<MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, skippedItems: [item] }} /></MemoryRouter>);
-  expect(screen.getByText(/Khôi phục trong mục Món đã bỏ qua/)).toBeVisible();
+  expect(screen.getByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
+  expect(screen.queryByText(/Khôi phục|Món đã bỏ qua/)).toBeNull();
   expect(screen.queryByText(/Tự chọn món/)).toBeNull();
   expect(fetch).not.toHaveBeenCalled();
 });
@@ -662,11 +663,12 @@ it("shows both reasons only when both apply and restores swap options after rele
     <MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, items: [{ ...item, locked, completed }] }} /></MemoryRouter>
   );
   const view = render(card(true, false));
-  expect(screen.getByText(/Món đang được giữ/)).toBeVisible();
+  expect(screen.getByText(/Bạn không thể thay món này/)).toBeVisible();
   expect(screen.queryByText(/ghi nhận là đã ăn/)).toBeNull();
   view.rerender(card(true, true));
   const note = screen.getByRole("note");
-  expect(note).toHaveTextContent("Bỏ giữ");
+  expect(note).toHaveTextContent("Bạn không thể thay món này");
+  expect(note).not.toHaveTextContent("Bỏ giữ");
   expect(note).toHaveTextContent("ghi nhận là đã ăn");
   expect(fetch).not.toHaveBeenCalled();
   view.rerender(card(false, false));

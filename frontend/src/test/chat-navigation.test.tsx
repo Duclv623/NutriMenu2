@@ -134,6 +134,24 @@ it("reopens a server-saved conversation after a fresh mount through the compact 
   expect(rag.history).toHaveBeenCalledWith(reply.session_id);
 });
 
+it("links to a saved conversation by ID and restores it without sending a question", async () => {
+  vi.mocked(rag.sessions).mockResolvedValue([
+    { id: reply.session_id, title: "Hỏi về bữa trưa", created_at: plan.date, message_count: 1 },
+  ]);
+  vi.spyOn(rag, "history").mockResolvedValue([
+    { id: reply.message_id, question: "Hỏi về bữa trưa", response: reply, created_at: plan.date },
+  ]);
+  const app = launch("/tro-ly?plan=");
+  fireEvent.click(await screen.findByRole("button", { name: /^Hỏi về bữa trưa/ }));
+  expect(await within(screen.getByRole("log")).findByText(reply.answer)).toBeVisible();
+  const path = "/tro-ly?plan=&conversation=session-1";
+  await waitFor(() => expect(screen.getByTestId("address").textContent).toBe(path));
+  app.unmount();
+  launch(path);
+  expect(await within(screen.getByRole("log")).findByText(reply.answer)).toBeVisible();
+  expect(rag.chat).not.toHaveBeenCalled();
+});
+
 it("shows a saving failure without claiming that the server retained the conversation", async () => {
   vi.mocked(rag.chat).mockResolvedValue({ ...reply, history_saved: false });
   launch("/tro-ly?plan=");

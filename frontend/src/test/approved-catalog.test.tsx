@@ -111,8 +111,10 @@ it("shows a single GI field only in dish details and keeps GI filters working", 
   expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^66$/);
   expect(detail.queryByText(/\bGL\b|GI (ước tính|giả định|tham chiếu)/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
-  expect(screen.queryByRole("option", { name: "GI không áp dụng" })).toBeNull();
-  fireEvent.change(filter, { target: { value: "NONE" } });
+  expect(within(filter).getAllByRole("option").map(option => option.textContent)).toEqual([
+    "Tất cả mức GI", "GI thấp", "GI trung bình", "GI cao",
+  ]);
+  fireEvent.change(filter, { target: { value: "all" } });
   expect(screen.getByRole("button", { name: "Thịt vịt luộc" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Bánh bao nhân thịt" }));
   expect(within(screen.getByRole("dialog")).getByText("GI").nextElementSibling).toHaveTextContent("—");
@@ -136,13 +138,12 @@ it("shows the three workbook GI zeros under low GI and keeps missing values sepa
     fireEvent.click(screen.getByRole("button", { name: egg.name }));
     const detail = within(screen.getByRole("dialog"));
     expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^0$/);
-    fireEvent.click(detail.getByText("GI, GL và nguồn dữ liệu"));
-    expect(detail.getByText(/GI 0 \(quy ước\).*GL ước tính 0/)).toBeVisible();
+    expect(detail.queryByText(/\bGL\b/)).toBeNull();
     fireEvent.click(detail.getByRole("button", { name: "Đóng" }));
   }
-  fireEvent.change(filter, { target: { value: "NONE" } });
+  fireEvent.change(filter, { target: { value: "all" } });
   expect(screen.getByRole("button", { name: "Món thiếu GI" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Trứng gà luộc" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Trứng gà luộc" })).toBeVisible();
 });
 
 it("shows only the modeled GI in the existing detail field for all six tofu dishes", () => {
@@ -221,7 +222,10 @@ it("offers estimates only for an eligible slot and keeps them separate from publ
     catalogUse: "estimate", type2PlanEligible: true, nutritionBasis: "INGREDIENT_SUM_PER_SERVING",
     mealSlots: ["BREAKFAST", "LUNCH", "DINNER"], estimatedGi: 40.1, glycemicLoad: 20.15,
     nutritionQualityJson: JSON.stringify({ type2ReferenceEligible: false, glycemicEvidence: { status: "WEIGHTED_ESTIMATE" } }),
-    recipeBreakdown: [{ingredientId: 7, ingredientNameVi: "Thịt gà", rawWeightG: 80}],
+    recipeBreakdown: [
+      { ingredientId: 7, ingredientNameVi: "Thịt gà", rawWeightG: 80, sourceAmountText: "Thịt gà (80 g đề xuất)" },
+      { ingredientId: 8, ingredientNameVi: "Muối", rawWeightG: 0.25, sourceAmountText: "Muối (0,25 g đề xuất)" },
+    ],
     glycemicReview: undefined, cookingIngredients: undefined, preparationSteps: [],
   });
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };
@@ -235,8 +239,16 @@ it("offers estimates only for an eligible slot and keeps them separate from publ
   state.foods = [food];
   library();
   fireEvent.click(screen.getByRole("button", { name: "Phở gà" }));
-  fireEvent.click(screen.getByText("GI, GL và nguồn dữ liệu"));
-  expect(screen.getByText(/GI ước tính 40,1.*GL ước tính 20,15/)).toBeVisible();
+  const detail = within(screen.getByRole("dialog"));
+  expect(detail.getByText("Thịt gà").nextElementSibling).toHaveTextContent(/^80 g$/);
+  expect(detail.getByText("Muối").nextElementSibling).toHaveTextContent(/^0,25 g$/);
+  expect(detail.getByText("GI").nextElementSibling).toHaveTextContent(/^40,1$/);
+  expect(detail.queryByText("Dinh dưỡng ước tính")).toBeNull();
+  expect(detail.queryByText(/nguồn dữ liệu/i)).toBeNull();
+  const tabs = within(detail.getByLabelText("Thông tin món ăn"));
+  expect(tabs.getAllByRole("button").map(button => button.textContent)).toEqual([
+    "Nguyên liệu", "Cách chuẩn bị", "Khẩu phần", "So sánh",
+  ]);
 });
 
 it("preserves a recipe supplied by the API and keeps personal recipes separate", () => {

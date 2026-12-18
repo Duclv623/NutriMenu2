@@ -10,7 +10,7 @@ Cả 690 món mang nhãn `estimate` trong [phân loại](src/main/resources/cata
 
 Để tạo lại JSON, đặt `ingredients.xlsx` và `dishes.xlsx` trong thư mục `Nguyên liệu` ở gốc dự án, cài `openpyxl` và chạy `python scripts/build_workbook_catalog.py` từ thư mục dịch vụ. Script giữ các hệ số chế biến dùng cho công thức cá nhân. Khi khởi động lại, dịch vụ giữ các bản ghi trùng mã và thay đổi của quản trị viên. Muốn thay toàn bộ bộ dữ liệu trên một hệ thống khác, hãy dùng cơ sở dữ liệu trống và bảo đảm lịch sử thực đơn tương ứng với danh mục mới. Hai nguồn cũ chỉ còn trong dữ liệu kiểm thử.
 
-[Tài liệu luồng xử lý](docs/luong-xu-ly-api.html) liệt kê 41 cách gọi API, gồm 19 cho thư viện và sở thích, 19 cho quản trị và 3 cho bộ lập thực đơn. Có 40 cặp phương thức và đường dẫn vì `GET /api/foods/{id}` có thêm chế độ `historical=true` cho lịch sử thực đơn.
+[Tài liệu luồng xử lý](docs/luong-xu-ly-api.html) mô tả các API thư viện, sở thích, quản trị và lập thực đơn. `GET /api/foods/{id}` có thêm chế độ `historical=true` cho lịch sử thực đơn.
 
 ## Quản trị dữ liệu nguồn
 
@@ -28,7 +28,7 @@ Nhập mã mới, kiểm tra khối lượng sống của một khẩu phần, c
 <a id="chuyen-doi"></a>
 ## Chuyển ứng dụng sang API thư viện
 
-Các đường dẫn người dùng v1 và các cách gọi trùng để thêm yêu thích đã ngừng hoạt động. Gọi qua Gateway với `Authorization: Bearer <token>`. Sáu thao tác trước đây cho phép khách xem món công khai khi gọi thẳng service nay yêu cầu đăng nhập. API quản trị và API nội bộ giữ nguyên.
+Các đường dẫn người dùng v1 và các cách gọi trùng để thêm yêu thích đã ngừng hoạt động. Đăng nhập và gọi qua Gateway với `Authorization: Bearer <token>`.
 
 Mọi đường dẫn trong bảng đều bắt đầu sau `/api`.
 
@@ -37,8 +37,6 @@ Mọi đường dẫn trong bảng đều bắt đầu sau `/api`.
 | Tìm món | `GET /v1/dishes` | `GET /foods/search` |
 | Xem chi tiết | `GET /v1/dishes/{id}` | `GET /foods/{id}` |
 | Tính khẩu phần | `GET /v1/dishes/{id}/calculate-serving` | `GET /foods/tools/dishes/{id}/calculate-serving` |
-| Đối chiếu hồ sơ | `POST /v1/dishes/{id}/safety-check` | `POST /foods/tools/dishes/{id}/safety-check` |
-| Tìm món tương đương | `GET /v1/dishes/{id}/alternatives` | `GET /foods/tools/dishes/{id}/alternatives` |
 | So sánh | `GET /v1/dishes/compare` | `GET /foods/tools/dishes/compare` |
 | Đọc sở thích | `GET /v1/users/me/food-preferences`, `GET /me/favorites` | `GET /foods/preferences` |
 | Thêm yêu thích | `POST /v1/users/me/dishes/{id}/favorite`, `POST /me/favorites/{id}`, `PUT` hoặc `POST /foods/tools/users/me/dishes/{id}/favorite` | `PUT /me/favorites/{id}` |
@@ -49,7 +47,7 @@ Mọi đường dẫn trong bảng đều bắt đầu sau `/api`.
 
 - Khi tìm kiếm, đổi `slot` thành `meal`, `giLevel` thành `gi`. Kết quả gồm `content`, `total` và `roles`. Trang đầu là 0, mặc định 12 món. Bộ lọc áp dụng trước khi nhóm món chung cùng tên. Dùng `GET /api/foods` nếu cần toàn bộ danh sách để tra cứu theo ID.
 - Đọc sở thích một lần để lấy cả hai mảng ID dạng chuỗi, ví dụ `{"favorites":["12"],"disliked":["34"]}`. Dùng `preference=favorite` hoặc `preference=dislike` khi cần tìm món theo trang. Các thao tác ghi sở thích trả 204. Chọn yêu thích thay thế không thích và ngược lại. Mỗi lệnh `DELETE` chỉ gỡ trạng thái tương ứng của tài khoản hiện tại.
-- Tính khẩu phần mặc định dùng `multiplier=1.0`. Kiểm tra an toàn kết hợp điều kiện gửi lên với dị ứng và thực phẩm loại trừ trong hồ sơ. Với món từ bảng tính và công thức cá nhân, dịch vụ đối chiếu GL ước tính của một khẩu phần với `maxAllowedGlPerMeal` (mặc định 20) nếu có GL và GI dương. Dịch vụ cũng kiểm tra các món có GI 0 và GL 0 theo quy ước của bảng tính. Kết quả không thay thế cảnh báo dị ứng.
+- Tính khẩu phần mặc định dùng `multiplier=1.0`.
 - Khi gửi món cho bộ giải, `basePreferenceScore` là điểm phổ biến gốc. Trường `preference` có giá trị `FAVORITE`, `DISLIKE` hoặc trống. Optimizer xử lý điểm sở thích. Dị ứng và món kiêng trong hồ sơ vẫn được lọc bắt buộc.
 - Tạo công thức trả 200 cùng chi tiết món. Chỉ chủ sở hữu được xem, sửa và lưu trữ công thức cá nhân. Đánh dấu yêu thích hoặc không thích cho công thức cá nhân trả 422. Các dấu cũ trên công thức cá nhân được bỏ qua khi đọc và lọc sở thích.
 

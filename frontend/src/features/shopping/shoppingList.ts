@@ -42,11 +42,7 @@ export type Row = {
 };
 export const shortDate = (day: string) =>
   dateLabel(day, { day: "2-digit", month: "2-digit", year: "numeric" });
-export function validDate(value: string | null): value is string {
-  return (
-    !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value
-  );
-}
+export { validDate } from "../../utils";
 const usablePlan = (p: Plan) =>
   !["INFEASIBLE", "UNKNOWN", "MODEL_INVALID"].includes(p.solverStatus);
 
