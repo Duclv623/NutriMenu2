@@ -5,6 +5,7 @@ import time
 from collections import OrderedDict
 from uuid import uuid4
 
+from rag_app.catalog_lookup import CatalogGateway, catalog_question, lookup_catalog
 from rag_app.chat_language import ENGLISH_WARNINGS, carbs_text, reply_language
 from rag_app.chroma_index import ChromaIndexError
 from rag_app.config import Settings
@@ -139,6 +140,7 @@ class ChatService:
         self.document_catalog = DocumentCatalog(settings)
         self.provider = provider
         self.meals = meal_gateway if meal_gateway is not None else create_meal_gateway(settings)
+        self.catalog = CatalogGateway(settings)
         self.foods = get_catalog()
         self.supplements = SupplementCatalog()
         self._retriever = None
@@ -224,6 +226,7 @@ class ChatService:
             'items':[{'id':i['id'],'name':i['name']} for i in reference['items']]}
         topic = topic_for_turn(query, history)
         turn = {'id': str(response.message_id), 'question': query, 'topic': topic[:1000], 'response': {'food_result': context,'reference_result':ref_context,
+                                              'catalog_result': {k: v for k, v in response.catalog_result.items() if k != 'item'} if response.catalog_result else None,
                                               'history_saved': response.history_saved,
                                               'session_saved': session_saved,
                                               'intent': response.intent,
@@ -254,6 +257,7 @@ class ChatService:
             old = previous.get('response', {}).get('food_result')
             trimmed.append({'id': previous.get('id'), 'question': previous['question'], 'topic': previous.get('topic', previous['question'])[:1000], 'response': {
                 'history_saved': previous.get('response', {}).get('history_saved', False),
+                'catalog_result': previous.get('response', {}).get('catalog_result'),
                 'intent': previous.get('response', {}).get('intent'),
                 'meal_result': (previous.get('response', {}).get('meal_result') or {})
                 if (previous.get('response', {}).get('meal_result') or {}).get('confirmation') else None,
@@ -492,6 +496,21 @@ class ChatService:
             response.answer = (ENGLISH_GREETING if english else
                                social_answer(raw_query, self.meals.mode, named_demo=getattr(self.meals, "named_demo", False)))
             return self.finish_response(response, request, owner, history, raw_query, started)
+        # Explicit NutriGuide dish questions read the live catalog before the
+        # reference-food and published-portion paths. Safety routing still wins.
+        if (not english and request.meal_action is None
+                and intent in {"knowledge", "food_lookup", "menu_request"} and not restricted):
+            catalog_request = catalog_question(
+                raw_query, None if topic_reset else previous_response.get('catalog_result'),
+                contextual=contextual,
+            )
+            if catalog_request:
+                response.intent = "food_lookup"
+                response.response_strategy = "structured_lookup"
+                response.status, response.answer, response.catalog_result = lookup_catalog(
+                    self.catalog, catalog_request, authorization,
+                )
+                return self.finish_response(response, request, owner, history, raw_query, started)
         authoritative = None
         authoritative_from_profile = False
         if intent not in {'emergency', 'medication', 'special_population'} and self.meals.mode != 'disabled':
@@ -1230,7 +1249,7 @@ class ChatService:
         return self.finish_response(response, request, owner, history, raw_query, started)
 
     def finish_response(self, response, request, owner, history, query, started):
-        if response.status == 'answered' and not response.meal_result and not response.scope_restriction and not response.dish_query:
+        if response.status == 'answered' and not response.meal_result and not response.catalog_result and not response.scope_restriction and not response.dish_query:
             terms = dish_search_terms(request.message)
             if terms and (not culinary_request(request.message) or catalog_discovery_terms(request.message)):
                 response.dish_query = {'terms': terms}

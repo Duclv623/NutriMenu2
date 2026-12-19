@@ -14,6 +14,7 @@ type LookupResult = {
 export type ChatResponse = {
   food_result?: LookupResult | null;
   reference_result?: LookupResult | null;
+  catalog_result?: { candidates?: { id: number; name: string }[] } | null;
   session_id: string;
   message_id: string;
   answer: string;
@@ -210,6 +211,9 @@ export const rag = {
 };
 
 export function lookupChoices(reply: ChatResponse) {
+  if (reply.catalog_result) {
+    return reply.catalog_result.candidates?.map(choice => ({ id: String(choice.id), name: choice.name }));
+  }
   const result = reply.reference_result ?? reply.food_result;
   return result?.unresolved?.flatMap(row => row.candidates ?? []);
 }

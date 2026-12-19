@@ -1,10 +1,18 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loadConversation, rag, readChatStream } from "../features/chatbot/services/chatService";
+import { loadConversation, lookupChoices, rag, readChatStream } from "../features/chatbot/services/chatService";
 
 afterEach(() => vi.unstubAllGlobals());
 
 const line = (event: unknown) =>
   new TextEncoder().encode(`${JSON.stringify(event)}\n`);
+
+it("offers current catalog choices separately from reference food choices", () => {
+  const reply = { session_id: "s", message_id: "m", answer: "Chọn món", citations: [], warnings: [] };
+  expect(lookupChoices({ ...reply, catalog_result: { candidates: [{ id: 123, name: "Phở bò chín (NM_CO_001)" }] } }))
+    .toEqual([{ id: "123", name: "Phở bò chín (NM_CO_001)" }]);
+  expect(lookupChoices({ ...reply, food_result: { unresolved: [{ candidates: [{ id: "usda:168878", name: "Cơm trắng" }] }] } }))
+    .toEqual([{ id: "usda:168878", name: "Cơm trắng" }]);
+});
 
 it("keeps old meal actions cancelled after reopening history and allows a new editor", async () => {
   const reply = { session_id: "session", answer: "Xem trước", citations: [], warnings: [] };

@@ -38,6 +38,13 @@ existing history. Chat history and feedback require PostgreSQL. If the catalog
 cannot be read, document previews and reviewed references use the packaged manifest.
 Frontend calls /api/chatbot through Java Gateway. Use one browser hostname consistently.
 
+Questions explicitly about a NutriGuide catalog dish use the authenticated
+`/api/foods/search` endpoint on the Gateway. Configure `FOOD_API_BASE_URL` as
+the Gateway's `/api/` URL, or leave it blank to derive it from
+`MEAL_API_BASE_URL` ending in `/api/internal/`. General food-composition
+questions continue to use verified reference data. Catalog nutrition is per
+serving, and gram-based conversion requires a known cooked serving weight.
+
 The PostgreSQL schema has four tables:
 
 - `sessions` holds conversation ownership and creation time.

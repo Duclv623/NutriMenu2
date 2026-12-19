@@ -129,6 +129,7 @@ class ChatResponse(BaseModel):
     timings_ms: dict[str, int] = Field(default_factory=dict)
     usage: dict[str, int] = Field(default_factory=dict)
     food_result: dict | None = None
+    catalog_result: dict | None = None
     reference_result: dict | None = None
     meal_result: dict | None = None
     dish_query: dict | None = None

@@ -99,8 +99,12 @@ class Settings(BaseSettings):
                 or not url.netloc
                 or url.username
                 or url.password
+                or url.query
+                or url.fragment
             ):
                 raise ValueError("FOOD_API_BASE_URL không hợp lệ")
+            if self.app_env == "production" and url.scheme != "https":
+                raise ValueError("Kết nối danh mục món ăn production cần HTTPS")
         if self.meal_service_mode == "mock" and self.app_env != "development":
             raise ValueError("Dữ liệu thực đơn mẫu chỉ dùng ở development")
         if self.gateway_auth_url:
@@ -125,6 +129,16 @@ class Settings(BaseSettings):
     @property
     def has_key(self) -> bool:
         return self.key_configured(self.answer_mode)
+
+    @property
+    def catalog_api_base_url(self) -> str:
+        if self.food_api_base_url:
+            return self.food_api_base_url.rstrip("/") + "/"
+        # The normal Gateway exposes /api/foods beside /api/internal/me.
+        meal_base = self.meal_api_base_url.rstrip("/")
+        if self.meal_service_mode == "http" and meal_base.endswith("/api/internal"):
+            return meal_base.removesuffix("/internal") + "/"
+        return ""
 
     def key_configured(self, provider: str) -> bool:
         key = (self.gemini_api_key if provider == 'gemini' else self.openai_api_key).get_secret_value().strip()
