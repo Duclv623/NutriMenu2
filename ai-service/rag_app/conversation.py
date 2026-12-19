@@ -14,7 +14,22 @@ from rag_app.safety import (
 def switches_to_self(message):
     return bool(re.search(
         r"\b(?:(?:chuyen sang|quay lai|bay gio|gio) (?:hoi |noi )?(?:ve |cho )?(?:ban than )?(?:toi|minh)"
-        r"|con (?:ban than )?(?:toi|minh) thi|cau (?:nay|sau) (?:la )?(?:hoi )?cho (?:toi|minh))\b", fold(message)))
+        r"|con ban than (?:toi|minh)|con (?:toi|minh) thi"
+        r"|cau (?:nay|sau) (?:la )?(?:hoi )?cho (?:toi|minh))\b", fold(message)))
+
+
+def independent_nutrition_question(message):
+    """An explicit educational subject can end a short-term emergency/medicine thread."""
+    text = fold(message).strip(" .?!")
+    if re.search(r"\b(?:thuoc|lieu|insulin|duong huyet|cap cuu|trieu chung|hien gio|bay gio)\b", text):
+        return False
+    return bool(re.fullmatch(
+        r"(?:cach )?(?:doc|xem) nhan(?: dinh duong| thuc pham)?(?: (?:nhu )?the nao)?"
+        r"|(?:(?:giai thich|cho (?:toi|minh) biet) )?"
+        r"(?:(?:vai tro|tac dung|loi ich) (?:cua )?)?"
+        r"(?:chat [a-z ]+|fiber|carbs?|carbohydrates?|glucid|protein|lipid|natri|"
+        r"vitamin [a-z]\d*|nang luong|khau phan|ngu coc|rau xanh|trai cay|dinh duong) "
+        r"(?:la gi|nghia la gi|co (?:tac dung|vai tro|loi ich) gi)(?: (?:vay|nhe))?", text))
 
 
 def describes_relative_condition(message):

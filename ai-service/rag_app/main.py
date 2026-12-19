@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
     configure_logging()
     settings = settings or Settings()
     store = store if store is not None else Store.from_settings(settings)
-    provider = provider or (create_provider(settings) if settings.has_key else None)
+    provider = provider or (create_provider(settings, runtime=True) if settings.has_runtime_key else None)
     service = ChatService(settings, store, provider, meal_gateway)
     limiter = RateLimiter(settings.rate_limit_per_minute)
 
@@ -161,7 +161,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
             "history_backend": "postgresql",
             "chunk_count": len(chunks),
             "answer_mode": settings.answer_mode,
-            "provider_configured": settings.has_key,
+            "provider_configured": settings.has_runtime_key,
             "openai_configured": bool(settings.openai_api_key.get_secret_value()),
             "gemini_configured": bool(settings.gemini_api_key.get_secret_value()),
             "model": settings.active_model,

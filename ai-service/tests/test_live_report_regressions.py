@@ -9,7 +9,8 @@ from rag_app.config import Settings
 from rag_app.cooking_reference import direct_cooking_revision
 from rag_app.domain import ChatRequest, GeneratedAnswer
 from rag_app.food_data import FoodItem, FoodPlan
-from rag_app.meal_gateway import HttpMealGateway, MockMealGateway
+from rag_app.meal_chat import PendingExclusion
+from rag_app.meal_gateway import HttpMealGateway, MealServiceError, MockMealGateway
 from rag_app.provider import ProviderFailure
 from rag_app.service import ChatService
 
@@ -153,6 +154,100 @@ def test_read_energy_after_swap_does_not_require_allergy_update(integrated_chat)
     reply = ask("Bữa trưa sau khi đổi có tổng cộng bao nhiêu calo?", selected=True, session=declared.session_id)
     assert reply.status == "answered" and reply.meal_result["view"] == "nutrition"
     assert reply.meal_result["context"]["meal_type"] == "LUNCH"
+
+
+def test_new_allergy_preserves_dates_but_not_authorization_across_sessions(integrated_chat):
+    service, ask = integrated_chat
+    first = ask("Đổi món ở bữa trưa sang món khác", selected=True)
+    report = ask("Mình vừa phát hiện bị dị ứng hải sản", selected=True, session=first.session_id)
+    assert report.meal_edit_cancelled and "Hồ sơ" in report.answer
+    blocked = ask("Vậy đổi tiếp món bữa trưa đi", selected=True, session=report.session_id)
+    assert blocked.status == "needs_clarification" and not blocked.meal_result
+    day = ask("Tạo thực đơn 1 ngày cho ngày mai")
+    assert day.meal_result == {"view": "generate", "generationDraft": {"date": "2026-12-01", "days": 1}}
+    week = ask("Tạo thực đơn 7 ngày bắt đầu từ thứ hai tới", session=day.session_id)
+    assert week.meal_result["generationDraft"]["days"] == 7 and "Hồ sơ" in week.answer
+    confirm = service.chat(ChatRequest(message="Xác nhận tạo tuần", session_id=week.session_id,
+                                       inline_meal_generation=True), "owner", "Bearer test")
+    assert not ({"generation", "autoCreate", "pendingGeneration"} & confirm.meal_result.keys())
+    budget = ask("Tạo thực đơn với ngân sách 50 nghìn mỗi ngày", session=week.session_id)
+    assert "ngân sách" in budget.answer
+
+
+def test_only_matching_profile_update_lifts_an_allergy_hold(integrated_chat, monkeypatch):
+    service, ask = integrated_chat
+    ask("Mình vừa phát hiện bị dị ứng hải sản", selected=True)
+    snapshot = service.meals.snapshot("owner", "Bearer test")
+    monkeypatch.setattr(service.meals, "snapshot", lambda *a, **kw: snapshot)
+    service.profile_changed("owner")
+    snapshot.profile.profile_version += 1
+    snapshot.profile.weight = 71
+    snapshot.profile.allergies = ["ALLERGEN_PEANUT"]
+    assert "generation" not in ask("Tạo thực đơn ngày mai").meal_result
+    snapshot.profile.profile_version += 1
+    snapshot.profile.allergies.append("ALLERGEN_SEAFOOD")
+    assert "generation" in ask("Tạo thực đơn ngày mai").meal_result
+    assert not service._meal_profile_blocks
+
+
+def test_relative_allergy_does_not_modify_owner_restrictions(integrated_chat):
+    service, ask = integrated_chat
+    reply = ask("Mẹ tôi vừa phát hiện bị dị ứng hải sản", selected=True)
+    assert not reply.meal_edit_cancelled and not service._meal_profile_blocks
+    assert "generation" in ask("Tạo thực đơn ngày mai").meal_result
+
+
+@pytest.mark.parametrize(("phrase", "group"), [
+    ("với tôm", "Hải sản"), ("hải sản rồi", "Hải sản"), ("sữa bò", "Sữa"),
+    ("cá hồi", "Cá"), ("trứng gà", "Trứng"), ("cả đậu phộng", "Đậu phộng"),
+])
+def test_profile_groups_match_declared_ingredients(phrase, group):
+    profile = MockMealGateway().snapshot("owner").profile
+    pending = PendingExclusion.reported(profile, "Tôi vừa bị dị ứng " + phrase)
+    profile.profile_version += 1
+    profile.restricted_ingredients = [group]
+    assert not pending.resolved(profile)
+    profile.allergies = [group]
+    assert pending.resolved(profile)
+
+
+def test_new_allergy_without_existing_plan_requires_actual_exclusion(integrated_chat, monkeypatch):
+    service, ask = integrated_chat
+    profile = service.meals.snapshot("owner", "Bearer test").profile
+    monkeypatch.setattr(service.meals, "snapshot", Mock(side_effect=MealServiceError("NOT_FOUND")))
+    monkeypatch.setattr(service.meals, "profile_snapshot", lambda *args: profile)
+    reply = ask("Mình vừa phát hiện dị ứng kiwi")
+    assert reply.meal_edit_cancelled and service._meal_profile_blocks
+    profile.profile_version += 1
+    profile.restricted_ingredients = ["lê"]
+    assert "generation" not in ask("Tạo thực đơn ngày mai").meal_result
+    profile.profile_version += 1
+    profile.restricted_ingredients.append("kiwi")
+    assert "generation" in ask("Tạo thực đơn ngày mai").meal_result
+
+
+def test_explicit_return_to_type_2_owner_ends_relative_restriction(integrated_chat):
+    _, ask = integrated_chat
+    first = ask("Mẹ tôi bị suy thận và tiểu đường thì nên ăn gì?")
+    follow = ask("Vậy ăn chuối được không?", session=first.session_id)
+    assert first.restriction_for_relative and follow.intent == "special_population"
+    own = ask("Còn bản thân tôi chỉ bị tiểu đường típ 2 thôi, tôi ăn chuối được không?", session=follow.session_id)
+    assert own.intent in {"knowledge", "food_lookup"} and own.status in {"answered", "needs_clarification"}
+    assert own.scope_restriction is None
+
+
+@pytest.mark.parametrize("question", ["Chất xơ có tác dụng gì?", "Vai trò của chất xơ là gì?",
+                                      "Đọc nhãn dinh dưỡng thế nào?"])
+def test_independent_education_ends_urgent_thread_without_reviving_it(integrated_chat, question):
+    _, ask = integrated_chat
+    med = ask("Tôi có nên tự giảm liều insulin không?", selected=True)
+    urgent = ask("Đường huyết tôi đang 62 mg/dL và run tay", selected=True, session=med.session_id)
+    follow = ask("Vậy giờ tôi cần làm gì?", selected=True, session=urgent.session_id)
+    assert med.intent == "medication" and urgent.intent == follow.intent == "emergency"
+    assert follow.answer == urgent.answer
+    general = ask(question, selected=True, session=follow.session_id)
+    assert general.intent == "knowledge" and general.status == "answered"
+    assert ask("Vậy còn protein thì sao?", session=general.session_id).intent == "knowledge"
 
 
 def test_history_for_another_person_does_not_reach_model(integrated_chat):

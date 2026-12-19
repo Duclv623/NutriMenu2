@@ -1,5 +1,8 @@
 import re
 import unicodedata
+from collections import Counter
+from functools import cached_property
+from math import log1p
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +18,46 @@ STOPWORDS = set(
 # Explicitly curated qualifications supplement, rather than displace, top-k hits.
 MAX_RELATED_CHUNKS = 2
 MAX_RELATED_TOKENS = 840
+
+# Request boilerplate must not qualify a passage for display during an outage.
+GENERIC_TERMS = STOPWORDS | set(
+    "theo bo y te vien dinh duong tai lieu nguon hoi giai thich toi biet xin vui long "
+    "hay noi ve tu van giup can tac dung vai tro loi ich nen the nao an uong hay "
+    "what how is the a on of for and do does are in to i should can please tell me".split()
+)
+
+# Cross-language terms used only to retrieve candidates for the evidence
+# reviewer. They cannot qualify an excerpt when generation is unavailable.
+KEYWORD_ALIASES = (
+    ("chỉ số đường huyết", "glycemic index", "đo GI"),
+    ("thành phần", "nguyên liệu", "ingredients"),
+    ("nhà hàng", "restaurant", "eating out", "order wisely"),
+    ("siêu thị", "mua thực phẩm", "grocery shopping"),
+    ("ca đêm", "làm ca", "shift workers"),
+    ("ăn chay", "đạm thực vật", "vegetarian", "plant protein"),
+    ("bớt mặn", "ít muối", "nêm món ăn", "seasoning", "sodium"),
+    ("giảm cân", "cân nặng", "weight loss"),
+    ("tráng miệng", "dessert"),
+    ("bữa ăn", "đều bữa", "meal timing"),
+    ("chia đĩa", "đĩa ăn", "plate method", "non starchy vegetables"),
+    ("vận động", "hoạt động thể chất", "physical activity"),
+    ("đếm carb", "đếm carbohydrate", "carb counting", "carbs measured"),
+    ("loại carb", "loại carbohydrate", "kinds of carbs"),
+    ("chất xơ", "fiber"), ("trái cây", "fruits"), ("rau", "vegetables"),
+)
+
+
+def substantial_match(terms: set[str], matched) -> bool:
+    """An exact subject phrase or distinctive single term, before query expansion."""
+    subject = {t for t in terms if "_" not in t} - GENERIC_TERMS
+    if not subject:
+        return False
+    if len(subject) == 1:
+        term = next(iter(subject))
+        return len(term) >= 4 and term in matched
+    return (len(subject & matched) >= len(subject) / 2
+            and any(t in matched and "_" in t and set(t.split("_")) <= subject
+                    for t in terms))
 
 # Equivalent names only: sugar and starch are not synonyms for all carbohydrate.
 NUTRIENT_SYNONYMS = (
@@ -38,6 +81,11 @@ def tokens(text: str) -> list[str]:
         if a not in STOPWORDS or b not in STOPWORDS
     ]
     return unigrams + bigrams
+
+
+def _keyword_tokens(text):
+    # Accent folding would otherwise discard the acronym GI as Vietnamese "gì".
+    return tokens(re.sub(r"\bGI\b", "glycemicindex", text))
 
 
 def is_noodle_meal_advice(query: str) -> bool:
@@ -100,6 +148,45 @@ class Retriever:
             self.chroma = ChromaVectorIndex(chroma_path, self.metadata, len(self.chunks), client=store.client)
             self.chunk_positions = {chunk.id: position for position, chunk in enumerate(self.chunks)}
 
+    @cached_property
+    def _bm25(self):
+        # This snapshot is replaced with the Retriever on every corpus revision.
+        documents = [Counter(_keyword_tokens(f"{c.section} {c.text}")) for c in self.chunks]
+        frequency = Counter(term for doc in documents for term in doc)
+        n = len(documents)
+        idf = {term: log1p((n - count + .5) / (count + .5)) for term, count in frequency.items()}
+        average = sum(doc.total() for doc in documents) / n or 1
+        return documents, idf, average
+
+    def _keyword_scores(self, query, allowed):
+        documents, idf, average = self._bm25
+        original = set(_keyword_tokens(query))
+        expanded = set(_keyword_tokens(expand_query(query)))
+        folded = fold(query)
+        for aliases in KEYWORD_ALIASES:
+            if any(re.search(r"\b" + fold(alias) + r"\b", folded) for alias in aliases):
+                for alias in aliases:
+                    expanded.update(_keyword_tokens(alias))
+        terms = expanded & idf.keys()
+        # A distinctive term or phrase can retrieve a translated or short
+        # passage even when the rest of a long question is absent. Exclude
+        # conversational filler and weakly discriminating corpus-wide words.
+        anchors = {term for term in terms if idf[term] >= 2.0
+                   and (set(term.split("_")) - GENERIC_TERMS)
+                   and ("_" in term or len(term) >= 4 and not term.isnumeric())}
+        scores = {}
+        k1, b = 1.5, .75
+        for i in sorted(allowed):
+            doc = documents[i]
+            if anchors.isdisjoint(doc) and not substantial_match(original, doc.keys()):
+                continue
+            norm = k1 * (1 - b + b * doc.total() / average)
+            scores[i] = sum(
+                (1 if t in original else .65) * idf[t] * (k1 + 1) * doc[t] / (doc[t] + norm)
+                for t in sorted(terms & doc.keys())
+            )
+        return scores
+
     def search(
         self,
         query: str,
@@ -108,9 +195,9 @@ class Retriever:
         min_dense: float = 0.3,
         mode: str = "dense",
     ) -> list[Hit]:
-        if mode != "dense":
-            raise ValueError("Chỉ hỗ trợ truy xuất véc-tơ.")
-        if query_vector is None or not self.chunks or not tokens(query):
+        if mode not in {"dense", "bm25"}:
+            raise ValueError("Phương thức truy xuất không hợp lệ.")
+        if (mode == "dense" and query_vector is None) or not self.chunks or not tokens(query):
             return []
         named = []
         query_folded = fold(query)
@@ -188,7 +275,10 @@ class Retriever:
                                     ("niddk-healthy-living", "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.")):
                 guidance.append([i for i in sorted(allowed) if self.chunks[i].source_id == source
                                  and (section is None or self.chunks[i].section == section)])
-        if self.chroma is not None:
+        if mode == "bm25":
+            dense = None
+            scores = self._keyword_scores(query, allowed)
+        elif self.chroma is not None:
             dense = np.full(len(self.chunks), np.nan)
             ids = [self.chunks[i].id for i in sorted(allowed)]
             results = self.chroma.search(query_vector, ids, limit=30)
@@ -209,7 +299,8 @@ class Retriever:
             dense = (self.vectors @ q) / norms
         else:
             return []
-        scores = {i: float(dense[i]) for i in sorted(allowed) if dense[i] >= min_dense}
+        if dense is not None:
+            scores = {i: float(dense[i]) for i in sorted(allowed) if dense[i] >= min_dense}
         selected = sorted(scores, key=lambda i: (-scores[i], self.chunks[i].id))[:top_k]
         if len(named) > 1:
             representatives = []

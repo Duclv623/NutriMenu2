@@ -12,6 +12,7 @@ from rag_app.conversation import (
     active_topic_history,
     switches_to_self,
     describes_relative_condition,
+    independent_nutrition_question,
     is_contextual_followup,
     is_portion_description,
     starts_new_topic,
@@ -45,9 +46,9 @@ from rag_app.nutrition_reference import (
     nutrition_reference_reply,
     nutrition_reference_topic,
 )
-from rag_app.provider import BackendProfileQuestion, Provider, ProviderFailure, redact
+from rag_app.provider import BackendProfileQuestion, Provider, ProviderFailure, ProviderUnavailable, redact
 from rag_app.chat_stream import active_reply, checked_answer_parts
-from rag_app.retrieval import Retriever, fold, is_noodle_meal_advice
+from rag_app.retrieval import Retriever, fold, is_noodle_meal_advice, substantial_match, tokens
 from rag_app.routing import (
     constrain_plan,
     culinary_request,
@@ -225,6 +226,7 @@ class ChatService:
         turn = {'id': str(response.message_id), 'question': query, 'topic': topic[:1000], 'response': {'food_result': context,'reference_result':ref_context,
                                               'history_saved': response.history_saved,
                                               'session_saved': session_saved,
+                                              'intent': response.intent,
                                               'answer': redact(response.answer)[:3000],
                                               'response_strategy': response.response_strategy,
                                               'cooking_suggestion': response.status == 'answered' and (
@@ -252,6 +254,7 @@ class ChatService:
             old = previous.get('response', {}).get('food_result')
             trimmed.append({'id': previous.get('id'), 'question': previous['question'], 'topic': previous.get('topic', previous['question'])[:1000], 'response': {
                 'history_saved': previous.get('response', {}).get('history_saved', False),
+                'intent': previous.get('response', {}).get('intent'),
                 'meal_result': (previous.get('response', {}).get('meal_result') or {})
                 if (previous.get('response', {}).get('meal_result') or {}).get('confirmation') else None,
                 'scope_restriction': previous.get('response', {}).get('scope_restriction'),
@@ -304,11 +307,48 @@ class ChatService:
                     raise ProviderFailure(str(error)) from error
             return self._retriever
 
+    def unavailable_answer(self, response, query, english, *, allow_excerpt):
+        """Offer a document card, never an unreviewed draft or a personal recommendation."""
+        if live := active_reply.get():
+            live.reset_draft()
+        response.status = "insufficient_evidence"
+        response.answer_origin = "static"
+        response.model = response.grounding_model = None
+        response.clarification_question = None
+        response.response_strategy = "policy"
+        response.answer = ("The assistant is temporarily unavailable. Please try again later."
+                           if english else "Trợ lý đang tạm gián đoạn. Bạn vui lòng thử lại sau.")
+        if not allow_excerpt or response.intent != "knowledge" or response.scope_restriction:
+            return
+        # A planning outage must not trigger another remote request. Re-rank
+        # locally even after a dense search, requiring literal subject overlap.
+        retriever = self.retriever()
+        response.retrieval_method = "bm25"
+        hits = retriever.search(query, top_k=1, mode="bm25")
+        if not hits:
+            return
+        chunk = hits[0].chunk
+        if (chunk.document_format == "structured" or chunk.related_sections
+                or not substantial_match(set(tokens(query)), set(tokens(chunk.text)))
+                or classify(chunk.text) in {"medication", "emergency", "special_population"}
+                or re.search(r"\b(?:insulin|thuoc|metformin|ha duong huyet|di ung|medication|dose)\b",
+                             fold(chunk.text))):
+            return
+        # Citation.quote retains the complete original, including qualifications
+        # and terminology that normal answer rendering would otherwise rewrite.
+        response.response_strategy = "evidence_rag"
+        response.citations = make_citations(hits[:1])
+        response.warnings.extend(chunk.warnings)
+        response.answer = (
+            "Answer synthesis is temporarily unavailable. Open [C1] for the original passage. "
+            "It is general information only." if english else
+            "Trợ lý tạm thời chưa thể tổng hợp câu trả lời. Bạn có thể mở nguồn [C1] "
+            "để đọc đoạn trích nguyên văn. Tài liệu chỉ dùng để tham khảo chung."
+        )
+
     def profile_changed(self, owner):
         with self._session_lock:
             self._profile_epochs[owner] = self._profile_epochs.get(owner, 0) + 1
-        with self._meal_edit_lock:
-            self._meal_profile_blocks.pop(owner, None)
 
     def chat(self, request: ChatRequest, owner: str, authorization: str | None = None) -> ChatResponse:
         started = time.perf_counter()
@@ -352,25 +392,27 @@ class ChatService:
         selected_plan = self.foods.resolve_selection(query, history) if not topic_reset else None
         contextual = bool(history) and is_contextual_followup(query, history)
         context_history = active_topic_history(history) if contextual else []
-        # A short new subject (e.g. brown rice after bread) is independent.
-        # Short follow-ups within an explicit safety condition remain guarded.
-        safety_contextual = not topic_reset and (contextual or bool(history) and len(query.split()) < 9)
-        # Carry a safety condition through a chain of elliptical follow-ups.
-        # A standalone question ends that chain; only user questions count.
+        # Only a contiguous safety thread can supply an implicit trigger.
+        # Keep the original user wording for the appropriate emergency notice.
+        safety_contextual = (bool(history) and not topic_reset
+                             and (contextual or len(query.split()) < 9
+                                  and not independent_nutrition_question(query)
+                                  and not nutrition_reference_topic(query)))
         context_intent = None
         emergency_trigger = request.message
         if safety_contextual:
             for previous in reversed(history):
                 previous_query = previous["question"]
-                if switches_to_self(previous_query) and not previous.get('response', {}).get('scope_restriction'):
+                previous_intent = previous.get("response", {}).get("intent") or classify(previous_query)
+                if previous_intent not in {"medication", "emergency"}:
                     break
-                previous_intent = classify(previous_query)
-                if previous_intent in {"special_population", "medication", "emergency"}:
-                    context_intent = previous_intent
-                    if previous_intent == "emergency" and stated_intent != "emergency":
-                        emergency_trigger = previous_query
+                if context_intent and context_intent != previous_intent:
                     break
-                if len(previous_query.split()) >= 9 and not re.search(r"\b(?:con|do|nay|ay|vay)\b", fold(previous_query)):
+                context_intent = previous_intent
+                if previous_intent == "medication" or stated_intent == "emergency":
+                    break
+                emergency_trigger = previous_query
+                if classify(previous_query) == "emergency":
                     break
         intent = stated_intent
         # A question about comparing cooking states asks about the basis of
@@ -714,15 +756,19 @@ class ChatService:
             if previous_meal:
                 meal_context = MealContext.model_validate(previous_meal)
         with self._meal_edit_lock:
+            pending = self._meal_profile_blocks.get(owner)
+            if pending and pending.resolved(authoritative):
+                del self._meal_profile_blocks[owner]
+                pending = None
             meal_reply = handle_meal_chat(self.meals, owner, request.message, meal_context,
                                          request.meal_action, authorization, history=history,
-                                         blocked_profile_version=self._meal_profile_blocks.get(owner), local_day=request.local_date,
+                                         pending_exclusion=pending, current_profile=authoritative, local_day=request.local_date,
                                          apply_confirmed=self.apply_meal_swap, language=language,
                                          inline_generation=request.inline_meal_generation)
             if meal_reply and meal_reply.cancel_pending:
                 self.cancel_meal_proposals(owner, history)
-            if meal_reply and meal_reply.profile_recheck_version is not None:
-                self._meal_profile_blocks[owner] = meal_reply.profile_recheck_version
+            if meal_reply and meal_reply.profile_recheck is not None:
+                self._meal_profile_blocks[owner] = meal_reply.profile_recheck
         if meal_reply is not None:
             response.intent = 'menu_request'
             response.response_strategy = 'structured_lookup'
@@ -798,6 +844,15 @@ class ChatService:
             dietary_only = is_carb_per_meal_question(text) or culinary_request(text) and not is_intake_advice(text)
             return BackendProfileQuestion(text, authoritative, dietary_only=dietary_only)
         provider_query = with_profile(query)
+        def unavailable():
+            self.unavailable_answer(
+                response, raw_query, english,
+                allow_excerpt=not (contextual or personal_advice or culinary_request(raw_query)
+                                   or is_intake_quantity_request(raw_query)
+                                   or re.search(r"\b(?:di ung|thuoc|insulin|allerg\w*|medication)\b", fact_query)),
+            )
+            return self.finish_response(response, request, owner, history, raw_query, started)
+
         local_food_plan = None
         if intent == 'food_lookup' and not reference_domain:
             local_food_plan = selected_plan or self.foods.simple_lookup(query)
@@ -816,7 +871,10 @@ class ChatService:
             else:
                 reference_history=[{'question':turn['question'],'response':{
                     'food_result':turn.get('response',{}).get('reference_result') or turn.get('response',{}).get('food_result')}} for turn in history]
-                plan,meta,usage=self.provider.plan_food(provider_query,reference_history)
+                try:
+                    plan,meta,usage=self.provider.plan_food(provider_query,reference_history)
+                except ProviderUnavailable:
+                    return unavailable()
                 self.record_generation(response,meta,usage)
             result=self.supplements.execute(reference_domain,plan,query)
             response.reference_result=result
@@ -828,7 +886,10 @@ class ChatService:
             hits=self.supplements.hits(result)
             response.timings_ms['reference_lookup']=int((time.perf_counter()-stage)*1000)
             stage=time.perf_counter()
-            generated,usage=self.provider.generate_food(provider_query,hits,history)
+            try:
+                generated,usage=self.provider.generate_food(provider_query,hits,history)
+            except ProviderUnavailable:
+                return unavailable()
             self.record_generation(response,generated,usage)
             response.timings_ms['answer_and_review']=int((time.perf_counter()-stage)*1000)
             validated=validate_answer(generated,make_citations(hits))
@@ -849,7 +910,10 @@ class ChatService:
             if local_food_plan is not None:
                 plan = local_food_plan
             else:
-                plan, meta, usage = self.provider.plan_food(provider_query,history)
+                try:
+                    plan, meta, usage = self.provider.plan_food(provider_query,history)
+                except ProviderUnavailable:
+                    return unavailable()
                 self.record_generation(response,meta,usage)
             response.timings_ms['food_plan'] = int((time.perf_counter()-stage)*1000)
             plan=self.foods.bind_explicit_ids(plan,query)
@@ -951,7 +1015,10 @@ class ChatService:
             if self.provider is None:
                 raise ProviderFailure("Lượt giải thích này cần kết nối dịch vụ AI.")
             stage = time.perf_counter()
-            generated,usage=self.provider.generate_food(provider_query,hits,history)
+            try:
+                generated,usage=self.provider.generate_food(provider_query,hits,history)
+            except ProviderUnavailable:
+                return unavailable()
             response.timings_ms['answer_and_review'] = int((time.perf_counter()-stage)*1000)
             self.record_generation(response,generated,usage)
             validated=validate_answer(generated,make_citations(hits))
@@ -987,7 +1054,10 @@ class ChatService:
             if contextual:
                 query = topic_for_turn(raw_query, history) + "\nCâu hỏi tiếp: " + raw_query
             provider_query = with_profile(query)
-            response_plan, metadata, usage = self.provider.plan_response(provider_query, context_history)
+            try:
+                response_plan, metadata, usage = self.provider.plan_response(provider_query, context_history)
+            except ProviderUnavailable:
+                return unavailable()
             response_plan = constrain_plan(response_plan, query)
             self.record_generation(response, metadata, usage)
             response.response_strategy = response_plan.strategy
@@ -1010,7 +1080,10 @@ class ChatService:
                 return self.finish_response(response, request, owner, history, raw_query, started)
             if response_plan.strategy == 'direct_llm':
                 stage = time.perf_counter()
-                generated, usage = self.provider.generate_direct(provider_query, response_plan, context_history)
+                try:
+                    generated, usage = self.provider.generate_direct(provider_query, response_plan, context_history)
+                except ProviderUnavailable:
+                    return unavailable()
                 self.record_generation(response, generated, usage)
                 response.timings_ms['direct_answer_and_review'] = int((time.perf_counter() - stage) * 1000)
                 direct_answer = '\n\n'.join(b.text.strip() for b in generated.blocks)
@@ -1048,17 +1121,26 @@ class ChatService:
                 raise ProviderFailure("Chỉ mục thiếu véc-tơ. Chạy ingest --mode dense.")
             if retriever.metadata.get("embedding_identity", retriever.metadata.get("embedding_model")) != self.settings.embedding_identity:
                 raise ProviderFailure("EMBEDDING_MODEL đã đổi; cần chạy ingest --mode dense lại")
-            vector, cache_hit = self.query_vector(query)
+            try:
+                vector, cache_hit = self.query_vector(query)
+                response.retrieval_method = self.settings.retrieval_mode
+            except ProviderUnavailable:
+                vector, cache_hit = None, False
+                response.retrieval_method = "bm25"
+                logger.warning("embedding_unavailable retrieval=bm25")
             response.timings_ms['embedding_cache_hit'] = int(cache_hit)
             response.timings_ms['embedding'] = int((time.perf_counter()-stage)*1000)
             stage = time.perf_counter()
             try:
                 hits = retriever.search(query, self.settings.top_k, vector, self.settings.min_dense_score,
-                                        mode=self.settings.retrieval_mode)
+                                        mode=response.retrieval_method)
             except ChromaIndexError as error:
                 raise ProviderFailure(str(error)) from error
             if is_intake_advice(raw_query) and re.search(r'\b(?:th|moc chau|mcc|topkid)\b', fold(raw_query)):
-                plan, meta, usage = self.provider.plan_food(raw_query, history)
+                try:
+                    plan, meta, usage = self.provider.plan_food(raw_query, history)
+                except ProviderUnavailable:
+                    return unavailable()
                 self.record_generation(response, meta, usage)
                 result = self.supplements.execute('label', plan, raw_query)
                 response.reference_result = result
@@ -1067,10 +1149,13 @@ class ChatService:
             if hits:
                 citations = make_citations(hits)
                 stage = time.perf_counter()
-                if response.response_strategy == 'practical_rag':
-                    generated, usage = self.provider.generate_practical(provider_query, hits, context_history, response_plan)
-                else:
-                    generated, usage = self.provider.generate(provider_query, hits, context_history)
+                try:
+                    if response.response_strategy == 'practical_rag':
+                        generated, usage = self.provider.generate_practical(provider_query, hits, context_history, response_plan)
+                    else:
+                        generated, usage = self.provider.generate(provider_query, hits, context_history)
+                except ProviderUnavailable:
+                    return unavailable()
                 response.timings_ms['answer_and_review'] = int((time.perf_counter()-stage)*1000)
                 validated = validate_answer(generated, citations)
                 self.record_generation(response, generated, usage)
@@ -1206,6 +1291,8 @@ class ChatService:
             response.clarification_question = None
         if live := active_reply.get():
             live.check()
+            if live.text and not response.answer.startswith(live.text):
+                live.reset_draft()
             if not (response.meal_result or {}).get('autoCreate'):
                 live.prefix(response.answer)
         response.latency_ms = int((time.perf_counter() - started) * 1000)
@@ -1257,13 +1344,16 @@ class ChatService:
                 raise MealServiceError('PROPOSAL_CANCELLED')
             if owner in self._meal_profile_blocks:
                 snapshot = self.meals.snapshot(owner, authorization, body.plan_id)
-                if snapshot.profile.profile_version <= self._meal_profile_blocks[owner]:
+                if not self._meal_profile_blocks[owner].resolved(snapshot.profile):
                     raise MealServiceError('PROFILE_INCOMPLETE')
+                del self._meal_profile_blocks[owner]
             return self.meals.apply(owner, body, authorization)
 
     @staticmethod
     def record_generation(response, generated, usage):
         response.answer_origin = generated._provider_name if generated._provider_name in {"gemini", "openai"} else "custom_provider"
+        if response.answer_origin in {"gemini", "openai"}:
+            response.mode = response.answer_origin
         response.model = generated._provider_model
         response.grounding_model = generated._grounding_model
         response.provider_response_ids.extend(generated._provider_response_ids)

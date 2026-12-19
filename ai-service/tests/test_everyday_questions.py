@@ -77,6 +77,14 @@ def test_alternative_question_respects_named_demo_capability():
     assert gateway.snapshot("alice") == snapshot
 
 
+def test_named_demo_plain_contents_remain_read_only():
+    gateway = MockMealGateway("named")
+    snapshot = gateway.snapshot("alice")
+    result = handle_meal_chat(gateway, "alice", "Bữa trưa trong thực đơn hôm nay có món nào?")
+    assert result.status == "answered" and result.payload["view"] == "show"
+    assert gateway.snapshot("alice") == snapshot
+
+
 @pytest.mark.parametrize(("question", "energy", "grams", "record_id"), [
     ("Quả chuối cỡ nhỏ tầm bao nhiêu kcal?", 90, 101, "usda:173944"),
     ("Một trái chuối cỡ vừa khoảng bao nhiêu calo vậy?", 105, 118, "usda:173944"),

@@ -28,7 +28,7 @@ export type ChatResponse = {
 const ragBase = import.meta.env.VITE_RAG_BASE_URL || "/api/chatbot";
 
 type ChatEvent =
-  | { type: "start" | "heartbeat" }
+  | { type: "start" | "heartbeat" | "reset_draft" }
   | { type: "delta"; text: string }
   | { type: "result"; response: ChatResponse }
   | { type: "error"; status: number; detail: string };
@@ -36,6 +36,7 @@ type ChatEvent =
 export async function readChatStream(
   response: Response,
   onDelta: (text: string) => void,
+  onReset?: () => void,
 ): Promise<ChatResponse> {
   const invalid = () =>
     new ApiError("Luồng phản hồi chưa hoàn thành. Vui lòng thử lại.", 502);
@@ -68,6 +69,7 @@ export async function readChatStream(
         } catch {
           throw invalid();
         }
+        if (event?.type === "reset_draft" && !result) onReset?.();
         if (
           event?.type === "delta" &&
           typeof event.text === "string" &&
@@ -99,6 +101,7 @@ export const rag = {
     action?: { itemId: string; action: string },
     signal?: AbortSignal,
     onDelta?: (text: string) => void,
+    onReset?: () => void,
   ) => {
     const options = {
       method: "POST",
@@ -130,7 +133,7 @@ export const rag = {
             headers: { Accept: "application/x-ndjson" },
           },
           ragBase,
-          (response) => readChatStream(response, onDelta),
+          (response) => readChatStream(response, onDelta, onReset),
         );
       } catch (error) {
         if (

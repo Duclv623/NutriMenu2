@@ -1,6 +1,8 @@
 """Gemini REST adapter. Credentials are headers to one fixed official host only."""
+import asyncio
 import hashlib
 import json
+import random
 import re
 import threading
 import time
@@ -9,8 +11,17 @@ from types import SimpleNamespace
 import httpx
 import numpy as np
 
+from rag_app.chat_stream import active_reply
 from rag_app.config import Settings
-from rag_app.provider import OpenAIProvider, ProviderFailure, redact
+from rag_app.provider import (
+    OUTAGE_STATUSES,
+    OpenAIProvider,
+    ProviderFailure,
+    ProviderUnavailable,
+    operation_deadline,
+    redact,
+    remaining_time,
+)
 
 
 class GeminiClient:
@@ -19,6 +30,7 @@ class GeminiClient:
 
     def __init__(self, settings: Settings, transport=None):
         self.settings = settings
+        self.transport = transport
         self.http = httpx.Client(base_url='https://generativelanguage.googleapis.com/v1beta/',
             headers={'x-goog-api-key':settings.gemini_api_key.get_secret_value()},
             timeout=settings.gemini_timeout,follow_redirects=False,transport=transport)
@@ -55,6 +67,11 @@ class GeminiClient:
                     self._buckets[key] = (max(0, credits - 1), now)
                     break
                 delay = (1 - credits) * interval
+            if operation_deadline.get() is not None and (
+                delay + time.perf_counter() - started > 0.8 or delay >= remaining_time(interval)
+            ):
+                self.add_time('api_wait_ms', started)
+                raise ProviderUnavailable("Gemini đang chờ giới hạn tần suất.", upstream=False)
             time.sleep(delay)
         self.add_time('api_wait_ms', started)
 
@@ -68,7 +85,10 @@ class GeminiClient:
             403: 'Gemini từ chối key hoặc quyền truy cập (HTTP 403). Kiểm tra key/project trong Google AI Studio.',
             404: 'Model Gemini đang cấu hình không truy cập được (HTTP 404); kiểm tra model trong project.',
         }
-        raise ProviderFailure(messages.get(status, f'Gemini chưa xử lý được yêu cầu (HTTP {status}); kiểm tra cấu hình API.'))
+        message = messages.get(status, f'Gemini chưa xử lý được yêu cầu (HTTP {status}); kiểm tra cấu hình API.')
+        if status in OUTAGE_STATUSES:
+            raise ProviderUnavailable(message, status=status)
+        raise ProviderFailure(message)
 
     @staticmethod
     def model_path(model, method):
@@ -76,27 +96,46 @@ class GeminiClient:
             raise ProviderFailure('Tên model Gemini không hợp lệ.')
         return f'models/{model}:{method}'
 
+    def _request(self, model, send, *, paced, chunks=None):
+        # Retry just the failed HTTP call. Never replay a partially consumed SSE stream.
+        for attempt in range(2):
+            remaining_time(self.settings.gemini_timeout)
+            if paced:
+                self.pace(model)
+            started = time.perf_counter()
+            try:
+                return send()
+            except (httpx.TimeoutException, TimeoutError) as error:
+                raise ProviderUnavailable('Gemini phản hồi quá chậm.', status=408) from error
+            except ProviderUnavailable as error:
+                if error.status != 503:
+                    raise
+                failure = error
+            except (httpx.NetworkError, httpx.RemoteProtocolError) as error:
+                failure = ProviderUnavailable('Không kết nối được Gemini.')
+                failure.__cause__ = error
+            except httpx.HTTPError as error:
+                raise ProviderUnavailable('Không kết nối được Gemini.') from error
+            finally:
+                self.add_time('api_http_ms', started)
+            live = active_reply.get()
+            delay = random.uniform(0.5, 0.8)
+            if attempt or chunks or (live and live.text) or remaining_time(2) < delay + 0.5:
+                raise failure
+            time.sleep(delay)
+
     def post(self, model, method, body):
         path = self.model_path(model, method)
-        # Only retry transient service errors once. Never loop on free quota/key errors.
-        for attempt in range(2):
-            if method == 'generateContent':
-                self.pace(model)
-            try:
-                http_started = time.perf_counter()
-                response = self.http.post(path, json=body)
-                self.add_time('api_http_ms', http_started)
-            except httpx.HTTPError as error:
-                raise ProviderFailure('Không kết nối được Gemini; kiểm tra mạng hoặc thử lại.') from error
-            if response.status_code in {500,502,503,504} and attempt == 0:
-                time.sleep(1)
-                continue
+
+        def send():
+            response = self.http.post(path, json=body, timeout=remaining_time(self.settings.gemini_timeout))
             self.check_response(response.status_code)
             try:
                 return response.json()
             except ValueError as error:
                 raise ProviderFailure('Gemini trả dữ liệu không hợp lệ.') from error
-        raise ProviderFailure('Gemini tạm thời không khả dụng.')
+
+        return self._request(model, send, paced=method == 'generateContent')
 
     @staticmethod
     def generation_body(model, input, text_format, max_output_tokens):
@@ -118,40 +157,82 @@ class GeminiClient:
         return ''.join(p.get('text', '') for p in candidate.get('content', {}).get('parts', []) if not p.get('thought'))
 
     def parse(self, *, model, input, text_format, max_output_tokens, **kwargs):
+        if operation_deadline.get() is not None:
+            # Use SSE internally even for drafts, but publish only verified review blocks.
+            return self.parse_stream(model=model, input=input, text_format=text_format,
+                                     max_output_tokens=max_output_tokens, on_text=lambda _: None)
         data = self.post(model, 'generateContent', self.generation_body(model, input, text_format, max_output_tokens))
         candidates = data.get('candidates',[])
         candidate = candidates[0] if candidates else {}
         return self.finish_parse(text_format, self.candidate_text(candidate), candidate.get('finishReason'),
                                  data.get('responseId'), data.get('usageMetadata', {}))
 
+    async def _timed_stream(self, path, body, consume):
+        # Async cancellation interrupts a stalled socket even when heartbeats keep
+        # arriving. Only an actual output delta extends the token deadline.
+        cfg = self.settings
+        loop = asyncio.get_running_loop()
+        async with asyncio.timeout(remaining_time(cfg.gemini_first_token_timeout)) as timeout:
+            async with httpx.AsyncClient(base_url=self.http.base_url, headers=self.http.headers,
+                                         transport=self.transport, follow_redirects=False,
+                                         timeout=cfg.gemini_timeout) as client:
+                async with client.stream('POST', path, params={'alt': 'sse'}, json=body) as response:
+                    self.check_response(response.status_code)
+                    async for line in response.aiter_lines():
+                        if consume(line):
+                            timeout.reschedule(loop.time() + remaining_time(cfg.gemini_inter_token_timeout))
+
     def parse_stream(self, *, model, input, text_format, max_output_tokens, on_text, **kwargs):
         path = self.model_path(model, 'streamGenerateContent')
         body = self.generation_body(model, input, text_format, max_output_tokens)
-        self.pace(model)
-        started = time.perf_counter()
         response_id, finish, usage, chunks = None, None, {}, []
-        try:
+
+        def consume(line):
+            nonlocal response_id, finish
+            remaining_time(self.settings.gemini_timeout)
+            if not line.startswith('data:'):
+                return False
+            try:
+                event = json.loads(line[5:])
+            except ValueError as error:
+                raise ProviderFailure('Cấu trúc phản hồi Gemini không hợp lệ.') from error
+            if not isinstance(event, dict):
+                raise ProviderFailure('Cấu trúc phản hồi Gemini không hợp lệ.')
+            if 'error' in event:
+                error = event['error']
+                code = error.get('code') if isinstance(error, dict) else None
+                if isinstance(code, int) and code in OUTAGE_STATUSES:
+                    self.check_response(code)
+                raise ProviderFailure('Gemini từ chối yêu cầu; không trả bản nháp.')
+            if event.get('promptFeedback', {}).get('blockReason'):
+                raise ProviderFailure('Gemini đã chặn nội dung; không trả bản nháp.')
+            response_id = event.get('responseId') or response_id
+            usage.update(event.get('usageMetadata', {}))
+            candidates = event.get('candidates', [])
+            if not candidates:
+                return False
+            candidate = candidates[0]
+            finish = candidate.get('finishReason') or finish
+            if (finish and finish != 'STOP') or any(item.get('blocked') for item in candidate.get('safetyRatings', [])):
+                raise ProviderFailure('Gemini chưa hoàn thành câu trả lời hoặc đã chặn nội dung; không trả bản nháp.')
+            delta = self.candidate_text(candidate)
+            if delta:
+                chunks.append(delta)
+                on_text(delta)
+            return bool(delta)
+
+        def send():
+            if operation_deadline.get() is not None:
+                # ChatService runs synchronously in a worker thread, outside the ASGI loop.
+                return asyncio.run(self._timed_stream(path, body, consume))
             with self.http.stream('POST', path, params={'alt': 'sse'}, json=body) as response:
                 self.check_response(response.status_code)
                 for line in response.iter_lines():
-                    if not line.startswith('data:'):
-                        continue
-                    event = json.loads(line[5:])
-                    response_id = event.get('responseId') or response_id
-                    usage.update(event.get('usageMetadata', {}))
-                    candidates = event.get('candidates', [])
-                    if not candidates:
-                        continue
-                    candidate = candidates[0]
-                    finish = candidate.get('finishReason') or finish
-                    delta = self.candidate_text(candidate)
-                    if delta:
-                        chunks.append(delta)
-                        on_text(delta)
-        except (httpx.HTTPError, ValueError) as error:
-            raise ProviderFailure('Luồng phản hồi Gemini bị gián đoạn. Vui lòng thử lại.') from error
-        finally:
-            self.add_time('api_http_ms', started)
+                    consume(line)
+
+        self._request(model, send, paced=True, chunks=chunks)
+        if finish is None:
+            raise ProviderUnavailable('Luồng phản hồi Gemini bị gián đoạn.')
         return self.finish_parse(text_format, ''.join(chunks), finish, response_id, usage)
 
     @staticmethod

@@ -58,9 +58,40 @@ Without `--retire-feedback`, initialization can be used to stage the new schema
 while retaining the legacy table. Stop the old version before any backfill so
 old processes cannot write new ratings to `feedback` after it is copied.
 
+## Chat provider failover
+
+The interactive API defaults to `gemini-3.5-flash-lite` for generation and review.
+With `OPENAI_FALLBACK_ENABLED=true` and an OpenAI key, an outage sends the failed
+operation and subsequent generation steps of that turn to `gpt-4.1-mini`. Both
+providers can receive the redacted question, relevant context and source excerpts.
+Set the flag to `false` to disable this transfer. `ANSWER_MODE=openai` selects
+OpenAI alone. The standalone `create_provider(settings)` used by benchmarks and
+indexing stays on the selected provider.
+
+Gemini chat calls use SSE internally. The default waits are 4 seconds for the first
+upstream text and 3 seconds between deltas (`GEMINI_FIRST_TOKEN_TIMEOUT`,
+`GEMINI_INTER_TOKEN_TIMEOUT`). These limits apply per call, including planning and
+review. Only verified paragraphs are published. An interrupted partial result sends
+`reset_draft` before the next answer. Review failures and safety refusals never
+trigger a provider switch. Gemini retries HTTP 503 or connection loss once with
+0.5–0.8 seconds of jitter if no text has arrived and the budget allows. Timeouts,
+quota, authentication and other configured availability errors skip retries.
+
+`CHAT_EMBEDDING_TIMEOUT` defaults to 3 seconds. `CHAT_PRIMARY_BUDGET` reserves up to
+12 seconds for Gemini when the standby is available. `CHAT_PROVIDER_BUDGET` limits
+model work to a shared 20-second budget, checked between operations and used to
+cap network waits. These are service budgets, not a browser latency guarantee.
+The breaker isolates embedding from generation, scoped by provider, model and a
+credential fingerprint. It opens for 60 seconds after five consecutive failures or
+more than five failures in ten operations within one minute. One probe tests recovery.
+Set `BREAKER_REDIS_URL` for shared state across workers. The blank default and Redis
+outages use in-process state.
+
 ## Corpus
 
-By default Gemini Embedding 2 embeds both document passages and queries. Chroma ranks candidates by cosine similarity. GPT-4.1-mini generates the answer when the request calls for a language model.
+By default Gemini Embedding 2 embeds both document passages and queries. Chroma ranks
+candidates by cosine similarity. Changing generation providers leaves this index intact.
+When query embedding is unavailable, chat uses local BM25 over the approved chunks.
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m rag_app.cli sync-documents

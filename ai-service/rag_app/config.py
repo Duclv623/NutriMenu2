@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = ""
-    gemini_model: str = "gemini-3.1-flash-lite"
-    gemini_grounding_model: str = "gemini-3.1-flash-lite"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_grounding_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = Field(default=768, ge=128, le=3072)
     gemini_timeout: float = Field(default=45, ge=5, le=120)
@@ -33,7 +33,15 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     embedding_mode: Literal["gemini", "openai"] = "gemini"
     retrieval_mode: Literal["dense"] = "dense"
-    answer_mode: Literal["gemini", "openai"] = "openai"
+    answer_mode: Literal["gemini", "openai"] = "gemini"
+    # Applied only to interactive chat. Evaluation and indexing use the specified model.
+    openai_fallback_enabled: bool = True
+    breaker_redis_url: SecretStr = SecretStr("")
+    gemini_first_token_timeout: float = Field(default=4, gt=0, le=60)
+    gemini_inter_token_timeout: float = Field(default=3, gt=0, le=60)
+    chat_primary_budget: float = Field(default=12, gt=0, le=120)
+    chat_provider_budget: float = Field(default=20, gt=0, le=180)
+    chat_embedding_timeout: float = Field(default=3, gt=0, le=60)
     storage_dir: Path = ROOT / "storage"
     vector_backend: Literal["chroma"] = "chroma"
     postgres_dsn: SecretStr = SecretStr("")
@@ -116,8 +124,18 @@ class Settings(BaseSettings):
 
     @property
     def has_key(self) -> bool:
-        key = (self.gemini_api_key if self.answer_mode == 'gemini' else self.openai_api_key).get_secret_value().strip()
+        return self.key_configured(self.answer_mode)
+
+    def key_configured(self, provider: str) -> bool:
+        key = (self.gemini_api_key if provider == 'gemini' else self.openai_api_key).get_secret_value().strip()
         return bool(key) and key not in {"your_key_here", "key_cua_ban"}
+
+    @property
+    def has_runtime_key(self) -> bool:
+        return self.has_key or (
+            self.answer_mode == 'gemini' and self.openai_fallback_enabled
+            and self.key_configured('openai')
+        )
 
     @property
     def active_model(self) -> str:

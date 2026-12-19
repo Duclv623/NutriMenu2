@@ -73,6 +73,35 @@ it("delivers text across UTF-8 and line boundaries before the final event", asyn
   await expect(answer).resolves.toEqual(result);
 });
 
+it("clears a partial reply before the fallback starts and keeps a single final answer", async () => {
+  const result = { message_id: "saved", answer: "Trả lời lại. [C2]" };
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(line({ type: "delta", text: "Một phần. [C1]" }));
+      controller.enqueue(line({ type: "reset_draft" }));
+      controller.enqueue(line({ type: "delta", text: "Trả lời lại." }));
+      controller.enqueue(line({ type: "delta", text: " [C2]" }));
+      controller.enqueue(line({ type: "result", response: result }));
+      controller.enqueue(line({ type: "reset_draft" }));
+      controller.close();
+    },
+  });
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(body, { headers: { "Content-Type": "application/x-ndjson" } }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  let visible = "";
+  const reset = vi.fn(() => { visible = ""; });
+  const answer = await rag.chat(
+    "Chất xơ là gì?", undefined, true, undefined, undefined, undefined, undefined,
+    (delta) => { visible += delta; }, reset,
+  );
+  expect(reset).toHaveBeenCalledTimes(1);
+  expect(visible).toBe(result.answer);
+  expect(answer).toEqual(result);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 it("rejects an interrupted stream without treating its partial text as a saved reply", async () => {
   const delta = vi.fn();
   const body = new ReadableStream<Uint8Array>({

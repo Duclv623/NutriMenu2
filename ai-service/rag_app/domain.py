@@ -115,6 +115,7 @@ class ChatResponse(BaseModel):
         "greeting",
     ]
     answer: str
+    retrieval_method: Literal['dense', 'bm25'] | None = None
     response_strategy: Literal['direct_llm', 'practical_rag', 'evidence_rag', 'structured_lookup', 'safety', 'policy'] = 'policy'
     citations: list[Citation] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

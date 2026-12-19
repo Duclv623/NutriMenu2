@@ -24,6 +24,12 @@ class ReplyStream:
         if self.stopped.is_set():
             raise StreamClosed()
 
+    def reset_draft(self):
+        self.check()
+        if self.text:
+            self.send({"type": "reset_draft"})
+            self.text = ""
+
     def prefix(self, text: str):
         self.check()
         text = carbs_text(text)

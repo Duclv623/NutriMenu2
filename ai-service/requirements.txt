@@ -11,3 +11,4 @@ PyJWT==2.15.1
 cryptography==50.0.2
 chromadb==1.5.9
 psycopg[binary]==3.3.9
+redis==7.4.1

@@ -520,6 +520,12 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 setLiveText(received);
               }
             },
+            () => {
+              if (active.current && ticket === requestNumber.current) {
+                received = "";
+                setLiveText("");
+              }
+            },
           )
         : demoReply(message, next, w.profile);
       if (!active.current || ticket !== requestNumber.current) return;

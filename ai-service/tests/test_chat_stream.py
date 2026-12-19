@@ -4,8 +4,9 @@ from threading import Event
 from types import SimpleNamespace
 
 import httpx
+import pytest
 
-from rag_app.chat_stream import ReplyStream, active_reply
+from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
 from rag_app.config import Settings
 from rag_app.domain import GeneratedAnswer
 from rag_app.gemini_provider import GeminiProvider
@@ -35,6 +36,25 @@ def streamed_review(provider, events):
                                       text_format=GroundingReview, max_output_tokens=400, store=False)
     finally:
         active_reply.reset(token)
+
+
+def test_reset_replaces_partial_answer_only_once_and_respects_disconnect():
+    events, stopped = [], Event()
+    stream = ReplyStream(events.append, stopped)
+    stream.reset_draft()
+    stream.prefix("Đang trả lời. [C1]")
+    stream.reset_draft()
+    stream.reset_draft()
+    stream.prefix("Trả lời lại. [C2]")
+    assert stream.text == "Trả lời lại. [C2]"
+    assert events == [
+        {"type": "delta", "text": "Đang trả lời. [C1]"},
+        {"type": "reset_draft"},
+        {"type": "delta", "text": "Trả lời lại. [C2]"},
+    ]
+    stopped.set()
+    with pytest.raises(StreamClosed):
+        stream.reset_draft()
 
 
 def test_carbs_label_stays_consistent_between_streamed_and_final_text():

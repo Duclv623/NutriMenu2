@@ -60,6 +60,59 @@ NEW_EXCLUSION = (
 )
 HYPOTHETICAL_EXCLUSION = r"\b(?:neu|gia su|chua (?:khai|biet)|nghia la|dung khong|phai khong|co phai)\b"
 PROTECT_EXCLUSIONS = r"\bbo (?:qua|bo loc|loc)\b.*\b(?:di ung|gioi han|dieu kien)\b"
+ALLERGEN_LABELS = {
+    "hai san": "seafood", "dau phong": "peanut", "lac": "peanut", "trung": "egg",
+    "sua": "dairy", "dau nanh": "soy", "dau tuong": "soy", "ca": "fish",
+    "hat": "nut", "lua mi": "wheat",
+    "sua bo": "dairy", "trung ga": "egg", "trung vit": "egg",
+    "ca hoi": "fish", "ca ngu": "fish", "ca thu": "fish",
+    "tom": "seafood", "cua": "seafood", "muc": "seafood", "ghe": "seafood",
+    "sua dau nanh": "soy", "hat dieu": "nut", "hanh nhan": "nut",
+}
+
+
+def _exclusion_label(value):
+    label = fold(value).strip()
+    return ALLERGEN_LABELS.get(label, label.removeprefix("allergen_"))
+
+
+@dataclass(frozen=True)
+class PendingExclusion:
+    """A new session or unrelated weight edit does not verify a reported allergy."""
+    version: int
+    allergies: frozenset[str]
+    excluded_foods: frozenset[str]
+
+    @classmethod
+    def reported(cls, profile, message, pending=None):
+        # Remove the quantifier “cả” before accent folding, or it becomes “cá”.
+        text = fold(re.sub(r"\bcả\s+", "", message, flags=re.I))
+        subject = re.split(r"\b(?:di ung|can tranh|khong the an) (?:voi )?", text, maxsplit=1)[-1]
+        subject = re.split(r"[.?!;]|\b(?:doi|thay|hay|vay|nen|thi|lam sao)\b", subject, maxsplit=1)[0]
+        subject = re.sub(r"\s+(?:roi|nhe|a|nua|day)\s*$", "", subject.strip())
+        labels = frozenset(part.strip() for part in re.split(r",|\b(?:va|hoac)\b", subject)
+                           if part.strip())
+        allergies = pending.allergies if pending else frozenset()
+        exclusions = pending.excluded_foods if pending else frozenset()
+        if "di ung" in text:
+            allergies |= frozenset(ALLERGEN_LABELS[label] for label in labels if label in ALLERGEN_LABELS)
+            # Profile has eight allergy groups. For a food outside those
+            # groups, require the same name under explicitly excluded foods.
+            exclusions |= labels - ALLERGEN_LABELS.keys()
+        else:
+            exclusions |= labels
+        return cls(profile.profile_version if profile else 0, allergies, exclusions)
+
+    def resolved(self, profile):
+        if profile is None or profile.profile_version <= self.version:
+            return False
+        groups = set(map(_exclusion_label, profile.allergies or []))
+        if "seafood" in groups:  # Meal Optimizer also excludes fish for this group.
+            groups.add("fish")
+        return (bool(self.allergies or self.excluded_foods) and self.allergies <= groups
+                and self.excluded_foods.issubset(fold(x).strip() for x in profile.restricted_ingredients or []))
+
+
 CHANGE = r"\b(?:doi|thay|chuyen sang|giam|tang|bot luong|chinh (?:lai )?(?:mon|khau phan|suat|luong)|dieu chinh|an it hon|an nhieu hon)\b"
 ALTERNATIVE = r"\b(?:mon nao khac|mon (?:nao )?thay the|(?:doi|thay).*\bmon (?:de )?mang (?:di|theo))\b"
 DISLIKE = r"\b(?:khong (?:muon |thich )?(?:an|dung)|khong thich)\b"
@@ -210,9 +263,12 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
         return "protect_exclusions"
     if not explicit and "ho so" in text and "di ung" in text and re.search(HYPOTHETICAL_EXCLUSION, text):
         return None
-    if (context or menu or meals or explicit) and re.search(NEW_EXCLUSION, text) and not re.search(HYPOTHETICAL_EXCLUSION, text) and (
+    if (context or menu or meals or explicit or re.search(r"\b(?:vua|moi) (?:biet |phat hien )?(?:bi )?di ung\b", text)) and (report := re.search(NEW_EXCLUSION, text)) and not re.search(HYPOTHETICAL_EXCLUSION, text) and (
         explicit or stored_reference or not culinary_request(message)
     ):
+        if re.search(r"\b(?:bo|ba|me|con|vo|chong|anh trai|em gai|chi gai|em trai|nguoi nha)"
+                     r"(?: cua)?(?: toi| minh| em)? $", text[:report.start()]):
+            return "relative_exclusion"
         return "new_exclusion"
     if not explicit and context and re.search(r"\b(?:ap dung (?:thay doi|phuong an)|dong y,? (?:luu|ap dung)|cu ap dung)\b", text):
         return "accept"
@@ -230,7 +286,8 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
     if menu and re.search(r"\bxem truoc\b", text) and DAY_EXPRESSION.search(text) and not re.search(CHANGE, text):
         return "generate"
     if menu and meals and re.search(MEAL_CONTENTS, text) and not nutrient_fields(text) and not re.search(CHANGE, text):
-        return "show"
+        # “Có món nào khác” asks for alternatives even without the verb “đổi”.
+        return "swap" if re.search(ALTERNATIVE, text) else "show"
     # A catalog question is independent of whichever plan/item is selected.
     if catalog_discovery_terms(message):
         return None
@@ -398,7 +455,7 @@ class MealReply:
     question: str | None = None
     status: str = "answered"
     cancel_pending: bool = False
-    profile_recheck_version: int | None = None
+    profile_recheck: PendingExclusion | None = None
 
 
 def number(value):
@@ -568,7 +625,7 @@ def mixed_scope_nutrition(message, plan):
     return " ".join(lines), list(dict.fromkeys(keys)), list(dict.fromkeys(ids))
 
 
-def handle_meal_chat(gateway, owner, message, context=None, action=None, authorization=None, *, history=None, blocked_profile_version=None, local_day=None, apply_confirmed=None, language="vi", inline_generation=False):
+def handle_meal_chat(gateway, owner, message, context=None, action=None, authorization=None, *, history=None, pending_exclusion=None, current_profile=None, local_day=None, apply_confirmed=None, language="vi", inline_generation=False):
     english = language == "en"
     labels = ENGLISH_MEALS if english else LABELS
     if not action and re.search(r'\b(?:xu ly nhung viec|ban co the lam gi|chuc nang|kha nang)\b', fold(message)):
@@ -579,6 +636,9 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
     previous_view = last.get("meal_view") or last_result.get("view")
     followup = bool(previous_view and is_contextual_followup(message, history))
     task = meal_action(message, context, action, followup=followup)
+    if task == "relative_exclusion":
+        return MealReply("Dị ứng của người thân cần được đánh giá riêng. Mình giữ nguyên hồ sơ và thực đơn của bạn.",
+                         status="needs_clarification")
     previous_draft = (last.get("generationDraft") or last_result.get("generationDraft")
                       or last.get("generation") or last_result.get("generation")
                       or last.get("pendingGeneration") or last_result.get("pendingGeneration"))
@@ -611,8 +671,6 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
             return MealReply("Bạn nhắn tên món muốn đổi và bữa ăn để mình tìm phương án xem trước nhé.")
         if previous_editor and re.fullmatch(r"(?:dong y|ok|duoc)[.! ]*", text):
             task = "accept"
-        if task == "accept" and blocked_profile_version is not None:
-            return MealReply("Bản xem trước đã dừng. Bạn cần cập nhật dị ứng trong Hồ sơ và xem trước lại.", status="needs_clarification", cancel_pending=True)
         if (task == "generate" and not (BUDGET.search(text) or MANUAL_TARGET.search(text))
                 and re.search(r"\b(?:neu|gia su|thi sao|co duoc khong|duoc khong|co luu khong)\b", text)):
             return MealReply("Để tạo lịch, bạn cần hồ sơ đủ điều kiện và ngày chưa có thực đơn. Bạn muốn kiểm tra ngày nào?", status="needs_clarification")
@@ -664,13 +722,6 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
     ):
         refinement = True
     if gateway.mode == "http" and (task == "generate" or refinement or confirm):
-        if blocked_profile_version is not None:
-            try:
-                current = gateway.snapshot(owner, authorization).profile
-            except MealServiceError as error:
-                return error_reply(error, language=language)
-            if current.profile_version <= blocked_profile_version:
-                return MealReply("Bạn vừa báo dị ứng mới. Hãy cập nhật Hồ sơ trước khi tạo thực đơn.", status="needs_clarification")
         draft, problem = generation_settings(message, local_day or date.today(), previous_draft if refinement or confirm else None)
         if problem:
             result = {"view": "generate"}
@@ -682,6 +733,16 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                 draft["date"] = gateway.snapshot(owner, authorization, context.plan_id).plan.date.isoformat()
             except MealServiceError as error:
                 return error_reply(error)
+        if pending_exclusion is not None:
+            # Dates can be discussed, but the client must not receive a command
+            # to create or confirm plans against an outdated profile.
+            start = date.fromisoformat(draft["date"])
+            note = (f"Draft only: {draft['days']} day(s) from {start:%d/%m/%Y}. Update your allergy information in Profile before creating a plan."
+                    if english else
+                    f"Mình đã ghi nhận lịch dự kiến {draft['days']} ngày từ {start:%d/%m/%Y}. "
+                    "Bạn cần cập nhật dị ứng trong Hồ sơ trước khi tạo thực đơn.")
+            return MealReply(note, {"view": "generate", "generationDraft": draft},
+                             status="needs_clarification", cancel_pending=True)
         if inline_generation and not confirm:
             start = date.fromisoformat(draft["date"])
             days = draft["days"]
@@ -740,6 +801,10 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         task = previous_choices[0]["action"]
     if task is None:
         return None
+    if task in {"swap", "accept"} and pending_exclusion is not None:
+        return MealReply("Update the allergy information in Profile before previewing a change." if english else
+                         "Mình đã dừng đổi món. Bạn hãy cập nhật dị ứng trong Hồ sơ rồi xem trước lại nhé.",
+                         status="needs_clarification", cancel_pending=True)
     # The web client can keep a plan selected while the user discusses a
     # recipe. A passive plan selection cannot resolve a referent from that talk.
     if (not action and task in {"show", "nutrition", "ingredients", "portion", "source", "basis", "summary", "rephrase", "explain"}
@@ -786,6 +851,11 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         else:
             snapshot = gateway.snapshot(owner, authorization, context.plan_id)
     except MealServiceError as error:
+        if task == "new_exclusion":
+            return MealReply("Bạn hãy cập nhật dị ứng và món cần tránh trong Hồ sơ trước khi tạo hoặc đổi thực đơn. "
+                             "Mình chưa lưu thông tin dị ứng qua lời nhắn này.",
+                             status="needs_clarification", cancel_pending=True,
+                             profile_recheck=PendingExclusion.reported(current_profile, message, pending_exclusion))
         if lookup_date and error.code == "NOT_FOUND":
             day = f"{lookup_date:%d/%m/%Y}"
             return MealReply(f"I couldn't find a saved meal plan for {day}." if english else
@@ -796,8 +866,6 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         if english:
             return error_reply(error, language=language)
         if gateway.mode == "http" and error.code == "NOT_FOUND" and not context.plan_id:
-            if task == "new_exclusion":
-                return MealReply("Bạn hãy cập nhật dị ứng và món cần tránh trong Hồ sơ trước khi tạo thực đơn. Mình chưa lưu thông tin dị ứng hoặc tạo thực đơn qua lời nhắn này.", status="needs_clarification", cancel_pending=True)
             return MealReply("Mình chưa tìm thấy thực đơn cho ngày đang hỏi. Bạn có thể chọn một ngày đã lưu hoặc nhắn “Tạo thực đơn cho ngày mai”.", status="needs_clarification")
         return error_reply(error, mock=gateway.mode == "mock")
     profile, plan = snapshot.profile, snapshot.plan
@@ -930,7 +998,8 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
         stopped = "Mình đã dừng phương án xem trước. " if had_preview else ""
         return MealReply(evidence + "Bạn vừa nêu dị ứng. " + stopped +
                          "Hãy kiểm tra và cập nhật dị ứng trong Hồ sơ trước khi đổi món. Chỉ tên món hoặc danh sách nguyên liệu chưa đầy đủ không đủ để xác nhận an toàn.",
-                         status="needs_clarification", cancel_pending=True, profile_recheck_version=profile.profile_version)
+                         status="needs_clarification", cancel_pending=True,
+                         profile_recheck=PendingExclusion.reported(profile, message, pending_exclusion))
     if task == "recent_replacement":
         for turn in reversed(history or []):
             prior = turn.get('response', {})
@@ -957,8 +1026,6 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
             break
         return MealReply("Mình chưa xác định được món vừa thay từ các phiên bản thực đơn trong cuộc trò chuyện. Bạn muốn xem lại các món của bữa nào?",
                          status="needs_clarification")
-    if task == "swap" and blocked_profile_version is not None and profile.profile_version <= blocked_profile_version:
-        return MealReply("Bạn vừa báo thêm dị ứng, nhưng hồ sơ chưa có bản cập nhật. Mình tạm dừng đổi món; bạn hãy cập nhật dị ứng trong hồ sơ rồi thử lại nhé.", status="needs_clarification")
     if profile.scope_status == "out_of_scope" or profile.age is not None and profile.age < 18:
         if english:
             return MealReply("Please ask a doctor or dietitian for help with a meal plan for this profile.", status="safety")
