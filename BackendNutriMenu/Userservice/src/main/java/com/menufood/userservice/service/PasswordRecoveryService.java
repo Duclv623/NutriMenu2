@@ -24,7 +24,6 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class PasswordRecoveryService {
     private final com.menufood.userservice.service.AccessSessions sessions;
-    private final com.menufood.userservice.dao.repository.RecoveryAliasRepository aliases;
     private final UserRepository users;
     private final RedisOtpStore otpStore;
     private final RecoveryJwtService recoveryJwt;
@@ -45,20 +44,11 @@ public class PasswordRecoveryService {
                 .ifPresent(user -> {
                     if (user.isRedisOtpPending()
                             && otpStore.reuseDuringCooldown(user.getRecoveryDigest(), digest(challenge))) return;
-                    if (user.getRecoveryRequested() != null && user.getOtpHash() != null
-                            && user.getRecoveryRequested().isAfter(now.minusSeconds(60))) {
-                        aliases.save(new com.menufood.userservice.entity.RecoveryAlias(digest(challenge),
-                                user.getRecoveryDigest(), user.getRecoveryExpires()));
-                        return;
-                    }
                     String otp = String.format(Locale.ROOT, "%06d", random.nextInt(1_000_000));
                     user.setRecoveryDigest(digest(challenge));
                     otpStore.create(user.getRecoveryDigest(), encoder.encode(otp));
                     user.setRedisOtpPending(true);
-                    user.setOtpHash(null);
-                    user.setRecoveryAttempts(0);
-                    user.setRecoveryRequested(now);
-                    user.setRecoveryExpires(now.plusSeconds(120));
+                    user.setRecoveryExpires(now.plus(RedisOtpStore.LIFETIME));
                     SimpleMailMessage message = new SimpleMailMessage();
                     message.setFrom(from);
                     message.setTo(user.getEmail());
@@ -66,7 +56,6 @@ public class PasswordRecoveryService {
                     message.setText("Mã xác minh của bạn là " + otp + ". Mã có hiệu lực 2 phút.");
                     sender.send(message);
                 });
-        aliases.deleteExpired(now);
         return challenge;
     }
 
@@ -75,22 +64,14 @@ public class PasswordRecoveryService {
         recoveryJwt.validate(challenge, RecoveryJwtService.Purpose.VERIFY_OTP);
         String suppliedDigest = digest(challenge);
         String redisDigest = otpStore.resolveAlias(suppliedDigest);
-        String challengeDigest = redisDigest != null ? redisDigest : aliases.findById(suppliedDigest)
-                .map(com.menufood.userservice.entity.RecoveryAlias::getChallengeDigest).orElse(suppliedDigest);
+        String challengeDigest = redisDigest != null ? redisDigest : suppliedDigest;
         User user = lookupDigest(challengeDigest);
-        if (user.isRedisOtpPending()) {
-            String hash = otpStore.takeAttempt(challengeDigest);
-            if (hash == null || !encoder.matches(otp, hash)) throw invalid();
-        } else if (user.getOtpHash() == null || user.getRecoveryAttempts() >= 5) {
-            throw invalid();
-        } else if (!encoder.matches(otp, user.getOtpHash())) {
-            user.setRecoveryAttempts(user.getRecoveryAttempts() + 1);
-            throw invalid();
-        }
+        if (!user.isRedisOtpPending()) throw invalid();
+        String hash = otpStore.takeAttempt(challengeDigest);
+        if (hash == null || !encoder.matches(otp, hash)) throw invalid();
         String resetToken = recoveryJwt.issue(RecoveryJwtService.Purpose.RESET_PASSWORD);
         user.setRecoveryDigest(digest(resetToken));
         user.setRedisOtpPending(false);
-        user.setOtpHash(null);
         user.setRecoveryExpires(Instant.now().plusSeconds(600));
         return resetToken;
     }
@@ -99,7 +80,7 @@ public class PasswordRecoveryService {
     public void reset(String token, String password) {
         recoveryJwt.validate(token, RecoveryJwtService.Purpose.RESET_PASSWORD);
         User user = lookupDigest(digest(token));
-        if (user.isRedisOtpPending() || user.getOtpHash() != null) throw invalid();
+        if (user.isRedisOtpPending()) throw invalid();
         sessions.revokeAll(user.getId());
         user.setPasswordHash(encoder.encode(password));
         user.setRecoveryDigest(null);

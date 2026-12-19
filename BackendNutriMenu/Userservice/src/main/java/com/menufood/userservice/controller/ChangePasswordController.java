@@ -45,9 +45,6 @@ public class ChangePasswordController {
         user.setPasswordHash(encoder.encode(request.newPassword()));
         user.setRecoveryDigest(null);
         user.setRecoveryExpires(null);
-        user.setRecoveryRequested(null);
-        user.setOtpHash(null);
         user.setRedisOtpPending(false);
-        user.setRecoveryAttempts(0);
     }
 }

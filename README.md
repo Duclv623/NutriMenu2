@@ -16,12 +16,12 @@ No Eureka is required. Gateway does not run Python or store application state.
 ## Setup
 
 Use Java 21, Maven (or included wrappers), Node 22.12+, Python 3.12, PostgreSQL and Redis. Gateway and User Service must share Redis. Run `docker compose -f BackendNutriMenu/compose.redis.yml up -d redis` from the repository root.
-Create databases: menufood_users, diabetes_food_catalog_db,
+Create databases: nutri3_users (or configure `DB_URL`), diabetes_food_catalog_db,
 diabetes_meal_optimizer_db, nutriguide.
 
 For local Java services, copy `BackendNutriMenu/.env.example` to `BackendNutriMenu/.env` and set `DB_PASSWORD` to your PostgreSQL password. Start each service from its module directory.
 
-User Service uses Flyway V1–V10. Clean the previous build before upgrading to remove stale V8 files from the classpath. The service checks the original V8 script against the installed history. V9 adds the stable type 2 confirmation, initially false. V10 brings both V8 histories to the same schema. Existing weight settings and email verification status are preserved. Pending registration codes from the database need to be requested again.
+User Service uses Flyway through V12. Back up PostgreSQL, stop older service instances and run `.\mvnw.cmd clean package` in Userservice before upgrading. Flyway selects the original V8 and V9 scripts from the installed history. Both paths converge on two business tables, `accounts` and `users`. See the [upgrade notes](BackendNutriMenu/Userservice/README.md#nâng-cấp) for details on existing profiles and pending OTPs.
 Catalog and Optimizer initialize their tables/defaults. Do not point the integrated
 User Service at a database with the old, different V2 migration without a migration plan.
 

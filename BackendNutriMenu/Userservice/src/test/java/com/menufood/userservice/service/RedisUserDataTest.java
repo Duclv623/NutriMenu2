@@ -54,6 +54,30 @@ class RedisUserDataTest {
     }
 
     @Test
+    void recoveryAliasSharesTheOriginalExpiryAndAttemptBudget() {
+        var store = new RedisOtpStore(redis);
+        String digest = id.toString();
+        String alias = UUID.randomUUID().toString();
+        try {
+            store.create(digest, "recovery-hash");
+            assertTrue(redis.getExpire(recovery) > 115 && redis.getExpire(recovery) <= 120);
+            assertTrue(store.reuseDuringCooldown(digest, alias));
+            assertEquals(digest, store.resolveAlias(alias));
+            for (int i = 0; i < 5; i++) {
+                assertEquals("recovery-hash", store.takeAttempt(i % 2 == 0 ? digest : store.resolveAlias(alias)));
+            }
+            assertNull(store.takeAttempt(digest));
+            assertNull(store.takeAttempt(store.resolveAlias(alias)));
+            redis.expire(recovery, Duration.ofSeconds(59));
+            assertFalse(store.reuseDuringCooldown(digest, alias));
+            redis.expire(recovery, Duration.ZERO);
+            assertNull(store.takeAttempt(store.resolveAlias(alias)));
+        } finally {
+            redis.delete("nutrimenu:recovery:alias:" + alias);
+        }
+    }
+
+    @Test
     void registrationExpiresLimitsAttemptsAndNeverReplacesRecovery() {
         var store = new RedisOtpStore(redis);
         store.create(id.toString(), "recovery");

@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users")
+@Table(name = "accounts")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -43,10 +43,7 @@ public class User {
 
     private String recoveryDigest;
     private boolean redisOtpPending;
-    private String otpHash;
     private Instant recoveryExpires;
-    private Instant recoveryRequested;
-    private int recoveryAttempts;
 
     @PrePersist
     void onCreate() {

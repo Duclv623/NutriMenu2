@@ -12,7 +12,25 @@ Configure PostgreSQL in the shared `../.env` file (see `../.env.example`), then 
 
 Service chạy tại `http://localhost:8083`. Có thể đổi bằng biến `PORT`. Không lưu mật khẩu thật vào source.
 
-Flyway chạy migration `src/main/resources/db/migration/V1__create_users_and_profiles.sql` trên database rỗng. Hibernate chỉ kiểm tra schema (`validate`), không tự sửa bảng. Migration tạo bảng `users`, `user_profiles` và ba bảng danh sách ăn uống. Không sửa migration đã chạy; các thay đổi sau cần migration mới.
+## Cơ sở dữ liệu từ V12
+
+Flyway cập nhật cấu trúc khi khởi động. Hibernate kiểm tra cấu trúc bằng `validate`. Ngoài bảng lịch sử kỹ thuật `flyway_schema_history`, dịch vụ dùng hai bảng nghiệp vụ.
+
+| Bảng | Dữ liệu |
+|---|---|
+| `accounts` | UUID, email, họ tên, mật khẩu đã băm, vai trò, trạng thái xác minh, thông tin phiên khôi phục mật khẩu, ID số `service_user_id` và dữ liệu hoạt động `state` dạng JSONB |
+| `users` | Hồ sơ dinh dưỡng, phiên bản, mục tiêu cân nặng, công thức năng lượng và ba mảng `allergies`, `restricted_ingredients`, `preferences` |
+
+Mỗi tài khoản có tối đa một hồ sơ. Khóa chính `users.account_id` tham chiếu `accounts.id`. Java giữ tên lớp `User` cho tài khoản và `UserProfile` cho hồ sơ.
+
+### Nâng cấp
+
+Sao lưu PostgreSQL và dừng các bản User Service cũ trước khi nâng cấp. Chạy `./mvnw.cmd clean package` để xóa các tệp migration cũ khỏi thư mục build. Khi khởi động, `ProfileMigrationConfig` chọn các tệp V8 và V9 theo lịch sử đã cài đặt. Flyway tiếp tục kiểm tra checksum của từng tệp.
+
+- Database mới và các bản Nutri-ver3 dùng `db/profile-first`. V12 chuyển tài khoản, hồ sơ, các danh sách ăn uống và trạng thái hoạt động sang hai bảng trong một giao dịch. Nếu còn OTP khôi phục mật khẩu kiểu cũ trong PostgreSQL chưa hết hạn, quá trình gộp sẽ dừng. Chạy lại sau khi mã hết hạn.
+- Database NutriMenu3 đã chạy `V9__merge_accounts_and_user_profiles.sql` dùng `db/merged-first`. V12 chỉ bổ sung các trường hồ sơ còn thiếu. Hồ sơ cũ dùng `FIXED_V1`, hồ sơ mới mặc định dùng `PERCENT_V2`.
+
+Hai đường nâng cấp cùng giữ ID số cho các dịch vụ khác, trạng thái email, yêu cầu OTP Redis và token đặt lại mật khẩu còn hiệu lực. Các migration chung từ V13 trở đi đặt trong `db/migration`.
 
 ## API hiện có
 
@@ -76,7 +94,9 @@ Email được chuẩn hóa thành chữ thường. Mật khẩu dài 8–64 ký
 
 Tài khoản mới phải xác thực email trước khi đăng nhập. Sau đăng ký, nhập OTP 6 số gửi qua email, sau đó đăng nhập bằng email và mật khẩu. Có thể gửi lại mã cách nhau ít nhất 60 giây. OTP hết hạn sau 2 phút, tối đa 5 lần thử cho mỗi mã và chỉ dùng một lần. Redis lưu bản băm BCrypt và số lần thử tại `nutrimenu:registration:<userId>`, tách riêng khỏi OTP quên mật khẩu. Khi xác thực thành công hoặc gửi email thất bại, dịch vụ xóa mã tương ứng. OTP quên mật khẩu cũng có hạn 2 phút; token đặt mật khẩu sau khi xác minh vẫn có hạn 10 phút.
 
-Điền cấu hình `spring.mail.*` và `app.mail.from` trong `../.env` theo mẫu `../.env.example`, hoặc dùng biến môi trường chuẩn `SPRING_MAIL_*`. Không có SMTP thì đăng ký sẽ báo dịch vụ email chưa sẵn sàng. Khi nâng cấp, dừng các bản User Service cũ trước khi chạy bản mới. Sau khi nâng cấp đến V10, hệ thống đã bỏ bốn cột OTP đăng ký tạm trong PostgreSQL và giữ nguyên `email_verified`. Tài khoản đang chờ xác thực bằng mã từ bản cũ cần yêu cầu gửi lại OTP.
+Redis lưu mã băm OTP khôi phục và số lần thử tại `nutrimenu:recovery:<digest>`. Yêu cầu gửi lại trong 60 giây đầu dùng chung mã, thời hạn và giới hạn 5 lần thử qua khóa `nutrimenu:recovery:alias:<digest>`. PostgreSQL giữ mã băm của token, thời điểm hết hạn và cờ `redis_otp_pending`. Sau xác minh, dịch vụ thay mã băm của yêu cầu bằng mã băm token đặt lại mật khẩu. Đặt lại mật khẩu thành công sẽ thu hồi mọi phiên đăng nhập của tài khoản.
+
+Điền cấu hình `spring.mail.*` và `app.mail.from` trong `../.env` theo mẫu `../.env.example`, hoặc dùng biến môi trường chuẩn `SPRING_MAIL_*`. Không có SMTP thì đăng ký sẽ báo dịch vụ email chưa sẵn sàng. Tài khoản đang chờ xác thực bằng OTP đăng ký từ PostgreSQL cần yêu cầu gửi lại mã sau khi nâng cấp.
 
 Ví dụ PUT hồ sơ:
 
@@ -120,19 +140,19 @@ Phản hồi thành công có `success`, `data`, `message`. Các lỗi nghiệp 
 .\mvnw.cmd package -DskipTests
 ```
 
-Test dùng H2 ở chế độ PostgreSQL và chạy cùng migration Flyway; không cần thông tin database thật. Đây chưa phải kiểm chứng tương thích trên PostgreSQL thực tế.
+Đặt `USER_TEST_DB_URL` thành JDBC URL của PostgreSQL thử nghiệm, kèm `DB_USERNAME` và `DB_PASSWORD` để chạy các ca nâng cấp. Mỗi ca tạo và dọn một schema riêng. Tài khoản thử nghiệm cần quyền tạo schema. Maven bỏ qua các ca này khi thiếu `USER_TEST_DB_URL`.
 
 ## Phần chưa triển khai
 
-Thu hồi JWT trước khi hết hạn, đổi mật khẩu khi đang đăng nhập, quản trị tài khoản, sửa họ tên, lịch sử cân nặng và lưu hồ sơ nháp.
+Quản trị tài khoản, sửa họ tên và lưu hồ sơ nháp.
 
 ## Ước tính năng lượng cho thực đơn V1
 
-Trước lần chạy đầu sau khi gộp nhánh, chạy ./mvnw.cmd clean package trong thư mục Userservice để bỏ bản V8 cũ khỏi target. Flyway chọn đúng tệp V8 theo lịch sử đã chạy (quản lý cân nặng hoặc chuyển OTP sang Redis) và kiểm tra checksum như bình thường. Cơ sở dữ liệu mới dùng V8 quản lý cân nặng. V10 bổ sung thay đổi còn thiếu và giữ nguyên tốc độ điều chỉnh cân nặng đã chọn. Hồ sơ chưa có tốc độ dùng MODERATE. Không sửa bảng lịch sử Flyway.
+Các hồ sơ đã chọn tốc độ điều chỉnh cân nặng giữ nguyên giá trị khi nâng cấp. Hồ sơ chưa có tốc độ dùng `MODERATE`.
 
 Để kiểm thử cả hai hướng nâng cấp và khởi tạo mới, đặt USER_TEST_DB_URL thành URL JDBC PostgreSQL thử nghiệm, cùng DB_USERNAME và DB_PASSWORD. Chạy ./mvnw.cmd test trong Userservice. ProfileMigrationTest tạo và dọn schema riêng cho từng trường hợp.
 
-V9 thêm `user_profiles.stable_type2_only` với giá trị mặc định `false` cho cả hồ sơ cũ. Người dùng xác nhận qua `PUT /api/me/profile` bằng `stableType2Only: true` khi mắc đái tháo đường típ 2 ổn định và không có bệnh kèm. Để nhận ước tính, hồ sơ cần `confirmed: true`, đủ 18 tuổi, không mang thai và không cần chế độ ăn đặc biệt.
+Trường `users.stable_type2_only` mặc định là `false`. Người dùng xác nhận qua `PUT /api/me/profile` bằng `stableType2Only: true` khi mắc đái tháo đường típ 2 ổn định và không có bệnh kèm. Để nhận ước tính, hồ sơ cần `confirmed: true`, đủ 18 tuổi, không mang thai và không cần chế độ ăn đặc biệt.
 
 `GET /api/me/profile` và `GET /api/internal/meal-account` dùng chung `weightEnergy`. Các trường năng lượng do máy chủ tính theo kcal/ngày. User Service bỏ qua ước tính do client gửi lên.
 
@@ -201,6 +221,6 @@ Trang Theo dõi đọc `GET /api/me/check-ins`, lấy trung bình từng ngày t
 - `GET /api/internal/identity` xác thực Bearer JWT và trả mã tài khoản ổn định.
 - `GET /api/internal/meal-account` cung cấp cho Optimizer hồ sơ và phiên bản của các thực đơn cũ thuộc tài khoản hiện tại.
 
-Flyway V3 giữ ánh xạ UUID sang ID số, nhật ký và danh sách mua sắm trong `workspace_accounts`.
+`accounts.service_user_id` giữ ID số của tài khoản. `accounts.state` chứa nhật ký, nguyên liệu trong bếp và danh sách mua sắm đã đánh dấu.
 Catalog quản lý món ăn và yêu thích. Optimizer quản lý thực đơn và cung cấp dữ liệu cho chatbot.
-Đăng nhập đặt cookie HttpOnly cho tài liệu chatbot. Đăng xuất xóa cookie, JWT đã cấp có hiệu lực đến khi hết hạn.
+Đăng nhập đặt cookie HttpOnly cho tài liệu chatbot. Đăng xuất xóa cookie và thu hồi phiên tương ứng trong Redis.

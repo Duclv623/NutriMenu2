@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -13,18 +15,18 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-@Table(name = "user_profiles")
+@Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
 public class UserProfile {
     @Id
-    @Column(name = "user_id")
+    @Column(name = "account_id")
     private UUID userId;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "account_id")
     private User user;
 
     @Column(name = "date_of_birth", nullable = false)
@@ -84,19 +86,16 @@ public class UserProfile {
     @Column(nullable = false)
     private Long version;
 
-    @ElementCollection
-    @CollectionTable(name = "user_allergies", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "ingredient", nullable = false, length = 100)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false, columnDefinition = "varchar(100)[]")
     private Set<String> allergies = new LinkedHashSet<>();
 
-    @ElementCollection
-    @CollectionTable(name = "user_restricted_ingredients", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "ingredient", nullable = false, length = 100)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "restricted_ingredients", nullable = false, columnDefinition = "varchar(100)[]")
     private Set<String> restrictedIngredients = new LinkedHashSet<>();
 
-    @ElementCollection
-    @CollectionTable(name = "user_preferences", joinColumns = @JoinColumn(name = "user_id"))
-    @Column(name = "preference", nullable = false, length = 100)
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(nullable = false, columnDefinition = "varchar(100)[]")
     private Set<String> preferences = new LinkedHashSet<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)

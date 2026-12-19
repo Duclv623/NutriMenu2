@@ -62,5 +62,6 @@ java -jar target/gateway-0.0.1-SNAPSHOT.jar
 ```
 
 Old Python gateway state is not deleted. If migrating an existing installation,
-copy its verified team_identities/account IDs and team_ui_state into workspace_accounts
-before serving existing users; never guess ownership of numeric optimizer IDs.
+preserve the verified mapping from team_identities to account IDs and team_ui_state
+before serving existing users. User Service V12 stores the numeric optimizer ID in
+`accounts.service_user_id` and UI state in `accounts.state`. Never guess ID ownership.
