@@ -515,7 +515,7 @@ class SupplementCatalog:
 def render_reference(record):
     body = json.dumps(record["payload"], ensure_ascii=False, indent=2)
     return (
-        '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dữ liệu tham khảo</title><link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/source-preview.css"><body class="source-preview"><main><h1>'
+        '<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dữ liệu tham khảo</title><link rel="stylesheet" href="/static/source-preview.css"><body class="source-preview"><main><h1>'
         + escape(record["name"])
         + "</h1><p>"
         + escape(record["source_title"] + " · " + record["locator"])

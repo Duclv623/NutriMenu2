@@ -1,7 +1,7 @@
 import pytest
 
 from rag_app.meal_chat import LABELS, handle_meal_chat, meal_action
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_help import planner_help
 from rag_app.meal_models import ApplySwap, MealContext, SwapRequest
 from rag_app.retrieval import fold

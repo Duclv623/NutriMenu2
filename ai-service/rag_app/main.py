@@ -15,11 +15,11 @@ from starlette.concurrency import run_in_threadpool
 from rag_app.chroma_index import ChromaIndexError
 from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
 from rag_app.config import ROOT, Settings
-from rag_app.domain import ChatRequest, ChatResponse, FeedbackRequest
+from rag_app.domain import ChatRequest, ChatResponse
 from rag_app.history_store import HistoryStoreError
 from rag_app.ingestion import original_source_path
 from rag_app.meal_gateway import MealServiceError
-from rag_app.meal_models import ApplySwap, DemoProfileUpdate, Identifier, MealConfirmation, MealSnapshot
+from rag_app.meal_models import ApplySwap, Identifier, MealConfirmation, MealSnapshot
 from rag_app.observability import configure_logging
 from rag_app.provider import ProviderFailure, create_provider
 from rag_app.security import RateLimiter, identity
@@ -156,8 +156,8 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
         return {
             "index_ready": bool(chunks) and metadata.get("mode") == "dense" and metadata.get("embedding_identity") == settings.embedding_identity,
             "index_mode": metadata.get("mode", "missing"),
-            "retrieval_mode": settings.retrieval_mode,
-            "vector_backend": settings.vector_backend,
+            "retrieval_mode": "dense",
+            "vector_backend": "chroma",
             "history_backend": "postgresql",
             "chunk_count": len(chunks),
             "answer_mode": settings.answer_mode,
@@ -260,24 +260,6 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
                      owner: str = Depends(current_owner)):
         limiter.check('meal-context:' + owner)
         return service.meals.snapshot(owner, meal_authorization(request), plan_id)
-
-    def require_demo():
-        if settings.app_env != "development" or service.meals.mode != "mock":
-            raise HTTPException(404, "Không có chức năng giả lập")
-
-    @app.put('/api/demo/profile', response_model=MealSnapshot, dependencies=[Depends(require_demo)])
-    def demo_profile(body: DemoProfileUpdate, owner: str = Depends(current_owner)):
-        require_demo()
-        limiter.check(owner)
-        result = service.meals.update_profile(owner, body)
-        service.profile_changed(owner)
-        return result
-
-    @app.post('/api/demo/plan-refresh', response_model=MealSnapshot, dependencies=[Depends(require_demo)])
-    def demo_plan_refresh(owner: str = Depends(current_owner)):
-        require_demo()
-        limiter.check(owner)
-        return service.meals.refresh_demo_plan(owner)
 
     @app.post('/api/meal-plans/apply-swap', response_model=MealSnapshot)
     def apply_swap(body: ApplySwap, request: Request, owner: str = Depends(current_owner)):
@@ -418,7 +400,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
                        f'<pre>{escape(c.text)}</pre></section>' for c in chunks)
         original_link=(f'<p><a href="/api/documents/{escape(source_id,quote=True)}/original">Tải bản nguồn gốc đã lưu</a></p>'
                        if source.get('original_raw_file') else '')
-        return preview_html('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đoạn nguồn đã index</title><link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/source-preview.css"><body class="source-preview"><main><h1>' + escape(source["title"]) + '</h1><p>Đoạn nguồn chọn lọc; đối chiếu bản gốc. Vị trí p/t/r/c là phần tử DOCX; PDF page là trang file PDF; block là vị trí snapshot HTML.</p>' + original_link + body + '</main></body></html>')
+        return preview_html('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đoạn nguồn đã index</title><link rel="stylesheet" href="/static/source-preview.css"><body class="source-preview"><main><h1>' + escape(source["title"]) + '</h1><p>Đoạn nguồn chọn lọc; đối chiếu bản gốc. Vị trí p/t/r/c là phần tử DOCX; PDF page là trang file PDF; block là vị trí snapshot HTML.</p>' + original_link + body + '</main></body></html>')
 
     @app.get("/api/sessions")
     def sessions(owner: str = Depends(current_owner)):
@@ -449,19 +431,5 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
         service.forget_session(owner, session_id)
         return Response(status_code=204)
 
-    @app.post("/api/feedback", status_code=204)
-    def feedback(body: FeedbackRequest, owner: str = Depends(current_owner)):
-        if not store.feedback(owner, str(body.message_id), body.rating):
-            raise HTTPException(404, "Chỉ phản hồi câu trả lời đã lưu thuộc người dùng")
-        return Response(status_code=204)
-
-    @app.get("/")
-    def index():
-        return FileResponse(ROOT / "web" / "index.html")
-
-    @app.get("/docs", include_in_schema=False)
-    def api_docs():
-        return FileResponse(ROOT / "web" / "api.html")
-
-    app.mount("/static", StaticFiles(directory=ROOT / "web"), name="static")
+    app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
     return app

@@ -155,11 +155,6 @@ class PostgresHistory:
         with self.connect() as db:
             return bool(db.execute('DELETE FROM sessions WHERE id=%s AND owner=%s', (session, owner)).rowcount)
 
-    def feedback(self, owner, message, rating):
-        with self.connect() as db:
-            return bool(db.execute('''UPDATE messages m SET rating=%s FROM sessions s
-                WHERE m.session=s.id AND m.id=%s AND s.owner=%s''', (rating, message, owner)).rowcount)
-
     def purge_history(self, days):
         cutoff = datetime.now(UTC) - timedelta(days=days)
         with self.connect() as db:

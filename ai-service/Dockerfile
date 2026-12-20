@@ -4,7 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
 COPY rag_app ./rag_app
-COPY web ./web
+COPY static ./static
 COPY config ./config
 COPY data ./data
 RUN useradd --create-home appuser && mkdir -p /app/storage && chown -R appuser:appuser /app

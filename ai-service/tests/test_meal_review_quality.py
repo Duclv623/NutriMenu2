@@ -9,7 +9,7 @@ from rag_app.dialogue import context_response
 from rag_app.domain import ChatRequest
 from rag_app.main import create_app
 from rag_app.meal_chat import handle_meal_chat, meal_action
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import ApplySwap, MealContext, SwapRequest
 from rag_app.service import ChatService
 from rag_app.store import Store
@@ -79,10 +79,10 @@ def test_clear_concept_question_does_not_ask_for_subject_again():
     ('M045', ['usda', 'usda'], ('365 kcal', '130 kcal', '79,95 g', '28,17 g', 'hút nước')),
 ])
 def test_reviewed_nutrition_answers_without_provider(tmp_path, corpus, case_id, source_ids, expected):
-    settings = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='mock')
+    settings = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='disabled')
     store = Store(tmp_path)
     store.replace_index(corpus, {'mode': 'dense'}, [[1., .5, .1] for _ in corpus])
-    service = ChatService(settings, store, provider=None)
+    service = ChatService(settings, store, provider=None, meal_gateway=MockMealGateway())
     message = next(case['question'] for case in CASES if case['id'] == case_id)
     response = service.chat(ChatRequest(message=message), 'owner')
     assert response.intent == 'knowledge' and response.status == 'answered'
@@ -117,8 +117,8 @@ def test_new_allergy_and_keep_do_not_call_swap(monkeypatch):
 
 
 def test_pending_status_and_keep_through_http(tmp_path):
-    settings = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="mock")
-    with TestClient(create_app(settings)) as client:
+    settings = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="disabled")
+    with TestClient(create_app(settings, meal_gateway=MockMealGateway())) as client:
         preview = client.post("/api/chat", json={"message": "Đổi món bữa sáng giúp mình nhé."}).json()
         assert preview["meal_result"]["proposal"]
         sid = preview["session_id"]
@@ -134,8 +134,8 @@ def test_pending_status_and_keep_through_http(tmp_path):
     "Mình vừa biết bị dị ứng nguyên liệu A2, đổi bữa sáng giúp mình.",
 ])
 def test_old_preview_cannot_be_applied_after_cancellation(tmp_path, followup):
-    settings = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="mock")
-    with TestClient(create_app(settings)) as client:
+    settings = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="disabled")
+    with TestClient(create_app(settings, meal_gateway=MockMealGateway())) as client:
         preview = client.post("/api/chat", json={"message": "Đổi món bữa sáng giúp mình nhé."}).json()
         result = preview["meal_result"]
         body = {"planId": result["plan"]["id"], "baseVersion": 1, "proposalId": result["proposal"]["id"]}

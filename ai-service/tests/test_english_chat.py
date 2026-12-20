@@ -7,7 +7,8 @@ from rag_app.chat_language import reply_language
 from rag_app.config import Settings
 from rag_app.domain import ChatRequest
 from rag_app.meal_chat import handle_meal_chat, meal_action
-from rag_app.meal_gateway import HttpMealGateway, MealServiceError, MockMealGateway
+from rag_app.meal_gateway import HttpMealGateway, MealServiceError
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import MealContext
 from rag_app.nutrition_reference import label_calculation, nutrition_reference_topic
 from rag_app.service import ChatService

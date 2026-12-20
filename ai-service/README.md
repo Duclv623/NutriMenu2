@@ -34,7 +34,7 @@ GET document navigation also supports the scoped HttpOnly JWT cookie.
 
 The service initializes its PostgreSQL schema and seeds the document catalog on
 first startup. The configured role needs permission to create tables and migrate
-existing history. Chat history and feedback require PostgreSQL. If the catalog
+existing history. Chat history requires PostgreSQL. If the catalog
 cannot be read, document previews and reviewed references use the packaged manifest.
 Frontend calls /api/chatbot through Java Gateway. Use one browser hostname consistently.
 
@@ -113,8 +113,32 @@ Original references are files under `data/`. Chroma stores chunk text, metadata 
 vectors. Keep `config/sources.json` for initialization and offline tools.
 Do not delete database files or configured storage as part of source cleanup.
 
-`scripts/` contains offline data collection and evaluation tools. The evaluation
-commands that read question sets require a dataset in `evals/`.
+`rag_app/` contains runtime modules. The integrated React application is served by
+NutriMenu's `frontend/`. `static/source-preview.css` styles the source pages opened
+from chat citations. `/health`, `/api/status` and `/openapi.json` remain available.
+
+`tests/` contains automated checks. `scripts/eval_support.py` and `scripts/fixtures/`
+provide deterministic meal fixtures to test and evaluate the chatbot offline.
+The deployed service reads real meal data through the HTTP adapter.
+
+## Thesis evaluation
+
+Use the frozen [V2 evaluation dataset](evals/v2_thesis/README.md) and run
+`python scripts/eval_v2/run.py --help`. The `routing`, `retrieval`, `generation`,
+`food`, `integration` and `summarize` commands preserve the report's routing and
+safety metrics, embedding comparison, generation comparison, food lookup accuracy,
+latency statistics and integration results. The E5 embedding helper is
+`scripts/embed_e5_local.py`.
+
+Earlier comparison tools remain available via `python -m scripts.run_thesis_rag_comparison`,
+`python -m scripts.run_thesis_multimodel_benchmark`, `python -m scripts.run_expanded_eval`
+and `python -m scripts.evaluate_retrieval`. Their original datasets are required for
+reproducing their measurements. The multimodel benchmark optionally reads
+`GROQ_API_KEY`, `GROQ_BASE_URL` and `GROQ_MODEL` from the private `.env.benchmark`
+file or process environment. These variables are only read by the standalone benchmark.
+
+The source collection scripts support regenerating the reviewed data exports.
+The evaluation commands that read question sets require a dataset in `evals/`.
 Install test and lint dependencies in the AI service environment with `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`.
 For the root `verify.ps1`, set `NUTRIGUIDE_TEST_POSTGRES_DSN` to a dedicated PostgreSQL test database whose user can create schemas, for example `postgresql://test_user@localhost:5432/nutri_test`. Pytest creates and drops a distinct schema per test. Paid provider tests run only with explicit opt-in. `requirements-data.txt` is for offline data processing.
 

@@ -1,12 +1,12 @@
 import pytest
 
 from rag_app.config import Settings
-from rag_app.evaluate import evaluate
+from scripts.evaluate_retrieval import evaluate
 
 
 def test_dense_evaluation_metrics_are_bounded(shared_corpus, monkeypatch):
     from conftest import FakeProvider
-    monkeypatch.setattr("rag_app.evaluate.create_provider", lambda _: FakeProvider())
+    monkeypatch.setattr("scripts.evaluate_retrieval.create_provider", lambda _: FakeProvider())
     cfg = Settings(storage_dir=shared_corpus.directory, embedding_mode="openai", _env_file=None)
     report = evaluate(cfg)
     assert report["knowledge_cases"] == 20 and len(report["routing"]) == 40

@@ -8,7 +8,7 @@ import pytest
 from rag_app.config import Settings
 from rag_app.domain import ChatRequest, ChatResponse
 from rag_app.meal_chat import handle_meal_chat, meal_action
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import MealContext
 from rag_app.meal_requests import catalog_discovery_terms, dish_search_terms
 from rag_app.service import ChatService

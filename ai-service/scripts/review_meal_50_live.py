@@ -12,9 +12,11 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, Field
 
+from pydantic import SecretStr
+
 from rag_app.config import ROOT, Settings
 from rag_app.main import create_app
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import ApplySwap, SwapRequest
 from rag_app.provider import ProviderFailure, create_provider
 from rag_app.store import Store
@@ -159,7 +161,7 @@ def main():
     isolated.mkdir(exist_ok=True)
     if args.phase == "collect":
         Store(cfg.storage_dir).copy_index_to(isolated)
-    cfg = cfg.model_copy(update={"storage_dir": isolated, "meal_service_mode": "mock", "gemini_burst_requests": 1,
+    cfg = cfg.model_copy(update={"storage_dir": isolated, "meal_service_mode": "disabled", "gateway_auth_url": "", "app_env": "development", "postgres_dsn": SecretStr(""), "gemini_burst_requests": 1,
                                  "gemini_request_interval": 15.0, "rate_limit_per_minute": 300})
     provider = create_provider(cfg)
     install_pacer(provider, args.interval, ledger)

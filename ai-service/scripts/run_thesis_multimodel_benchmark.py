@@ -19,7 +19,7 @@ import numpy as np
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
-from rag_app.config import Settings
+from scripts.benchmark_settings import BenchmarkSettings as Settings
 from rag_app.gemini_provider import GeminiClient, GeminiProvider
 from rag_app.provider import OpenAIProvider, ProviderFailure, create_provider
 from rag_app.retrieval import Retriever

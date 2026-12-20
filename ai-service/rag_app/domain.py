@@ -137,9 +137,3 @@ class ChatResponse(BaseModel):
     clarification_question: str | None = None
     scope_restriction: Literal["special_population"] | None = None
     restriction_for_relative: bool = False
-
-
-class FeedbackRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    message_id: UUID
-    rating: Literal["helpful", "not_helpful"]

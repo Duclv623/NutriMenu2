@@ -9,7 +9,7 @@ from rag_app.domain import ChatRequest
 from rag_app.food_data import FoodItem, FoodPlan, get_catalog
 from rag_app.history_store import HistoryStoreError
 from rag_app.meal_chat import meal_action
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.safety import classify
 from rag_app.service import ChatService
 

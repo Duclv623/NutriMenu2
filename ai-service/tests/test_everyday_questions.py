@@ -2,7 +2,7 @@ import pytest
 
 from rag_app.domain import AnswerBlock, ChatRequest, GeneratedAnswer
 from rag_app.meal_chat import handle_meal_chat, meal_action
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import MealContext
 from rag_app.nutrition_reference import nutrition_reference_topic
 from rag_app.provider import backend_profile_payload

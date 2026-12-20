@@ -255,8 +255,6 @@ def test_history_ownership_and_purge(system):
         store.history("b", sid)
     with pytest.raises(PermissionError):
         store.save_message("b", sid, str(uuid4()), "test", {})
-    assert not store.feedback("b", mid, "helpful")
-    assert store.feedback("a", mid, "helpful")
     assert not store.delete_session("b", sid)
     with store.connect() as db:
         db.execute("UPDATE messages SET created='2000-01-01'")

@@ -2,8 +2,9 @@ import pytest
 
 from rag_app.domain import ChatRequest
 from rag_app.energy_reference import is_daily_energy_question, reference_reply
-from rag_app.meal_gateway import MockMealGateway
-from rag_app.meal_models import NutritionProfile, WeightEnergy, DemoProfileUpdate
+from scripts.eval_support import MockMealGateway
+from rag_app.meal_models import NutritionProfile, WeightEnergy
+from scripts.eval_support import DemoProfileUpdate
 
 QUESTION = 'với cân nặng của tôi thì một ngày ăn tầm bao nhiêu calo'
 

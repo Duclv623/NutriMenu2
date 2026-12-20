@@ -154,7 +154,6 @@ Prefix RAG của frontend là `/api/chatbot`, qua gateway tới FastAPI `http://
 | GET | `/status` | Kiểm tra chỉ mục, provider và kết nối thực đơn |
 | GET | `/meal-context` | Hồ sơ/thực đơn theo danh tính backend |
 | POST | `/chat` | `{message,session_id?,save_history:true,meal_context?:{plan_id}}` |
-| POST | `/feedback` | `{message_id,rating:"helpful"\|"not_helpful"}` |
 | DELETE | `/sessions/:id` | Xóa hội thoại theo owner |
 | GET | `/sessions` | Danh sách hội thoại đã lưu thuộc owner |
 | GET | `/sessions/:id` | Các lượt `{id,question,response,created_at}` của hội thoại |

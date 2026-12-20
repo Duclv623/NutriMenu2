@@ -2,8 +2,10 @@ import pytest
 from fastapi.testclient import TestClient
 from rag_app.config import Settings
 from rag_app.main import create_app
-from rag_app.meal_gateway import MockMealGateway, MealServiceError
-from rag_app.meal_models import DemoProfileUpdate, SwapRequest, ApplySwap
+from rag_app.meal_gateway import MealServiceError
+from scripts.eval_support import MockMealGateway
+from rag_app.meal_models import SwapRequest, ApplySwap
+from scripts.eval_support import DemoProfileUpdate
 
 
 def update(gateway, owner='a', **changes):
@@ -41,20 +43,24 @@ def test_demo_cannot_resolve_real_allergies_or_scope(changes, code):
 
 @pytest.mark.parametrize('saved', [True, False])
 def test_latest_profile_facts_saved_and_transient(tmp_path, saved):
-    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='mock')
-    with TestClient(create_app(cfg)) as client:
-        old = client.get('/api/meal-context').json()
+    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='disabled')
+    gateway = MockMealGateway()
+    app = create_app(cfg, meal_gateway=gateway)
+    with TestClient(app) as client:
+        assert client.get('/api/meal-context').status_code == 200
         first = client.post('/api/chat',json={'message':'tôi nặng bao nhiêu','save_history':saved}).json()
         assert '60 kg' in first['answer']
-        old['profile']['weight'] = 74
-        result = client.put('/api/demo/profile',json={'baseVersion':1,'profile':old['profile']})
-        assert result.status_code == 200
+        owner = 'dev:' + client.cookies['datn_owner']
+        update(gateway, owner, weight=74)
+        app.state.service.profile_changed(owner)
         second = client.post('/api/chat',json={'message':'tôi nặng bao nhiêu','session_id':first['session_id'],'save_history':saved})
         assert second.status_code == 200
         assert '74 kg' in second.json()['answer'] and '60 kg' not in second.json()['answer']
         assert client.get('/api/meal-context').json()['profile']['profileVersion'] == 2
-        stale = client.put('/api/demo/profile',json={'baseVersion':1,'profile':old['profile']})
-        assert stale.status_code == 409
+        profile = gateway.snapshot(owner).profile
+        with pytest.raises(MealServiceError) as stale:
+            gateway.update_profile(owner, DemoProfileUpdate(base_version=1, profile=profile))
+        assert stale.value.code == 'STALE_PLAN'
 
 
 @pytest.mark.parametrize('mode', ['disabled','http'])
@@ -89,8 +95,8 @@ def test_latest_profile_context_is_not_embedding_or_shared_state(system):
 
 
 def test_emergency_and_medication_win_over_profile_fact(tmp_path):
-    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='mock')
-    with TestClient(create_app(cfg)) as client:
+    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='disabled')
+    with TestClient(create_app(cfg, meal_gateway=MockMealGateway())) as client:
         for message in ['Tôi nặng bao nhiêu, tôi đang lú lẫn vã mồ hôi run tay', 'Tôi nặng bao nhiêu, tăng liều insulin thế nào?']:
             response = client.post('/api/chat',json={'message':message}).json()
             assert response['status'] == 'safety'
@@ -163,8 +169,8 @@ def test_profile_scope_applies_to_intake_question_without_pronoun(system):
 
 
 def test_demo_disabled_in_production_even_with_injected_mock(tmp_path):
-    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='mock')
-    app = create_app(cfg)
+    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='disabled')
+    app = create_app(cfg, meal_gateway=MockMealGateway())
     cfg.app_env = 'production'
     with TestClient(app) as client:
         assert client.post('/api/demo/plan-refresh').status_code == 404
@@ -174,11 +180,14 @@ def test_demo_disabled_in_production_even_with_injected_mock(tmp_path):
 
 @pytest.mark.parametrize('allergies,expected', [(None,'chưa khai thông tin dị ứng'), ([], 'đã khai không có dị ứng đã biết'), (['đậu phộng'], 'ghi nhận dị ứng: đậu phộng')])
 def test_allergy_fact_is_short_and_distinguishes_missing_from_none(tmp_path, allergies, expected):
-    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='mock')
-    with TestClient(create_app(cfg)) as client:
-        snapshot = client.get('/api/meal-context').json()
-        snapshot['profile'].update(allergies=allergies,restrictionsResolved=False)
-        assert client.put('/api/demo/profile',json={'baseVersion':1,'profile':snapshot['profile']}).status_code == 200
+    cfg = Settings(_env_file=None,storage_dir=tmp_path,gemini_api_key='',openai_api_key='',meal_service_mode='disabled')
+    gateway = MockMealGateway()
+    app = create_app(cfg, meal_gateway=gateway)
+    with TestClient(app) as client:
+        assert client.get('/api/meal-context').status_code == 200
+        owner = 'dev:' + client.cookies['datn_owner']
+        update(gateway, owner, allergies=allergies)
+        app.state.service.profile_changed(owner)
         reply = client.post('/api/chat',json={'message':'tôi dị ứng gì'}).json()
         assert reply['status'] == 'answered' and reply['answer_origin'] == 'static'
         assert expected in reply['answer'] and 'phiên bản 2' in reply['answer']

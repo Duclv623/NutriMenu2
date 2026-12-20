@@ -13,16 +13,25 @@ def ask(client, message="Người tiểu đường nên ăn trái cây thế nà
     return client.post("/api/chat", json={"message": message, "cloud_consent": True, **kwargs})
 
 
-def test_health_status_and_static_ui(system):
+def test_health_status_and_source_preview_assets(system):
     assert system.client.get("/health").json()["status"] == "ok"
     assert system.client.get("/api/status").json()["chunk_count"] > 0
-    html = system.client.get("/")
-    assert html.status_code == 200 and "NutriGuide" in html.text
-    assert "script-src 'self'" in html.headers["content-security-policy"]
-    assert system.client.get("/static/app.js").status_code == 200
-    docs = system.client.get("/docs")
-    assert docs.status_code == 200 and "api-docs.js" in docs.text
+    styles = system.client.get("/static/source-preview.css")
+    assert styles.status_code == 200 and "source-preview" in styles.text
+    assert "style-src 'self'" in styles.headers["content-security-policy"]
+    assert system.client.get("/").status_code == 404
+    assert system.client.get("/static/app.js").status_code == 404
     assert system.client.get("/openapi.json").json()["paths"]["/api/chat"]
+    system.cfg.public_api_prefix = "/api/chatbot"
+    for path in (
+        "/api/documents/byt5481-nutrition/preview",
+        "/api/foods/nin_foods:10001/preview",
+        "/api/supplements/supp-mcm-product-40-label-p4/preview",
+    ):
+        response = system.client.get(path)
+        assert response.status_code == 200
+        assert 'href="/api/chatbot/static/source-preview.css"' in response.text
+        assert '/static/styles.css' not in response.text
 
 
 @pytest.mark.parametrize(
@@ -95,7 +104,7 @@ def test_unsupported_answer_abstains(system):
     assert ask(system.client).json()["status"] == "insufficient_evidence"
 
 
-def test_history_consent_ownership_delete_and_feedback(system):
+def test_history_consent_ownership_and_delete(system):
     first = ask(system.client, save_history=True).json()
     sid = first["session_id"]
     assert len(system.client.get("/api/sessions").json()) == 1
@@ -103,22 +112,10 @@ def test_history_consent_ownership_delete_and_feedback(system):
     second = ask(system.client, "Còn nước ép thì sao?", save_history=True, session_id=sid).json()
     assert second["session_id"] == sid
     assert system.provider.generate_calls[-1][2]
-    assert (
-        system.client.post(
-            "/api/feedback", json={"message_id": first["message_id"], "rating": "helpful"}
-        ).status_code
-        == 204
-    )
     with TestClient(system.app) as other:
         assert other.get(f"/api/sessions/{sid}").status_code == 404
         assert other.delete(f"/api/sessions/{sid}").status_code == 404
         assert ask(other, session_id=sid).status_code == 404
-        assert (
-            other.post(
-                "/api/feedback", json={"message_id": first["message_id"], "rating": "helpful"}
-            ).status_code
-            == 404
-        )
     assert system.client.delete(f"/api/sessions/{sid}").status_code == 204
     assert system.client.get(f"/api/sessions/{sid}").status_code == 404
 

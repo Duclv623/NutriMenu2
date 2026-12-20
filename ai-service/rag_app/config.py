@@ -14,12 +14,6 @@ class Settings(BaseSettings):
     app_env: Literal["development", "production"] = "development"
     openai_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
-    groq_api_key: SecretStr = SecretStr("")
-    groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_model: str = "qwen/qwen3.8-27b"
-    deepseek_api_key: SecretStr = SecretStr("")
-    deepseek_base_url: str = "https://api.deepseek.com"
-    deepseek_model: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_grounding_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-2"
@@ -32,7 +26,6 @@ class Settings(BaseSettings):
     grounding_model: str = ""
     embedding_model: str = "text-embedding-3-small"
     embedding_mode: Literal["gemini", "openai"] = "gemini"
-    retrieval_mode: Literal["dense"] = "dense"
     answer_mode: Literal["gemini", "openai"] = "gemini"
     # Applied only to interactive chat. Evaluation and indexing use the specified model.
     openai_fallback_enabled: bool = True
@@ -43,7 +36,6 @@ class Settings(BaseSettings):
     chat_provider_budget: float = Field(default=20, gt=0, le=180)
     chat_embedding_timeout: float = Field(default=3, gt=0, le=60)
     storage_dir: Path = ROOT / "storage"
-    vector_backend: Literal["chroma"] = "chroma"
     postgres_dsn: SecretStr = SecretStr("")
     postgres_schema: str = Field(default="chatbot", pattern=r"^[a-z_][a-z0-9_]{0,62}$")
     source_manifest: Path = ROOT / "config" / "sources.json"
@@ -59,8 +51,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = ""
     jwt_audience: str = ""
     food_api_base_url: str = ""
-    meal_service_mode: Literal["disabled", "mock", "http"] = "disabled"
-    meal_demo_dataset: Literal["mathematical", "named"] = "mathematical"
+    meal_service_mode: Literal["disabled", "http"] = "disabled"
     meal_api_base_url: str = ""
     meal_api_timeout: float = Field(default=8, ge=1, le=30)
     gateway_auth_url: str = ''
@@ -105,8 +96,6 @@ class Settings(BaseSettings):
                 raise ValueError("FOOD_API_BASE_URL không hợp lệ")
             if self.app_env == "production" and url.scheme != "https":
                 raise ValueError("Kết nối danh mục món ăn production cần HTTPS")
-        if self.meal_service_mode == "mock" and self.app_env != "development":
-            raise ValueError("Dữ liệu thực đơn mẫu chỉ dùng ở development")
         if self.gateway_auth_url:
             from urllib.parse import urlparse
             url = urlparse(self.gateway_auth_url)

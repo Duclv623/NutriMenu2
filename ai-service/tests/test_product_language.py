@@ -5,7 +5,7 @@ import pytest
 
 from rag_app.config import Settings
 from rag_app.domain import ChatRequest
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import MealContext
 from rag_app.service import ChatService
 

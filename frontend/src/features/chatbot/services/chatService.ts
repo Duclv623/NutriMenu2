@@ -147,12 +147,6 @@ export const rag = {
     }
     return request<ChatResponse>("/chat", options, ragBase);
   },
-  feedback: (id: string, rating: "helpful" | "not_helpful") =>
-    request<void>(
-      "/feedback",
-      { method: "POST", body: json({ message_id: id, rating }) },
-      ragBase,
-    ),
   confirmMeal: (sessionId: string, messageId: string, receipt: MealReceipt) =>
     request<void>(
       `/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/meal-confirmation`,

@@ -110,12 +110,15 @@ def make_service(meal_mode: str):
     from rag_app.service import ChatService
     from rag_app.store import Store
 
-    settings = Settings(meal_service_mode=meal_mode, meal_demo_dataset="named")
+    from scripts.eval_support import MockMealGateway
+
+    gateway = MockMealGateway("named") if meal_mode == "mock" else None
+    settings = Settings(meal_service_mode="disabled" if gateway else meal_mode)
     provider = None
     try:
         store = Store.from_settings(settings)
         provider = create_provider(settings) if settings.has_key else None
-        service = ChatService(settings, store, provider)
+        service = ChatService(settings, store, provider, meal_gateway=gateway)
         return settings, store, provider, service
     except Exception:
         if provider is not None and hasattr(provider, "close"):
@@ -123,7 +126,7 @@ def make_service(meal_mode: str):
         fallback_settings = settings.model_copy(update={"postgres_dsn": SecretStr("")})
         store = Store.from_settings(fallback_settings)
         provider = create_provider(fallback_settings) if fallback_settings.has_key else None
-        service = ChatService(fallback_settings, store, provider)
+        service = ChatService(fallback_settings, store, provider, meal_gateway=gateway)
         return fallback_settings, store, provider, service
 
 

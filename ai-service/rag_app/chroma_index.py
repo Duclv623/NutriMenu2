@@ -196,7 +196,7 @@ class ChromaVectorIndex:
             self.close()
             raise ChromaIndexError(
                 "Chưa mở được collection ChromaDB của chỉ mục hiện tại. "
-                "Chạy rag_app.cli migrate-sqlite hoặc ingest --mode dense."
+                "Chạy rag_app.cli ingest --mode dense."
             ) from error
 
     def close(self):

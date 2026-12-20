@@ -10,7 +10,8 @@ from rag_app.cooking_reference import direct_cooking_revision
 from rag_app.domain import ChatRequest, GeneratedAnswer
 from rag_app.food_data import FoodItem, FoodPlan
 from rag_app.meal_chat import PendingExclusion
-from rag_app.meal_gateway import HttpMealGateway, MealServiceError, MockMealGateway
+from rag_app.meal_gateway import HttpMealGateway, MealServiceError
+from scripts.eval_support import MockMealGateway
 from rag_app.provider import ProviderFailure
 from rag_app.service import ChatService
 

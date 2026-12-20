@@ -36,6 +36,6 @@ if (-not $Reindex -and $ragIndexState.missingDevKey) {
     & $ragPython -X utf8 -m rag_app.cli ingest --mode dense
     if ($LASTEXITCODE -ne 0) { throw 'Ingestion that bai; index cu khong bi thay bang index loi.' }
 }
-Write-Host "Mo http://127.0.0.1:$Port/ - Ctrl+C de dung."
+Write-Host "Mo http://127.0.0.1:$Port/health - Ctrl+C de dung."
 & $ragPython -X utf8 -m uvicorn rag_app.main:create_app --factory --host 127.0.0.1 --port $Port
 exit $LASTEXITCODE

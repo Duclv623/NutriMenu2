@@ -4,8 +4,10 @@ from fastapi.testclient import TestClient
 from rag_app.config import Settings
 from rag_app.food_data import FoodItem, FoodPlan, get_catalog
 from rag_app.main import create_app
-from rag_app.meal_gateway import MockMealGateway, check_plan
-from rag_app.meal_models import DemoProfileUpdate, sum_nutrients
+from rag_app.meal_gateway import check_plan
+from scripts.eval_support import MockMealGateway
+from rag_app.meal_models import sum_nutrients
+from scripts.eval_support import DemoProfileUpdate
 
 
 def test_named_demo_uses_verified_catalog_quantities():
@@ -39,9 +41,10 @@ def test_named_demo_profile_is_per_owner_and_does_not_represcribe_menu():
 
 
 def test_named_demo_chat_reads_visible_lunch_and_profile_without_model(tmp_path):
-    cfg = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='mock',
-                   meal_demo_dataset='named', gemini_api_key='', openai_api_key='')
-    with TestClient(create_app(cfg)) as client:
+    cfg = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='disabled', gemini_api_key='', openai_api_key='')
+    gateway = MockMealGateway("named")
+    app = create_app(cfg, meal_gateway=gateway)
+    with TestClient(app) as client:
         snapshot = client.get('/api/meal-context').json()
         result = client.post('/api/chat', json={'message': 'Bữa trưa của tôi có những món gì?'}).json()
         assert result['status'] == 'answered' and result['answer_origin'] == 'static'
@@ -55,9 +58,10 @@ def test_named_demo_chat_reads_visible_lunch_and_profile_without_model(tmp_path)
         assert 'recom.docx' not in client.post('/api/chat', json={
             'message': 'Nguồn số liệu món này lấy từ đâu?',
             'meal_context': {'plan_id': snapshot['plan']['id'], 'item_id': 'lunch-rice'}}).json()['answer']
-        snapshot['profile']['weight'] = 75
-        saved = client.put('/api/demo/profile', json={'baseVersion': 1, 'profile': snapshot['profile']})
-        assert saved.status_code == 200
+        owner = 'dev:' + client.cookies['datn_owner']
+        profile = gateway.snapshot(owner).profile.model_copy(update={'weight': 75})
+        gateway.update_profile(owner, DemoProfileUpdate(base_version=1, profile=profile))
+        app.state.service.profile_changed(owner)
         assert '75 kg' in client.post('/api/chat', json={'message': 'Tôi nặng bao nhiêu?'}).json()['answer']
         after = client.post('/api/chat', json={'message': 'Bữa trưa của tôi có những món gì?'}).json()
         assert after['status'] == 'answered' and 'Cơm trắng' in after['answer']

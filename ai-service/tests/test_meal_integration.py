@@ -14,10 +14,10 @@ from rag_app.meal_chat import handle_meal_chat, meal_action, mentioned_meals, pl
 from rag_app.meal_gateway import (
     HttpMealGateway,
     MealServiceError,
-    MockMealGateway,
     check_plan,
     validate_proposal,
 )
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import (
     ApplySwap,
     MealContext,
@@ -38,8 +38,8 @@ def meals():
 
 @pytest.fixture
 def meal_client(tmp_path):
-    cfg = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="mock")
-    with TestClient(create_app(cfg)) as client:
+    cfg = Settings(_env_file=None, storage_dir=tmp_path, gemini_api_key="", openai_api_key="", meal_service_mode="disabled")
+    with TestClient(create_app(cfg, meal_gateway=MockMealGateway())) as client:
         yield client
 
 

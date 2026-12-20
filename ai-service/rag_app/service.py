@@ -1142,7 +1142,7 @@ class ChatService:
                 raise ProviderFailure("EMBEDDING_MODEL đã đổi; cần chạy ingest --mode dense lại")
             try:
                 vector, cache_hit = self.query_vector(query)
-                response.retrieval_method = self.settings.retrieval_mode
+                response.retrieval_method = "dense"
             except ProviderUnavailable:
                 vector, cache_hit = None, False
                 response.retrieval_method = "bm25"

@@ -3,7 +3,7 @@ import pytest
 
 from rag_app.domain import AnswerBlock, GeneratedAnswer
 from rag_app.meal_chat import handle_meal_chat
-from rag_app.meal_gateway import MockMealGateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import MealContext
 from rag_app.provider import GroundingReview, apply_grounding_review
 

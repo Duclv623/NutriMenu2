@@ -45,8 +45,6 @@ class Store(ChromaCorpus):
     def delete_session(self, owner, session):
         return self.history_db.delete_session(owner, session)
 
-    def feedback(self, owner, message, rating):
-        return self.history_db.feedback(owner, message, rating)
 
     def purge_history(self, days):
         return self.history_db.purge_history(days)

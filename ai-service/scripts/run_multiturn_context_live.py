@@ -14,7 +14,8 @@ import httpx
 from rag_app.config import ROOT, Settings
 from rag_app.domain import ChatRequest
 from rag_app.gemini_provider import GeminiProvider
-from rag_app.meal_gateway import MockMealGateway, create_meal_gateway
+from rag_app.meal_gateway import create_meal_gateway
+from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import ApplySwap
 from rag_app.provider import ProviderFailure
 from rag_app.service import ChatService

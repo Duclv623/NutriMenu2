@@ -1,7 +1,6 @@
 import argparse
 import json
 import sys
-from pathlib import Path
 
 from rag_app.config import Settings
 from rag_app.document_catalog import DocumentCatalog
@@ -17,8 +16,6 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     ingest = sub.add_parser("ingest")
     ingest.add_argument("--mode", choices=["dense"], default="dense")
-    migration = sub.add_parser("migrate-sqlite", aliases=["import-chroma"], help="Nhập kho SQLite cũ một lần")
-    migration.add_argument("--source", type=Path)
     init = sub.add_parser("init-postgres", help="Khởi tạo các bảng PostgreSQL và nhập danh mục tài liệu")
     init.add_argument("--retire-feedback", action="store_true",
                       help="Bỏ bảng feedback cũ sau khi chuyển đánh giá và dừng phiên bản service cũ")
@@ -55,10 +52,6 @@ def main():
             json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
         )
         print(json.dumps(metadata, ensure_ascii=False, indent=2))
-    elif args.command in {"migrate-sqlite", "import-chroma"}:
-        from rag_app.legacy_migration import migrate_sqlite
-
-        print(json.dumps(migrate_sqlite(args.source or settings.storage_dir / 'rag.sqlite3', store)))
     elif args.command in {'init-postgres', 'sync-documents'}:
         store.history_db.initialize()
         catalog.initialize(sync=args.command == 'sync-documents')
@@ -71,7 +64,7 @@ def main():
             json.dumps(
                 {
                     "chunk_count": len(chunks),
-                    "vector_backend": settings.vector_backend,
+                    "vector_backend": "chroma",
                     "metadata": metadata,
                     "provider_configured": settings.has_key,
                 },

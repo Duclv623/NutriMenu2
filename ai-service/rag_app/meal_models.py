@@ -215,9 +215,3 @@ class MealContext(BaseModel):
     plan_version: Annotated[int, Field(ge=1)] | None = None
     item_id: Identifier | None = None
     meal_type: MealType | None = None
-
-
-
-class DemoProfileUpdate(MealModel):
-    base_version: Annotated[int, Field(ge=1)]
-    profile: NutritionProfile

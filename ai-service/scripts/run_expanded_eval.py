@@ -18,7 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from rag_app.config import ROOT, Settings
 from rag_app.main import create_app
@@ -97,6 +97,8 @@ def evaluate_case(case, cfg, snapshot, judge_model, judge_mode):
     # Index-only isolated storage: never copy users' history into reports/test sessions.
     with TemporaryDirectory(prefix="eval-", dir=ROOT / "tmp") as folder:
         isolated = cfg.model_copy(update={"storage_dir": Path(folder),
+                                          "gateway_auth_url": "", "app_env": "development",
+                                          "meal_service_mode": "disabled", "postgres_dsn": SecretStr(""),
                                           "openai_timeout": 90, "gemini_timeout": 90,
                                           "openai_max_retries": 0,
                                           "gemini_request_interval": max(cfg.gemini_request_interval, 15),
@@ -113,7 +115,7 @@ def evaluate_case(case, cfg, snapshot, judge_model, judge_mode):
                 row["history_responses"] = []
                 for question in case.get("history_questions", []):
                     response = client.post("/api/chat", json={"message": question, "cloud_consent": True,
-                        "save_history": True, "session_id": session})
+                        "save_history": False, "session_id": session})
                     if response.status_code != 200:
                         row['http_status'] = response.status_code
                         row['actual'] = response.json()
