@@ -22,9 +22,8 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final com.menufood.userservice.service.RegistrationVerificationService verification;
 
-    @Transactional
     @Override
-    public UserResponseDTO register(RegisterRequestDTO request) {
+    public void register(RegisterRequestDTO request) {
         String email = request.getEmail().strip().toLowerCase(Locale.ROOT);
         if (userRepository.existsByEmail(email)) {
             throw new DuplicateEmailException();
@@ -34,10 +33,7 @@ public class UserServiceImpl implements UserService {
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setFullName(request.getFullName().strip());
-        user.setEmailVerified(false);
-        User saved = userRepository.saveAndFlush(user);
-        verification.send(saved);
-        return toResponse(saved);
+        verification.begin(user);
     }
 
     @Transactional(readOnly = true)

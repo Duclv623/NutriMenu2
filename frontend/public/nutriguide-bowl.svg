@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300">
+  <defs>
+    <radialGradient id="rim"><stop offset=".8" stop-color="#cfdbce"/><stop offset=".94" stop-color="#fffefa"/><stop offset="1" stop-color="#f7f3e8"/></radialGradient>
+    <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdf97"/><stop offset=".8" stop-color="#efa24d"/><stop offset="1" stop-color="#b9662d"/></linearGradient>
+    <filter id="shade" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <pattern id="rice" width="25" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <rect width="25" height="22" fill="#ac6445"/>
+      <path stroke-linecap="round" stroke-width="5" stroke="#f8c898" d="M4 6l7-3m6 8 4 6M3 13l5 5"/>
+      <path stroke="#d99264" stroke-width="4" stroke-linecap="round" d="M17 3l5 2M9 12l4-2"/>
+    </pattern>
+    <g id="leaf">
+      <path fill="#398456" d="M0 0Q-40-35 0-67Q36-25 0 0"/>
+      <path fill="#76af58" d="M0 0Q-40-35 0-67Z"/>
+      <path d="M0 4v-57M0-15l-11-12M0-26l10-12" fill="none" stroke="#b4d988" stroke-width="1.6"/>
+    </g>
+    <g id="tomato">
+      <circle r="21" fill="#cb4931"/><circle cy="-2" r="19" fill="#fb6746"/>
+      <path d="M-12-10Q-4-16 8-12" stroke="#ffb881" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="cucumber">
+      <circle r="28" fill="#32754c"/><circle r="24" fill="#b3d976"/><circle r="18" fill="#e2eea9"/>
+      <path stroke="#fffce0" stroke-width="4" stroke-linecap="round" d="M0-6v-6M6 3l5 3M-6 3l-5 3"/>
+    </g>
+    <g id="chicken">
+      <path d="M-53 4Q-56-11-39-13Q3-19 44-9Q58-2 52 9Q48 18 18 15L-40 16Q-52 15-53 4" fill="#ffedc0" stroke="#a45426" stroke-width="2"/>
+      <path d="M-53 1Q-56-11-39-13Q3-19 44-9Q58-2 52 5Q20 12-49 7Z" fill="url(#gold)"/>
+      <path d="M-32-11l6 15M-10-12l6 17M12-11l6 15M34-7l5 9" stroke="#ac5326" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <ellipse cx="220" cy="162" rx="133" ry="129" fill="#24482f" opacity=".21" filter="url(#shade)"/>
+  <circle cx="215" cy="144" r="134" fill="url(#rim)"/>
+  <circle cx="215" cy="144" r="115" fill="url(#rice)" stroke="#faf0dc" stroke-width="5"/>
+  <use href="#leaf" transform="translate(161 142) rotate(-49) scale(1)"/>
+  <use href="#leaf" transform="translate(165 117) rotate(-17) scale(1)"/>
+  <use href="#leaf" transform="translate(167 117) rotate(18) scale(1)"/>
+  <use href="#leaf" transform="translate(187 115) rotate(32) scale(1)"/>
+  <use href="#leaf" transform="translate(152 146) rotate(-78) scale(0.76)"/>
+  <use href="#leaf" transform="translate(202 111) rotate(13) scale(1)"/>
+  <use href="#leaf" transform="translate(246 172) rotate(110) scale(1)"/>
+  <use href="#leaf" transform="translate(256 168) rotate(70) scale(1)"/>
+  <use href="#leaf" transform="translate(251 161) rotate(41) scale(1)"/>
+  <use href="#leaf" transform="translate(182 183) rotate(195) scale(1)"/>
+  <use href="#leaf" transform="translate(189 179) rotate(148) scale(1)"/>
+  <use href="#leaf" transform="translate(184 184) rotate(237) scale(1)"/>
+  <use href="#leaf" transform="translate(206 199) rotate(162) scale(0.85)"/>
+  <use href="#cucumber" transform="translate(150 160) rotate(0) scale(1)"/>
+  <use href="#cucumber" transform="translate(143 185) rotate(-45) scale(1)"/>
+  <use href="#cucumber" transform="translate(161 206) rotate(30) scale(1)"/>
+  <use href="#tomato" transform="translate(199 220) rotate(0) scale(1)"/>
+  <use href="#tomato" transform="translate(228 201) rotate(15) scale(0.87)"/>
+  <use href="#tomato" transform="translate(235 233) rotate(40) scale(0.75)"/>
+  <use href="#tomato" transform="translate(271 187) rotate(0) scale(0.8)"/>
+  <use href="#chicken" transform="translate(237 65) rotate(31) scale(0.8)"/>
+  <use href="#chicken" transform="translate(230 85) rotate(31) scale(1)"/>
+  <use href="#chicken" transform="translate(218 105) rotate(31) scale(1.12)"/>
+  <use href="#chicken" transform="translate(205 126) rotate(31) scale(1.13)"/>
+  <use href="#chicken" transform="translate(193 147) rotate(31) scale(1)"/>
+  <use href="#chicken" transform="translate(182 165) rotate(31) scale(0.78)"/>
+  <use href="#leaf" transform="translate(202 119) rotate(-65) scale(0.42)"/>
+  <use href="#leaf" transform="translate(202 119) rotate(44) scale(0.45)"/>
+  <use href="#leaf" transform="translate(202 119) rotate(-8) scale(0.36)"/>
+  <use href="#leaf" transform="translate(58 88) rotate(-50) scale(0.83)"/>
+  <use href="#leaf" transform="translate(58 88) rotate(18) scale(0.65)"/>
+  <use href="#leaf" transform="translate(372 229) rotate(54) scale(0.7)"/>
+  <use href="#leaf" transform="translate(372 229) rotate(4) scale(0.48)"/>
+  <g transform="translate(394 24) rotate(16)" fill="#965331">
+    <path d="M0 0h8L5 238H2ZM16 0h8l-3 238h-3Z"/>
+    <path stroke="#e7b960" stroke-width="5" d="M0 14h8m8 0h8M0 24h8m8 0h8"/>
+  </g>
+  <path fill="none" stroke="#dfa249" stroke-width="3" stroke-linecap="round" d="M45 181l-8 7m30 12-10 3m6 20-5 7M327 39l6-6m10 16 7-2"/>
+</svg>

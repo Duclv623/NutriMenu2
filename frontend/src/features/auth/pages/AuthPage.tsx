@@ -6,7 +6,6 @@ import { usePageQuery } from "../../../lib/usePageQuery";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  Check,
   Eye,
   EyeOff,
   Leaf,
@@ -27,14 +26,17 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const { user, login } = useApp();
   const navigate = useNavigate();
   const { params, change } = usePageQuery();
-  const [pendingEmail, setPendingEmail] = useState("");
-  const verificationEmail = API_MODE === "api" && params.get("view") === "verify" ? pendingEmail : null;
+  const [pendingEmail, setPendingEmail] = useState(() =>
+    sessionStorage.getItem("nutriguide.pendingEmail") || "",
+  );
+  const verificationEmail = API_MODE === "api" && params.get("view") === "verify" && pendingEmail ? pendingEmail : null;
   const [notice, setNotice] = useState("");
   const recovering = !register && API_MODE === "api" && params.get("view") === "recover";
   function setRecovering(open: boolean) {
     change({ view: open ? "recover" : null }, open ? "push" : "close");
   }
   function setVerificationEmail(email: string) {
+    sessionStorage.setItem("nutriguide.pendingEmail", email);
     setPendingEmail(email);
     change({ view: "verify" });
   }
@@ -138,12 +140,14 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               initialEmail={verificationEmail}
               onBack={() => {
                 void transition(() => {
+                  sessionStorage.removeItem("nutriguide.pendingEmail");
                   setPendingEmail("");
                   navigate("/dang-nhap", { replace: true });
                 });
               }}
               onComplete={() => {
                 void transition(() => {
+                  sessionStorage.removeItem("nutriguide.pendingEmail");
                   setPendingEmail("");
                   setError("");
                   setNotice("Xác thực email thành công. Bạn có thể đăng nhập.");
@@ -279,56 +283,17 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       </div>
       <div className="auth-story">
         <div className="story-inner">
-          <span className="story-tag">
-            <Leaf size={16} />
-            Một chút quan tâm, mỗi ngày
-          </span>
-          <h2>
-            Ăn quen vị Việt.
-            <br />
-            Sống khỏe theo
-            <br />
-            <em>cách của bạn.</em>
-          </h2>
-          <p>
-            Hiểu bữa ăn, chọn thực đơn và xây dựng những thói quen bền vững.
-          </p>
+          <h2>Trọn vị Việt,<br /><em>vừa vặn với bạn.</em></h2>
+          <p>Gợi ý thực đơn từ những món quen, phù hợp với sở thích và mục tiêu của bạn.</p>
+          <img className="story-meal" src="/nutriguide-meal.png" alt="Cơm gạo lứt, thịt gà, rau xanh và nước chấm" />
           <div className="story-summary">
-            <div className="summary-heading">
-              <span>THỰC ĐƠN MẪU TRONG NGÀY</span>
-              <span className="badge green">Minh họa</span>
-            </div>
-            <h3>Cơm gạo lứt & gà áp chảo</h3>
-            <div className="story-macros">
-              <div>
-                <strong>565</strong>
-                <span>kcal / khẩu phần</span>
-              </div>
-              <div>
-                <strong>
-                  39<small>g</small>
-                </strong>
-                <span>chất đạm</span>
-              </div>
-              <div>
-                <strong>
-                  8<small>g</small>
-                </strong>
-                <span>chất xơ</span>
-              </div>
-            </div>
-          </div>
-          <div className="story-checks">
-            {[
-              "Món Việt và định lượng rõ ràng",
-              "Thực đơn và hồ sơ trong một nơi",
-              "Trợ lý giải thích kèm nguồn tài liệu",
-            ].map((t) => (
-              <span key={t}>
-                <Check size={16} />
-                {t}
-              </span>
-            ))}
+            <span className="story-tag"><Leaf size={14} /> Bữa trưa mẫu</span>
+            <h3>Cơm gạo lứt và gà áp chảo</h3>
+            <dl className="story-macros">
+              <div><dt>Năng lượng</dt><dd>565 <small>kcal</small></dd></div>
+              <div><dt>Chất đạm</dt><dd>39 <small>g</small></dd></div>
+              <div><dt>Chất xơ</dt><dd>8 <small>g</small></dd></div>
+            </dl>
           </div>
         </div>
       </div>

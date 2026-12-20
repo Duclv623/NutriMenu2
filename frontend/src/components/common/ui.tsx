@@ -201,11 +201,13 @@ export function Modal({
 export function Confirm({
   title,
   description,
+  confirmLabel = "Xác nhận xóa",
   onConfirm,
   onClose,
 }: {
   title: string;
   description: string;
+  confirmLabel?: string;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -234,7 +236,7 @@ export function Confirm({
             }
           }}
         >
-          Xác nhận xóa
+            {confirmLabel}
         </Button>
       </div>
     </Modal>

@@ -228,8 +228,10 @@ function Shell() {
         </main>
         {!isChat && (
           <footer className="footer">
-            <span>NutriGuide</span>
-            <span>Thông tin tham khảo, không thay thế tư vấn chuyên môn.</span>
+            <span>
+              NutriGuide – Thông tin do hệ thống cung cấp chỉ mang tính chất gợi ý,
+              không thay thế tư vấn chuyên môn.
+            </span>
           </footer>
         )}
       </div>

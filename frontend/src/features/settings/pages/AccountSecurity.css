@@ -1,0 +1,117 @@
+.account-security h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.account-security h2 svg {
+  color: var(--brand);
+}
+.account-security form {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+.security-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.security-field {
+  min-width: 0;
+}
+.security-input {
+  position: relative;
+  margin-top: 7px;
+}
+.security-input input {
+  width: 100%;
+  padding-right: 46px;
+}
+.security-input button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.security-input button:is(:hover, :focus-visible) {
+  color: var(--brand);
+}
+.security-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.account-security form .security-actions {
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+.account-security .security-actions p,
+.account-security.security-actions p,
+.account-security form small {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.account-security form small {
+  margin-top: -11px;
+}
+.security-actions .button {
+  flex: none;
+}
+@media (min-width: 681px) {
+  .content:has(.settings-page[data-settings-tab="account"]) {
+    padding-block: clamp(12px, 2vh, 22px);
+    min-height: auto;
+  }
+  .settings-page[data-settings-tab="account"],
+  [data-settings-tab="account"] .settings-account > .stack {
+    gap: clamp(10px, 1.6vh, 16px);
+  }
+  [data-settings-tab="account"] .settings-tabs > button {
+    min-height: 40px;
+    padding-block: 7px;
+  }
+  .settings-account .account-security {
+    padding: clamp(12px, 2vh, 18px) 20px;
+  }
+  .security-fields {
+    gap: 9px;
+  }
+  .account-security form {
+    margin-top: 10px;
+    gap: 10px;
+  }
+  .account-security .security-input {
+    margin-top: 4px;
+  }
+  .security-input input {
+    height: 40px;
+    min-height: 40px;
+    padding-block: 6px;
+  }
+  .account-security form small {
+    margin-top: -5px;
+  }
+  .account-security form .security-actions {
+  justify-content: flex-end;
+    padding-top: 10px;
+  }
+  .content:has([data-settings-tab="account"]) + .footer {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 680px) {
+  .security-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+}

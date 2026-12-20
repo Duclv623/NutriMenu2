@@ -35,6 +35,58 @@ public class RedisOtpStore {
             return redis.call('DEL', KEYS[1])
             """, Long.class);
 
+    // A new submission replaces both the draft and its code, never just the password.
+    private static final DefaultRedisScript<Long> ISSUE = new DefaultRedisScript<>("""
+            local now = redis.call('TIME')
+            local ms = tonumber(now[1]) * 1000 + math.floor(tonumber(now[2]) / 1000)
+            local last = redis.call('HGET', KEYS[2], 'issued')
+            if last and ms - tonumber(last) < tonumber(ARGV[3]) then return 0 end
+            if ARGV[5] then
+                redis.call('HSET', KEYS[1], 'name', ARGV[5], 'passwordHash', ARGV[6])
+                redis.call('EXPIRE', KEYS[1], ARGV[4])
+            end
+            local remaining = redis.call('PTTL', KEYS[1])
+            if remaining <= 0 then return -1 end
+            redis.call('HSET', KEYS[2], 'hash', ARGV[1], 'attempts', 0, 'issued', ms)
+            return redis.call('PEXPIRE', KEYS[2], math.min(remaining, tonumber(ARGV[2])))
+            """, Long.class);
+
+    private static final DefaultRedisScript<Long> CLEAR = new DefaultRedisScript<>("""
+            if redis.call('HGET', KEYS[2], 'hash') ~= ARGV[1] then return 0 end
+            if ARGV[2] == 'both' then redis.call('DEL', KEYS[1]) end
+            return redis.call('DEL', KEYS[2])
+            """, Long.class);
+
+    private String draft(String email) { return REGISTRATION + "pending:" + email; }
+    private String code(String email) { return REGISTRATION + "code:" + email; }
+
+    public boolean issue(String email, String hash, String name, String passwordHash) {
+        var args = new java.util.ArrayList<>(List.of(hash, Long.toString(LIFETIME.toMillis()),
+                "60000", "600"));
+        if (name != null) {
+            args.add(name);
+            args.add(passwordHash);
+        }
+        return Long.valueOf(1).equals(redis.execute(ISSUE, List.of(draft(email), code(email)), args.toArray()));
+    }
+
+    public String attemptPending(String email) {
+        return redis.execute(TRY_OTP, List.of(code(email)));
+    }
+
+    public record Pending(String name, String passwordHash) {}
+
+    public Pending pending(String email, String expectedHash) {
+        var fields = redis.opsForHash().entries(draft(email));
+        if (fields.isEmpty() || !expectedHash.equals(redis.opsForHash().get(code(email), "hash"))) return null;
+        return new Pending((String) fields.get("name"), (String) fields.get("passwordHash"));
+    }
+
+    public boolean clearPending(String email, String hash, boolean includeDraft) {
+        return Long.valueOf(1).equals(redis.execute(CLEAR, List.of(draft(email), code(email)),
+                hash, includeDraft ? "both" : "code"));
+    }
+
     public boolean createRegistration(UUID userId, String hash) {
         return Long.valueOf(1).equals(redis.execute(CREATE, List.of(REGISTRATION + userId), hash,
                 Long.toString(LIFETIME.toSeconds()), Long.toString(LIFETIME.minusSeconds(60).toMillis())));

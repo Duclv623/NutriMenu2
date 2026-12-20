@@ -37,6 +37,58 @@ class RedisUserDataTest {
     private LettuceConnectionFactory factory;
     private StringRedisTemplate redis;
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void registrationCreatesAccountOnlyAfterSuccessfulVerification() {
+        var users = mock(UserRepository.class);
+        var sender = mock(org.springframework.mail.javamail.JavaMailSender.class);
+        var provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(sender);
+        var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(4);
+        var store = new RedisOtpStore(redis);
+        var verification = new RegistrationVerificationService(users, store, encoder, provider);
+        var service = new com.menufood.userservice.service.impl.UserServiceImpl(users, encoder, verification);
+        var request = new com.menufood.userservice.dto.request.RegisterRequestDTO();
+        String email = id + "@example.org";
+        String draft = "nutrimenu:registration:pending:" + email;
+        String code = "nutrimenu:registration:code:" + email;
+        request.setEmail(email.toUpperCase(java.util.Locale.ROOT));
+        request.setFullName(" Test User ");
+        request.setPassword("test-password");
+        try {
+            service.register(request);
+            assertTrue(redis.getExpire(draft) > 590 && redis.getExpire(draft) <= 600);
+            assertTrue(redis.getExpire(code) > 115 && redis.getExpire(code) <= 120);
+            assertFalse(store.issue(email, "other", "Other", "password"));
+            for (int i = 0; i < 5; i++) assertNotNull(store.attemptPending(email));
+            assertNull(store.attemptPending(email));
+            redis.delete(code);
+            verification.resend(email);
+            var mail = org.mockito.ArgumentCaptor.forClass(org.springframework.mail.SimpleMailMessage.class);
+            verify(sender, times(2)).send(mail.capture());
+            var matcher = java.util.regex.Pattern.compile("[0-9]{6}").matcher(mail.getValue().getText());
+            assertTrue(matcher.find());
+            String otp = matcher.group();
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> verification.verify(email, otp.equals("123456") ? "654321" : "123456"));
+            verify(users, never()).saveAndFlush(any());
+            verification.verify(email, otp);
+            var account = org.mockito.ArgumentCaptor.forClass(User.class);
+            verify(users).saveAndFlush(account.capture());
+            assertTrue(account.getValue().isEmailVerified());
+            assertEquals("Test User", account.getValue().getFullName());
+            assertEquals(email, account.getValue().getEmail());
+            assertTrue(encoder.matches(request.getPassword(), account.getValue().getPasswordHash()));
+            assertFalse(redis.hasKey(code));
+            assertFalse(redis.hasKey(draft));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> verification.verify(email, otp));
+            assertFalse(store.issue(email, "expired", null, null));
+        } finally {
+            redis.delete(List.of(draft, code));
+        }
+    }
+
     @BeforeEach
     void connect() {
         factory = new LettuceConnectionFactory("127.0.0.1", Integer.parseInt(System.getenv("TEST_REDIS_PORT")));

@@ -3,7 +3,6 @@ import { usePageQuery, queryChoice } from "../../../lib/usePageQuery";
 import {
   Download,
   HeartPulse,
-  LockKeyhole,
   Pencil,
   ShieldCheck,
   Trash2,
@@ -17,7 +16,7 @@ import { createDemoData } from "../../../data/seed";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 
 export function SettingsPage() {
-  const { user, userData: w, update, toast } = useApp();
+  const { userData: w, update, toast } = useApp();
   const [reset, setReset] = useState(false);
   const { params, change } = usePageQuery();
   const tab = queryChoice(params.get("tab"), ["health", "account", "privacy"], "health");
@@ -65,7 +64,7 @@ export function SettingsPage() {
     ],
   ];
   return (
-    <div className="stack-lg settings-page">
+    <div className="stack-lg settings-page" data-settings-tab={tab}>
       <PageTitle title="Cài đặt" />
       <div className="settings-tabs" role="tablist" aria-label="Nhóm cài đặt">
         {tabs.map(([id, label], index) => (
@@ -145,21 +144,6 @@ export function SettingsPage() {
           )}
           {tab === "account" && (
             <>
-              <section className="panel form-panel">
-                <h2>
-                  <LockKeyhole size={19} /> Thông tin tài khoản
-                </h2>
-                <dl className="settings-profile-fields">
-                  <div>
-                    <dt>Họ và tên</dt>
-                    <dd>{user?.name || profile.name}</dd>
-                  </div>
-                  <div>
-                    <dt>Email</dt>
-                    <dd>{user?.email || "Tài khoản dùng thử"}</dd>
-                  </div>
-                </dl>
-              </section>
               {API_MODE === "api" ? (
                 <ChangePasswordForm />
               ) : (

@@ -35,15 +35,25 @@ describe("registration email verification", () => {
         onBack={vi.fn()}
       />,
     );
-    fireEvent.change(screen.getByLabelText("Mã xác thực 6 số"), {
-      target: { value: "123456" },
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    const boxes = screen.getAllByRole("textbox");
+    expect(boxes).toHaveLength(6);
+    expect(screen.getByRole("button", { name: "Xác nhận" })).toBeDisabled();
+    boxes.forEach((box, index) => {
+      fireEvent.change(box, { target: { value: String(index + 1) } });
+      if (index < 5) expect(boxes[index + 1]).toHaveFocus();
     });
-    fireEvent.click(screen.getByRole("button", { name: "Xác thực email" }));
+    expect(screen.queryByText(/Nhập mã trong email đăng ký/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
     await screen.findByText("Mã đã hết hạn");
+    expect(screen.getByRole("group")).not.toHaveClass("is-verified");
     expect(onComplete).not.toHaveBeenCalled();
     vi.mocked(verifyRegistration).mockResolvedValueOnce(undefined);
-    fireEvent.click(screen.getByRole("button", { name: "Xác thực email" }));
-    await waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận" }));
+    await screen.findByText("Xác thực thành công!");
+    expect(screen.getByRole("group")).toHaveClass("is-verified");
+    expect(onComplete).not.toHaveBeenCalled();
+    await waitFor(() => expect(onComplete).toHaveBeenCalledOnce(), { timeout: 2000 });
     expect(verifyRegistration).toHaveBeenLastCalledWith(
       "test@example.com",
       "123456",
@@ -53,18 +63,24 @@ describe("registration email verification", () => {
   it("allows an unverified user to request another registration code", async () => {
     vi.mocked(resendRegistration).mockResolvedValueOnce(undefined);
     render(
-      <VerifyEmailForm initialEmail="" onComplete={vi.fn()} onBack={vi.fn()} />,
+      <VerifyEmailForm initialEmail="test@example.com" onComplete={vi.fn()} onBack={vi.fn()} />,
     );
     const button = screen.getByRole("button", { name: "Gửi lại mã" });
-    expect(button).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Email"), {
-      target: { value: "test@example.com" },
+    const boxes = screen.getAllByRole("textbox");
+    fireEvent.paste(boxes[0], {
+      clipboardData: { getData: () => "012345" },
     });
+    boxes.forEach((box, i) => expect(box).toHaveValue(String(i)));
+    fireEvent.change(boxes[5], { target: { value: "" } });
+    fireEvent.keyDown(boxes[5], { key: "Backspace" });
+    expect(boxes[4]).toHaveFocus();
+    expect(boxes[4]).toHaveValue("");
     fireEvent.click(button);
     await waitFor(() =>
       expect(resendRegistration).toHaveBeenCalledWith("test@example.com"),
     );
-    await screen.findByText(/mỗi lần gửi cách nhau ít nhất 60 giây/);
+    await screen.findByText(/chờ 60 giây/);
+    boxes.forEach((box) => expect(box).toHaveValue(""));
   });
 });
 

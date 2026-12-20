@@ -2,7 +2,6 @@ package com.menufood.userservice.controller;
 
 import com.menufood.userservice.dto.request.RegisterRequestDTO;
 import com.menufood.userservice.dto.response.CustomResponse;
-import com.menufood.userservice.dto.response.UserResponseDTO;
 import com.menufood.userservice.service.UserService;
 import com.menufood.userservice.service.TokenService;
 import com.menufood.userservice.dto.request.LoginRequestDTO;
@@ -109,8 +108,9 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public CustomResponse<UserResponseDTO> register(@Valid @RequestBody RegisterRequestDTO request) {
-        return new CustomResponse<>(true, userService.register(request), "Đăng ký thành công. Vui lòng nhập mã xác thực gửi qua email; mã có hiệu lực 2 phút.");
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public CustomResponse<Void> register(@Valid @RequestBody RegisterRequestDTO request) {
+        userService.register(request);
+        return new CustomResponse<>(true, null, "Vui lòng xác thực email trong 10 phút. Mã có hiệu lực tối đa 2 phút.");
     }
 }
