@@ -98,8 +98,10 @@ mô tả trong [contracts/meal-service.schema.json](contracts/meal-service.schem
 - `history_store.py` lưu hội thoại theo tài khoản, truy xuất theo phiên, xác nhận
   thực đơn đã lưu và xóa hội thoại hết hạn.
 - `document_catalog.py` quản lý danh mục nguồn được duyệt trong PostgreSQL.
-- `config/`, `data/structured/`, `data/collected/` chứa cấu hình, bảng dữ liệu và
-  file nguồn cần cho việc tra cứu, kiểm chứng và tái tạo corpus.
+- `config/`, `data/sources/pdf/`, `data/sources/docx/`, `data/sources/curated/`,
+  `data/structured/`, `data/collected/` chứa danh mục, tài liệu đã duyệt, bảng dữ
+  liệu chuẩn hóa và nguồn gốc phục vụ tra cứu, kiểm chứng và tái tạo corpus.
+  `rag_app/source_paths.py` phân giải tên file từ danh mục sang thư mục vật lý.
 
 ## 6. Đánh giá Chương 3
 

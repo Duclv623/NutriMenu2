@@ -64,7 +64,7 @@ def save_exports(out,records,pages,report):
 
 
 def main():
-    source = ROOT/'data/VTN_FCT_2007.pdf'
+    source = ROOT/'data/sources/pdf/VTN_FCT_2007.pdf'
     out = ROOT/'data/structured/fct2007'
     out.mkdir(exist_ok=True)
     pages, records, issues = [], [], []

@@ -6,6 +6,7 @@ import pytest
 from rag_app.documents import prepare_docx
 from rag_app.ingestion import load_manifest
 from rag_app.safety import classify
+from rag_app.source_paths import approved_source_path
 
 
 def test_docx_table_does_not_mix_days(corpus):
@@ -17,7 +18,7 @@ def test_docx_table_does_not_mix_days(corpus):
 
 def test_translation_corrections_are_auditable(corpus):
     source = next(s for s in load_manifest(Path('config/sources.json'))['sources'] if s['id'] == 'niddk-healthy-living')
-    blocks, report = prepare_docx(Path('data') / source['filename'], source)
+    blocks, report = prepare_docx(approved_source_path(source['filename']), source)
     text = '\n'.join(b['text'] for b in blocks)
     assert 'Phương pháp tấm' not in text and 'đậu que' in text
     assert 'có nhiều tinh bột hơn các loại thực phẩm khác' not in text

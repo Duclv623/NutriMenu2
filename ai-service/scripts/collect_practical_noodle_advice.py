@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 import httpx
 
 from rag_app.config import ROOT
+from rag_app.source_paths import approved_source_path
 
 
 class PageText(HTMLParser):
@@ -56,7 +57,8 @@ def main():
         'segments': [segment],
     }
     filename = 'supplement-singhealth-noodle-choices.json'
-    path = ROOT / 'data' / filename
+    path = approved_source_path(filename)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(curated, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     entry = {
         'id': source_id, 'filename': filename, 'format': 'curated',

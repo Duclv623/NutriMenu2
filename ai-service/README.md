@@ -109,8 +109,23 @@ Run `sync-documents` after reviewing changes to `config/sources.json` and its
 referenced files. It publishes the approved manifest to PostgreSQL. When the inputs
 to the index change, run `ingest`, which reads the published catalog and can call a
 paid embedding provider. Importing the same catalog preserves the index fingerprint.
-Original references are files under `data/`. Chroma stores chunk text, metadata and
-vectors. Keep `config/sources.json` for initialization and offline tools.
+Approved source files are grouped by format in `data/sources/`:
+
+```
+data/
+  sources/pdf/       Approved PDF reference documents
+  sources/docx/      Approved DOCX reference documents
+  sources/curated/   Reviewed excerpts for RAG
+  collected/         Original collection snapshots and audit evidence
+  structured/        Normalized food and supplement lookup data
+```
+
+`config/sources.json` and PostgreSQL store the logical source filename (basename).
+`rag_app.source_paths.approved_source_path` resolves it to the format directory.
+Moving source files into these folders preserves the existing filenames, hashes,
+corpus fingerprint and citation URLs, so this layout change does not require
+re-embedding the existing corpus. Chroma stores chunk text, metadata and vectors.
+Keep `config/sources.json` for initialization and offline tools.
 Do not delete database files or configured storage as part of source cleanup.
 
 `rag_app/` contains runtime modules. The integrated React application is served by

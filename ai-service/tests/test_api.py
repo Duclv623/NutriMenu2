@@ -1,3 +1,4 @@
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -163,12 +164,17 @@ def test_saved_session_cannot_be_recreated_from_cached_history(system):
 
 
 def test_source_pdf_allowlist(system):
-    assert system.client.get("/api/documents/byt5481-nutrition/pdf").status_code == 200
+    from rag_app.ingestion import load_manifest
+
+    for source in load_manifest(system.cfg.source_manifest)["sources"]:
+        if source.get("enabled") and source.get("format", "pdf") == "pdf":
+            response = system.client.get(f"/api/documents/{source['id']}/pdf")
+            assert response.status_code == 200, source["id"]
+            assert sha256(response.content).hexdigest() == source["sha256"]
     assert system.client.get("/api/documents/byt1353/pdf").status_code == 404
     assert system.client.get("/api/documents/not-real/pdf").status_code == 404
     docs = system.client.get("/api/documents").json()
     assert len(docs) == 37
-    assert system.client.get('/api/documents/ada-labels/pdf').status_code == 200
 
 
 def test_cross_origin_rejected(system):

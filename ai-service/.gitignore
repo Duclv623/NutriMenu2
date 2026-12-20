@@ -31,10 +31,8 @@ data/structured/nin_foods_2026-10-06/raw/
 *.doc
 *.docx
 *.pdf
-!data/bữa ăn lành mạnh của Viện Dinh Dưỡng.docx
-!data/chế độ ăn Bệnh viện Nội tiết Trung ương.docx
-!data/Healthy Living with Diabetes của NIDDK.docx
-!data/*.pdf
+!data/sources/docx/*.docx
+!data/sources/pdf/*.pdf
 PLAN.md
 Danh_muc_tai_lieu_TV3.md
 Khung_bao_cao_DATN_nhom_3.docx

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / "data/collected/rag_supplements_2026-10-08"
 
 OUT = ROOT / "data/structured/supplements"
+CURATED = ROOT / "data/sources/curated"
 
 
 def read(path):
@@ -79,7 +80,8 @@ def main():
             "original_sha256": entry["sha256"],
             "segments": segments,
         }
-        write(ROOT / "data" / filename, value)
+        path = CURATED / filename
+        write(path, value)
         year = (
             2017
             if sid == "nin-cooked-weight-reference-2017"
@@ -98,7 +100,7 @@ def main():
             "enabled": True,
             "role": "knowledge",
             "language": "vi",
-            "sha256": digest(ROOT / "data" / filename),
+            "sha256": digest(path),
             "collection_release": "2026-10-08",
             "segments": [{"section": s["section"]} for s in segments],
             "warnings": [

@@ -12,6 +12,7 @@ from pypdf import PdfReader
 from rag_app.config import ROOT, Settings
 from rag_app.documents import prepare_docx
 from rag_app.domain import Chunk
+from rag_app.source_paths import approved_source_path
 
 
 def original_source_path(source):
@@ -54,7 +55,7 @@ def corpus_fingerprint(settings: Settings, manifest: dict | None = None) -> str:
     for source in manifest['sources']:
         if not source.get('enabled'):
             continue
-        path = ROOT / 'data' / source['filename']
+        path = approved_source_path(source['filename'])
         if not path.is_file():
             raise ValueError(f"Thiếu file nguồn {source['id']}: {source['filename']}; kiểm tra manifest.")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -167,9 +168,7 @@ def build_chunks(settings: Settings, manifest: dict | None = None) -> tuple[list
     for source in manifest["sources"]:
         if not source.get("enabled"):
             continue
-        path = (ROOT / "data" / source["filename"]).resolve()
-        if not path.is_relative_to((ROOT / "data").resolve()):
-            raise ValueError("Nguồn nằm ngoài data")
+        path = approved_source_path(source["filename"])
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if source.get("sha256") and digest != source["sha256"]:
             raise ValueError(f"PDF {source['id']} đã đổi; cần duyệt lại manifest")

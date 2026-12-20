@@ -24,6 +24,7 @@ from rag_app.observability import configure_logging
 from rag_app.provider import ProviderFailure, create_provider
 from rag_app.security import RateLimiter, identity
 from rag_app.service import ChatService
+from rag_app.source_paths import approved_source_path
 from rag_app.store import Store
 
 logger = logging.getLogger(__name__)
@@ -299,8 +300,11 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
             raise HTTPException(404, "Nguồn không được duyệt hoặc không tồn tại")
         if source.get("format", "pdf") != "pdf":
             raise HTTPException(404, "Nguồn này là DOCX; dùng bản xem trích đoạn")
-        path = (ROOT / "data" / source["filename"]).resolve()
-        if not path.is_relative_to((ROOT / "data").resolve()) or not path.is_file():
+        try:
+            path = approved_source_path(source["filename"])
+        except ValueError as error:
+            raise HTTPException(404, "Không tìm thấy PDF") from error
+        if not path.is_file():
             raise HTTPException(404, "Không tìm thấy PDF")
         return FileResponse(path, media_type="application/pdf")
 

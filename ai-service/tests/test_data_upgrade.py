@@ -1,16 +1,33 @@
+import hashlib
 import json
 
 import pytest
 
-from rag_app.config import Settings
+from rag_app.config import ROOT, Settings
 from rag_app.domain import AnswerBlock, GeneratedAnswer
-from rag_app.ingestion import corpus_fingerprint
+from rag_app.ingestion import corpus_fingerprint, load_manifest
 from rag_app.provider import (
     GroundingReview,
     OpenAIProvider,
     ProviderFailure,
     apply_grounding_review,
 )
+from rag_app.source_paths import approved_source_path
+
+
+def test_approved_files_resolve_to_organized_source_folders():
+    manifest = load_manifest(Settings(_env_file=None).source_manifest)
+    folders = {'.pdf': 'pdf', '.docx': 'docx', '.json': 'curated'}
+    for source in manifest['sources']:
+        if not source.get('enabled'):
+            continue
+        path = approved_source_path(source['filename'])
+        assert path.parent == (ROOT / 'data' / 'sources' / folders[path.suffix]).resolve()
+        assert path.name == source['filename']
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == source['sha256']
+
+    with pytest.raises(ValueError):
+        approved_source_path('../outside.pdf')
 
 
 def test_manifest_or_chunking_changes_require_reindex(tmp_path):

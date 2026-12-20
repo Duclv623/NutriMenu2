@@ -19,6 +19,7 @@ from rag_app.data_quality import review_record
 from rag_app.food_reference import load_food_references
 from rag_app.retrieval import fold
 from rag_app.safety import food_quantity_text, is_glycemic_comparison, is_intake_advice
+from rag_app.source_paths import approved_source_path
 
 DATA = ROOT/'data/structured'
 SOURCES = {
@@ -155,7 +156,7 @@ def verify_fct(folder):
     for name in ['foods.json','pages.json']:
         if hashlib.sha256((folder/name).read_bytes()).hexdigest()!=report.get('exports',{}).get(name):
             raise ValueError(f'FCT export đã đổi checksum: {name}')
-    if hashlib.sha256((ROOT/'data/VTN_FCT_2007.pdf').read_bytes()).hexdigest()!=report['source_sha256']:
+    if hashlib.sha256(approved_source_path('VTN_FCT_2007.pdf').read_bytes()).hexdigest()!=report['source_sha256']:
         raise ValueError('PDF FCT đã thay đổi; cần trích xuất và index lại.')
     return report
 
