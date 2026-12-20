@@ -492,7 +492,7 @@ function createTomorrow(existing = true) {
   const dish = data.foods.find(food => food.id === plan.items[0].dishId)!;
   const extraDish = data.foods.find(food => food.id === "sua-chua")!;
   plan.items = [...plan.items, { id: "breakfast-extra", meal: "breakfast", dishId: extraDish.id, locked: false, servingMultiplier: 0.5 }];
-  data.foods = data.foods.map(food => food.id === dish.id ? { ...food, image: "/food-images/example.jpg" } : food);
+  data.foods = data.foods.map(food => food.id === dish.id ? { ...food, image: "/api/food-images/NM_ST_001.webp" } : food);
   vi.mocked(rag.chat).mockResolvedValue({
     session_id: "session", message_id: "reply", answer: "Đã nhận yêu cầu tạo thực đơn.",
     citations: [], warnings: [],

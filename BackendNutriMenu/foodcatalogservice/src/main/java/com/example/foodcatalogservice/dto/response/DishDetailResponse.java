@@ -32,6 +32,8 @@ public class DishDetailResponse {
 
     private String nameVi;
     private String imageUrl;
+    private String imageSourceUrl;
+    private String imageCredit;
     private String diabeticCookingTip;
     private DishRole role;
     private CookingMethod cookingMethod;

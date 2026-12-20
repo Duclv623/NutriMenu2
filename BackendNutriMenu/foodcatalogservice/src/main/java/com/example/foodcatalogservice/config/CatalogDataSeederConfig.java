@@ -102,12 +102,20 @@ public class CatalogDataSeederConfig {
 
         var codes = data.dishes().stream().map(row -> row.required("code").asString()).toList();
         if (codes.stream().distinct().count() != codes.size()) throw new IllegalArgumentException("Duplicate dish code");
-        var dishIds = dishRepository.findByCodeIn(codes).stream().collect(Collectors.toMap(Dish::getCode, Dish::getId));
+        var byCode = dishRepository.findByCodeIn(codes).stream().collect(Collectors.toMap(Dish::getCode, d -> d));
+        Map<String, Long> dishIds = new HashMap<>();
         for (var row : data.dishes()) {
             String code = row.required("code").asString();
-            if (dishIds.containsKey(code)) continue;
-            Dish dish = readDish(row, ingredients, guides.required(code).required("steps"));
-            dishIds.put(code, dishRepository.save(dish).getId());
+            Dish dish = byCode.get(code);
+            if (dish == null) {
+                dish = dishRepository.save(readDish(row, ingredients, guides.required(code).required("steps")));
+            } else if (dish.isCatalogRecipe() && dish.getCreatedByUserId() == null
+                    && (dish.getImageUrl() == null || dish.getImageUrl().isBlank())
+                    && row.path("imageUrl").isString() && row.required("nameVi").asString().equals(dish.getNameVi())) {
+                // Backfill the workbook installed before photos were bundled. Preserve admin overrides.
+                dish.setImageUrl(row.get("imageUrl").asString());
+            }
+            dishIds.put(code, dish.getId());
         }
         for (PreferenceSeed preference : data.userFoodPreferences()) {
             Long dishId = requiredId(dishIds, preference.dishCode(), "dish");

@@ -321,7 +321,8 @@ it("shows Carbs with the same serving value on a NIN dish card and in its nutrit
 });
 
 it("shows meal tags and nutrition below the photo and zooms photos from both views", () => {
-  const food = foods.find(f => f.recipeSource === "NHOM_4030_PEANUT")!;
+  const food = { ...foods.find(f => f.recipeSource === "NHOM_4030_PEANUT")!,
+    recipeSource: "NM_VE_039", image: "/api/food-images/NM_VE_039.webp" };
   state.foods = [{ ...food, meals: ["breakfast"], nutrition: {
     ...food.nutrition, energyKcal: 137, netCarbG: 0.4, proteinG: 22.8, fatG: 0, sodiumMg: null,
   } }];

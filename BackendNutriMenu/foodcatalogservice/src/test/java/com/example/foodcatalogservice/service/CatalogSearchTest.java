@@ -420,6 +420,24 @@ class CatalogSearchTest {
     }
 
     @Test
+    void workbookPhotosBackfillOnlyMissingLinksOnRestart() throws Exception {
+        jdbc.update("UPDATE dishes SET image_url=NULL WHERE code='NM_ST_001'");
+        jdbc.update("UPDATE dishes SET image_url='https://example.org/custom.jpg' WHERE code='NM_ST_002'");
+        em.clear();
+        seeder.seedWorkbookCatalog().run();
+        em.flush();
+        em.clear();
+        var rice = catalog.libraryDetail(dishes.findByCode("NM_ST_001").orElseThrow());
+        assertEquals("/api/food-images/NM_ST_001.webp", rice.getImageUrl());
+        assertNotNull(rice.getImageSourceUrl());
+        assertNotNull(rice.getImageCredit());
+        var custom = catalog.libraryDetail(dishes.findByCode("NM_ST_002").orElseThrow());
+        assertEquals("https://example.org/custom.jpg", custom.getImageUrl());
+        assertNull(custom.getImageSourceUrl());
+        assertEquals(690, jdbc.queryForObject("SELECT count(*) FROM dishes WHERE image_url IS NOT NULL", Integer.class));
+    }
+
+    @Test
     void workbookImportKeepsQuantitiesStepsAndMealSlotsAcrossRestarts() throws Exception {
         seeder.seedWorkbookCatalog().run();
         em.flush();

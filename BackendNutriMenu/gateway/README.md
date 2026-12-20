@@ -17,6 +17,7 @@ Export variables in the terminal; Spring does not load .env automatically.
 | /api/auth/**, /api/users/me, /api/users/me/profile | USER_SERVICE_URL (8083) |
 | /api/me/profile, /api/me/shopping-list, /api/me/check-ins/**, /api/internal/identity | USER_SERVICE_URL (8083) |
 | /api/foods/**, /api/me/favorites/** | FOOD_CATALOG_URL (8081) |
+| /api/food-images/{filename} | FOOD_CATALOG_URL (8081), forwarded as /food-images/{filename} |
 | /api/meal-plans/**, /api/me/meal-logs, /api/internal/me/meal-context | MEAL_OPTIMIZER_URL (8082) |
 | /api/chatbot/** | CHATBOT_URL (8000), rewritten to /api/** |
 
@@ -28,6 +29,7 @@ Routes live in `src/main/resources/application.yml`. The following methods and p
 are public at the gateway. User Service still enforces CSRF on register and login.
 
 - `GET /api/auth/csrf` and `GET /api/auth/jwks`
+- `GET` and `HEAD` for catalog images such as `/api/food-images/NM_ST_001.webp`
 - `POST /api/auth/register` and `POST /api/auth/login`
 
 Every other routed request requires a User Service RS256 JWT. The gateway reads

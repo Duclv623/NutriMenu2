@@ -12,6 +12,19 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RouteValidatorTest {
     @Test
+    void onlyReadsOfCatalogPhotoFilesArePublic() {
+        var routes = new RouteValidator(new RouteValidator.PublicRoutes(null));
+        String image = "/api/food-images/NM_ST_001.webp";
+        assertTrue(routes.isPublic(HttpMethod.GET, image));
+        assertTrue(routes.isPublic(HttpMethod.HEAD, image));
+        assertFalse(routes.isPublic(HttpMethod.POST, image));
+        assertFalse(routes.isPublic(HttpMethod.GET, "/api/food-images/../foods"));
+        assertFalse(routes.isPublic(HttpMethod.GET, image + "/extra"));
+        assertFalse(routes.isPublic(HttpMethod.GET, "/api/food-images/private.json"));
+        assertFalse(routes.isPublic(HttpMethod.GET, "/api/foods"));
+    }
+
+    @Test
     void recoveryEndpointsArePublicOnlyForPost() throws IOException {
         var environment = new StandardEnvironment();
         var yaml = new YamlPropertySourceLoader().load("gateway", new ClassPathResource("application.yml"));

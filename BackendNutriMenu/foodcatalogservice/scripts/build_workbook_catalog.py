@@ -61,6 +61,7 @@ def build(ingredients_book, dishes_book):
     steps = group(dishes_book, "dish_preparation_steps", dishes, "step_index")
     meals = group(dishes_book, "dish_meal_slots", dishes)
     tags = group(dishes_book, "dish_medical_tags", dishes)
+    photos = json.loads((OUT / "dish-photos.json").read_text(encoding="utf8"))
     recipes, guides = [], {}
     for key, row in dishes.items():
         code = row["code"]
@@ -69,6 +70,8 @@ def build(ingredients_book, dishes_book):
                 or json.loads(row["nutrition_quality_json"])["type2ReferenceEligible"] is not False):
             raise ValueError(f"Expected a public recipe with estimated nutrition: {code}")
         dish = fields(row, "id", "name_normalized", "updated_at")
+        if not dish.get("imageUrl") and photos.get(code, {}).get("nameVi") == dish["nameVi"]:
+            dish["imageUrl"] = f"/api/food-images/{code}.webp"
         # Make these recipes available for planning without claiming published GI evidence.
         dish["catalogUse"] = "estimate"
         dish["mealSlots"] = [m["meal_slot"] for m in meals[key]]

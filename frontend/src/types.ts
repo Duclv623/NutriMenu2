@@ -61,6 +61,8 @@ export type Food = {
   emoji: string;
   color: string;
   image: string;
+  imageSourceUrl?: string;
+  imageCredit?: string;
   minutes: number | null;
   grams: number | null;
   meals: CatalogMeal[];

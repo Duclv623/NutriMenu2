@@ -1,0 +1,4142 @@
+{
+  "NM_CO_001": {
+    "nameVi": "Phở bò chín",
+    "credit": "note.com",
+    "sourceUrl": "https://note.com/sumonhatsamurai/n/nc3d18d0e772d",
+    "originalUrl": "https://assets.st-note.com/production/uploads/images/269397446/rectangle_large_type_2_6f8ec8b976eb3fb65a12265139fe03c2.png?width=1280"
+  },
+  "NM_CO_002": {
+    "nameVi": "Phở gà",
+    "credit": "guide.michelin.com",
+    "sourceUrl": "https://guide.michelin.com/sg/en/restaurants/all-starred/bib-gourmand/the-plate-michelin/page/198",
+    "originalUrl": "https://prod-pics.guide.michelin.com/api/public/content/6f8eab6f571b41ec87325f9d104e2703.jpeg?format=webp"
+  },
+  "NM_CO_003": {
+    "nameVi": "Bún bò Huế",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-nau-bun-bo-hue/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2021/02/cach-nau-bun-bo-hue-hero.jpg"
+  },
+  "NM_CO_004": {
+    "nameVi": "Miến gà",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/mien-ga/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/vietnamese-chicken-glass-noodle-soup2.jpg"
+  },
+  "NM_CO_005": {
+    "nameVi": "Cháo gà",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-chao-ga",
+    "originalUrl": "https://cookbeo.com/media/2020/08/chao-ga/thumbnails/chao-ga-16x9-768.jpg"
+  },
+  "NM_CO_006": {
+    "nameVi": "Bánh canh ghẹ",
+    "credit": "vinwonders.com",
+    "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/banh-canh-ghe-phu-quoc/",
+    "originalUrl": "https://static.vinwonders.com/2022/05/banh-canh-ghe-phu-quoc-12.jpg"
+  },
+  "NM_CO_007": {
+    "nameVi": "Bún riêu cua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-bun-rieu-cua",
+    "originalUrl": "https://cookbeo.com/media/2020/07/bun-rieu-cua/thumbnails/bun-rieu-cua-16x9-768.jpg"
+  },
+  "NM_CO_008": {
+    "nameVi": "Cháo yến mạch ức gà và gừng",
+    "credit": "www.familyplate.ai",
+    "sourceUrl": "https://www.familyplate.ai/recipes/chicken-congee",
+    "originalUrl": "https://www.familyplate.ai/_next/image?q=75&url=https%3A%2F%2Fw7eapv1yguqn6kdi.public.blob.vercel-storage.com%2Frecipes%2Fchicken-congee.webp&w=3840"
+  },
+  "NM_CO_009": {
+    "nameVi": "Cháo yến mạch nấm hương và đậu phụ",
+    "credit": "mendokusai.blog.jp",
+    "sourceUrl": "https://mendokusai.blog.jp/archives/37007338.html",
+    "originalUrl": "https://livedoor.blogimg.jp/ruandeko/imgs/b/a/ba143eba.jpg"
+  },
+  "NM_CO_010": {
+    "nameVi": "Miến đậu xanh gà và cải thìa",
+    "credit": "oceans-nadia.com",
+    "sourceUrl": "https://oceans-nadia.com/recipe_list/3964",
+    "originalUrl": "https://asset.oceans-nadia.com/upload/save_image/71/71e5805572693affe758b80b5ded408a.jpeg?h=800&impolicy=cropwm&w=800"
+  },
+  "NM_CO_011": {
+    "nameVi": "Miến đậu xanh thịt nạc và nấm hương",
+    "credit": "delishkitchen.tv",
+    "sourceUrl": "https://delishkitchen.tv/recipes/307896023794057657",
+    "originalUrl": "https://image.delishkitchen.tv/recipe/307896023794057657/1.jpg?version=1600166221"
+  },
+  "NM_CO_012": {
+    "nameVi": "Miến đậu xanh tôm và bí ngòi",
+    "credit": "marleyspoon.be",
+    "sourceUrl": "https://marleyspoon.be/menu/554860-glasnoedelsoep-met-courgette-en-garnalen-met-kokosmelk-en-gele-currypasta",
+    "originalUrl": "https://marleyspoon.com/media/recipes/554860/main_photos/large/glasnoedelsoep-e35941622680f4fd46fd9990d45ce8a8.jpeg"
+  },
+  "NM_CO_013": {
+    "nameVi": "Miến đậu xanh đậu phụ và nấm hương",
+    "credit": "recipe.rakuten.co.jp",
+    "sourceUrl": "https://recipe.rakuten.co.jp/recipe/1310027510/",
+    "originalUrl": "https://recipe.r10s.jp/recipe-space/d/strg/ctrl/3/4504bf14ec097710878397e920d58891421e93da.20.9.3.3.jpg"
+  },
+  "NM_CO_014": {
+    "nameVi": "Bún cá rô phi cà chua và rau mùi",
+    "credit": "www.bluestone.com.vn",
+    "sourceUrl": "https://www.bluestone.com.vn/blogs/vao-bep/bun-ca-ro-phi",
+    "originalUrl": "https://cdn.hstatic.net/files/200000700229/file/bun-ca-ro-phi-7.jpg"
+  },
+  "NM_CO_015": {
+    "nameVi": "Cháo yến mạch trứng và bí đỏ",
+    "credit": "www.mombaby.com.tw",
+    "sourceUrl": "https://www.mombaby.com.tw/articles/6769",
+    "originalUrl": "https://s3-ap-northeast-1.amazonaws.com/mombaby/photo/tiny_mce_uploads/mombaby5110b559d6827.jpg.jpg"
+  },
+  "NM_CO_016": {
+    "nameVi": "Cháo đại mạch thịt nạc và cà rốt",
+    "credit": "kot-obzhora.ru",
+    "sourceUrl": "https://kot-obzhora.ru/yachnevaya-kasha-so-svininoj-i-ovoshami.html",
+    "originalUrl": "https://images.kot-obzhora.ru/1744_yachnevaya_kasha_so_svininoj_i_ovoshchami_1_362040a0e9.jpg"
+  },
+  "NM_CO_017": {
+    "nameVi": "Cháo gạo lứt đậu đen nấm hương",
+    "credit": "cafef.vn",
+    "sourceUrl": "https://cafef.vn/dau-den-dem-nau-cung-thu-nay-giup-xoa-nep-nhan-min-da-va-giam-beo-nhanh-20220518075104828.chn",
+    "originalUrl": "https://cafefcdn.com/203337114487263232/2022/5/18/photo-5-1652834920817247610427.jpg"
+  },
+  "NM_CO_018": {
+    "nameVi": "Phở bò thăn chần",
+    "credit": "phothinviet.vn",
+    "sourceUrl": "https://phothinviet.vn/pho-bo-tieng-anh-la-gi-mon-ngon-chinh-phuc-khach-quoc-te",
+    "originalUrl": "https://bizweb.dktcdn.net/100/479/802/files/cach-nau-pho-bo-nam-dinh-chuan-vi-thom-ngon-nhu-hang-quan-202201250313281452-d4b8054b-dc7c-47d2-9a37-7bd1e59ae34a.jpg?v=1726799703557"
+  },
+  "NM_CO_019": {
+    "nameVi": "Phở bò hầm cà chua cà rốt",
+    "credit": "www.bluestone.com.vn",
+    "sourceUrl": "https://www.bluestone.com.vn/blogs/vao-bep/pho-bo-kho",
+    "originalUrl": "https://file.hstatic.net/200000700229/file/pho-bo-kho-6.jpg"
+  },
+  "NM_CO_020": {
+    "nameVi": "Phở bò tái lăn",
+    "credit": "suckhoedoisong.vn",
+    "sourceUrl": "https://suckhoedoisong.vn/loi-ich-khi-an-pho-bo-tai-cach-an-tot-va-an-toan-cho-suc-khoe-16926050810163705.htm",
+    "originalUrl": "https://suckhoedoisong.qltns.mediacdn.vn/thumb_w/730/324455921873985536/2026/5/8/pho-bo-tai-lan-17782101818731011729374.jpg"
+  },
+  "NM_CO_021": {
+    "nameVi": "Phở vịt quay",
+    "credit": "vit29.com",
+    "sourceUrl": "https://vit29.com/cach-nau-pho-vit-quay-ngon-tuyet-dinh.html",
+    "originalUrl": "https://vit29.com/media/news/994_pho_vit_quay.jpg"
+  },
+  "NM_CO_022": {
+    "nameVi": "Bún thịt băm cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bun-thit-bam-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2026/12/bun-thit-bam-ca-chua/thumbnails/bun-thit-bam-ca-chua-16x9-768.jpg"
+  },
+  "NM_CO_023": {
+    "nameVi": "Bún sườn chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-bun-suon-chua",
+    "originalUrl": "https://cookbeo.com/media/2020/06/206690247/bun-suon-chua.jpg"
+  },
+  "NM_CO_024": {
+    "nameVi": "Bún mọc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bun-moc",
+    "originalUrl": "https://cookbeo.com/media/2021/06/bun-moc/bun-moc.jpg"
+  },
+  "NM_CO_025": {
+    "nameVi": "Bún thang",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bun-thang",
+    "originalUrl": "https://cookbeo.com/media/2021/07/bun-thang/thumbnails/bun-thang-16x9-768.jpg"
+  },
+  "NM_CO_026": {
+    "nameVi": "Bún cá lóc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bun-ca",
+    "originalUrl": "https://cookbeo.com/media/2021/03/bun-ca/bun-ca.jpg"
+  },
+  "NM_CO_027": {
+    "nameVi": "Bún ốc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-bun-oc",
+    "originalUrl": "https://cookbeo.com/media/2020/08/bun-oc/thumbnails/bun-oc-16x9-768.jpg"
+  },
+  "NM_CO_028": {
+    "nameVi": "Bún chả cá",
+    "credit": "rosa.edu.vn",
+    "sourceUrl": "https://rosa.edu.vn/cong-thuc-hoc-cach-nau-bun-cha-ca-qui-nhon-da-nang-nha-trang-mo-quan-chuyen-kinh-doanh-pvn1439",
+    "originalUrl": "https://bizweb.dktcdn.net/100/514/078/files/bun-cha-ca-nha-trang-chuyen-de-hoc-cach-nau-cac-loai-bun-rosa-bien-hoa-dong-nai-2.jpg?v=1720249538797"
+  },
+  "NM_CO_029": {
+    "nameVi": "Bún mọc dọc mùng",
+    "credit": "hotel84.com",
+    "sourceUrl": "https://hotel84.com/nha-hang/bun-doc-mung-15-nguyen-che-nghia.html",
+    "originalUrl": "https://hotel84.com/hotel84-images/news/photo/bun-doc-mung-15-nguyen-che-.jpg"
+  },
+  "NM_CO_030": {
+    "nameVi": "Bún sườn dọc mùng",
+    "credit": "toplist.vn",
+    "sourceUrl": "https://toplist.vn/top-list/cong-thuc-nau-mon-bun-doc-mung-ngon-nhat-62914.htm",
+    "originalUrl": "https://toplist.vn/images/800px/bun-doc-mung-suon-heo-1368763.jpg"
+  },
+  "NM_CO_031": {
+    "nameVi": "Bún chân giò dọc mùng",
+    "credit": "www.24h.com.vn",
+    "sourceUrl": "https://www.24h.com.vn/am-thuc/loai-rau-ngua-moc-day-vuon-nha-ho-tro-ngan-ngua-thoai-hoa-diem-vang-cuc-tot-cho-mat-lai-de-che-bien-thanh-nhieu-mon-ngon-c460a1695845.html",
+    "originalUrl": "https://cdn.24h.com.vn/upload/3-2025/images/2025-09-07/1757214087-bun-mong-gio-doc-mung--6-14845-width680height454.jpg"
+  },
+  "NM_CO_032": {
+    "nameVi": "Bún riêu ốc đậu",
+    "credit": "longdan.co.uk",
+    "sourceUrl": "https://longdan.co.uk/blogs/news/cach-nau-bun-rieu-oc-hap-dan-cho-bua-an-gia-dinh-hoan-hao",
+    "originalUrl": "https://longdan.co.uk/cdn/shop/articles/Gi_i_thi_u_v_bun_rieu_c_fa28c7a1-fb8c-4260-b3db-96133309349a_600x600_crop_center.png?v=1780383665"
+  },
+  "NM_CO_033": {
+    "nameVi": "Bún vịt",
+    "credit": "vtcnews.vn",
+    "sourceUrl": "https://vtcnews.vn/cach-nau-bun-mang-vit-ngon-don-gian-tai-nha-ar942229.html",
+    "originalUrl": "https://cdn-i.vtcnews.vn/resize/1200x900/upload/2025/05/08/bun-mang-vit-21171245.jpg"
+  },
+  "NM_CO_034": {
+    "nameVi": "Cháo tôm bí đỏ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-tom-bi-do",
+    "originalUrl": "https://cookbeo.com/media/2021/12/chao-tom-bi-do/thumbnails/chao-tom-bi-do-16x9-768.jpg"
+  },
+  "NM_CO_035": {
+    "nameVi": "Cháo hàu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-hau-sua",
+    "originalUrl": "https://cookbeo.com/media/2023/09/chao-hau-sua/thumbnails/chao-hau-sua-16x9-768.jpg"
+  },
+  "NM_CO_036": {
+    "nameVi": "Cháo chim bồ câu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-chao-chim-bo-cau",
+    "originalUrl": "https://cookbeo.com/media/2020/09/chao-chim-bo-cau/chao-chim-bo-cau-5x7.jpg"
+  },
+  "NM_CO_037": {
+    "nameVi": "Cháo bò bí đỏ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-thit-bo-bi-do",
+    "originalUrl": "https://cookbeo.com/media/2020/12/chao-thit-bo-bi-do/chao-thit-bo-bi-do.jpg"
+  },
+  "NM_CO_038": {
+    "nameVi": "Cháo trai",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-trai",
+    "originalUrl": "https://cookbeo.com/media/2021/01/chao-trai/chao-trai.jpg"
+  },
+  "NM_CO_039": {
+    "nameVi": "Cháo sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-chao-suon",
+    "originalUrl": "https://cookbeo.com/media/2020/07/chao-suon/thumbnails/chao-suon-5x7-768.jpg"
+  },
+  "NM_CO_040": {
+    "nameVi": "Cháo cá hồi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-ca-hoi",
+    "originalUrl": "https://cookbeo.com/media/2021/07/chao-ca-hoi/thumbnails/chao-ca-hoi-cho-be-4x3-768.jpg"
+  },
+  "NM_CO_041": {
+    "nameVi": "Cháo vịt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-vit",
+    "originalUrl": "https://cookbeo.com/media/2021/05/chao-vit/thumbnails/chao-vit-5x7-768.jpg"
+  },
+  "NM_CO_042": {
+    "nameVi": "Cháo hến",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-chao-hen",
+    "originalUrl": "https://cookbeo.com/media/2020/07/chao-hen/chao-hen.jpg"
+  },
+  "NM_CO_043": {
+    "nameVi": "Cháo bí đỏ thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-bi-do-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/07/chao-bi-do-thit-bam/thumbnails/chao-bi-do-thit-bam-5x7-768.jpg"
+  },
+  "NM_CO_044": {
+    "nameVi": "Cháo ghẹ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-ghe-cho-be",
+    "originalUrl": "https://cookbeo.com/media/2021/08/chao-ghe-cho-be/thumbnails/chao-ghe-cho-be-16x9-768.jpg"
+  },
+  "NM_CO_045": {
+    "nameVi": "Cháo gà bí đỏ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-ga-bi-do",
+    "originalUrl": "https://cookbeo.com/media/2021/07/chao-ga-bi-do/thumbnails/chao-ga-bi-do-4x3-768.jpg"
+  },
+  "NM_CO_046": {
+    "nameVi": "Cháo sườn bí đỏ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-suon-bi-do-cho-be",
+    "originalUrl": "https://cookbeo.com/media/2021/07/chao-suon-bi-do-cho-be/thumbnails/chao-suon-bi-do-16x9-768.jpg"
+  },
+  "NM_CO_047": {
+    "nameVi": "Cháo ngao",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-chao-ngao",
+    "originalUrl": "https://cookbeo.com/media/2020/07/chao-ngao/chao-ngao.jpg"
+  },
+  "NM_CO_048": {
+    "nameVi": "Cháo hạt sen nấm hương",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-hat-sen-chay",
+    "originalUrl": "https://cookbeo.com/media/2021/06/chao-hat-sen-chay/chao-hat-sen-chay.jpg"
+  },
+  "NM_CO_049": {
+    "nameVi": "Cháo cật lợn",
+    "credit": "vinwonders.com",
+    "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/chao-tim-cat-ha-noi/",
+    "originalUrl": "https://static.vinwonders.com/production/chao-tim-cat-ha-noi-2.jpg"
+  },
+  "NM_CO_050": {
+    "nameVi": "Cháo đậu xanh",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/cho-du-chao-dau-xanh-hay-dau-do-hay-them-mot-buoc-nay-truoc-khi-nau-dam-bao-chao-ngon-khong-the-che-20250327125356269.chn",
+    "originalUrl": "https://afamilycdn.com/150157425591193600/2025/3/27/3-cach-nau-chao-dau-xanh-thom-ngon-don-gian-cho-ca-nha-ec2-6796011-17430533354991490424519.jpg"
+  },
+  "NM_CO_051": {
+    "nameVi": "Cháo lòng",
+    "credit": "toplist.vn",
+    "sourceUrl": "https://toplist.vn/top-list/dia-chi-ban-chao-long-ngon-nhat-tinh-quang-nam-55392.htm",
+    "originalUrl": "https://toplist.vn/images/800px/chao-long-ky-hoang-1003878.jpg"
+  },
+  "NM_CO_052": {
+    "nameVi": "Cháo lươn",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-nau-chao-luon-thom-ngon-963957",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2017/03/23/963957/cach-nau-chao-luon-thom-ngon-202208261915534060.jpg"
+  },
+  "NM_CO_053": {
+    "nameVi": "Cháo thịt băm",
+    "credit": "oneshop.vn",
+    "sourceUrl": "https://oneshop.vn/blog/them-5-cach-nau-chao-thit-bam-chuan-vi-nha-lam-mem-thom-day-dinh-duong-n10p",
+    "originalUrl": "https://cdn-merchant.vinid.net/images/gallery/vinshop-seo/1744290376_unnamed%20%2852%29.jpg"
+  },
+  "NM_CO_054": {
+    "nameVi": "Cháo tim lợn",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/2-cach-nau-chao-tim-heo-va-tim-cat-heo-cuc-bo-duong-01205",
+    "originalUrl": "https://cdn.tgdd.vn/2020/07/CookRecipe/Avatar/cha%CC%81o-tim-ca%CC%A3t-heo-thumbnail.jpg"
+  },
+  "NM_CO_055": {
+    "nameVi": "Miến lươn nước",
+    "credit": "tonyjsp.com",
+    "sourceUrl": "https://tonyjsp.com/vn/about/gourmet/009.html",
+    "originalUrl": "https://tonyjsp.com/vn/image/01x800/gourmet/yatai/PB182851x800.jpg"
+  },
+  "NM_CO_056": {
+    "nameVi": "Mì nước thịt bò",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/cach-nau-mi-thit-bo-rau-cai-thom-ngon-dinh-duong-nhanh-chong-15231",
+    "originalUrl": "https://cdn.tgdd.vn/2021/11/CookRecipe/GalleryStep/thanh-pham-1082.jpg"
+  },
+  "NM_CO_057": {
+    "nameVi": "Mì nước thịt lợn",
+    "credit": "gastronomyblog.com",
+    "sourceUrl": "https://gastronomyblog.com/2012/05/07/hu-tieu-mi-recipe/",
+    "originalUrl": "https://farm8.staticflickr.com/7124/7151198019_ce03a7c002_b.jpg"
+  },
+  "NM_CO_058": {
+    "nameVi": "Mì hoành thánh",
+    "credit": "www.lacademie.com",
+    "sourceUrl": "https://www.lacademie.com/wonton-noodle-soup-recipe/",
+    "originalUrl": "https://www.lacademie.com/wp-content/uploads/2023/05/making-mi-hoanh-thanh.jpg"
+  },
+  "NM_CO_059": {
+    "nameVi": "Hoành thánh tôm thịt",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/wonton-soup-recipe/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/landscape-soup.jpg"
+  },
+  "NM_CO_060": {
+    "nameVi": "Nui nấu gà",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/vietnamese-chicken-soup-w-elbow-macaroni/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/chicken-soup-landscape.jpg"
+  },
+  "NM_CO_061": {
+    "nameVi": "Phở bò thăn và gầu",
+    "credit": "vuonnhaminh.net",
+    "sourceUrl": "https://vuonnhaminh.net/sanpham/gau-bo-giao-nguyen-tang/",
+    "originalUrl": "https://vn1.vdrive.vn/vuonnhaminh.net/2022/03/gau-bo3.jpg"
+  },
+  "NM_CO_062": {
+    "nameVi": "Phở bò thăn và nạm",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/pho-bo-nam",
+    "originalUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-pho-bo-nam-mon-chinh-212724421051.jpg"
+  },
+  "NM_CO_063": {
+    "nameVi": "Phở bò nạm giá đỗ",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/vietnamese-pho-recipe/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2019/04/Beef-Pho_6.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_CO_064": {
+    "nameVi": "Bún sườn mọc",
+    "credit": "www.24h.com.vn",
+    "sourceUrl": "https://www.24h.com.vn/am-thuc/bun-moc-suon-chua-chua-mat-mat-hap-dan-toi-mieng-cuoi-cung-c460a980358.html",
+    "originalUrl": "https://cdn.24h.com.vn/upload/3-2018/images/2018-08-05/1533404807-489-17991860_779838385508096_5728818561772558756_n-1533404538-width960height889.jpg"
+  },
+  "NM_CO_065": {
+    "nameVi": "Bún riêu cua bò giò",
+    "credit": "hotel84.com",
+    "sourceUrl": "https://hotel84.com/nha-hang/bun-rieu-cua-top-mo-co-bong.html",
+    "originalUrl": "https://hotel84.com/userfiles/image/nhahang/BacGiang/cobong/bun-rieu-cua-co-bong.jpg"
+  },
+  "NM_CO_066": {
+    "nameVi": "Bún riêu cua sườn",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/4833021",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/55b9c8d1aac483c9/680x781cq80/bun-rieu-cua-s%C6%B0%E1%BB%9Dn-non-recipe-main-photo.jpg"
+  },
+  "NM_CO_067": {
+    "nameVi": "Bún cá cay",
+    "credit": "shopeefood.vn",
+    "sourceUrl": "https://shopeefood.vn/ha-noi/bun-ca-cay-huyen-vu-bun-ca-banh-da-ca-ao-sen",
+    "originalUrl": "https://mms.img.susercontent.com/vn-11134513-7r98o-ly3n2yhjyh8je0%40resize_ss640x400%21%40crop_w640_h400_cT"
+  },
+  "NM_CO_068": {
+    "nameVi": "Bún tôm",
+    "credit": "vneconomy.vn",
+    "sourceUrl": "https://vneconomy.vn/bun-tom-mon-an-giai-ngan.htm",
+    "originalUrl": "https://media.vneconomy.vn/images/upload/2021/04/21/bun-tom1-1532320231903174941545.jpg?w=600"
+  },
+  "NM_CO_069": {
+    "nameVi": "Bún móng giò",
+    "credit": "joyoungofficial.com",
+    "sourceUrl": "https://joyoungofficial.com/products/bun-gio-heo",
+    "originalUrl": "https://cdn.hstatic.net/products/200000935481/bun-gio-heo_54d14857f36e420bb3b6f30aa8778720.png"
+  },
+  "NM_CO_070": {
+    "nameVi": "Bún ốc sườn",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/15701746",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/4bb43aa1474990f3/680x781cq80/bun-%E1%BB%91c-s%C6%B0%E1%BB%9Dn-ha-n%E1%BB%99i-recipe-main-photo.jpg"
+  },
+  "NM_CO_071": {
+    "nameVi": "Bún riêu bò",
+    "credit": "nguoihanoi.vn",
+    "sourceUrl": "https://nguoihanoi.vn/nhung-quan-bun-rieu-chuan-vi-truyen-thong-o-ha-noi-67850.html",
+    "originalUrl": "https://nhn.1cdn.vn/2023/02/24/bun-rieu-1.jpg"
+  },
+  "NM_CO_072": {
+    "nameVi": "Bún bò hầm",
+    "credit": "www.vietnamairlines.com",
+    "sourceUrl": "https://www.vietnamairlines.com/nz/en/useful-information/travel-guide/vietnamese-national-dish",
+    "originalUrl": "https://www.vietnamairlines.com/~/media/SEO-images/2025%20SEO/Traffic%20TA/MB/vietnamese-national-dish/bun-bo-has-a-distinct-flavor-profile-that-balances-savory-spicy-and-aromatic-elements-making-it-a-satisfying-and-flavorful-meal.png?la=en"
+  },
+  "NM_CO_073": {
+    "nameVi": "Bún gà",
+    "credit": "yeutre.vn",
+    "sourceUrl": "https://yeutre.vn/bai-viet/2-cach-nau-bun-ga-thanh-ngot-thom-ngon-dam-da-va-cuc-bo-duong.38111/",
+    "originalUrl": "https://cdn.yeutre.vn/medias/uploads/225/225082-bun-ga-mang-thom-ngon.jpg"
+  },
+  "NM_CO_074": {
+    "nameVi": "Bún lòng lợn",
+    "credit": "vtcnews.vn",
+    "sourceUrl": "https://vtcnews.vn/am-thuc-viet-co-mon-bun-long-cuc-gay-nghien-voi-vo-so-topping-hap-dan-ar697647.html",
+    "originalUrl": "https://cdn-i.vtcnews.vn/resize/th/upload/2022/08/30/bun-long-chubehanoi-98-11452567.jpg"
+  },
+  "NM_CO_075": {
+    "nameVi": "Bún cua thập cẩm",
+    "credit": "www.24h.com.vn",
+    "sourceUrl": "https://www.24h.com.vn/am-thuc/khong-rieng-xoi-com-day-cung-la-mon-an-lam-mua-lam-gio-nhung-ngay-gan-day-c460a1611396.html",
+    "originalUrl": "https://cdn.24h.com.vn/upload/4-2024/images/2024-10-17/1729138575-bun-rieu-2-19035-width640height731.jpg"
+  },
+  "NM_CO_076": {
+    "nameVi": "Cháo ruốc thịt lợn",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/15505603",
+    "originalUrl": "https://img-global.cpcdn.com/steps/2eb83952c0b90acc/400x400cq80/photo.jpg"
+  },
+  "NM_CO_077": {
+    "nameVi": "Cháo đậu đen đậu phụ",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/nau-chao-dau-den-185760",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/Uploads/images/tin-tuc/185760/Originals/huong-dan-nau-chao-dau-den.jpg"
+  },
+  "NM_CO_078": {
+    "nameVi": "Cháo trai sườn",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/bep-eva/cuoi-tuan-lam-noi-chao-suon-ngheu-ngot-thom-beo-beo-sanh-min-an-suong-ca-mieng-c162a628636.html",
+    "originalUrl": "https://cdn.eva.vn/upload/1-2025/images/hank/cuoi-tuan-lam-noi-chao-suon-ngao-ngot-thom-beo-beo-an-suong-ca-mieng-2-1742654459-946-width780height808.jpg"
+  },
+  "NM_CO_079": {
+    "nameVi": "Cháo đậu đen",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-nau-chao-dau-den-mem-ngon-bo-duong-1382573",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/09/14/1382573/cach-nau-chao-dau-den-mem-ngon-bo-duong-202109141406398394.jpg"
+  },
+  "NM_CO_080": {
+    "nameVi": "Cháo bột gạo nấu sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-suon-sun",
+    "originalUrl": "https://cookbeo.com/media/2022/06/chao-suon-sun/thumbnails/chao-suon-sun-16x9-768.jpg"
+  },
+  "NM_CO_081": {
+    "nameVi": "Cháo tôm củ dền",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chao-cu-den",
+    "originalUrl": "https://cookbeo.com/media/2020/12/chao-cu-den/chao-cu-den-4x3.jpg"
+  },
+  "NM_CO_082": {
+    "nameVi": "Cháo cá tuyết cải ngọt",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/chinese-rice-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2020/10/Chinese-Rice-Soup_0.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_CO_083": {
+    "nameVi": "Cháo chân giò",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/chinese-ham-bone-rice-soup-congee/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/08/Ham-Bone-Rice-Soup-Congee_9.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_CO_084": {
+    "nameVi": "Cháo yến mạch trứng và cải bó xôi",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/savory-oatmeal/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/opengraph/2023/01/254_LL_SavoryOats_-9182.jpg"
+  },
+  "NM_CO_085": {
+    "nameVi": "Cháo yến mạch bí đỏ hạt bí",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/porridge/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2019/10/porridge-4-1-580x810.jpg"
+  },
+  "NM_CO_086": {
+    "nameVi": "Miến riêu cua",
+    "credit": "vinid.net",
+    "sourceUrl": "https://vinid.net/blog/cach-nau-bun-rieu-cua-dac-biet-an-la-ghien/",
+    "originalUrl": "https://cdn-www.vinid.net/337b1f74-cach-nau-bun-rieu-cua.jpg"
+  },
+  "NM_CO_087": {
+    "nameVi": "Bánh canh cá rô",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/14985257",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/9795553c8e57642f/680x781cq80/banh-canh-b%E1%BB%99t-mi-ca-ro-recipe-main-photo.jpg"
+  },
+  "NM_CO_088": {
+    "nameVi": "Bánh canh gà",
+    "credit": "rosa.edu.vn",
+    "sourceUrl": "https://rosa.edu.vn/chuyen-de-hoc-cach-banh-canh-ga-chuan-vi-mien-tay-mo-quan-kinh-doanh-pvn955",
+    "originalUrl": "https://bizweb.dktcdn.net/100/514/078/files/banh-canh-bot-xat-thit-vit-rosa-bien-hoa-dong-nai-1.jpg?v=1721822587219"
+  },
+  "NM_CO_089": {
+    "nameVi": "Bánh canh thịt lợn",
+    "credit": "www.bluestone.com.vn",
+    "sourceUrl": "https://www.bluestone.com.vn/blogs/vao-bep/banh-canh-thit-heo",
+    "originalUrl": "https://file.hstatic.net/200000700229/file/banh-canh-thit-heo-7.jpg"
+  },
+  "NM_CO_090": {
+    "nameVi": "Bánh canh sườn",
+    "credit": "shopeefood.vn",
+    "sourceUrl": "https://shopeefood.vn/ho-chi-minh/banh-canh-suon-163-binh-thoi",
+    "originalUrl": "https://mms.img.susercontent.com/vn-11134513-7r98o-ltachg1bsd5l89%40resize_ss1242x600%21%40crop_w1242_h600_cT"
+  },
+  "NM_CO_091": {
+    "nameVi": "Bánh canh giò heo tôm",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/banh-canh-gio-heo/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/banh-canh-bowl-w-pork-shrimp.jpg"
+  },
+  "NM_CO_092": {
+    "nameVi": "Mì tim cật",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-nau-mon-mi-tim-cat-don-gian-thom-ngon-kho-cuong-1419122",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2022/03/08/1419122/cach-nau-mon-mi-tim-cat-don-gian-thom-ngon-kho-cuong-202203081948101071.jpg"
+  },
+  "NM_CO_093": {
+    "nameVi": "Mì vịt tiềm nấm hương",
+    "credit": "www.huongnghiepaau.com",
+    "sourceUrl": "https://www.huongnghiepaau.com/mi-vit-tiem",
+    "originalUrl": "https://www.huongnghiepaau.com/wp-content/uploads/2016/10/cho-mi-rau-thit-vit-nam.jpg"
+  },
+  "NM_CO_094": {
+    "nameVi": "Mì cay hải sản",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-mi-cay/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2021/09/cachlammicay1.jpg"
+  },
+  "NM_CO_095": {
+    "nameVi": "Mì trứng gà xé cải thìa",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/foolproof-poached-chicken-noodle-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/06/Untitled-2.jpg"
+  },
+  "NM_CO_096": {
+    "nameVi": "Mì kim chi cải ngọt",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/easy-spicy-korean-noodle-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2023/05/Spicy-Korean-noodle-soup_4.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_CO_097": {
+    "nameVi": "Bún gạo nấm và cải bó xôi",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/spinach-and-soba-noodle-soup/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2011/11/shitakesoba.jpg"
+  },
+  "NM_CO_098": {
+    "nameVi": "Mì miso đậu phụ nấm hương",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/miso-soba-soup/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2014/01/IMG_0012-580x580.jpg"
+  },
+  "NM_CO_099": {
+    "nameVi": "Nui đậu gà cải xoăn",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/chickpea-lemon-miso-noodle-soup/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2014/02/IMG_0067-580x580.jpg"
+  },
+  "NM_CO_100": {
+    "nameVi": "Mì nước cải thìa đậu phụ nướng",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/vegan-ramen/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2023/02/vegan-ramen-recipe-1-683x1024.jpg"
+  },
+  "NM_CO_101": {
+    "nameVi": "Bún cá hồi cà chua và sả",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/30-minute-salmon-noodle-soup/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/05/Vietnamese-style-salmon-noodle-soup-683x1024.jpg"
+  },
+  "NM_CO_102": {
+    "nameVi": "Phở chay nấm đậu phụ",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vegan-pho-noodle-soup-pho-chay/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2018/05/Vegan-Vietnamese-Pho-Noodle-Soup-Pho-Chay-600x900.jpg"
+  },
+  "NM_CO_103": {
+    "nameVi": "Cháo thịt lợn nấm mỡ",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/pressure-cooker-pork-congee-with-mushroom/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2018/05/Pressure-Cooker-Pork-Congee-with-mushrooms-2-600x900.jpg"
+  },
+  "NM_CO_104": {
+    "nameVi": "Cháo cá mú đậu xanh",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/instant-pot-pressure-cooker-fish-congee/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2017/09/Pressure-Cooker-Vietnamese-Fish-Congee-Chao-Ca-683x1024.jpg"
+  },
+  "NM_CO_105": {
+    "nameVi": "Cháo thịt viên gừng",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/easy-congee-with-pork-meatballs/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2023/09/Congee-with-Pork-Meatballs-683x1024.jpg"
+  },
+  "NM_CO_106": {
+    "nameVi": "Nui sườn non củ cải",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-macaroni-soup-with-pork-ribs/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2020/10/Vietnamese-Macaroni-Soup-with-Pork-Sup-Nui-Suon-Heo-683x1024.jpg"
+  },
+  "NM_CO_107": {
+    "nameVi": "Cháo gạo lứt gà nấm hương",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/pressure-cooker-chicken-brown-rice-congee/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/01/Pressure-Cooker-Vietnamese-Chicken-Congee-with-Brown-Rice-Chao-ga-682x1024.jpg"
+  },
+  "NM_CO_108": {
+    "nameVi": "Bún măng gà",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-chicken-and-bamboo-noodle-soup-bun-mang-ga/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/fcab5-055.jpg"
+  },
+  "NM_CO_109": {
+    "nameVi": "Bánh canh tôm cua",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-shrimp-crab-thick-noodle-soup-banh-canh-tom-cua/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/76d96-banh-canh-cua-crab-1.jpg"
+  },
+  "NM_CO_110": {
+    "nameVi": "Canh bún thịt băm rau muống",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-water-spinach-pork-noodle-soup-canh-bun/",
+    "originalUrl": "https://i0.wp.com/vickypham.com/wp-content/uploads/2026/06/canh-bun-vietnamese-noodle-soup-pork-broth-2.jpg?resize=600%2C600&ssl=1"
+  },
+  "NM_CO_111": {
+    "nameVi": "Phở bò viên",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/pho-bo-vien-vietnamese-beef-noodle-soup-with-homemade-meatballs/",
+    "originalUrl": "https://i0.wp.com/vickypham.com/wp-content/uploads/2025/10/pho-bo-vien-vietnamese-beef-noodle-soup-with-meatball-7-4.jpg?resize=600%2C600&ssl=1"
+  },
+  "NM_CO_112": {
+    "nameVi": "Bún gạo tôm thịt trứng cút",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-nau-hu-tieu-nam-vang/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2021/10/hu-tieu-nam-vang-1.jpeg"
+  },
+  "NM_CO_113": {
+    "nameVi": "Nui đậu trắng cải bó xôi",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/lemon-orzo-soup/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2026/02/lemon-orzo-soup-social.jpg"
+  },
+  "NM_CO_114": {
+    "nameVi": "Bún cà ri gà nước cốt dừa",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/laksa-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2016/09/Laksa.jpg"
+  },
+  "NM_CO_115": {
+    "nameVi": "Bún gạo nước sốt mè cay",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/dan-dan-noodle-soup-vegetarian/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/06/DSC_0038.jpg"
+  },
+  "NM_PR_001": {
+    "nameVi": "Ức gà kho gừng",
+    "credit": "www.expectingnyc.com",
+    "sourceUrl": "https://www.expectingnyc.com/news/Sitting%20the%20Month%20%E2%80%93%20The%20Chinese%20Confinement%20Period",
+    "originalUrl": "https://images.squarespace-cdn.com/content/v1/57d05e68d2b8579f7b328c27/1579884509535-5KGAZ8CK5DZRB738SCLY/gingerchicken.png?format=2500w"
+  },
+  "NM_PR_002": {
+    "nameVi": "Ức gà hấp sả và chanh",
+    "credit": "toyenxin.com",
+    "sourceUrl": "https://toyenxin.com/blog-1/uc-ga-hap-la-chanh-vi-cb.html",
+    "originalUrl": "https://befresco.vn/fileuploads/article/avatar/95d925f916e145adb87b286d44087344.jpeg"
+  },
+  "NM_PR_003": {
+    "nameVi": "Ức gà nướng tỏi",
+    "credit": "kubnews.ru",
+    "sourceUrl": "https://kubnews.ru/panorama/2025/12/17/gotovlyu-idealnuyu-kurinuyu-grudku-ot-shefa-sochnaya-vnutri-s-khrustyashchey-korochkoy-taet-vo-rtu/",
+    "originalUrl": "https://kubnews.ru/upload/dev2fun.imagecompress/webp/resize_cache/iblock/0d8/1200_800_2/swaqdmciczptnuthxeqne0sgowhbic1p.webp"
+  },
+  "NM_PR_004": {
+    "nameVi": "Đùi gà kho nấm hương",
+    "credit": "dingoozatfood.blogspot.com",
+    "sourceUrl": "https://dingoozatfood.blogspot.com/2015/02/braised-chicken-with-shiitake-mushroom.html",
+    "originalUrl": "https://1.bp.blogspot.com/-bKyEmH9jFIk/XoG6hVyD84I/AAAAAAAASsM/i5bZVApjNE0ieir7loVbxX5rWYPslwEawCLcBGAsYHQ/w1200-h630-p-k-no-nu/IMG_2277%2B2.JPG"
+  },
+  "NM_PR_005": {
+    "nameVi": "Thăn lợn hấp hành lá",
+    "credit": "recipe.rakuten.co.jp",
+    "sourceUrl": "https://recipe.rakuten.co.jp/recipe/1330053114/",
+    "originalUrl": "https://recipe.r10s.jp/recipe-space/d/strg/ctrl/3/4ab724f19437efd5f7502b99183ea1363bda538a.45.9.3.3.jpg?crop=600%3A600%3B%2A%2C%2A&fit=around%7C600%3A600&interpolation=lanczos-none"
+  },
+  "NM_PR_006": {
+    "nameVi": "Thăn lợn kho nấm",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/thit-kho-nam-huong",
+    "originalUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-thit-kho-nam-huong-mon-chinh-537709244086.jpg"
+  },
+  "NM_PR_007": {
+    "nameVi": "Thăn lợn nướng sả",
+    "credit": "daynauan.info.vn",
+    "sourceUrl": "https://daynauan.info.vn/thit-nuong-uop-sa",
+    "originalUrl": "https://daynauan.info.vn/images/mon-viet/cho-thit-vao-lo-nuong.jpg"
+  },
+  "NM_PR_008": {
+    "nameVi": "Bò xào hành tây",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/tai-sao-can-lua-to-khi-xao-thit-bo-167925",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/tai_sao_can_lua_to_khi_xao_thit_bo_11_bbd2634f18.jpg"
+  },
+  "NM_PR_009": {
+    "nameVi": "Thăn bò nướng gừng",
+    "credit": "www.slurrp.com",
+    "sourceUrl": "https://www.slurrp.com/recipes/grilled-rib-eye-steak-1647869197",
+    "originalUrl": "https://images.slurrp.com/prod/recipe_images/princess-pinky-girl/grilled-rib-eye-steak-1647869197_5Q1CT4BDRH0U48V8J4QK.webp?height=675&impolicy=slurrp-20210601&width=1200"
+  },
+  "NM_PR_010": {
+    "nameVi": "Cá hồi hấp gừng",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/ca-hoi-hap-xi-dau-160137",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/800x0/ca_hoi_hap_xi_dau_07_fb4c0ca1b8.jpg"
+  },
+  "NM_PR_011": {
+    "nameVi": "Cá rô phi om cà chua",
+    "credit": "www.nguoiduatin.vn",
+    "sourceUrl": "https://www.nguoiduatin.vn/loai-ca-duoc-my-danh-tot-ngang-ca-hoi-hoa-ra-o-viet-nam-mam-com-nha-nao-cung-co-204260408112253442.htm",
+    "originalUrl": "https://nguoiduatin.mediacdn.vn/thumb_w/642/84137818385850368/2026/4/8/loai-ca-duoc-my-danh-gia-tot-ngang-ca-hoi-hoa-ra-o-viet-nam-mam-com-nha-nao-cung-co-1775621924410992620575-0-82-675-1162-crop-17756219453231787740109.png"
+  },
+  "NM_PR_012": {
+    "nameVi": "Cá thu nướng sả",
+    "credit": "giadinh.suckhoedoisong.vn",
+    "sourceUrl": "https://giadinh.suckhoedoisong.vn/ca-nuc-nuong-sa-1722020052008520237.htm",
+    "originalUrl": "https://giadinh.mediacdn.vn/zoom/740_463/2020/5/20/photo-1-15899394526611340104111.jpg"
+  },
+  "NM_PR_013": {
+    "nameVi": "Tôm hấp sả",
+    "credit": "dienmaycholon.com",
+    "sourceUrl": "https://dienmaycholon.com/mon-ngon/cach-lam-tom-hap-sa",
+    "originalUrl": "https://cdn11.dienmaycholon.vn/filewebdmclnew/public/userupload/files/kien-thuc/cach-lam-tom-hap-sa/cach-lam-tom-hap-sa-7.jpg"
+  },
+  "NM_PR_014": {
+    "nameVi": "Cá ngừ kho gừng",
+    "credit": "ameblo.jp",
+    "sourceUrl": "https://ameblo.jp/tomojichan7/entry-12865353578.html",
+    "originalUrl": "https://stat.ameba.jp/user_images/20240828/21/tomojichan7/98/df/p/o0800060415480065886.png"
+  },
+  "NM_PR_015": {
+    "nameVi": "Đậu phụ om cà chua",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/cach-lam-dau-hu-sot-ca-chua-chay-don-gian-de-lam-cho-bua-com-10227",
+    "originalUrl": "https://cdn.tgdd.vn/2021/05/CookProductThumb/BeFunky-collage%2848%29-620x620.jpg"
+  },
+  "NM_PR_016": {
+    "nameVi": "Đậu phụ hấp nấm hương",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/thanh-dam-mon-dau-hap-nam-cho-bua-toi-them-ngon-com-20190131230214114.chn",
+    "originalUrl": "https://afamilycdn.com/2019/1/31/yuanc10d1550118b280e649d60b48d02aa4f-15489492423791566132141.jpg"
+  },
+  "NM_PR_017": {
+    "nameVi": "Đậu gà hầm bí đỏ",
+    "credit": "news.ru",
+    "sourceUrl": "https://news.ru/society/raznoobrazila-postnoe-menyu-ragu-iz-tykvy-i-nuta-dlya-velikogo-posta-gotovlyu-srazu",
+    "originalUrl": "https://images.news.ru/2026/02/27/nfpOD4hsORd13bILTiTzEhfnu4xqxDCR4sIbEEPr_1200.jpg"
+  },
+  "NM_PR_018": {
+    "nameVi": "Trứng hấp nấm hương",
+    "credit": "icook.tw",
+    "sourceUrl": "https://icook.tw/recipes/388006",
+    "originalUrl": "https://tokyo-kitchen.icook.network/uploads/step/cover/1966951/3d58644a82fab21f.jpg"
+  },
+  "NM_PR_019": {
+    "nameVi": "Ba chỉ lợn áp chảo",
+    "credit": "wtable.co.kr",
+    "sourceUrl": "https://wtable.co.kr/guide/63226",
+    "originalUrl": "https://static.wtable.co.kr/image/production/service/kitchenguidecontent/63226/ea5cb393-f63f-40ee-b8b6-ae7fa6d6132c.jpg?size=800x450%3Fsize%3D800x450"
+  },
+  "NM_PR_020": {
+    "nameVi": "Gan gà kho gừng",
+    "credit": "cooking.kapook.com",
+    "sourceUrl": "https://cooking.kapook.com/view271898.html",
+    "originalUrl": "https://s359.kapook.com/pagebuilder/9ee9272b-c4d0-4d52-990b-f6b67a76e687.jpg"
+  },
+  "NM_PR_021": {
+    "nameVi": "Bê nạc nướng nghệ",
+    "credit": "www.hotdeal.vn",
+    "sourceUrl": "https://www.hotdeal.vn/ho-chi-minh/nha-hang-viet-nhat-han-thai/bo-to-tay-ninh-nhan-phat-nam-sanh-pham-hung-thuong-hieu-bo-to-ngon-nut-tieng-sai-thanh-333064.html",
+    "originalUrl": "https://oms.hotdeal.vn/images/editors/sources/000333064615/333064-333064-body%20%2836%29.jpg"
+  },
+  "NM_PR_022": {
+    "nameVi": "Gà ta hấp gừng",
+    "credit": "dailycookingquest.com",
+    "sourceUrl": "https://dailycookingquest.com/steamed-chicken.html",
+    "originalUrl": "https://dailycookingquest.com/img/2013/06/steamed-chicken_hua8becb023965631e4d754459b02229b9_115577_7a522de8febc4c44a6a75f812750a752.jpg"
+  },
+  "NM_PR_023": {
+    "nameVi": "Thịt lợn nạc nướng nghệ",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/thit-heo-nuong-ca-ri",
+    "originalUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-thit-heo-nuong-ca-ri-mon-chinh-583932911572.jpg"
+  },
+  "NM_PR_024": {
+    "nameVi": "Cá rô phi hấp gừng",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/ca-ro-phi-hap-gung",
+    "originalUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-ca-ro-phi-hap-gung-mon-chinh-917708437354.jpg"
+  },
+  "NM_PR_025": {
+    "nameVi": "Cá trắm cỏ hấp gừng",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/ca-tram-hap-hanh-la",
+    "originalUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-ca-tram-hap-hanh-la-mon-chinh-606089430597.jpg"
+  },
+  "NM_PR_026": {
+    "nameVi": "Trứng gà luộc",
+    "credit": "jamesdiscover.tw",
+    "sourceUrl": "https://jamesdiscover.tw/blog/322997",
+    "originalUrl": "https://jamesdiscover.tw/uploads/2026/02/13/a79f72f816e1ccd810446ed75338b2a1.webp"
+  },
+  "NM_PR_027": {
+    "nameVi": "Trứng gà hấp hành",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/eng/recipes/15047196",
+    "originalUrl": "https://img-global.cpcdn.com/steps/0903e8e258800de9/400x400cq80/photo.jpg"
+  },
+  "NM_PR_028": {
+    "nameVi": "Trứng vịt luộc",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/hot-vit-dua-163301",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/Uploads/images/tin-tuc/163301/Originals/ho%CC%A3%CC%82t%20vi%CC%A3t%20du%CC%9B%CC%83a%202.jpg"
+  },
+  "NM_PR_029": {
+    "nameVi": "Trứng cút luộc",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/thuc-don-hang-ngay/be-chi-bang-1-3-qua-trung-ga-nhung-lai-giau-sat-hon-thu-nay-dem-sot-ca-chua-duoc-mon-troi-com-c348a552062.html",
+    "originalUrl": "https://cdn.eva.vn/upload/1-2023/images/2023-03-23/be-chi-bang-13-qua-trung-ga-nhung-cuc-bo-thu-nay-sot-ca-chua-duoc-mon-troi-com-2-1679565812-570-width780height520.jpg"
+  },
+  "NM_PR_030": {
+    "nameVi": "Gà nướng nước mắm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-nuong-mam-nhi",
+    "originalUrl": "https://cookbeo.com/media/2026/12/ga-nuong-mam-nhi/ga-nuong-mam-nhi.jpg"
+  },
+  "NM_PR_031": {
+    "nameVi": "Tôm luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/tom-luoc",
+    "originalUrl": "https://cookbeo.com/media/2026/12/tom-luoc/tom-luoc.jpg"
+  },
+  "NM_PR_032": {
+    "nameVi": "Tôm rang",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/tom-rang",
+    "originalUrl": "https://cookbeo.com/media/2026/11/tom-rang/tom-rang.jpg"
+  },
+  "NM_PR_033": {
+    "nameVi": "Bạch tuộc xào chua ngọt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bach-tuoc-xao-chua-ngot",
+    "originalUrl": "https://cookbeo.com/media/2026/11/bach-tuoc-xao-chua-ngot/bach-tuoc-xao-chua-ngot.jpg"
+  },
+  "NM_PR_034": {
+    "nameVi": "Thịt lợn xào cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-xao-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2026/11/thit-xao-ca-chua/thit-xao-ca-chua.jpg"
+  },
+  "NM_PR_035": {
+    "nameVi": "Lươn xào lá lốt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/luon-xao-la-lot",
+    "originalUrl": "https://cookbeo.com/media/2026/11/luon-xao-la-lot/luon-xao-la-lot.jpg"
+  },
+  "NM_PR_036": {
+    "nameVi": "Thịt lợn xào sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-heo-xao-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2026/11/thit-heo-xao-sa-ot/thit-heo-xao-sa-ot.jpg"
+  },
+  "NM_PR_037": {
+    "nameVi": "Vịt xào gừng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-xao-gung",
+    "originalUrl": "https://cookbeo.com/media/2026/11/vit-xao-gung/vit-xao-gung.jpg"
+  },
+  "NM_PR_038": {
+    "nameVi": "Bò xào sa tế",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bo-xao-sa-te",
+    "originalUrl": "https://cookbeo.com/media/2026/11/bo-xao-sa-te/thumbnails/bo-xao-sa-te-16x9-768.jpg"
+  },
+  "NM_PR_039": {
+    "nameVi": "Mực xào cần tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muc-xao-can-toi",
+    "originalUrl": "https://cookbeo.com/media/2025/12/muc-xao-can-toi/muc-xao-can-toi.jpg"
+  },
+  "NM_PR_040": {
+    "nameVi": "Ba chỉ kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ba-chi-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2025/11/ba-chi-kho-tieu/thumbnails/ba-chi-kho-tieu-4x3-768.jpg"
+  },
+  "NM_PR_041": {
+    "nameVi": "Gà xào gừng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-xao-gung",
+    "originalUrl": "https://cookbeo.com/media/2025/11/ga-xao-gung/thumbnails/ga-xao-gung-16x9-768.jpg"
+  },
+  "NM_PR_042": {
+    "nameVi": "Ba chỉ xào hành tây",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-ba-chi-xao-hanh-tay",
+    "originalUrl": "https://cookbeo.com/media/2025/11/thit-ba-chi-xao-hanh-tay/thumbnails/thit-ba-chi-xao-hanh-tay-16x9-768.jpg"
+  },
+  "NM_PR_043": {
+    "nameVi": "Sườn cốt lết nướng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/suon-nuong-com-tam",
+    "originalUrl": "https://cookbeo.com/media/2025/10/suon-nuong-com-tam/thumbnails/suon-nuong-com-tam-4x3-768.jpg"
+  },
+  "NM_PR_044": {
+    "nameVi": "Vịt kho sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-kho-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2025/10/vit-kho-sa-ot/thumbnails/vit-kho-sa-ot-768.jpg"
+  },
+  "NM_PR_045": {
+    "nameVi": "Cá rô đồng kho tộ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-ro-kho-to",
+    "originalUrl": "https://cookbeo.com/media/2025/09/ca-ro-kho-to/thumbnails/ca-ro-kho-to-16x9-768.jpg"
+  },
+  "NM_PR_046": {
+    "nameVi": "Bò kho sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bo-kho-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2025/09/bo-kho-sa-ot/thumbnails/bo-kho-sa-ot-4x3-768.jpg"
+  },
+  "NM_PR_047": {
+    "nameVi": "Cá hấp xì dầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-hap-xi-dau",
+    "originalUrl": "https://cookbeo.com/media/2024/11/ca-hap-xi-dau/thumbnails/ca-hap-xi-dau-16x9-768.jpg"
+  },
+  "NM_PR_048": {
+    "nameVi": "Bò xào rau cần",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-rau-can",
+    "originalUrl": "https://cookbeo.com/media/2020/10/thit-bo-xao-rau-can/thit-bo-xao-rau-can.jpg"
+  },
+  "NM_PR_049": {
+    "nameVi": "Cá chép om dưa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-chep-kho-dua",
+    "originalUrl": "https://cookbeo.com/media/2021/05/ca-chep-kho-dua/thumbnails/ca-chep-kho-dua-4x3-768.jpg"
+  },
+  "NM_PR_050": {
+    "nameVi": "Bạch tuộc hấp sả",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bach-tuoc-hap",
+    "originalUrl": "https://cookbeo.com/media/2023/08/bach-tuoc-hap/thumbnails/bach-tuoc-hap-16x9-768.jpg"
+  },
+  "NM_PR_051": {
+    "nameVi": "Chim cút nướng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/chim-cut-nuong",
+    "originalUrl": "https://cookbeo.com/media/2023/10/chim-cut-nuong/thumbnails/chim-cut-nuong-4x3-768.jpg"
+  },
+  "NM_PR_052": {
+    "nameVi": "Mực xào sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muc-xao-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2021/05/muc-xao-sa-ot/muc-xao-sa-ot.jpg"
+  },
+  "NM_PR_053": {
+    "nameVi": "Bắp bò luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bap-bo-luoc",
+    "originalUrl": "https://cookbeo.com/media/2021/05/bap-bo-luoc/thumbnails/bap-bo-luoc-4x3-768.jpg"
+  },
+  "NM_PR_054": {
+    "nameVi": "Sườn kho dứa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/suon-kho-thom",
+    "originalUrl": "https://cookbeo.com/media/2020/12/suon-kho-thom/suon-kho-thom.jpg"
+  },
+  "NM_PR_055": {
+    "nameVi": "Gà kho nghệ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-kho-nghe",
+    "originalUrl": "https://cookbeo.com/media/2023/05/ga-kho-nghe/thumbnails/ga-kho-nghe-16x9-768.jpg"
+  },
+  "NM_PR_056": {
+    "nameVi": "Bò kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bo-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2021/06/bo-kho-tieu/thumbnails/bo-kho-tieu-16x9-768.jpg"
+  },
+  "NM_PR_057": {
+    "nameVi": "Thịt rang tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-rang-tom",
+    "originalUrl": "https://cookbeo.com/media/2023/02/thit-rang-tom/thumbnails/thit-rang-tom-16x9-768.jpg"
+  },
+  "NM_PR_058": {
+    "nameVi": "Cá trắm kho riềng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-tram-kho-rieng",
+    "originalUrl": "https://cookbeo.com/media/2020/12/ca-tram-kho-rieng/thumbnails/ca-tram-kho-rieng-5x7-768.jpg"
+  },
+  "NM_PR_059": {
+    "nameVi": "Bò xào cần tây",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-can-tay",
+    "originalUrl": "https://cookbeo.com/media/2021/05/thit-bo-xao-can-tay/thit-bo-xao-can-tay.jpg"
+  },
+  "NM_PR_060": {
+    "nameVi": "Bò xào lá lốt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-bo-xao-la-lot",
+    "originalUrl": "https://cookbeo.com/media/2023/08/cach-lam-bo-xao-la-lot/thumbnails/cach-lam-bo-xao-la-lot-4x3-768.jpg"
+  },
+  "NM_PR_061": {
+    "nameVi": "Đậu phụ nhồi thịt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-phu-nhoi-thit",
+    "originalUrl": "https://cookbeo.com/media/2021/02/dau-phu-nhoi-thit/dau-phu-nhoi-thit.jpg"
+  },
+  "NM_PR_062": {
+    "nameVi": "Mực hấp gừng sả",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muc-hap-gung-sa",
+    "originalUrl": "https://cookbeo.com/media/2023/07/muc-hap/muc-hap.jpg"
+  },
+  "NM_PR_063": {
+    "nameVi": "Vịt luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-luoc",
+    "originalUrl": "https://cookbeo.com/media/2021/05/vit-luoc/vit-luoc.jpg"
+  },
+  "NM_PR_064": {
+    "nameVi": "Cá thu kho dứa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-thu-kho-thom",
+    "originalUrl": "https://cookbeo.com/media/2021/08/ca-thu-kho-thom/thumbnails/ca-thu-kho-thom-16x9-768.jpg"
+  },
+  "NM_PR_065": {
+    "nameVi": "Thịt lợn luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-luoc-thit-ngon",
+    "originalUrl": "https://cookbeo.com/media/2020/09/thit-luoc/thit-luoc.jpg"
+  },
+  "NM_PR_066": {
+    "nameVi": "Thịt lợn kho măng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-mang",
+    "originalUrl": "https://cookbeo.com/media/2021/01/thit-kho-mang/thumbnails/thit-kho-mang-16x9-768.jpg"
+  },
+  "NM_PR_067": {
+    "nameVi": "Cá lóc kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-loc-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2020/11/ca-loc-kho-tieu/thumbnails/ca-loc-kho-tieu-5x7-768.jpg"
+  },
+  "NM_PR_068": {
+    "nameVi": "Cá nục kho cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-nuc-kho-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2022/09/ca-nuc-kho-ca-chua/ca-nuc-kho-ca-chua.jpg"
+  },
+  "NM_PR_069": {
+    "nameVi": "Tôm kho nước cốt dừa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/tom-kho-tau",
+    "originalUrl": "https://cookbeo.com/media/2021/06/tom-kho-tau/tom-kho-tau.jpg"
+  },
+  "NM_PR_070": {
+    "nameVi": "Thịt lợn kho củ cải",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-cu-cai",
+    "originalUrl": "https://cookbeo.com/media/2020/10/thit-kho-cu-cai/thit-kho-cu-cai.jpg"
+  },
+  "NM_PR_071": {
+    "nameVi": "Cá lóc hấp bầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-loc-hap-bau",
+    "originalUrl": "https://cookbeo.com/media/2021/07/ca-loc-hap-bau-2/thumbnails/ca-loc-hap-bau-16x9-768.jpg"
+  },
+  "NM_PR_072": {
+    "nameVi": "Nem rán",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nem-ran",
+    "originalUrl": "https://cookbeo.com/media/2021/01/nem-ran/nem-ran.jpg"
+  },
+  "NM_PR_073": {
+    "nameVi": "Tôm nướng muối ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/tom-nuong-muoi-ot",
+    "originalUrl": "https://cookbeo.com/media/2021/12/tom-nuong-muoi-ot/tom-nuong-muoi-ot.jpg"
+  },
+  "NM_PR_074": {
+    "nameVi": "Gà nướng mật ong",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-nuong-mat-ong",
+    "originalUrl": "https://cookbeo.com/media/2021/10/ga-nuong-mat-ong/thumbnails/ga-nuong-mat-ong-16x9-768.jpg"
+  },
+  "NM_PR_075": {
+    "nameVi": "Thịt kho trứng cút",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-trung-cut",
+    "originalUrl": "https://cookbeo.com/media/2023/10/thit-kho-trung-cut/thit-kho-trung-cut.jpg"
+  },
+  "NM_PR_076": {
+    "nameVi": "Gà ta luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-luoc",
+    "originalUrl": "https://cookbeo.com/media/2020/11/ga-luoc/ga-luoc.jpg"
+  },
+  "NM_PR_077": {
+    "nameVi": "Sườn xào chua ngọt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-suon-xao-chua-ngot",
+    "originalUrl": "https://cookbeo.com/media/2020/06/906258170/suon-xao-chua-ngot.jpg"
+  },
+  "NM_PR_078": {
+    "nameVi": "Thịt kho tàu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-tau",
+    "originalUrl": "https://cookbeo.com/media/2020/11/thit-kho-tau/thit-kho-tau.jpg"
+  },
+  "NM_PR_079": {
+    "nameVi": "Cá cơm kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-com-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2024/03/ca-com-kho-tieu/thumbnails/ca-com-kho-tieu-16x9-768.jpg"
+  },
+  "NM_PR_080": {
+    "nameVi": "Đậu phụ tẩm hành",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-tam-hanh",
+    "originalUrl": "https://cookbeo.com/media/2023/09/dau-tam-hanh/thumbnails/dau-tam-hanh-16x9-768.jpg"
+  },
+  "NM_PR_081": {
+    "nameVi": "Trứng rán ngải cứu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/trung-ran-ngai-cuu",
+    "originalUrl": "https://cookbeo.com/media/2020/12/trung-ran-ngai-cuu/trung-ran-ngai-cuu.jpg"
+  },
+  "NM_PR_082": {
+    "nameVi": "Đậu phụ rán",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-ran-dau-phu",
+    "originalUrl": "https://cookbeo.com/media/2020/10/dau-ran/dau-ran.jpg"
+  },
+  "NM_PR_083": {
+    "nameVi": "Đậu phụ mềm sốt thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-hu-non-sot-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/08/dau-hu-non-sot-thit-bam/dau-hu-non-sot-thit-bam.jpg"
+  },
+  "NM_PR_084": {
+    "nameVi": "Ngao hấp sả",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ngao-hap",
+    "originalUrl": "https://cookbeo.com/media/2020/05/754347492/ngao-hap.jpg"
+  },
+  "NM_PR_085": {
+    "nameVi": "Cánh gà chiên nước mắm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ga-chien-nuoc-mam-sieu-ngon",
+    "originalUrl": "https://cookbeo.com/media/2026/12/canh-ga-chien-nuoc-mam-sieu-ngon/canh-ga-chien-nuoc-mam-sieu-ngon.jpg"
+  },
+  "NM_PR_086": {
+    "nameVi": "Ba chỉ rang cháy cạnh",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-rang-chay-canh",
+    "originalUrl": "https://cookbeo.com/media/2026/11/thit-rang-chay-canh/thit-rang-chay-canh.jpg"
+  },
+  "NM_PR_087": {
+    "nameVi": "Cá chép xào nấm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-chep-gion-xao-nam",
+    "originalUrl": "https://cookbeo.com/media/2025/11/ca-chep-gion-xao-nam/thumbnails/ca-chep-gion-xao-nam-768.jpg"
+  },
+  "NM_PR_088": {
+    "nameVi": "Lòng gà xào mướp",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/long-ga-xao-muop",
+    "originalUrl": "https://cookbeo.com/media/2020/10/long-ga-xao-muop/thumbnails/long-ga-xao-muop-16x9-768.jpg"
+  },
+  "NM_PR_089": {
+    "nameVi": "Bò xào dứa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-dua",
+    "originalUrl": "https://cookbeo.com/media/2021/10/thit-bo-xao-dua/thit-bo-xao-dua.jpg"
+  },
+  "NM_PR_090": {
+    "nameVi": "Bò xào ớt chuông",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-ot-chuong",
+    "originalUrl": "https://cookbeo.com/media/2023/08/thit-bo-xao-ot-chuong/thit-bo-xao-ot-chuong.jpg"
+  },
+  "NM_PR_091": {
+    "nameVi": "Gà hầm hạt sen",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-ham-hat-sen",
+    "originalUrl": "https://cookbeo.com/media/2021/06/ga-ham-hat-sen/ga-ham-hat-sen.jpg"
+  },
+  "NM_PR_092": {
+    "nameVi": "Trứng sốt cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-trung-sot-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2020/10/trung-sot-ca-chua/trung-sot-ca-chua.jpg"
+  },
+  "NM_PR_093": {
+    "nameVi": "Cá thu sốt cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-thu-sot-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2020/09/ca-thu-sot-ca-chua/thumbnails/ca-thu-sot-ca-chua-16x9-768.jpg"
+  },
+  "NM_PR_094": {
+    "nameVi": "Gà xào nấm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-xao-nam",
+    "originalUrl": "https://cookbeo.com/media/2023/05/ga-xao-nam/thumbnails/ga-xao-nam-4x3-768.jpg"
+  },
+  "NM_PR_095": {
+    "nameVi": "Thịt lợn kho dừa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-dua",
+    "originalUrl": "https://cookbeo.com/media/2024/01/thit-kho-dua/thit-kho-dua.jpg"
+  },
+  "NM_PR_096": {
+    "nameVi": "Gà xào sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-xao-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2020/07/ga-xao-sa-ot/thumbnails/ga-xao-sa-ot-4x3-768.jpg"
+  },
+  "NM_PR_097": {
+    "nameVi": "Bò lúc lắc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bo-luc-lac",
+    "originalUrl": "https://cookbeo.com/media/2021/02/bo-luc-lac/thumbnails/bo-luc-lac-4x5-768.jpg"
+  },
+  "NM_PR_098": {
+    "nameVi": "Thịt viên sốt cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-vien-sot-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2024/01/thit-vien-sot-ca-chua/thit-vien-sot-ca-chua.jpg"
+  },
+  "NM_PR_099": {
+    "nameVi": "Thịt rang đậu phụ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-rang-dau-phu",
+    "originalUrl": "https://cookbeo.com/media/2023/12/thit-rang-dau-phu/thumbnails/thit-rang-dau-phu-5x7-768.jpg"
+  },
+  "NM_PR_100": {
+    "nameVi": "Cá bống kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-bong-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2023/08/ca-bong-kho-tieu/thumbnails/ca-bong-kho-tieu-16x9-768.jpg"
+  },
+  "NM_PR_101": {
+    "nameVi": "Chả trứng hấp cua thịt",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-egg-meatloaf-cha-trung/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2017/09/Vietnamese-Egg-Meatloaf-Cha-Trung-1-600x900.jpg"
+  },
+  "NM_PR_102": {
+    "nameVi": "Đậu phụ sả ớt",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-lemongrass-chili-tofu/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/07/Vietnamese-Lemongrass-Chili-Tofu-Dau-Hu-Chien-Sa-Ot-1-683x1024.jpg"
+  },
+  "NM_PR_103": {
+    "nameVi": "Đậu phụ kho trứng gà",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/braised-tofu-eggs-with-soy-sauce/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2024/04/Braised-Tofu-and-Eggs-with-Soy-Sauce-683x1024.jpg"
+  },
+  "NM_PR_104": {
+    "nameVi": "Thăn lợn xào hành gừng",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-scallion-ginger-pork-stir-fry/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2024/07/Vietnamese-Stir-fried-Pork-with-Ginger-and-Scallion-683x1024.jpg"
+  },
+  "NM_PR_105": {
+    "nameVi": "Sò điệp nướng phô mai",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-grilled-scallops-with-cheese-so-diep-nuong-pho-mai/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/80b65-061.jpg"
+  },
+  "NM_PR_106": {
+    "nameVi": "Gà hấp nước mắm",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-steamed-chicken-with-fish-sauce/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2025/10/Vietnamese-Steamed-Chicken-with-Fish-Sauce-Ga-Hap-Mam-Nhi-683x1024.jpg"
+  },
+  "NM_PR_107": {
+    "nameVi": "Bò xào sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bo-xao-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2023/01/bo-xao-sa-ot/thumbnails/bo-xao-sa-ot-16x9-768.jpg"
+  },
+  "NM_PR_108": {
+    "nameVi": "Sườn lợn kho tiêu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/suon-kho-tieu",
+    "originalUrl": "https://cookbeo.com/media/2021/08/suon-kho-tieu/suon-kho-tieu.jpg"
+  },
+  "NM_PR_109": {
+    "nameVi": "Lươn xào sả ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/luon-xao-sa-ot",
+    "originalUrl": "https://cookbeo.com/media/2020/11/luon-xao-sa-ot/luon-xao-sa-ot.jpg"
+  },
+  "NM_PR_110": {
+    "nameVi": "Thịt lợn kho dưa cải",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-kho-dua-chua",
+    "originalUrl": "https://cookbeo.com/media/2023/05/thit-kho-dua/thit-kho-dua.jpg"
+  },
+  "NM_PR_111": {
+    "nameVi": "Mực xào dứa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muc-xao-dua",
+    "originalUrl": "https://cookbeo.com/media/2021/05/muc-xao-dua/muc-xao-dua.jpg"
+  },
+  "NM_PR_112": {
+    "nameVi": "Cá ngừ kho dứa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-ngu-kho-thom",
+    "originalUrl": "https://cookbeo.com/media/2023/12/ca-ngu-kho-thom/thumbnails/ca-ngu-kho-thom-16x9-768.jpg"
+  },
+  "NM_PR_113": {
+    "nameVi": "Vịt kho gừng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-kho-gung",
+    "originalUrl": "https://cookbeo.com/media/2023/08/vit-kho-gung/vit-kho-gung.jpg"
+  },
+  "NM_PR_114": {
+    "nameVi": "Mực nhồi thịt hấp",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muc-nhoi-thit-hap",
+    "originalUrl": "https://cookbeo.com/media/2024/04/muc-nhoi-thit-hap/muc-nhoi-thit-hap.jpg"
+  },
+  "NM_PR_115": {
+    "nameVi": "Cá trê kho nghệ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ca-tre-kho-nghe",
+    "originalUrl": "https://cookbeo.com/media/2023/10/ca-tre-kho-nghe/thumbnails/ca-tre-kho-nghe-16x9-768.jpg"
+  },
+  "NM_SN_001": {
+    "nameVi": "Ổi tươi",
+    "credit": "www.mercadolibre.com.co",
+    "sourceUrl": "https://www.mercadolibre.com.co/semillas-de-guayaba-psidium-guajava-semillas-de-guayaba-semi/up/MCOU2852220343",
+    "originalUrl": "https://http2.mlstatic.com/D_NQ_NP_906369-MCO80940649967_112024-O.webp"
+  },
+  "NM_SN_002": {
+    "nameVi": "Dâu tây tươi",
+    "credit": "www.whowhatwear.com",
+    "sourceUrl": "https://www.whowhatwear.com/best-foods-for-muscle-recovery",
+    "originalUrl": "https://cdn.mos.cms.futurecdn.net/whowhatwear/posts/283385/best-foods-for-muscle-recovery-283385-1604633970510-main.jpg"
+  },
+  "NM_SN_003": {
+    "nameVi": "Sữa hạnh nhân",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/how-to-make-almond-milk/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2021/02/almond-milk-1-580x773.jpg"
+  },
+  "NM_SN_004": {
+    "nameVi": "Sữa đậu nành",
+    "credit": "www.verival.de",
+    "sourceUrl": "https://www.verival.de/blogs/ernaehrung/sojamilch-gesund",
+    "originalUrl": "https://cdn.shopify.com/s/files/1/0806/3772/2966/files/sojamilch-grundrezept_1200x.jpg?v=1725231858"
+  },
+  "NM_SN_005": {
+    "nameVi": "Hạt óc chó",
+    "credit": "zdravizorechu.cz",
+    "sourceUrl": "https://zdravizorechu.cz/bajecne-vanilkove-rohlicky-s-vlasskymi-orechy/",
+    "originalUrl": "https://zdravizorechu.cz/media/product/Zdravoslav_Vlasske_orechy_Ceske_2023_pulky_500_g.jpg"
+  },
+  "NM_SN_006": {
+    "nameVi": "Sữa yến mạch",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/oat-milk/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2020/01/oat-milk-580x580.jpg"
+  },
+  "NM_SN_007": {
+    "nameVi": "Sữa hạt phỉ quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/homemade-vanilla-hazelnut-milk-latte/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2016/05/IMG_2795-580x580.jpg"
+  },
+  "NM_SN_008": {
+    "nameVi": "Ổi tươi và hạnh nhân",
+    "credit": "www.magnific.com",
+    "sourceUrl": "https://www.magnific.com/free-photos-vectors/tropical-almond-fruit",
+    "originalUrl": "https://img.magnific.com/free-photo/cut-guava-fruit-with-almonds_23-2148352314.jpg"
+  },
+  "NM_SN_009": {
+    "nameVi": "Táo tươi và đậu phộng rang",
+    "credit": "www.spisetid.no",
+    "sourceUrl": "https://www.spisetid.no/oppskrifter/epleskiver-med-peanottsmor",
+    "originalUrl": "https://www.spisetid.no/images/epleskiver_med_peanottsmor.jpg"
+  },
+  "NM_SN_010": {
+    "nameVi": "Lê rắc mè rang",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/fr/recettes/24045455",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/e119b1be92bffa70/680x781cq80/carpaccio-de-poire-photo-principale-de-la-recette.jpg"
+  },
+  "NM_SN_011": {
+    "nameVi": "Dâu tây và sữa chua Hy Lạp",
+    "credit": "www.filiwestfarms.com",
+    "sourceUrl": "https://www.filiwestfarms.com/lowcountry-creamery/p/whole-greek-yogurt",
+    "originalUrl": "https://images.squarespace-cdn.com/content/v1/5e8ea68ad9107f0759ca543b/1589515863186-4P80UP98GRX6E593JBBL/Fresh%2BEggs%2BCharleston-6806.jpg?format=1500w"
+  },
+  "NM_SN_012": {
+    "nameVi": "Cam tươi và hạnh nhân",
+    "credit": "www.superhealthykids.com",
+    "sourceUrl": "https://www.superhealthykids.com/recipes/cinnamon-orange-slices-with-almonds/",
+    "originalUrl": "https://www.superhealthykids.com/wp-content/uploads/uploads/files/11660/xlarge/cinnamon%20oranges%20and%20almonds.jpg"
+  },
+  "NM_SN_013": {
+    "nameVi": "Kiwi và sữa chua",
+    "credit": "macaro-ni.jp",
+    "sourceUrl": "https://macaro-ni.jp/107381",
+    "originalUrl": "https://cdn.macaro-ni.jp/image/summary/107/107381/yls5ejrBfizcPDH59wJU89eJsX506AwIk6H6FvVd.jpg"
+  },
+  "NM_SN_014": {
+    "nameVi": "Sữa đậu nành và ổi tươi",
+    "credit": "piteisdadinha.blogspot.com",
+    "sourceUrl": "https://piteisdadinha.blogspot.com/2018/03/suco-de-goiaba-com-leite.html",
+    "originalUrl": "https://4.bp.blogspot.com/-xP9bennDS3k/Wq0gzHF7ZvI/AAAAAAAASlo/MUX5xeJPPWgkz3hzLU4KMkJ55QgcrGXogCLcBGAs/w1200-h630-p-k-no-nu/P1200513.JPG"
+  },
+  "NM_SN_015": {
+    "nameVi": "Bơ, lê và sữa chua Hy Lạp",
+    "credit": "cookaifood.com",
+    "sourceUrl": "https://cookaifood.com/recipe/avocado-pear-oatmeal-bowl",
+    "originalUrl": "https://cookaifood.com/bundles/project/images/recipes/2006_1_1699290335.png"
+  },
+  "NM_SN_016": {
+    "nameVi": "Táo và sữa bò ít béo",
+    "credit": "www.segye.com",
+    "sourceUrl": "https://www.segye.com/newsView/20260331511971",
+    "originalUrl": "https://m.segye.com/content/image/2026/03/31/20260331510851.jpg"
+  },
+  "NM_SN_017": {
+    "nameVi": "Khoai lang luộc và mè",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/jp/recipes/19146367",
+    "originalUrl": "https://img-global-jp.cpcdn.com/steps/22024633/400x400cq80/photo.jpg"
+  },
+  "NM_SN_018": {
+    "nameVi": "Đu đủ và dâu tây",
+    "credit": "www.fatsecret.com.br",
+    "sourceUrl": "https://www.fatsecret.com.br/calorias-nutri%C3%A7%C3%A3o/gen%C3%A9rico/salada-de-frutas?portionamount=250%2C000&portionid=4750290",
+    "originalUrl": "https://m.ftscrt.com/food/0abc58b4-36d5-443d-b5e6-f06a095fcd69_lg_sq.jpg"
+  },
+  "NM_SN_019": {
+    "nameVi": "Việt quất và sữa chua Hy Lạp",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/ru/blueberries_with_yogurt_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/blueberries_with_yogurt.jpg"
+  },
+  "NM_SN_020": {
+    "nameVi": "Chuối và sữa đậu nành",
+    "credit": "www.japaholic.com",
+    "sourceUrl": "https://www.japaholic.com/tw/article/detail/69520",
+    "originalUrl": "https://japaholic.com/storage/article/images/2015/08/ExRevE1440399659247_e148_1.jpg"
+  },
+  "NM_SN_021": {
+    "nameVi": "Chuối tây",
+    "credit": "phunuphapluat.nguoiduatin.vn",
+    "sourceUrl": "https://phunuphapluat.nguoiduatin.vn/mua-chuoi-co-3-loai-qua-khong-nen-chon-nguoi-ban-hang-khong-dam-qua-mat-ban-a627721.html",
+    "originalUrl": "https://phunuphapluat.nguoiduatin.vn/uploads/2025/12/28/1766881537-901-thumbnail-width1142height857.jpg"
+  },
+  "NM_SN_022": {
+    "nameVi": "Dứa tươi",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/pineapple_chunk_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/pineapple_chunk.jpg"
+  },
+  "NM_SN_023": {
+    "nameVi": "Bưởi",
+    "credit": "www.elle.com",
+    "sourceUrl": "https://www.elle.com/tw/beauty/health/g45312614/moonfestival-diet/",
+    "originalUrl": "https://hips.hearstapps.com/hmg-prod/images/close-up-of-food-in-bowl-on-table-royalty-free-image-1695701009.jpg"
+  },
+  "NM_SN_024": {
+    "nameVi": "Cam tươi",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/cam-giau-vitamin-c-nhung-an-sai-cach-van-hai-gap-doi-day-la-3-loai-thuc-pham-dai-ky-khien-ai-cung-giat-minh-236250712220826983.chn",
+    "originalUrl": "https://thanhnienviet.mediacdn.vn/thumb_w/764/91575133199802368/2025/12/7/cam-trai-pho-bien-nhat-the-gioi-1764774484053464413545-1765104221262-17651042221851959339853-0-0-563-900-crop-1765104245607553637064.jpg"
+  },
+  "NM_SN_025": {
+    "nameVi": "Chuối tiêu",
+    "credit": "dantri.com.vn",
+    "sourceUrl": "https://dantri.com.vn/suc-khoe/chuoi-tieu-thuc-an-va-vi-thuoc-quy-re-tien-20220523141603192.htm",
+    "originalUrl": "https://cdnphoto.dantri.com.vn/J70rxZq4tdhKAn8UwypSIo5xfqE%3D/thumb_w/1155/2022/05/23/42e9as7nataai4a6jcufwg-1200-80-1653290064011.jpg"
+  },
+  "NM_SN_026": {
+    "nameVi": "Dưa hấu",
+    "credit": "www.lottemart.vn",
+    "sourceUrl": "https://www.lottemart.vn/en-cto/product/dua-hau-giong-my-2274080000009-2274080000009-p8716",
+    "originalUrl": "https://i.imgur.com/GnrFJgn.jpg"
+  },
+  "NM_SN_027": {
+    "nameVi": "Dưa lê",
+    "credit": "khoahoc.tv",
+    "sourceUrl": "https://khoahoc.tv/su-that-bat-ngo-ve-qua-dua-le-quen-thuoc-81011",
+    "originalUrl": "https://e.khoahoc.tv/photos/image/2021/06/09/dua-le.jpg"
+  },
+  "NM_SN_028": {
+    "nameVi": "Đào tươi",
+    "credit": "tienphong.vn",
+    "sourceUrl": "https://tienphong.vn/qua-dao-tot-cho-tieu-hoa-chong-ca-ung-thu-nhung-nhung-nguoi-sau-tuyet-doi-khong-nen-an-post1447121.tpo",
+    "originalUrl": "https://cdn.tienphong.vn/images/a6bf4f60924201126af6849ca45a398000817fa5dd6fb0c23f843852a5fadf4d4d45c2d3c8e0d356f1399b459f370133f6187ffbd6b1354fc93e3065df3c2f80/dao-2-resize-9031.jpg"
+  },
+  "NM_SN_029": {
+    "nameVi": "Đu đủ chín",
+    "credit": "giadinh.suckhoedoisong.vn",
+    "sourceUrl": "https://giadinh.suckhoedoisong.vn/tac-dung-phu-dang-so-cua-du-du-chin-nhieu-nguoi-chua-biet-172150811155255862.htm",
+    "originalUrl": "https://giadinh.mediacdn.vn/2015/du-du-1439282256540.jpg"
+  },
+  "NM_SN_030": {
+    "nameVi": "Quả roi",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/bai-thuoc-hay/qua-roi-co-tac-dung-tot-va-nhieu-dinh-duong-c132a422009.html",
+    "originalUrl": "https://cdn.eva.vn/upload/1-2020/images/2020-02-13/pageroi-1581588410-957-width1200height628-watermark.jpg"
+  },
+  "NM_SN_031": {
+    "nameVi": "Lê tươi",
+    "credit": "benhvienphuongdong.vn",
+    "sourceUrl": "https://benhvienphuongdong.vn/tre-7-thang-bi-tao-bon-nen-an-gi/",
+    "originalUrl": "https://benhvienphuongdong.vn/public/uploads/tin-tuc/bai-viet/tre-7-thang-bi-tao-bon-nen-an-gi-qua-le.jpg"
+  },
+  "NM_SN_032": {
+    "nameVi": "Măng cụt",
+    "credit": "morningfruit.com.vn",
+    "sourceUrl": "https://morningfruit.com.vn/products/mang-cut-bao-loc-size-tieu",
+    "originalUrl": "https://product.hstatic.net/200000377165/product/12eaadd76506459a8c286fab98c0e0c0_a61eb6421db7407b930de428f41a0242_master.png"
+  },
+  "NM_SN_033": {
+    "nameVi": "Nho tươi",
+    "credit": "vinh.sibafood.vn",
+    "sourceUrl": "https://vinh.sibafood.vn/products/nho-xanh-khong-hat-my-dc-1kg",
+    "originalUrl": "https://product.hstatic.net/200000401373/product/ec0d36350d487b84d3f82d297dde0b_master_08d8ea7674f2466499cdd970a6679f87_1ff8e8248ff741a6a52ece4791bd365d_grande.jpg"
+  },
+  "NM_SN_034": {
+    "nameVi": "Quả bơ",
+    "credit": "namanmarket.com",
+    "sourceUrl": "https://namanmarket.com/products/trai-bo",
+    "originalUrl": "https://product.hstatic.net/1000282430/product/bod_41f8ce462b7b4dd5861c99a37c2633e9.jpg"
+  },
+  "NM_SN_035": {
+    "nameVi": "Kiwi tươi",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/6-cach-got-kiwi-nhanh-don-gian-tai-nha-cach-tia-hoa-qua-kiwi-09734",
+    "originalUrl": "https://cdn.tgdd.vn/2021/05/CookProductThumb/1-620x620-9.jpg"
+  },
+  "NM_SN_036": {
+    "nameVi": "Quýt",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/cach-ngam-ruou-quyt-173046",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/800x0/cach_ngam_ruou_quyt_2_31a667baba.jpg"
+  },
+  "NM_SN_037": {
+    "nameVi": "Táo ta",
+    "credit": "vietnamnet.vn",
+    "sourceUrl": "https://vietnamnet.vn/tao-ta-la-loai-qua-vua-re-vua-ngon-lai-co-nhieu-cong-dung-tuyet-voi-ma-khong-han-ai-cung-biet-luong-vitamin-c-cua-tao-ta-con-cao-hon-khoang-100-lan-so-voi-tao-do-cua-trung-quoc-2363092.html",
+    "originalUrl": "https://static-images.vnncdn.net/vps_images_publish/000001/000003/2025/1/22/tao-ta-xanh-46826.png?s=zkjt0rZuNVrmo6wGMYm3Rg&width=0"
+  },
+  "NM_SN_038": {
+    "nameVi": "Táo tây",
+    "credit": "suckhoedoisong.vn",
+    "sourceUrl": "https://suckhoedoisong.vn/tao-tay-qua-ngon-thuoc-tot-1695566.htm",
+    "originalUrl": "https://suckhoedoisong.qltns.mediacdn.vn/DGLcjEtCi7V4PUO35EGZceYAXCoe9f/Image/2013/10/tao-tay-45f93.jpg"
+  },
+  "NM_SN_039": {
+    "nameVi": "Thanh long",
+    "credit": "vtcnews.vn",
+    "sourceUrl": "https://vtcnews.vn/thanh-long-trai-cay-the-gioi-san-lung-5-dieu-nen-biet-de-khong-gay-hai-suc-khoe-ar806370.html",
+    "originalUrl": "https://cdn-i.vtcnews.vn/resize/1200x900/upload/2023/07/17/tac-dung-cua-qua-thanh-long-1-1641140352614877395615-10490464.jpeg"
+  },
+  "NM_SN_040": {
+    "nameVi": "Vú sữa",
+    "credit": "cafef.vn",
+    "sourceUrl": "https://cafef.vn/vu-sua-lo-ren-chin-mong-tim-lim-it-hat-nhieu-cui-giam-gia-cuc-sau-gia-1-kg-co-noi-chi-bang-mot-bat-pho-2022011314464638.chn",
+    "originalUrl": "https://cafefcdn.com/203337114487263232/2022/1/13/photo-6-16420599190092002219407.jpg"
+  },
+  "NM_SN_041": {
+    "nameVi": "Xoài chín",
+    "credit": "phunutoday.vn",
+    "sourceUrl": "https://phunutoday.vn/xoai-chin-an-vua-mat-vua-bo-nhung-thay-3-dau-hieu-nay-tot-nhat-nen-tranh-xa-keo-phi-tien-mua-them-benh-d218292.html",
+    "originalUrl": "https://media.phunutoday.vn/files/content/2019/05/31/xoai1-0-0-0-0-1545192748-1017.jpg"
+  },
+  "NM_SN_042": {
+    "nameVi": "Sữa bò tươi",
+    "credit": "thitruongsi.com",
+    "sourceUrl": "https://thitruongsi.com/sua-bo-tuoi-nguyen-chat-100-1574671.html",
+    "originalUrl": "https://imgcdn.thitruongsi.com/tts/rs%3Afill%3A1200%3A0%3A1%3A1/g%3Asm/plain/file%3A/product/2020/04/11/5c654890-7bda-11ea-a3ff-f7b0c0dd1275.jpg"
+  },
+  "NM_SN_043": {
+    "nameVi": "Sữa dê tươi",
+    "credit": "matritca.kz",
+    "sourceUrl": "https://matritca.kz/old/news/109039-eshk-stn-balalara-paydasy-men-ziyany-anday.html",
+    "originalUrl": "https://matritca.kz/uploads/posts/2022-05/1653452574_200723132641411a3675831i.jpg"
+  },
+  "NM_SN_044": {
+    "nameVi": "Sữa chua không đường",
+    "credit": "www.leftyspoon.com",
+    "sourceUrl": "https://www.leftyspoon.com/2014/08/02/how-to-make-homemade-yogurt/",
+    "originalUrl": "https://www.leftyspoon.com/wp-content/uploads/2014/07/homemade-yogurt-in-bowl-with-spoon.jpg"
+  },
+  "NM_SN_045": {
+    "nameVi": "Hạt dẻ luộc",
+    "credit": "allabout.co.jp",
+    "sourceUrl": "https://allabout.co.jp/gm/gc/324132/",
+    "originalUrl": "https://imgcp.aacdn.jp/img-a/auto/auto/aa/gm/article/3/2/4/1/3/2/1719966813/topimg_large.jpeg"
+  },
+  "NM_SN_046": {
+    "nameVi": "Hạt dẻ nướng",
+    "credit": "cafef.vn",
+    "sourceUrl": "https://cafef.vn/mon-hat-de-nuong-sieu-hut-khach-vao-mua-dong-chuyen-gia-khuyen-cao-4-luu-y-2-nhom-nguoi-can-tranh-an-neu-khong-muon-an-roi-phat-benh-20201217205218357.chn",
+    "originalUrl": "https://cafefcdn.com/thumb_w/640/203337114487263232/2020/12/17/photo1608213118987-16082131198271041099271.jpg"
+  },
+  "NM_SN_047": {
+    "nameVi": "Đậu phộng rang muối",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/lac-rang-muoi",
+    "originalUrl": "https://cookbeo.com/media/2023/09/lac-rang-muoi/thumbnails/lac-rang-muoi-4x5-768.jpg"
+  },
+  "NM_SN_048": {
+    "nameVi": "Đậu phộng rang tỏi ớt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-phong-rang-toi-ot",
+    "originalUrl": "https://cookbeo.com/media/2021/05/dau-phong-rang-toi-ot/dau-phong-rang-toi-ot.jpg"
+  },
+  "NM_SN_049": {
+    "nameVi": "Hạnh nhân",
+    "credit": "www.magnific.com",
+    "sourceUrl": "https://www.magnific.com/free-photos-vectors/almond-bowl",
+    "originalUrl": "https://img.magnific.com/premium-photo/fresh-almonds-nut-wooden-bowl_50039-1763.jpg?q=80&semt=ais_hybrid&w=740"
+  },
+  "NM_SN_050": {
+    "nameVi": "Hạt điều rang",
+    "credit": "emiratesbulk.ae",
+    "sourceUrl": "https://emiratesbulk.ae/products/salted-cashew-nuts-india-500g",
+    "originalUrl": "https://emiratesbulk.ae/cdn/shop/files/Salted-Cashew-Nuts-India-Origin-500g.webp?v=1760801649"
+  },
+  "NM_SN_051": {
+    "nameVi": "Hạt mắc ca",
+    "credit": "www.fatarfood.com",
+    "sourceUrl": "https://www.fatarfood.com/macadamia-nut-1-kg-by-fatarfood.html",
+    "originalUrl": "https://www.fatarfood.com/image-product/img2040-1707543951.jpg"
+  },
+  "NM_SN_052": {
+    "nameVi": "Hạt dẻ cười",
+    "credit": "shop.superkingmarkets.com",
+    "sourceUrl": "https://shop.superkingmarkets.com/store/super-king/products/17329488-pistachios-each",
+    "originalUrl": "https://d2lnr5mha7bycj.cloudfront.net/product-image/file/large_c805d7d5-f641-485f-9e71-853175343724.jpg"
+  },
+  "NM_SN_053": {
+    "nameVi": "Hạt bí rang",
+    "credit": "cupofyum.com",
+    "sourceUrl": "https://cupofyum.com/recipes/roasted-pumpkin-seeds-perfectly-crispy",
+    "originalUrl": "https://cupofyum.com/uploads/images/000/195/183/195183-roasted-pumpkin-seeds-perfectly-crispy-e64d628fc56cdddc85b8df745dfe8125.jpg"
+  },
+  "NM_SN_054": {
+    "nameVi": "Hạt hướng dương rang",
+    "credit": "www.hotdeal.vn",
+    "sourceUrl": "https://www.hotdeal.vn/ha-noi/thuc-pham/lo-hat-huong-duong-say-thao-nguyen-dac-biet-don-tet-121420.html",
+    "originalUrl": "https://static.hotdeal.vn/images/602/602178/500x500/121420-lo-hat-huong-duong-say-thao-nguyen-dac-biet-don-tet.jpg"
+  },
+  "NM_SN_055": {
+    "nameVi": "Bỏng ngô",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/bap-rang-bo-bao-nhieu-calo-bap-de-rang-bo-lam-bong-ngo-mua-o-09112",
+    "originalUrl": "https://cdn.tgdd.vn/2021/04/content/2-800x500-9.jpg"
+  },
+  "NM_SN_056": {
+    "nameVi": "Sinh tố dưa lưới",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sinh-to-dua-luoi",
+    "originalUrl": "https://cookbeo.com/media/2025/09/sinh-to-dua-luoi/sinh-to-dua-luoi.jpg"
+  },
+  "NM_SN_057": {
+    "nameVi": "Sinh tố thanh long",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sinh-to-thanh-long",
+    "originalUrl": "https://cookbeo.com/media/2021/06/sinh-to-thanh-long/sinh-to-thanh-long.jpg"
+  },
+  "NM_SN_058": {
+    "nameVi": "Sinh tố dưa hấu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sinh-to-dua-hau",
+    "originalUrl": "https://cookbeo.com/media/2021/07/sinh-to-dua-hau/sinh-to-dua-hau.jpg"
+  },
+  "NM_SN_059": {
+    "nameVi": "Sinh tố mãng cầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sinh-to-mang-cau",
+    "originalUrl": "https://cookbeo.com/media/2021/06/sinh-to-mang-cau/sinh-to-mang-cau.jpg"
+  },
+  "NM_SN_060": {
+    "nameVi": "Sinh tố bơ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sinh-to-bo",
+    "originalUrl": "https://cookbeo.com/media/2021/06/sinh-to-bo/sinh-to-bo.jpg"
+  },
+  "NM_SN_061": {
+    "nameVi": "Sinh tố dứa",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/pineapple-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2015/07/IMG_2015_06_28_05374.jpg"
+  },
+  "NM_SN_062": {
+    "nameVi": "Sinh tố cải xoăn",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/kale-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2014/07/kale-smoothie-1-580x767.jpg"
+  },
+  "NM_SN_063": {
+    "nameVi": "Sinh tố việt quất",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/blueberry-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2022/02/blueberry-smoothie-1-580x769.jpg"
+  },
+  "NM_SN_064": {
+    "nameVi": "Sinh tố chuối bơ đậu phộng",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/peanut-butter-banana-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2022/09/peanut-butter-banana-smoothies-1-580x806.jpg"
+  },
+  "NM_SN_065": {
+    "nameVi": "Sinh tố cải bó xôi",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/green-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/opengraph/2022/12/green-smoothie.jpg"
+  },
+  "NM_SN_066": {
+    "nameVi": "Sinh tố xoài",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/mango-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2023/05/mango-smoothie-recipe-699x1024.jpg"
+  },
+  "NM_SN_067": {
+    "nameVi": "Sinh tố dâu chuối",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/strawberry-banana-smoothie/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/06/strawberry-banana-social.jpg"
+  },
+  "NM_SN_068": {
+    "nameVi": "Kem chuối xay",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/banana-ice-cream/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/06/banana-ice-cream-social.jpg"
+  },
+  "NM_SN_069": {
+    "nameVi": "Sữa bí đỏ",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-sua-bi-do/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/05/pumpkinjuice.jpg"
+  },
+  "NM_SN_070": {
+    "nameVi": "Pudding hạt chia",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/chia-pudding/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2016/01/IMG_1913-3-580x580.jpg"
+  },
+  "NM_SN_071": {
+    "nameVi": "Yến mạch ngâm việt quất và hạt chia",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/overnight-oats-blueberry-chia-jam/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/09/IMG_0150-580x580.jpg"
+  },
+  "NM_SN_072": {
+    "nameVi": "Yến mạch ngâm táo và quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/apple-cinnamon-crunch-overnight-oats/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/12/IMG_0004-580x580.jpg"
+  },
+  "NM_SN_073": {
+    "nameVi": "Yến mạch ngâm bí đỏ",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/pumpkin-overnight-oats/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2026/09/pumpkin-overnight-oats-social.jpg"
+  },
+  "NM_SN_074": {
+    "nameVi": "Granola hạnh nhân",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/healthy-granola/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2014/09/IMG_6403-cropped.jpg"
+  },
+  "NM_SN_075": {
+    "nameVi": "Bánh mì nướng bơ trứng",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/grated-egg-avocado-toast/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/grating-egg-onto-toast.jpg"
+  },
+  "NM_SN_076": {
+    "nameVi": "Đậu gà nghiền sốt mè",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/hummus-recipe/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2024/08/hummus-recipe-580x742.jpg"
+  },
+  "NM_SN_077": {
+    "nameVi": "Đậu gà nghiền củ dền",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/beet-hummus/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2026/03/beet-hummus-social.jpg"
+  },
+  "NM_SN_078": {
+    "nameVi": "Việt quất tươi",
+    "credit": "www.bigbasket.com",
+    "sourceUrl": "https://www.bigbasket.com/pd/40332118/fresho-blueberry-ooty-125-g/",
+    "originalUrl": "https://www.bbassets.com/media/uploads/p/l/40332118_2-fresho-blueberry-ooty.jpg"
+  },
+  "NM_SN_079": {
+    "nameVi": "Mận tím",
+    "credit": "www.colorsexplained.com",
+    "sourceUrl": "https://www.colorsexplained.com/purple-fruits/",
+    "originalUrl": "https://www.colorsexplained.com/wp-content/uploads/2021/10/purple-plum-fruit-1536x1024.jpg"
+  },
+  "NM_SN_080": {
+    "nameVi": "Sơ ri tươi",
+    "credit": "www.vinmec.com",
+    "sourceUrl": "https://www.vinmec.com/vie/bai-viet/qua-so-ri-co-tac-dung-gi-vi",
+    "originalUrl": "https://www.vinmec.com/static/uploads/20210802_150850_135925_qua_so_ri_co_tac_du_max_1800x1800_jpg_8f520cfe09.jpg"
+  },
+  "NM_SN_081": {
+    "nameVi": "Khế tươi",
+    "credit": "thucphamvinfood.com",
+    "sourceUrl": "https://thucphamvinfood.com/khe",
+    "originalUrl": "https://bizweb.dktcdn.net/100/447/072/products/221002-4-1-084318-191022-25.jpg?v=1685432583937"
+  },
+  "NM_SN_082": {
+    "nameVi": "Cóc tươi",
+    "credit": "cafebiz.vn",
+    "sourceUrl": "https://cafebiz.vn/1-loai-qua-chua-chat-nhung-tot-ngang-insulin-tu-nhien-co-the-ha-duong-huyet-cai-lao-hoan-dong-rat-san-o-cho-viet-176240130083016206.chn",
+    "originalUrl": "https://cafebiz.cafebizcdn.vn/162123310254002176/2024/1/30/qua-coc-co-tac-dung-gi-18-loi-ich-suc-khoe-cua-1-800x450-1706522660600546453126-1706578182354-1706578182570526561122.jpg"
+  },
+  "NM_SN_083": {
+    "nameVi": "Anh đào tươi",
+    "credit": "www.agronaplo.hu",
+    "sourceUrl": "https://www.agronaplo.hu/20250620/itt-az-ujabb-aremeles-sok-piacon-mar-ennyibe-kerul-a-cseresznye-56115",
+    "originalUrl": "https://cdn.agrarszektor.hu/images/articles/lead/2025/06/1750359951-Wv2SuQNeq_md.jpg"
+  },
+  "NM_SN_084": {
+    "nameVi": "Hạt phỉ",
+    "credit": "zamaniherb.com",
+    "sourceUrl": "https://zamaniherb.com/products/%D8%A8%D9%86%D8%AF%D9%82-250-%D8%AC%D8%B1%D8%A7%D9%85-1",
+    "originalUrl": "https://media.zid.store/68bff1f8-1bf2-4c5e-a774-b0854a1cf0e5/a20b87b7-d09e-4d61-a56c-3d0d2f862259.jpg"
+  },
+  "NM_SN_085": {
+    "nameVi": "Hạt hồ đào",
+    "credit": "www.casadoscereais.com.br",
+    "sourceUrl": "https://www.casadoscereais.com.br/produtos/noz-pecan-100-gramas/",
+    "originalUrl": "https://d3ugyf2ht6aenh.cloudfront.net/stores/002/300/669/products/noz-pecan1-8d3aea3888bf306e0016819116885006-1024-1024.jpg"
+  },
+  "NM_SN_086": {
+    "nameVi": "Hạt thông",
+    "credit": "www.wearesantos.com",
+    "sourceUrl": "https://www.wearesantos.com/collections/nuts?page=2",
+    "originalUrl": "https://www.wearesantos.com/cdn/shop/products/pine-nuts-145_1_1_1_1_1024x1024.jpg?v=1676285314"
+  },
+  "NM_SN_087": {
+    "nameVi": "Hạt dưa rang",
+    "credit": "thanhnien.vn",
+    "sourceUrl": "https://thanhnien.vn/loi-ich-cua-5-loai-hat-gop-vui-trong-khay-mut-ngay-tet-1851543001.htm",
+    "originalUrl": "https://images2.thanhnien.vn/Uploaded/camlt/2023_01_17/1-hatdua-5747.jpg"
+  },
+  "NM_SN_088": {
+    "nameVi": "Hạt sen luộc",
+    "credit": "recipe.organic-press.com",
+    "sourceUrl": "https://recipe.organic-press.com/recipe_370/",
+    "originalUrl": "https://recipe.organic-press.com/wp-content/uploads/recipe_img/feature_recipe_370-007.jpg"
+  },
+  "NM_SN_089": {
+    "nameVi": "Đậu nành non luộc",
+    "credit": "musashikosugi.blog.shinobi.jp",
+    "sourceUrl": "https://musashikosugi.blog.shinobi.jp/Entry/6177/",
+    "originalUrl": "https://musashikosugi.sakura.ne.jp/blogdata/kashimaen230701-12.jpg"
+  },
+  "NM_SN_090": {
+    "nameVi": "Sữa kefir",
+    "credit": "helden-pilz.de",
+    "sourceUrl": "https://helden-pilz.de/blogs/milchkefir/milchkefir-selber-machen-die-komplette-anleitung-fur-cremigen-kefir",
+    "originalUrl": "https://cdn.shopify.com/s/files/1/0555/8661/9426/files/milchkefir-glas-fertig.png?v=1767688094"
+  },
+  "NM_SN_091": {
+    "nameVi": "Sữa ngô",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-sua-ngo/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2019/07/sua-ngo.jpg"
+  },
+  "NM_SN_092": {
+    "nameVi": "Sữa gạo rang",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-sua-gao-han-quoc/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/04/sua-gao3.jpg"
+  },
+  "NM_SN_093": {
+    "nameVi": "Sữa hạnh nhân gừng quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/almond-milk-chai-latte/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2015/03/chailatte1-580x580.jpg"
+  },
+  "NM_SN_094": {
+    "nameVi": "Đậu nành non xào tỏi ớt",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/spicy-edamame/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/side-dish-spicy-edamame.jpg"
+  },
+  "NM_SN_095": {
+    "nameVi": "Đậu gà nướng giòn",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/roasted-chickpeas/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/opengraph/2019/02/IMG_16074.jpg"
+  },
+  "NM_SN_096": {
+    "nameVi": "Hạt bí nướng ớt bột",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/roasted-pumpkin-seeds/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2021/10/roasted-pumpkin-seeds-580x720.jpg"
+  },
+  "NM_SN_097": {
+    "nameVi": "Đậu lăng nghiền sốt mè",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/red-lentil-hummus/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2018/10/lentil-hummus-580x580.jpg"
+  },
+  "NM_SN_098": {
+    "nameVi": "Pudding chia việt quất và quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/chia-seed-pudding/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2021/05/chia-seed-pudding-1-580x748.jpg"
+  },
+  "NM_SN_099": {
+    "nameVi": "Viên yến mạch bơ hạnh nhân",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/energy-balls-recipe/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2016/04/IMG_2016_04_22_07579-580x580.jpg"
+  },
+  "NM_SN_100": {
+    "nameVi": "Yến mạch ngâm anh đào",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/double-cherry-overnight-oats/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2026/08/ACS_1575.jpg"
+  },
+  "NM_SN_101": {
+    "nameVi": "Sữa chuối tươi",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/korean-banana-milk/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/banana-milk-glasses.jpg"
+  },
+  "NM_SN_102": {
+    "nameVi": "Sữa dâu tây tươi",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/korean-strawberry-milk/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/pouring-milk-into-strawberry-cup.jpg"
+  },
+  "NM_SN_103": {
+    "nameVi": "Sinh tố dứa xoài chanh dây",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/tropical-pineapple-mango-smoothie/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/01/Tropical-Pineapple-Mango-Smoothie-1-683x1024.jpg"
+  },
+  "NM_SN_104": {
+    "nameVi": "Sinh tố dâu tây và đào",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/strawberry-peach-smoothie/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/05/Minty-Strawberry-Peach-Smoothie-1-683x1024.jpg"
+  },
+  "NM_SN_105": {
+    "nameVi": "Trái cây trộn sốt quýt và chanh",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/fruit-salad-recipe/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/06/fruit-salad-social.jpg"
+  },
+  "NM_SN_106": {
+    "nameVi": "Dưa lưới và dâu trộn phô mai",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/festive-fruit-salad-lemon-ginger/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/07/IMG_2017_06_25_10443-2-1-580x812.jpg"
+  },
+  "NM_SN_107": {
+    "nameVi": "Táo om quế gừng",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/cinnamon-apples/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2022/09/cinnamon-apples-1-580x762.jpg"
+  },
+  "NM_SN_108": {
+    "nameVi": "Đậu nành non trộn dưa chuột và mè",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/edamame-cucumber-tahini-sesame-salad/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2025/10/2025_10_17-cucumber-edamame-salad-tahini505834-3-1024x1024.jpg"
+  },
+  "NM_SN_109": {
+    "nameVi": "Chè hạt sen long nhãn",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/lotus-seed-sweet-soup-with-longan/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2020/05/Lotus-Seed-dessert-soup-with-longan-Che-hat-sen-nhan-nhuc-683x1024.jpg"
+  },
+  "NM_SN_110": {
+    "nameVi": "Bánh khoai lang mè rang",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-banh-khoai-lang/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/05/IMG-6764n-scaled-e1588478775653.jpg"
+  },
+  "NM_SN_111": {
+    "nameVi": "Thanh yến mạch hạt dẻ cười",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/jessicas-pistachio-oat-squares/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/02/IMG_2017_02_08_09453-2-580x580.jpg"
+  },
+  "NM_SN_112": {
+    "nameVi": "Viên yến mạch bơ đậu phộng và hạt lanh",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/energy-balls/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2026/01/energy-bites-social.jpg"
+  },
+  "NM_SN_113": {
+    "nameVi": "Yến mạch nướng việt quất và hạnh nhân",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/blueberry-oatmeal-casserole/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2016/05/baked-oatmeal-3-1-580x784.jpg"
+  },
+  "NM_SN_114": {
+    "nameVi": "Bánh kếp yến mạch sữa chua",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/oatmeal-pancakes/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2022/09/oatmeal-pancakes-1-580x849.jpg"
+  },
+  "NM_SN_115": {
+    "nameVi": "Yến mạch nướng bí đỏ và quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/pumpkin-baked-oatmeal/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/10/pumpkin-baked-oatmeal-social.jpg"
+  },
+  "NM_SO_001": {
+    "nameVi": "Canh bí đao nấu gừng",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/eng/recipes/17288584",
+    "originalUrl": "https://img-global.cpcdn.com/steps/b2f1abcd6461e21c/400x400cq80/photo.jpg"
+  },
+  "NM_SO_002": {
+    "nameVi": "Canh bí đao thịt nạc băm",
+    "credit": "memart.vn",
+    "sourceUrl": "https://memart.vn/tin-tuc/blog2/canh-bi-dao-nau-thit-bam-vi-cb.html",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/61364dcbae7b9801/680x482cq70/canh-bi-dao-th%E1%BB%8Bt-bam-recipe-main-photo.jpg"
+  },
+  "NM_SO_003": {
+    "nameVi": "Canh cải thìa nấm hương",
+    "credit": "vitaclaychef.com",
+    "sourceUrl": "https://vitaclaychef.com/blogs/recipes/bok-choy-shiitake-mushroom-soup",
+    "originalUrl": "https://vitaclaychef.com/cdn/shop/articles/332581524_769673627911119_1336665923624541729_n_600x.jpg?v=1677095166"
+  },
+  "NM_SO_004": {
+    "nameVi": "Canh rau muống chua nhẹ",
+    "credit": "blogcungnauanngon.blogspot.com",
+    "sourceUrl": "https://blogcungnauanngon.blogspot.com/2019/02/canh-chua-rau-muong-thanh-am.html",
+    "originalUrl": "https://1.bp.blogspot.com/-oYnuHK2ek60/XG90qoyUmTI/AAAAAAAAC0A/GL3vgAVuMnc9TwB94cWP2KP_bkSIX2TXgCLcBGAs/s1600/canh-rau-muong-nau-chua.jpg"
+  },
+  "NM_SO_005": {
+    "nameVi": "Canh bí đỏ đậu lăng",
+    "credit": "www.lacucinaitaliana.it",
+    "sourceUrl": "https://www.lacucinaitaliana.it/article/zuppa-di-zucca-e-lenticchie-coccola-da-tavola/",
+    "originalUrl": "https://media-assets.lacucinaitaliana.it/photos/68d96765e6adabeead5e2fd0/1%3A1/w_4371%2Ch_4371%2Cc_limit/2198019921"
+  },
+  "NM_SO_006": {
+    "nameVi": "Canh bắp cải cà rốt",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/them-mot-goi-y-de-chi-em-tham-khao-khi-chung-tay-giai-cuu-nong-san-vung-dich-mon-soup-de-nau-an-cang-nhieu-can-cang-giam-20210227135902193.chn",
+    "originalUrl": "https://afamilycdn.com/150157425591193600/2021/2/27/sup-bap-cai1-16144075660242066319194.jpg"
+  },
+  "NM_SO_007": {
+    "nameVi": "Canh chua cá rô phi và đậu bắp",
+    "credit": "memart.vn",
+    "sourceUrl": "https://memart.vn/tin-tuc/blog3/canh-chua-ca-dieu-hong-thi-la-vi-cb.html",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2019/06/03/1170838/cach-nau-canh-chua-ca-dieu-hong-ngon-ngot-cang-an-cang-me-202208261532023862.jpg"
+  },
+  "NM_SO_008": {
+    "nameVi": "Canh nấm hương đậu phụ",
+    "credit": "ishare.ifeng.com",
+    "sourceUrl": "https://ishare.ifeng.com/c/s/7wgXojtHDFh",
+    "originalUrl": "https://x0.ifengimg.com/res/2020/CB0AA6221C849B1415345F1AA610C80DC742146B_size29_w600_h400.jpeg"
+  },
+  "NM_SO_009": {
+    "nameVi": "Canh mướp đắng nhồi thịt",
+    "credit": "phunutoday.vn",
+    "sourceUrl": "https://phunutoday.vn/5-mon-canh-giup-on-dinh-insulin-cuc-tot-cho-nguoi-tieu-duong-ai-bi-benh-nho-ro-dung-bo-qua-d319255.html",
+    "originalUrl": "https://media.phunutoday.vn/files/content/2022/04/15/canh-muop-dang-nhoi-thit-1953.jpg"
+  },
+  "NM_SO_010": {
+    "nameVi": "Canh cà chua trứng",
+    "credit": "oneshop.vn",
+    "sourceUrl": "https://oneshop.vn/blog/10-mon-ngon-tu-trung-va-ca-chua-dua-com-lai-cuc-de-lam-n10p",
+    "originalUrl": "https://cdn-merchant.vinid.net/images/gallery/one_shop_web/1760686990_mon-ngon-tu-trung-va-ca-chua-2.jpg"
+  },
+  "NM_SO_011": {
+    "nameVi": "Canh cải bó xôi nấu tôm",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/5851420",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/e1807d549d16e555/1200x630cq80/photo.jpg"
+  },
+  "NM_SO_012": {
+    "nameVi": "Canh bí ngòi thịt gà",
+    "credit": "www.zomato.com",
+    "sourceUrl": "https://www.zomato.com/puri/the-fishermans-kitchen-dolamandap-sahi/order",
+    "originalUrl": "https://b.zmtcdn.com/data/dish_photos/895/b20eb807083172986ab1b1cafd181895.jpeg"
+  },
+  "NM_SO_013": {
+    "nameVi": "Canh ngô ngọt nấm hương",
+    "credit": "www.bluestone.com.vn",
+    "sourceUrl": "https://www.bluestone.com.vn/blogs/vao-bep/tong-hop-cach-nau-bap-ham",
+    "originalUrl": "https://cdn.hstatic.net/files/200000700229/file/tong-hop-cach-nau-bap-ham-5.jpg"
+  },
+  "NM_SO_014": {
+    "nameVi": "Canh cải thìa đậu gà",
+    "credit": "sunmae.blogspot.com",
+    "sourceUrl": "https://sunmae.blogspot.com/2016/12/minestra-con-ceci-e-pak-choi.html",
+    "originalUrl": "https://4.bp.blogspot.com/-jxbj5Ls-F5E/WFpSQ3yidGI/AAAAAAAAHA0/31fkLxZyAeAKg240d4GirDuffkWRT0fWgCLcB/w1200-h630-p-k-no-nu/DSC06221.JPG"
+  },
+  "NM_SO_015": {
+    "nameVi": "Canh mướp nấu tôm",
+    "credit": "oneshop.vn",
+    "sourceUrl": "https://oneshop.vn/blog/goi-y-cho-ban-3-mon-an-thanh-mat-bo-duong-tu-muop-n10p",
+    "originalUrl": "https://cdn-merchant.vinid.net/images/gallery/vinshop-seo/1749246608_muop-2.jpg"
+  },
+  "NM_SO_016": {
+    "nameVi": "Canh cải thìa nấu tôm",
+    "credit": "thcslytutrongst.edu.vn",
+    "sourceUrl": "https://thcslytutrongst.edu.vn/tong-hop-8-mon-ngon-tu-cai-thia-thom-ngon-de-lam/",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/02/25/1330531/tong-hop-8-mon-ngon-tu-cai-thia-thom-ngon-de-lam-202102251624597076.jpg"
+  },
+  "NM_SO_017": {
+    "nameVi": "Canh đậu đũa nấu tôm",
+    "credit": "blogwana.wordpress.com",
+    "sourceUrl": "https://blogwana.wordpress.com/2010/02/26/asam-rebus-kacang-panjang-dengan-udang/",
+    "originalUrl": "https://blogwana.wordpress.com/wp-content/uploads/2010/02/dsc04708_-_copy.jpg"
+  },
+  "NM_SO_018": {
+    "nameVi": "Canh bắp cải nấu tôm",
+    "credit": "www.dienmayxanh.com",
+    "sourceUrl": "https://www.dienmayxanh.com/vao-bep/cach-nau-canh-bap-cai-tom-tuoi-ngon-ngot-nhanh-chong-bua-com-11973",
+    "originalUrl": "https://cdn.tgdd.vn/2022/06/CookRecipe/GalleryStep/thanh-pham-156.jpg"
+  },
+  "NM_SO_019": {
+    "nameVi": "Canh súp lơ trắng nấu tôm",
+    "credit": "tripi.vn",
+    "sourceUrl": "https://tripi.vn/blog/vi/kinh-nghiem-hay/cung-kham-pha-cong-thuc-canh-sup-lo-nau-tom-mat-lanh-de-lam-cho-ca-gia-dinh-tripi",
+    "originalUrl": "https://img.tripi.vn/cdn-cgi/image/width%3D700%2Cheight%3D700/https%3A/gcs.tripi.vn/public-tripi/tripi-feed/img/484963MYL/anh-mo-ta.png"
+  },
+  "NM_SO_020": {
+    "nameVi": "Canh hẹ đậu phụ non nấm rơm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-he",
+    "originalUrl": "https://cookbeo.com/media/2025/10/canh-he/thumbnails/canh-he-16x9-768.jpg"
+  },
+  "NM_SO_021": {
+    "nameVi": "Canh gà măng khô",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ga-nau-mang-kho",
+    "originalUrl": "https://cookbeo.com/media/2022/01/ga-nau-mang-kho/thumbnails/ga-nau-mang-kho-4x3-768.jpg"
+  },
+  "NM_SO_022": {
+    "nameVi": "Canh dưa cải thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-dua-bo",
+    "originalUrl": "https://cookbeo.com/media/2020/08/canh-dua-bo/thumbnails/canh-dua-bo-16x9-768.jpg"
+  },
+  "NM_SO_023": {
+    "nameVi": "Canh rau dền",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-rau-den",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-rau-den/canh-rau-den.jpg"
+  },
+  "NM_SO_024": {
+    "nameVi": "Canh sườn nấu chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-suon-chua",
+    "originalUrl": "https://cookbeo.com/media/2023/06/canh-suon-chua/canh-suon-chua.jpg"
+  },
+  "NM_SO_025": {
+    "nameVi": "Canh củ dền khoai tây",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cu-den",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-cu-den/thumbnails/canh-cu-den-16x9-768.jpg"
+  },
+  "NM_SO_026": {
+    "nameVi": "Canh cua rau đay mồng tơi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-rau-day",
+    "originalUrl": "https://cookbeo.com/media/2023/07/canh-cua-rau-day/thumbnails/canh-cua-rau-day-16x9-768.png"
+  },
+  "NM_SO_027": {
+    "nameVi": "Canh gà nấu nấm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ga-nam",
+    "originalUrl": "https://cookbeo.com/media/2023/07/canh-ga-nam/canh-ga-nam.jpg"
+  },
+  "NM_SO_028": {
+    "nameVi": "Canh cà tím nấu bung",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ca-tim",
+    "originalUrl": "https://cookbeo.com/media/2021/08/canh-ca-tim/canh-ca-tim.jpg"
+  },
+  "NM_SO_029": {
+    "nameVi": "Canh bầu nấu tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-canh-bau-nau-tom-tuoi",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-bau-nau-tom-tuoi/thumbnails/canh-bau-nau-tom-16x9-768.jpg"
+  },
+  "NM_SO_030": {
+    "nameVi": "Canh khoai sọ nấu sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-khoai-so",
+    "originalUrl": "https://cookbeo.com/media/2021/10/canh-khoai-so/thumbnails/canh-khoai-so-4x3-768.jpg"
+  },
+  "NM_SO_031": {
+    "nameVi": "Canh nấm kim châm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-nam-kim-cham",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-nam-kim-cham/canh-nam-kim-cham.jpg"
+  },
+  "NM_SO_032": {
+    "nameVi": "Canh vịt măng khô",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-nau-mang-kho",
+    "originalUrl": "https://cookbeo.com/media/2023/11/vit-nau-mang-kho/vit-nau-mang-kho.jpg"
+  },
+  "NM_SO_033": {
+    "nameVi": "Súp tôm đậu Hà Lan",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sup-tom",
+    "originalUrl": "https://cookbeo.com/media/2021/12/sup-tom/sup-tom.jpg"
+  },
+  "NM_SO_034": {
+    "nameVi": "Canh kim chi thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-kim-chi-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-kim-chi-thit-bo/thumbnails/canh-kim-chi-16x9-768.jpg"
+  },
+  "NM_SO_035": {
+    "nameVi": "Canh kim chi đậu phụ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-kim-chi-dau-phu",
+    "originalUrl": "https://cookbeo.com/media/2023/10/canh-kim-chi-dau-phu/thumbnails/canh-kim-chi-dau-phu-4x3-768.jpg"
+  },
+  "NM_SO_036": {
+    "nameVi": "Canh chua cá lóc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-chua-ca-loc",
+    "originalUrl": "https://cookbeo.com/media/2020/05/895368695/thumbnails/canh-chua-ca-loc-5x7-768.jpg"
+  },
+  "NM_SO_037": {
+    "nameVi": "Canh khoai mỡ nấu tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-khoai-mo",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-khoai-mo/thumbnails/canh-khoai-mo-16x9-768.jpg"
+  },
+  "NM_SO_038": {
+    "nameVi": "Súp cua biển",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sup-cua",
+    "originalUrl": "https://cookbeo.com/media/2021/05/sup-cua/sup-cua.jpg"
+  },
+  "NM_SO_039": {
+    "nameVi": "Canh vịt măng tươi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/vit-nau-mang",
+    "originalUrl": "https://cookbeo.com/media/2020/11/vit-nau-mang/vit-nau-mang.jpg"
+  },
+  "NM_SO_040": {
+    "nameVi": "Canh khế thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-khe-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2024/03/canh-khe-thit-bo/thumbnails/canh-khe-thit-bo-16x9-768.jpg"
+  },
+  "NM_SO_041": {
+    "nameVi": "Canh đậu phụ cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-dau-phu-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2024/04/canh-dau-phu-ca-chua/thumbnails/canh-dau-phu-ca-chua-5x7-768.jpg"
+  },
+  "NM_SO_042": {
+    "nameVi": "Canh chua cá basa",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-chua-ca-basa",
+    "originalUrl": "https://cookbeo.com/media/2024/01/canh-chua-ca-basa/thumbnails/canh-chua-ca-basa-16x9-768.jpg"
+  },
+  "NM_SO_043": {
+    "nameVi": "Canh củ sen nấu sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cu-sen",
+    "originalUrl": "https://cookbeo.com/media/2020/12/canh-cu-sen/canh-cu-sen.jpg"
+  },
+  "NM_SO_044": {
+    "nameVi": "Canh kim chi thịt lợn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-kim-chi-thit-heo",
+    "originalUrl": "https://cookbeo.com/media/2023/10/canh-kim-chi-thit-heo/thumbnails/canh-kim-chi-thit-heo-16x9-768.jpg"
+  },
+  "NM_SO_045": {
+    "nameVi": "Canh thịt viên rau củ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-moc-thap-cam",
+    "originalUrl": "https://cookbeo.com/media/2023/09/canh-moc-thap-cam/thumbnails/canh-moc-thap-cam-5x7-768.jpg"
+  },
+  "NM_SO_046": {
+    "nameVi": "Canh kim chi hải sản",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-kim-chi-hai-san",
+    "originalUrl": "https://cookbeo.com/media/2021/12/canh-kim-chi-hai-san/thumbnails/canh-kim-chi-hai-san-16x9-768.jpg"
+  },
+  "NM_SO_047": {
+    "nameVi": "Canh cua rau ngót",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-rau-ngot",
+    "originalUrl": "https://cookbeo.com/media/2021/07/canh-cua-rau-ngot/canh-cua-rau-ngot.jpg"
+  },
+  "NM_SO_048": {
+    "nameVi": "Canh mồng tơi tôm khô",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-mong-toi-nau-tom-kho",
+    "originalUrl": "https://cookbeo.com/media/2023/05/canh-mong-toi-nau-tom-kho/thumbnails/canh-mong-toi-nau-tom-kho-16x9-768.jpg"
+  },
+  "NM_SO_049": {
+    "nameVi": "Canh mướp nấu lạc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-muop-nau-lac",
+    "originalUrl": "https://cookbeo.com/media/2020/12/canh-muop-nau-lac/thumbnails/canh-muop-nau-lac-16x9-768.jpg"
+  },
+  "NM_SO_050": {
+    "nameVi": "Canh hến nấu chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-hen-nau-chua",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-hen-nau-chua/thumbnails/canh-hen-nau-chua-16x9-768.jpg"
+  },
+  "NM_SO_051": {
+    "nameVi": "Canh hến nấu bầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-hen-nau-bau",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-hen-nau-bau/thumbnails/canh-hen-nau-bau-16x9-768.jpg"
+  },
+  "NM_SO_052": {
+    "nameVi": "Canh trai nấu chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-trai-nau-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/10/canh-trai-nau-chua/thumbnails/canh-trai-nau-chua-16x9-768.jpg"
+  },
+  "NM_SO_053": {
+    "nameVi": "Canh cua rau muống",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-rau-muong",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-cua-rau-muong/thumbnails/canh-cua-rau-muong-4x3-768.jpg"
+  },
+  "NM_SO_054": {
+    "nameVi": "Canh hến cải ngọt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-hen-rau-cai",
+    "originalUrl": "https://cookbeo.com/media/2021/12/canh-hen-rau-cai/thumbnails/canh-hen-rau-cai-16x9-768.jpg"
+  },
+  "NM_SO_055": {
+    "nameVi": "Canh bầu tôm khô",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bau-nau-tom-kho",
+    "originalUrl": "https://cookbeo.com/media/2021/07/canh-bau-nau-tom-kho/thumbnails/canh-bau-nau-tom-kho-5x7-768.jpg"
+  },
+  "NM_SO_056": {
+    "nameVi": "Canh bí đỏ thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bi-do-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-bi-do-thit-bam/thumbnails/canh-bi-do-thit-bam-16x9-768.jpg"
+  },
+  "NM_SO_057": {
+    "nameVi": "Canh cua mồng tơi nấu mướp",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-cua-mong-toi",
+    "originalUrl": "https://cookbeo.com/media/2020/06/167136458/canh-cua-mong-toi.jpg"
+  },
+  "NM_SO_058": {
+    "nameVi": "Canh rau ngót thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-rau-ngot-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-rau-ngot-thit-bam/thumbnails/cach-nau-canh-rau-ngot-thit-bam-16x9-768.jpg"
+  },
+  "NM_SO_059": {
+    "nameVi": "Canh hàu nấu chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/hau-nau-canh-chua",
+    "originalUrl": "https://cookbeo.com/media/2020/06/842314996/thumbnails/hau-nau-canh-chua-16x9-768.jpg"
+  },
+  "NM_SO_060": {
+    "nameVi": "Canh khoai tây thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-khoai-tay-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-khoai-tay-thit-bo/thumbnails/canh-khoai-tay-thit-bo-4x5-768.jpg"
+  },
+  "NM_SO_061": {
+    "nameVi": "Canh mồng tơi tôm tươi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-mong-toi-nau-tom",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-mong-toi-nau-tom/thumbnails/canh-mong-toi-nau-tom-5x7-768.jpg"
+  },
+  "NM_SO_062": {
+    "nameVi": "Canh măng tươi nấu sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-mang-suon",
+    "originalUrl": "https://cookbeo.com/media/2020/12/canh-mang-suon/canh-mang-suon.jpg"
+  },
+  "NM_SO_063": {
+    "nameVi": "Canh mướp mồng tơi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-muop-mong-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/05/canh-muop-mong-toi/thumbnails/canh-muop-mong-toi-5x7-768.jpg"
+  },
+  "NM_SO_064": {
+    "nameVi": "Canh ngao rau muống",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ngao-rau-muong",
+    "originalUrl": "https://cookbeo.com/media/2021/10/canh-ngao-rau-muong/thumbnails/canh-ngao-rau-muong-16x9-768.jpg"
+  },
+  "NM_SO_065": {
+    "nameVi": "Canh củ cải thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cu-cai-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2022/03/canh-cu-cai-thit-bo/thumbnails/canh-cu-cai-thit-bo-5x7-768.jpg"
+  },
+  "NM_SO_066": {
+    "nameVi": "Canh sườn khoai tây cà rốt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-khoai-tay-ca-rot-ham-xuong",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-khoai-tay-ca-rot-ham-xuong/thumbnails/canh-khoai-tay-ca-rot-16x9-768.jpg"
+  },
+  "NM_SO_067": {
+    "nameVi": "Canh bí đao nấu sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bi-xanh-nau-suon",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-bi-xanh-nau-suon/thumbnails/canh-bi-xanh-16x9-768.jpg"
+  },
+  "NM_SO_068": {
+    "nameVi": "Canh cua nấu bầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-nau-bau",
+    "originalUrl": "https://cookbeo.com/media/2021/08/canh-cua-nau-bau/thumbnails/canh-cua-nau-bau-16x9-768.jpg"
+  },
+  "NM_SO_069": {
+    "nameVi": "Canh cải cúc cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-rau-cai-cuc",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-rau-cai-cuc/thumbnails/canh-cai-cuc-16x9-768.jpg"
+  },
+  "NM_SO_070": {
+    "nameVi": "Canh cải xanh thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-cai-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-cai-thit-bam/thumbnails/canh-cai-thit-bam-16x9-768.jpg"
+  },
+  "NM_SO_071": {
+    "nameVi": "Canh rau muống nấu tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-rau-muong-nau-tom",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-rau-muong-nau-tom/rau-muong-nau-tom.jpg"
+  },
+  "NM_SO_072": {
+    "nameVi": "Canh chùm ngây thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-chum-ngay-nau-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/07/rau-chum-ngay-nau-thit-bam/thumbnails/rau-chum-ngay-nau-thit-bam-4x3-768.jpg"
+  },
+  "NM_SO_073": {
+    "nameVi": "Canh cua rau dền",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-rau-den",
+    "originalUrl": "https://cookbeo.com/media/2021/07/canh-cua-rau-den/thumbnails/canh-cua-rau-den-16x9-768.jpg"
+  },
+  "NM_SO_074": {
+    "nameVi": "Canh bí đỏ hầm sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bi-do-ham-xuong",
+    "originalUrl": "https://cookbeo.com/media/2020/10/canh-bi-do-ham-xuong/thumbnails/canh-bi-do-ham-xuong-16x9-768.jpg"
+  },
+  "NM_SO_075": {
+    "nameVi": "Canh bắp cải cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bap-cai-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/07/canh-bap-cai-ca-chua/thumbnails/canh-bap-cai-ca-chua-16x9-768.jpg"
+  },
+  "NM_SO_076": {
+    "nameVi": "Canh tép nấu khế",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-chua-tep-voi-khe",
+    "originalUrl": "https://cookbeo.com/media/2020/08/canh-chua-tep/thumbnails/canh-chua-tep-16x9-768.jpg"
+  },
+  "NM_SO_077": {
+    "nameVi": "Canh gà hầm củ sen",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ga-ham-cu-sen",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-ga-ham-cu-sen/thumbnails/ga-ham-cu-sen-16x9-768.jpg"
+  },
+  "NM_SO_078": {
+    "nameVi": "Canh cua rau cải",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cua-rau-cai",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-cua-rau-cai/thumbnails/canh-cua-rau-cai-4x3-768.jpg"
+  },
+  "NM_SO_079": {
+    "nameVi": "Canh bí đỏ nấu tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-bi-do-nau-tom",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-bi-do-nau-tom/thumbnails/canh-bi-do-768.jpg"
+  },
+  "NM_SO_080": {
+    "nameVi": "Canh giá đỗ nấu chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-gia-do",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-gia-do/canh-gia-do.jpg"
+  },
+  "NM_SO_081": {
+    "nameVi": "Canh chua tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-chua-tom",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-chua-tom/thumbnails/canh-chua-tom-4x3-768.jpg"
+  },
+  "NM_SO_082": {
+    "nameVi": "Canh ngao nấu bầu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-ngao-nau-bau",
+    "originalUrl": "https://cookbeo.com/media/2020/07/canh-ngao-nau-bau/thumbnails/canh-ngao-nau-bau-4x3-768.jpg"
+  },
+  "NM_SO_083": {
+    "nameVi": "Canh ngao cải xanh",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-ngao-rau-cai-xanh",
+    "originalUrl": "https://cookbeo.com/media/2020/06/400265452/thumbnails/canh-ngao-rau-cai-768.jpg"
+  },
+  "NM_SO_084": {
+    "nameVi": "Canh khoai mỡ thịt băm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-khoai-mo-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-khoai-mo-thit-bam/thumbnails/canh-khoai-mo-thit-bam-16x9-768.jpg"
+  },
+  "NM_SO_085": {
+    "nameVi": "Canh sườn nấu dưa chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/suon-nau-dua-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/05/suon-nau-dua-chua/suon-nau-dua-chua.jpg"
+  },
+  "NM_SO_086": {
+    "nameVi": "Canh củ cải hầm sườn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-cu-cai-trang",
+    "originalUrl": "https://cookbeo.com/media/2020/11/canh-cu-cai-trang/canh-cu-cai-trang-ham-xuong.jpg"
+  },
+  "NM_SO_087": {
+    "nameVi": "Canh móng giò măng khô",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-nau-canh-mang-kho/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2022/01/canh-mang-kho-tln-1.jpg"
+  },
+  "NM_SO_088": {
+    "nameVi": "Canh cá rô đồng nấu cải",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/dung-nuoc-luoc-ga-nau-canh-cai-nen-hay-khong-1044545",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2017/11/25/1044545/photo_800x400.jpg"
+  },
+  "NM_SO_089": {
+    "nameVi": "Canh đậu phụ thịt băm cà chua",
+    "credit": "cupofyum.com",
+    "sourceUrl": "https://cupofyum.com/recipes/vietnamese-tofu-soup-with-tomato-and-chives-canh-he-dau-hu-ca-chua",
+    "originalUrl": "https://cupofyum.com/uploads/images/000/149/566/149566-vietnamese-tofu-soup-with-tomato-and-chives-canh-he-dau-hu-ca-chua-297bd26c8aa7a53ecaa319addee03e04.jpg"
+  },
+  "NM_SO_090": {
+    "nameVi": "Canh đậu trắng hầm sườn",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/canh-suon-non-dau-ngu-20100716032250164.chn",
+    "originalUrl": "https://afamilycdn.com/zoom/700_438/Images/Uploaded/Share/2010/07/16/canh-suon-non-dau-ngu.jpg"
+  },
+  "NM_SO_091": {
+    "nameVi": "Canh khoai sọ rau rút",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/13808924",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/4c51a5ae2eea2115/680x781f0.464394_0.5_1.0q80/canh-khoai-s%E1%BB%8D-rau-rut-recipe-main-photo.jpg"
+  },
+  "NM_SO_092": {
+    "nameVi": "Canh rau rút thịt bò",
+    "credit": "doanhnghieptiepthi.vn",
+    "sourceUrl": "https://doanhnghieptiepthi.vn/7-tac-dung-cua-rau-rut-va-mot-so-luu-y-can-biet-ve-suc-khoe-161211606144143983.htm",
+    "originalUrl": "https://dntt.mediacdn.vn/197608888129458176/2021/6/16/maxresdefault-1623684260011648370972-1623830378073-16238303782251078295970.jpg"
+  },
+  "NM_SO_093": {
+    "nameVi": "Canh mực rau rút",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/8-cach-nau-canh-rau-muong-ngon-de-lam-1338192",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/03/25/1338192/8-cach-nau-canh-rau-muong-ngon-de-lam-202103282334312376.jpg"
+  },
+  "NM_SO_094": {
+    "nameVi": "Súp hải sản",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/10087188",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/4848f8050aa6fc2a/680x781cq80/tu%E1%BA%A7n-25-sup-h%E1%BA%A3i-s%E1%BA%A3n-recipe-main-photo.jpg"
+  },
+  "NM_SO_095": {
+    "nameVi": "Súp gà nấm hương",
+    "credit": "yeutre.vn",
+    "sourceUrl": "https://yeutre.vn/bai-viet/sup-ga-nam-huong-mon-ngon-thanh-dam-cho-nhung-ngay-nong.19390/",
+    "originalUrl": "https://cdn.yeutre.vn/medias/uploads/177/177404-sup-ga-nam-huong-thom-ngon.jpg"
+  },
+  "NM_SO_096": {
+    "nameVi": "Súp ngô cua",
+    "credit": "www.nghethuatbep.com",
+    "sourceUrl": "https://www.nghethuatbep.com/cach-nau-sup-cua-chuan-ngon-nhu-ngoai-hang-an-hoai-khong-chan",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2016/11/16/914389/cach-nau-sup-cua-ngon-nhu-nha-hang-7.jpg"
+  },
+  "NM_SO_097": {
+    "nameVi": "Canh miso đậu phụ",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/miso-soup-recipe/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/miso-soup-featured.jpg"
+  },
+  "NM_SO_098": {
+    "nameVi": "Súp kem súp lơ xanh",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/creamy-healthy-broccoli-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/07/Broccoli-Soup2.jpg"
+  },
+  "NM_SO_099": {
+    "nameVi": "Súp bí đỏ",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/classic-pumpkin-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2017/10/Pumpkin-Soup-2.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_SO_100": {
+    "nameVi": "Súp gà ngô ngọt",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/chinese-chicken-corn-soup/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/06/Chinese-Chicken-Corn-Soup-2.jpg"
+  },
+  "NM_SO_101": {
+    "nameVi": "Canh ngao nấu dứa",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/sweet-sour-clam-soup-canh-ngao-chua/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2017/10/Vietnamese-Sweet-and-Sour-Clam-Soup-Canh-ngao-chua-1-600x900.jpg"
+  },
+  "NM_SO_102": {
+    "nameVi": "Súp cua măng tây",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/crab-asparagus-soup/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2017/06/Crab-asparagus-soup-5-600x900.jpg"
+  },
+  "NM_SO_103": {
+    "nameVi": "Canh bắp cải cuộn thịt",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/pork-stuffed-cabbage-roll-soup/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2020/04/Pork-Stuffed-Cabbage-Roll-Soup-Canh-bap-cai-cuon-thit-2-683x1024.jpg"
+  },
+  "NM_SO_104": {
+    "nameVi": "Canh cà chua thịt bò rau răm",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/tomato-beef-soup-with-vietnamese-coriander/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2023/08/Tomato-Beef-Soup-with-Vietnamese-Coriander-Canh-Bo-Rau-Ram-NEW.jpg"
+  },
+  "NM_SO_105": {
+    "nameVi": "Canh su su nấu sườn",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-pork-spare-rib-soup-with-chayote-canh-suon-nau-su-su/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/00c22-canh-su-chayote-soup1.jpg"
+  },
+  "NM_SO_106": {
+    "nameVi": "Canh bí đỏ nấu gà",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-kabocha-squash-soup-chicken-canh-bi-do-nau-ga/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/9c816-kabocha-soup-chicken-canh-ga-nau-bi-do4.jpg"
+  },
+  "NM_SO_107": {
+    "nameVi": "Canh chua mực",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-sweet-sour-soup-with-squid-canh-chua-muc/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2017/08/2026_05_06EOS-M55265-3.jpg"
+  },
+  "NM_SO_108": {
+    "nameVi": "Canh cải thảo tôm khô",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-napa-cabbage-dried-shrimp-soup-canh-cai-thao-tom-kho/",
+    "originalUrl": "https://i0.wp.com/vickypham.com/wp-content/uploads/2026/04/2026_04_24EOS-M54415-7.jpg?resize=600%2C600&ssl=1"
+  },
+  "NM_SO_109": {
+    "nameVi": "Canh mồng tơi thịt bò băm",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/vietnamese-malabar-spinach-ground-beef-soup-canh-mong-toi-nau-thit-bam/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/ef895-117.jpg"
+  },
+  "NM_SO_110": {
+    "nameVi": "Canh cá hồi nấu cần ta",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/fish-soup-with-chinese-celery-and-salmon-canh-ca-nau-ngot/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/78a67-fish-soup-chinese-celery-salmon-canh-ca-nau-ngot.jpg"
+  },
+  "NM_SO_111": {
+    "nameVi": "Canh bí đao nấu tôm",
+    "credit": "Vicky Pham",
+    "sourceUrl": "https://vickypham.com/blog/winter-melon-soup-with-shrimp-canh-bi-dao-tom/",
+    "originalUrl": "https://vickypham.com/wp-content/uploads/2024/08/41981-canh2bbi2bdao2btom2bwinter2bmelon2bsoup.jpg"
+  },
+  "NM_SO_112": {
+    "nameVi": "Canh nấm rơm đậu phụ non",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-nam-rom",
+    "originalUrl": "https://cookbeo.com/media/2023/10/canh-nam-rom/thumbnails/canh-nam-rom-4x3-768.jpg"
+  },
+  "NM_SO_113": {
+    "nameVi": "Canh hến rau muống",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-hen-nau-rau-muong",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-hen-nau-rau-muong/thumbnails/canh-hen-nau-rau-muong-5x7-768.jpg"
+  },
+  "NM_SO_114": {
+    "nameVi": "Canh ngao mồng tơi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-canh-ngao-mong-toi",
+    "originalUrl": "https://cookbeo.com/media/2020/09/canh-ngao-mong-toi/canh-ngao-mong-toi-5x7.jpg"
+  },
+  "NM_SO_115": {
+    "nameVi": "Canh chua thịt băm nấu giá",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/canh-chua-thit-bam",
+    "originalUrl": "https://cookbeo.com/media/2021/06/canh-chua-thit-bam/thumbnails/canh-chua-thit-bam-16x9-768.jpg"
+  },
+  "NM_ST_001": {
+    "nameVi": "Cơm trắng",
+    "credit": "gphaiphong.org",
+    "sourceUrl": "https://gphaiphong.org/chi-tiet/vi-ngot-chen-com-trang",
+    "originalUrl": "https://images.gphaiphong.org/images/Tai%20lieu/c8638391-250e-4654-976c-4be1b32db877.jpg"
+  },
+  "NM_ST_002": {
+    "nameVi": "Cơm gạo lứt",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/microwave-brown-rice/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/microwaved-brown-rice.jpg"
+  },
+  "NM_ST_003": {
+    "nameVi": "Bún tươi",
+    "credit": "xoimoc.com",
+    "sourceUrl": "https://xoimoc.com/mon-an/br",
+    "originalUrl": "https://assets.xoimoc.com/images/open-graph/br.jpg"
+  },
+  "NM_ST_004": {
+    "nameVi": "Bánh phở chần",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/cach-nau-pho-bo-nam-dinh-158089",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/800x0/cach_nau_pho_bo_nam_dinh_10_e42644c259.png"
+  },
+  "NM_ST_005": {
+    "nameVi": "Bánh mì trắng",
+    "credit": "viamclinic.vn",
+    "sourceUrl": "https://viamclinic.vn/bai-viet/10-lua-chon-thay-the-lanh-manh-cho-banh-mi-trang/",
+    "originalUrl": "https://viamclinic.vn/upload/images/20210312_064833_339354_banh-mi-trang_max-800x800.jpg"
+  },
+  "NM_ST_006": {
+    "nameVi": "Bánh mì nguyên cám",
+    "credit": "www.linkedin.com",
+    "sourceUrl": "https://www.linkedin.com/posts/andreas-bregler-a6980a76_kpm-analytics-announces-first-alveograph-activity-7013570284955836416-eiM0",
+    "originalUrl": "https://media.licdn.com/dms/image/v2/D4E34AQE9brfxexSqhg/ugc-proxy-shrink_1280_800/ugc-proxy-shrink_1280_800/0/1672150202326?e=2147483647&t=aXlMbK9k7YRc2Dxrqq-N2nxHEL-QC6wugUW39UQ1oCM&v=beta"
+  },
+  "NM_ST_007": {
+    "nameVi": "Khoai lang luộc",
+    "credit": "brunch.co.kr",
+    "sourceUrl": "https://brunch.co.kr/%40hhss/686",
+    "originalUrl": "https://img1.daumcdn.net/thumb/R1280x0.fpng/?fname=http%3A%2F%2Ft1.daumcdn.net%2Fbrunch%2Fservice%2Fuser%2FgBcW%2Fimage%2FSgnP4QqzRXPcW1AdqabkHJSYdv0.png"
+  },
+  "NM_ST_008": {
+    "nameVi": "Xôi trắng",
+    "credit": "xoimoc.com",
+    "sourceUrl": "https://xoimoc.com/mon-an/xoi-trang",
+    "originalUrl": "https://assets.xoimoc.com/responsive-images/md/products/xoi-trang.jpg"
+  },
+  "NM_ST_009": {
+    "nameVi": "Đại mạch luộc",
+    "credit": "png.klev.club",
+    "sourceUrl": "https://png.klev.club/10107-perlovka.html",
+    "originalUrl": "https://png.klev.club/uploads/posts/2024-05/thumbs/png-klev-club-2ot4-p-perlovka-png-14.png"
+  },
+  "NM_ST_010": {
+    "nameVi": "Đại mạch trộn bí đỏ",
+    "credit": "seekinggoodeats.com",
+    "sourceUrl": "https://seekinggoodeats.com/roasted-pumpkin-salad/",
+    "originalUrl": "https://seekinggoodeats.com/wp-content/uploads/2022/09/pumpkin-salad-portrait-1-1024x1536.jpg"
+  },
+  "NM_ST_011": {
+    "nameVi": "Cơm gạo lứt trộn đậu lăng",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/es/brown_rice_with_lentils_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/brown_rice_with_lentils.jpg"
+  },
+  "NM_ST_012": {
+    "nameVi": "Cơm gạo lứt trộn đậu đen",
+    "credit": "temptingrecipes.com",
+    "sourceUrl": "https://temptingrecipes.com/recipe/high-protein-rice-and-beans-recipe/",
+    "originalUrl": "https://temptingrecipes.com/media_up/2026/02/My-Brown-Rice-and-Beans-500x500.webp"
+  },
+  "NM_ST_013": {
+    "nameVi": "Diêm mạch trộn đậu lăng",
+    "credit": "www.azafranmasalas.cl",
+    "sourceUrl": "https://www.azafranmasalas.cl/post/ensalada-tibia-fr%C3%ADa-de-quinoa-y-lentejas",
+    "originalUrl": "https://static.wixstatic.com/media/d6a434_5240daff3e584152885f665ef524b212~mv2.jpg/v1/fill/w_800%2Ch_629%2Cal_c%2Cq_85%2Cenc_avif%2Cquality_auto/d6a434_5240daff3e584152885f665ef524b212~mv2.jpg"
+  },
+  "NM_ST_014": {
+    "nameVi": "Miến đậu xanh trộn mè",
+    "credit": "goraw.com",
+    "sourceUrl": "https://goraw.com/blogs/recipes/sesame-glass-noodles",
+    "originalUrl": "https://goraw.com/cdn/shop/articles/sesame_glass_noodles.jpg?v=1587636850"
+  },
+  "NM_ST_015": {
+    "nameVi": "Bún gạo trộn chanh và rau mùi",
+    "credit": "www.foodtalkdaily.com",
+    "sourceUrl": "https://www.foodtalkdaily.com/recipes/diet-allergies/gluten-free/asian-aglio-e-olio-44369353",
+    "originalUrl": "https://cdn-fastly.foodtalkdaily.com/media/2021/08/17/6610864/asian-aglio-e-olio.jpg?nocrop=1&size=720x845"
+  },
+  "NM_ST_016": {
+    "nameVi": "Khoai lang và đậu đen hấp",
+    "credit": "blog.hungryroot.com",
+    "sourceUrl": "https://blog.hungryroot.com/post/meal-planning-easy-sweet-potato-recipes-to-try-today",
+    "originalUrl": "https://cdn.prod.website-files.com/62d69f8cc65b0055741a8270/64b96050d47aaaba210d919c_Main%2BSides_125772_Plate.jpg"
+  },
+  "NM_ST_017": {
+    "nameVi": "Ngô ngọt và đậu lăng",
+    "credit": "dlwaqty.com",
+    "sourceUrl": "https://dlwaqty.com/recipes/tryk-aaml-slt-aads-shy",
+    "originalUrl": "https://ghanemtech.fra1.digitaloceanspaces.com/dlwaqty/181976/%D8%B3%D9%84%D8%B7%D8%A9-%D8%A7%D9%84%D8%B9%D8%AF%D8%B3-%D8%A8%D8%A7%D9%84%D8%B0%D8%B1%D8%A9.jpg"
+  },
+  "NM_ST_018": {
+    "nameVi": "Cơm gạo lứt trộn đại mạch",
+    "credit": "www.cataloghouse.co.jp",
+    "sourceUrl": "https://www.cataloghouse.co.jp/daily/20260220.html",
+    "originalUrl": "https://www.cataloghouse.co.jp/fg/products/F/F235500_999.jpg"
+  },
+  "NM_ST_019": {
+    "nameVi": "Khoai tây luộc",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/es/white_potato_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/white_potato.jpg"
+  },
+  "NM_ST_020": {
+    "nameVi": "Khoai môn luộc",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/boiled_taro_root_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/boiled_taro_root.jpg"
+  },
+  "NM_ST_021": {
+    "nameVi": "Bún gạo khô luộc",
+    "credit": "www.thejakartapost.com",
+    "sourceUrl": "https://www.thejakartapost.com/life/2020/04/29/japan-instant-stir-fried-ricenoodlerecognized-as-world-long-seller.html",
+    "originalUrl": "https://img.jakpost.net/c/2020/04/29/2020_04_29_94026_1588133515._medium.jpg"
+  },
+  "NM_ST_022": {
+    "nameVi": "Miến đậu xanh luộc",
+    "credit": "www.leezen.com.tw",
+    "sourceUrl": "https://www.leezen.com.tw/product/detail/3716",
+    "originalUrl": "https://img.leezen.com.tw/upload/images/d1ddf06dcd6397931a71e1dee1fa65b7.jpg"
+  },
+  "NM_ST_023": {
+    "nameVi": "Cơm gạo giã tay",
+    "credit": "phunutoday.vn",
+    "sourceUrl": "https://phunutoday.vn/3-sai-lam-khi-an-gao-lut-khien-ban-ruoc-them-benh-vao-nguoi-d338394.html",
+    "originalUrl": "https://media.phunutoday.vn/files/content/2022/10/11/gao-lut-0920.jpg"
+  },
+  "NM_ST_024": {
+    "nameVi": "Cơm nắm",
+    "credit": "phunu.nld.com.vn",
+    "sourceUrl": "https://phunu.nld.com.vn/mon-ngon/com-nam-muoi-vung-mon-qua-thanh-tao-20220225122127566.htm",
+    "originalUrl": "https://nld.mediacdn.vn/291774122806476800/2022/2/25/photo-1-16457660747021359168809.jpg"
+  },
+  "NM_ST_025": {
+    "nameVi": "Hạt kê nấu chín",
+    "credit": "www.einfachkochen.de",
+    "sourceUrl": "https://www.einfachkochen.de/rezepte/hirse-kochen",
+    "originalUrl": "https://www.einfachkochen.de/sites/einfachkochen.de/files/styles/1946_1460/public/2025-11/2025_Hirse-kochen_Aufmacher_0.jpg?h=4521fff0&itok=6oTSCVIY"
+  },
+  "NM_ST_026": {
+    "nameVi": "Diêm mạch nấu chín",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/quinoa-in-a-rice-cooker/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/cooked-quinoa-bowl.jpg"
+  },
+  "NM_ST_027": {
+    "nameVi": "Xôi muối vừng",
+    "credit": "www.vietnamonline.com",
+    "sourceUrl": "https://www.vietnamonline.com/overview/what-to-eat-with-xoi---sticky-rice.html",
+    "originalUrl": "https://www.vietnamonline.com/media/uploads/froala_editor/images/muoi-vung.jpg"
+  },
+  "NM_ST_028": {
+    "nameVi": "Xôi dừa",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/bep-eva/bi-quyet-thoi-xoi-dua-deo-thom-cho-ngay-ram-thang-bay-c162a322037.html",
+    "originalUrl": "https://cdn.eva.vn/upload/3-2017/images/2017-08-29/cach-nau-xoi-dua-cho-ngay-ram-thang-bay-cach-nau-xoi-dua-7-1504006311-width650height416.jpg"
+  },
+  "NM_ST_029": {
+    "nameVi": "Xôi đậu đen",
+    "credit": "yeutre.vn",
+    "sourceUrl": "https://yeutre.vn/bai-viet/cach-nau-xoi-dau-den-ngon-nhanh-gon-tai-nha.38127/",
+    "originalUrl": "https://cdn.yeutre.vn/medias/uploads/225/225230-xoi-dau-den-hap-dan.jpg"
+  },
+  "NM_ST_030": {
+    "nameVi": "Xôi đậu xanh",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-xoi-dau-xanh-bang-noi-com-dien",
+    "originalUrl": "https://cookbeo.com/media/2020/08/xoi-dau-xanh/xoi-dau-xanh.jpg"
+  },
+  "NM_ST_031": {
+    "nameVi": "Xôi lạc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-nau-xoi-dau-phong-bang-noi-com-dien",
+    "originalUrl": "https://cookbeo.com/media/2020/08/xoi-dau-phong/xoi-dau-phong.jpg"
+  },
+  "NM_ST_032": {
+    "nameVi": "Xôi lạc vừng",
+    "credit": "www.nguyenkim.com",
+    "sourceUrl": "https://www.nguyenkim.com/cach-nau-xoi-lac.html",
+    "originalUrl": "https://cdn.nguyenkimmall.com/images/companies/_1/tin-tuc/kinh-nghiem-meo-hay/n%E1%BA%A5u%20%C4%83n/3-3-cach-lam-xoi-lac.jpg"
+  },
+  "NM_ST_033": {
+    "nameVi": "Xôi xéo",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/xoi-xeo",
+    "originalUrl": "https://cookbeo.com/media/2022/03/xoi-xeo/xoi-xeo.jpg"
+  },
+  "NM_ST_034": {
+    "nameVi": "Xôi vò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/xoi-vo",
+    "originalUrl": "https://cookbeo.com/media/2021/04/xoi-vo/xoi-vo.jpg"
+  },
+  "NM_ST_035": {
+    "nameVi": "Xôi ngô",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/xoi-bap",
+    "originalUrl": "https://cookbeo.com/media/2021/05/xoi-bap/xoi-bap.jpg"
+  },
+  "NM_ST_036": {
+    "nameVi": "Xôi bắp nhão",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/xoi-bap-nhao",
+    "originalUrl": "https://cookbeo.com/media/2021/05/xoi-bap-nhao/xoi-bap-nhao-5x7.jpg"
+  },
+  "NM_ST_037": {
+    "nameVi": "Xôi Hoàng Phố",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/xoi-hoang-pho",
+    "originalUrl": "https://cookbeo.com/media/2021/04/xoi-hoang-pho/xoi-hoang-pho.jpg"
+  },
+  "NM_ST_038": {
+    "nameVi": "Xôi xoài",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/mango-sticky-rice/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/mango-sticky-rice-plate2.jpg"
+  },
+  "NM_ST_039": {
+    "nameVi": "Cơm áp chảo giòn",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/crispy-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2023/06/Crispy-rice-cakes_3.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_040": {
+    "nameVi": "Cơm cháy mỡ hành",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-com-chay/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/07/cach-lam-com-chay-9348img_5f07095d8b895.jpg"
+  },
+  "NM_ST_041": {
+    "nameVi": "Cơm chiên trứng",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-com-chien-trung/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2022/04/COM.png"
+  },
+  "NM_ST_042": {
+    "nameVi": "Cơm rang tỏi",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/garlic-fried-rice/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/tomato-egg-tocino-garlic-rice.jpg"
+  },
+  "NM_ST_043": {
+    "nameVi": "Cơm bơ tỏi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/garlic-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2023/08/Garlic-rice_5.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_044": {
+    "nameVi": "Cơm nghệ",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/turmeric-rice/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/bowl-of-turmeric-rice.jpg"
+  },
+  "NM_ST_045": {
+    "nameVi": "Cơm nước cốt dừa",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/coconut-rice-recipe/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/coconut-rice-bowl.jpg"
+  },
+  "NM_ST_046": {
+    "nameVi": "Cơm chanh rau mùi",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/cilantro-lime-rice/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/pot-of-cilantro-lime-rice2.jpg"
+  },
+  "NM_ST_047": {
+    "nameVi": "Cơm trộn giấm",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/sushi-rice-in-a-rice-cooker/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/sushi-rice-in-hangiri.jpg"
+  },
+  "NM_ST_048": {
+    "nameVi": "Cơm cà chua kiểu Mexico",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/mexican-rice-in-rice-cooker/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/mexican-rice-bowl.jpg"
+  },
+  "NM_ST_049": {
+    "nameVi": "Cơm dừa chanh rau mùi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/coconut-lime-cilantro-coriander-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2016/05/Coconut-Lime-Rice_13.jpg"
+  },
+  "NM_ST_050": {
+    "nameVi": "Cơm đậu lăng hành phi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/middle-eastern-rice-mejadra/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/05/Mejadra-Middle-Eastern-Rice-Pilaf-1.jpg?resize=1200%2C1680&zoom=0.67"
+  },
+  "NM_ST_051": {
+    "nameVi": "Cơm cà chua phô mai nướng",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/crispy-parmesan-tomato-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2021/05/Crispy-Parmesan-Tomato-rice_900px.jpg"
+  },
+  "NM_ST_052": {
+    "nameVi": "Cơm đậu gà",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/chickpea-rice-pilaf/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/06/DSC_01091.jpg"
+  },
+  "NM_ST_053": {
+    "nameVi": "Cơm đậu đỏ cốt dừa",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/jamaican-rice-and-peas/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2023/01/Jamaican-Rice-and-Peas-Beans_8.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_054": {
+    "nameVi": "Cơm nấm mỡ",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/mushroom-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2017/08/Mushroom-Rice-Pilaf-4-1.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_055": {
+    "nameVi": "Cơm bơ gia vị",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/buttery-seasoned-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2020/03/Seasoned-Rice_3.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_056": {
+    "nameVi": "Cơm rang dứa hạt điều",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/pineapple-fried-rice-thai/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2020/06/Pineapple-Fried-Rice_1.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_057": {
+    "nameVi": "Cơm ngô ngọt bơ",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/hot-buttered-corn-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2024/08/Hot-buttered-corn-rice_3.jpg?resize=1200%2C1500&zoom=0.54"
+  },
+  "NM_ST_058": {
+    "nameVi": "Cơm cà ri cà rốt",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/curried-rice-basmati-rice-recipe/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2019/02/Curried-Rice_3.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_059": {
+    "nameVi": "Cơm cải xoăn bơ tỏi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/garlic-butter-rice-with-kale-recipe/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/05/Garlic-Butter-Rice-with-Kale_9.jpg?resize=850%2C1190&zoom=0.76"
+  },
+  "NM_ST_060": {
+    "nameVi": "Cơm pilaf hạnh nhân",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/rice-pilaf/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/10/Rice-Pilaf-with-Nuts-and-Dried-Fruit_6.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_061": {
+    "nameVi": "Cơm rau củ nướng",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/oven-baked-rice-and-vegetables/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2017/09/Oven-Baked-Vegetables-and-Rice-2.jpg?resize=902%2C1350&zoom=0.71"
+  },
+  "NM_ST_062": {
+    "nameVi": "Cơm rang kim chi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/korean-kimchi-fried-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2021/03/Kimchi-Fried-Rice-Skillet.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_063": {
+    "nameVi": "Cơm chiên cà chua",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/red-vietnamese-fried-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2022/09/Red-Vietnamese-Fried-Rice_3.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_064": {
+    "nameVi": "Cơm bắp cải tím",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/purple-rice-red-cabbage-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2023/02/Purple-rice_1.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_065": {
+    "nameVi": "Cơm chanh hành tây",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/greek-lemon-rice/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2016/07/Lemon-Rice_3.jpg"
+  },
+  "NM_ST_066": {
+    "nameVi": "Cơm gạo lứt trộn rau củ",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/brown-rice-salad/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2020/09/Brown-Rice-Salad_8.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_067": {
+    "nameVi": "Cơm dừa đậu nành non",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/coconut-rice-kale-edamame/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2013/12/IMG_0006-580x580.jpg"
+  },
+  "NM_ST_068": {
+    "nameVi": "Ngô luộc",
+    "credit": "goce.vn",
+    "sourceUrl": "https://goce.vn/tin-tuc/an-ngo-luoc-thuong-xuyen-co-tac-dung-gi-131",
+    "originalUrl": "https://goce.vn/files/common/an-ngo-luoc-thuong-xuyen-co-tac-dung-gi-ggj2b.jpg"
+  },
+  "NM_ST_069": {
+    "nameVi": "Ngô nướng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nuong-ngo-bang-noi-chien-khong-dau",
+    "originalUrl": "https://cookbeo.com/media/2023/12/nuong-ngo-bang-noi-chien-khong-dau/thumbnails/nuong-ngo-bang-noi-chien-khong-dau-4x3-768.jpg"
+  },
+  "NM_ST_070": {
+    "nameVi": "Ngô ngọt xào bơ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bap-xao-bo",
+    "originalUrl": "https://cookbeo.com/media/2023/05/bap-xao-bo/thumbnails/bap-xao-bo-16x9-768.jpg"
+  },
+  "NM_ST_071": {
+    "nameVi": "Bột ngô nấu kiểu polenta",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/creamy-polenta/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/01/IMG_2017_01_30_09386-cropped-683x1024.jpg"
+  },
+  "NM_ST_072": {
+    "nameVi": "Polenta nấm xào",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/mushroom-polenta-2/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2012/02/mushroom-polenta-580x580.jpg"
+  },
+  "NM_ST_073": {
+    "nameVi": "Diêm mạch đậu đen và ngô",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/quinoa-with-black-beans-and-corn/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/quinoa-featured.jpg"
+  },
+  "NM_ST_074": {
+    "nameVi": "Diêm mạch trộn cải xoăn",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/kale-and-quinoa-salad/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/04/Kale-Quinoa-Salad_4.jpg?resize=964%2C1350&zoom=0.67"
+  },
+  "NM_ST_075": {
+    "nameVi": "Diêm mạch đậu gà và óc chó",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/lemon-walnut-quinoa-chickpea-salad/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2012/05/0515_quinoasalad1.jpg"
+  },
+  "NM_ST_076": {
+    "nameVi": "Diêm mạch nấu kiểu risotto",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/quinoa-risotto/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2017/03/IMG_2017_02_28_09607-cropped-580x580.jpg"
+  },
+  "NM_ST_077": {
+    "nameVi": "Diêm mạch măng tây đậu Hà Lan",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/spring-quinoa-with-asparagus-peas-pickled-onion/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2022/04/IMG_40686-cropped-2-580x580.jpg"
+  },
+  "NM_ST_078": {
+    "nameVi": "Kê trộn lựu",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/minty-millet-pomegranate-salad/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2014/12/IMG_2014_12_19_02218-580x580.jpg"
+  },
+  "NM_ST_079": {
+    "nameVi": "Yến mạch nấu chín",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/how-to-make-oatmeal/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2019/09/oatmeal-recipe-580x764.jpg"
+  },
+  "NM_ST_080": {
+    "nameVi": "Diêm mạch nấu sữa và quế",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/cinnamon-quinoa-breakfast-bowl/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2015/08/IMG_2015_08_15_05695-cropped.jpg"
+  },
+  "NM_ST_081": {
+    "nameVi": "Bánh mì bơ tỏi nướng",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/garlic-bread/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/03/Garlic-Bread_9.jpg?resize=964%2C1350&zoom=0.67"
+  },
+  "NM_ST_082": {
+    "nameVi": "Bánh mì phô mai tỏi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/quick-cheesy-garlic-bread/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2019/01/Cheesy-Garlic-Bread_1-Square.jpg"
+  },
+  "NM_ST_083": {
+    "nameVi": "Bánh đúc",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-banh-duc-lac-175909",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/Uploads/images/tin-tuc/175909/Originals/cach-lam-banh-duc-lac-8.jpg"
+  },
+  "NM_ST_084": {
+    "nameVi": "Miến dong luộc",
+    "credit": "afamily.vn",
+    "sourceUrl": "https://afamily.vn/5-cach-giup-ban-mua-duoc-mien-dong-dung-chuan-20240110162207118.chn",
+    "originalUrl": "https://afamilycdn.com/150157425591193600/2024/1/10/mien-bao-nhieu-calo-an-mien-co-beo-khong-cach-an-mien-giam-can-2-800x450-1704878390914789895455.jpg"
+  },
+  "NM_ST_085": {
+    "nameVi": "Mì trứng luộc",
+    "credit": "order.peiwei.com",
+    "sourceUrl": "https://order.peiwei.com/store/8026",
+    "originalUrl": "https://media.koala.io/resize?format=auto&height=500&quality=85&source=https%3A%2F%2Fkoala-api-production.s3.amazonaws.com%2Fglobal-products%2F1x1_c5305995-0a20-4d8e-8f33-ae1915b9c7c6.png"
+  },
+  "NM_ST_086": {
+    "nameVi": "Mì Ý luộc",
+    "credit": "cookidoo.be",
+    "sourceUrl": "https://cookidoo.be/recipes/recipe/nl-BE/r917109",
+    "originalUrl": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/b0c32015577868226349e762dccae4a2/Derivates/6d9b634613dcae990d5c23f8daccb4f0200de265.jpg"
+  },
+  "NM_ST_087": {
+    "nameVi": "Nui rau củ luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/ar/recetas/4495248",
+    "originalUrl": "https://img-global.cpcdn.com/steps/434d1ebb006fcfe8/400x400cq80/photo.jpg"
+  },
+  "NM_ST_088": {
+    "nameVi": "Mì xào tỏi",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/garlic-noodles-recipe/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/garlic-noodle-recipe-completed.jpg"
+  },
+  "NM_ST_089": {
+    "nameVi": "Mì trộn bơ đậu phộng",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/peanut-butter-noodles/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/peanut-butter-noodle-bowl.jpg"
+  },
+  "NM_ST_090": {
+    "nameVi": "Mì trộn tỏi ớt",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/spicy-chili-garlic-noodles/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/spicy-chili-garlic-noodles-final.jpg"
+  },
+  "NM_ST_091": {
+    "nameVi": "Khoai lang nướng",
+    "credit": "kenh14.vn",
+    "sourceUrl": "https://kenh14.vn/ha-noi-ret-buot-cam-cam-van-co-nhung-mon-nuong-nong-hoi-tu-bep-than-de-suoi-am-ngay-dong-lanh-20181212131946125.chn",
+    "originalUrl": "https://kenh14cdn.com/thumb_w/660/2018/12/12/1aa-15445952723661429045052.jpg"
+  },
+  "NM_ST_092": {
+    "nameVi": "Khoai lang chiên giòn",
+    "credit": "Hungry Huy",
+    "sourceUrl": "https://www.hungryhuy.com/no-fail-crispy-sweet-potato-fries-recipe/",
+    "originalUrl": "https://www.hungryhuy.com/wp-content/uploads/crispy-sweet-potato-fries-horizontal2.jpg"
+  },
+  "NM_ST_093": {
+    "nameVi": "Khoai tây nghiền",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-khoai-tay-nghien/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/08/khoai-tay-nghien-1.jpg"
+  },
+  "NM_ST_094": {
+    "nameVi": "Khoai tây chiên",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-khoai-tay-chien/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/06/cach-lam-khoai-tay-chien-8561img_5eda0ba306f26.jpg"
+  },
+  "NM_ST_095": {
+    "nameVi": "Khoai tây lắc phô mai",
+    "credit": "Thật Là Ngon",
+    "sourceUrl": "https://www.thatlangon.com/cong-thuc/cach-lam-khoai-tay-lac-pho-mai/",
+    "originalUrl": "https://www.thatlangon.com/wp-content/uploads/2020/04/Powdered-Cheese-Fries-french-fries-39926335-650-433.jpg"
+  },
+  "NM_ST_096": {
+    "nameVi": "Khoai tây đập dẹt nướng giòn",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/crispy-smashed-potatoes/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/02/Crispy-Smashed-Potatoes_4a_1500px.jpg?resize=964%2C1350&zoom=0.67"
+  },
+  "NM_ST_097": {
+    "nameVi": "Khoai tây nướng kem phô mai",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/potatoes-au-gratin/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/12/Potatoes-au-gratin_2.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_098": {
+    "nameVi": "Khoai tây nướng Parmesan",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/crispy-roasted-parmesan-potatoes/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2017/09/Parmesan-Crusted-Potatoes-1.jpg?resize=964%2C1350&zoom=0.67"
+  },
+  "NM_ST_099": {
+    "nameVi": "Khoai tây nướng chanh tỏi",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/greek-lemon-potatoes/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2018/09/Greek-Lemon-Potatoes_1.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_100": {
+    "nameVi": "Khoai lang nhồi đậu đen",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/black-bean-chipotle-stuffed-sweet-potato/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2015/10/IMG_2015_10_18_06397-580x580.jpg"
+  },
+  "NM_ST_101": {
+    "nameVi": "Xôi gà nấm hương",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/steamed-chicken-sticky-rice/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2018/04/Vietnamese-Steamed-Chicken-Sticky-Rice-1-xoi-man-600x900.jpg"
+  },
+  "NM_ST_102": {
+    "nameVi": "Bánh chưng nhân đậu xanh và thịt",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-square-sticky-rice-cake-banh-chung/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2018/02/Vietnamese-Square-Sticky-RIce-Cake-Banh-Chung.jpg"
+  },
+  "NM_ST_103": {
+    "nameVi": "Cơm rang cua biển",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/crab-fried-rice/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2020/10/Crab-Fried-Rice-683x1024.jpg"
+  },
+  "NM_ST_104": {
+    "nameVi": "Cơm chiên sò điệp",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/scallop-fried-rice/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2021/05/Scallop-Fried-Rice-683x1024.jpg"
+  },
+  "NM_ST_105": {
+    "nameVi": "Cơm bí đỏ phô mai",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/baked-pumpkin-risotto/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/07/Pumpkin-Risotto_8.jpg?resize=900%2C1125&zoom=0.72"
+  },
+  "NM_ST_106": {
+    "nameVi": "Bánh mì dẹt áp chảo",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/easy-soft-flatbread-yeast/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/05/Easy-Soft-Flatbread_7.jpg"
+  },
+  "NM_ST_107": {
+    "nameVi": "Bánh mì dẹt nhân khoai tây",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/aloo-paratha-indian-potato-stuffed-flatbread/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2014/11/Aloo-Paratha-3.jpg?resize=680%2C1024&zoom=0.95"
+  },
+  "NM_ST_108": {
+    "nameVi": "Bánh khoai tây bào sợi áp chảo",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/potato-rosti/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2020/10/Potato-Rosti_2.jpg?resize=900%2C1260&zoom=0.72"
+  },
+  "NM_ST_109": {
+    "nameVi": "Khoai lang nghiền bơ sữa",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/mashed-sweet-potatoes/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2024/11/Mashed-sweet-potatoes-social-blog.jpg"
+  },
+  "NM_ST_110": {
+    "nameVi": "Mì tươi cải bó xôi",
+    "credit": "giadzy.com",
+    "sourceUrl": "https://giadzy.com/blogs/recipes/green-spinach-pasta-dough",
+    "originalUrl": "https://giadzy.com/cdn/shop/articles/IMG_3639-copy-2_1024x.jpg?v=1654838220"
+  },
+  "NM_ST_111": {
+    "nameVi": "Mì Ý sốt bơ chanh",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/lemon-pasta/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/opengraph/2024/03/lemon-pasta-recipe.jpg"
+  },
+  "NM_ST_112": {
+    "nameVi": "Mì Ý phô mai tiêu đen",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/cacio-e-pepe/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2025/01/cacio-e-pepe-social.jpg"
+  },
+  "NM_ST_113": {
+    "nameVi": "Bánh kê cà rốt và cải bó xôi",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/millet-cakes/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2015/02/IMG_2015_02_15_028351-580x580.jpg"
+  },
+  "NM_ST_114": {
+    "nameVi": "Mì trứng trộn sốt mè gừng",
+    "credit": "RecipeTin Eats",
+    "sourceUrl": "https://www.recipetineats.com/sesame-noodles/",
+    "originalUrl": "https://www.recipetineats.com/tachyon/2017/08/Sesame-Noodles-2.jpg?resize=964%2C1350&zoom=0.67"
+  },
+  "NM_ST_115": {
+    "nameVi": "Khoai tây nướng múi cau",
+    "credit": "Love and Lemons",
+    "sourceUrl": "https://www.loveandlemons.com/baked-potato-wedges/",
+    "originalUrl": "https://cdn.loveandlemons.com/wp-content/uploads/2021/10/potato-wedges-1-580x754.jpg"
+  },
+  "NM_VE_001": {
+    "nameVi": "Rau muống xào tỏi",
+    "credit": "giadinh.suckhoedoisong.vn",
+    "sourceUrl": "https://giadinh.suckhoedoisong.vn/vi-sao-khong-nen-cho-muoi-vao-chao-rau-dang-xao-172190308211742906.htm",
+    "originalUrl": "https://giadinh.mediacdn.vn/2019/3/8/photo-0-1552054427496568151353.jpg"
+  },
+  "NM_VE_002": {
+    "nameVi": "Cải thìa hấp gừng",
+    "credit": "www.kondatekun.com",
+    "sourceUrl": "https://www.kondatekun.com/coop-kinki/recipe.php?ID=4793",
+    "originalUrl": "https://www.kondatekun.com/DBlarge/04793.jpg"
+  },
+  "NM_VE_003": {
+    "nameVi": "Súp lơ xanh và cà rốt hấp",
+    "credit": "meny.no",
+    "sourceUrl": "https://meny.no/tilbereding/tilberede-frosne-gronnsaker",
+    "originalUrl": "https://cdn.sanity.io/images/2vehtkn0/production/0d5c3da48bebd91a9e5860266a9638c9c2e17919-2000x1500.jpg?auto=format&fit=max&q=70&w=1500"
+  },
+  "NM_VE_004": {
+    "nameVi": "Bắp cải luộc",
+    "credit": "kingfoodmart.com",
+    "sourceUrl": "https://kingfoodmart.com/bai-viet/cach-lam-bap-cai-luoc-gion-ngot-xanh-mat",
+    "originalUrl": "https://img.onelife.vn/XL6Qzha8apbRgnCEFa0P6Vq3jAJu7TbPDlcu4keRw2E/rs%3Afit%3A1000%3A1000%3A1/aHR0cHM6Ly9zdG9yYWdlLmdvb2dsZWFwaXMuY29tL29uZWxpZmUtcHVibGljL2JhcF9jYWlfbHVvY190aHVtYm5haWxfZTgxMmYxOTY3My9iYXBfY2FpX2x1b2NfdGh1bWJuYWlsX2U4MTJmMTk2NzMuanBn"
+  },
+  "NM_VE_005": {
+    "nameVi": "Cải bó xôi xào tỏi",
+    "credit": "monkey.edu.vn",
+    "sourceUrl": "https://monkey.edu.vn/ba-me-can-biet/sau-khi-sinh/dinh-duong/sau-sinh-an-cai-bo-xoi-duoc-khong",
+    "originalUrl": "https://vnmedia2.monkeyuni.net/upload/web/img/sau-sinh-an-cai-bo-xoi-duoc-khong-7.jpg"
+  },
+  "NM_VE_006": {
+    "nameVi": "Bí ngòi xào nấm hương",
+    "credit": "www.buzzfeed.com",
+    "sourceUrl": "https://www.buzzfeed.com/jp/shinobuuchihara/tomato-and-canned-mackerel-recipe",
+    "originalUrl": "https://img.buzzfeed.com/buzzfeed-static/static/2025-07/28/05/thumb/SYuC9IHOJ.jpg?crop=3000%3A2000%3B0%2C500&resize=710%3A472"
+  },
+  "NM_VE_007": {
+    "nameVi": "Đậu cô ve luộc trộn mè",
+    "credit": "recipe.rakuten.co.jp",
+    "sourceUrl": "https://recipe.rakuten.co.jp/recipe/1390051380/",
+    "originalUrl": "https://recipe.r10s.jp/recipe-space/d/strg/ctrl/3/a9c0cd511c78cdfb51a2aec24dfd6f1adafd6460.58.9.3.3.jpg"
+  },
+  "NM_VE_008": {
+    "nameVi": "Đậu bắp luộc trộn chanh",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/nutrition/boiled_okra_nutrition.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/boiled_okra.jpg"
+  },
+  "NM_VE_009": {
+    "nameVi": "Mướp đắng xào hành tây",
+    "credit": "yesyesyol.tistory.com",
+    "sourceUrl": "https://yesyesyol.tistory.com/78",
+    "originalUrl": "https://img1.daumcdn.net/thumb/R800x0/?fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdn%2FNcOWb%2FbtqysdGgDo2%2FzjFPG0tQwDsOII2kEVcrw0%2Fimg.jpg&scode=mtistory2"
+  },
+  "NM_VE_010": {
+    "nameVi": "Dưa chuột trộn cà chua, chanh và rau mùi",
+    "credit": "www.snapcalorie.com",
+    "sourceUrl": "https://www.snapcalorie.com/recipes/tomato_onion_and_cucumber_kachumber.html",
+    "originalUrl": "https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/recipe_pics_v2/medium/tomato_onion_and_cucumber_kachumber.jpg"
+  },
+  "NM_VE_011": {
+    "nameVi": "Bí đỏ hấp mè",
+    "credit": "recipe.rakuten.co.jp",
+    "sourceUrl": "https://recipe.rakuten.co.jp/recipe/1910007333/",
+    "originalUrl": "https://recipe.r10s.jp/recipe-space/d/strg/ctrl/3/431f458ff5b9573f02af887769f4e4db9241ea1f.18.2.3.2.jpg?crop=600%3A600%3B%2A%2C%2A&fit=around%7C600%3A600&interpolation=lanczos-none"
+  },
+  "NM_VE_012": {
+    "nameVi": "Cà rốt và đậu cô ve luộc",
+    "credit": "prodejny.kaufland.cz",
+    "sourceUrl": "https://prodejny.kaufland.cz/recepty/vyhledat-recept/recept.dusene-fazolky-mrkvi.r_id%3DCZ_2971.html",
+    "originalUrl": "https://kaufland.media.schwarz/is/image/schwarz/recipe-cz-2971_dusene-fazolky-mrkev-recept?JGstbGVnYWN5LW9uc2l0ZS00JA=%3D"
+  },
+  "NM_VE_013": {
+    "nameVi": "Súp lơ xanh xào nấm hương",
+    "credit": "m.baidu.com",
+    "sourceUrl": "https://m.baidu.com/bh/m/detail/ar_8445364514986194601?frsrcid=rec",
+    "originalUrl": "https://pic.rmb.bdstatic.com/bjh/cms/250923/a6213dcf13d1537b1e771a8d70b0076d_1758614522.0146_153.jpeg?x-bce-process=image%2Fauto-orient%2Co_1%2Fresize%2Cw_1242%2Climit_1%2Fquality%2CQ_86%2Fformat%2Cf_auto"
+  },
+  "NM_VE_014": {
+    "nameVi": "Bắp cải trộn chanh và đậu phộng",
+    "credit": "www.forageddish.com",
+    "sourceUrl": "https://www.forageddish.com/blog/2019/2/8/crunchy-cabbage-amp-peanut-slaw",
+    "originalUrl": "https://images.squarespace-cdn.com/content/v1/539cc58be4b03916d1da4907/1729471306070-MYNFFMW9XKGAFW74UO8D/0slaw.jpg"
+  },
+  "NM_VE_015": {
+    "nameVi": "Bầu luộc",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/1-qua-bau-bao-nhieu-calo-dinh-duong-va-cong-dung-cua-qua-bau-1369897",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/07/21/1369897/1-qua-bau-bao-nhieu-calo-dinh-duong-va-cong-dung-cua-qua-bau-202107212117398917.jpg"
+  },
+  "NM_VE_016": {
+    "nameVi": "Bầu xào bơ tỏi",
+    "credit": "vinid.net",
+    "sourceUrl": "https://vinid.net/blog/bi-quyet-nau-an/cach-lam-bau-xao-toi/",
+    "originalUrl": "https://cdn-www.vinid.net/d14e285a-bau-xao-toi-4.jpg"
+  },
+  "NM_VE_017": {
+    "nameVi": "Bí đỏ luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/13385483",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/ab2a5db5028bb53f/680x781cq80/bi-d%E1%BB%8F-lu%E1%BB%99c-recipe-main-photo.jpg"
+  },
+  "NM_VE_018": {
+    "nameVi": "Cà rốt luộc",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/for-gamers/rau-luoc-204149",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/800x0/rau_luoc_6_aee3a4dd3f.jpg"
+  },
+  "NM_VE_019": {
+    "nameVi": "Bắp cải tím luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/hu/receptek/17198007",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/a60e352cb7a47a52/1200x630cq80/photo.jpg"
+  },
+  "NM_VE_020": {
+    "nameVi": "Cải xoong luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/16931464",
+    "originalUrl": "https://img-global.cpcdn.com/steps/5f7b8824a9f8f4c4/400x400cq80/photo.jpg"
+  },
+  "NM_VE_021": {
+    "nameVi": "Cải xoong xào bơ tỏi",
+    "credit": "giadinh.suckhoedoisong.vn",
+    "sourceUrl": "https://giadinh.suckhoedoisong.vn/loi-ich-tuyet-voi-cua-cai-xoong-loai-rau-viet-duoc-nuoc-my-cham-10-diem-ve-giau-dinh-duong-172230822120412639.htm",
+    "originalUrl": "https://giadinh.mediacdn.vn/296230595582509056/2023/8/22/mon-an-bai-thuoc-tu-cai-xoong-1692679869185438752973.jpg"
+  },
+  "NM_VE_022": {
+    "nameVi": "Cải thìa luộc",
+    "credit": "fptshop.com.vn",
+    "sourceUrl": "https://fptshop.com.vn/tin-tuc/dien-may/cac-mon-rau-luoc-162024",
+    "originalUrl": "https://cdn2.fptshop.com.vn/unsafe/800x0/cac_mon_rau_luoc_5_a1e9969f45.jpg"
+  },
+  "NM_VE_023": {
+    "nameVi": "Cải bẹ xanh luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/15879160",
+    "originalUrl": "https://img-global.cpcdn.com/steps/654101236ab4dece/400x400cq80/photo.jpg"
+  },
+  "NM_VE_024": {
+    "nameVi": "Cải bẹ xanh xào bơ tỏi",
+    "credit": "voh.com.vn",
+    "sourceUrl": "https://voh.com.vn/dinh-duong/cai-be-xanh-nau-mon-gi-ngon-415423.html",
+    "originalUrl": "https://image.voh.com.vn/voh/Image/2021/10/14/mon-ngon-tu-cai-be-xanh.jpg?t=o"
+  },
+  "NM_VE_025": {
+    "nameVi": "Củ cải trắng luộc",
+    "credit": "health.baidu.com",
+    "sourceUrl": "https://health.baidu.com/m/detail/ar_9195259976823364109",
+    "originalUrl": "https://pic.rmb.bdstatic.com/bjh/down/4db5c04f07382dc81827c53d1fb33d84.jpeg?x-bce-process=image%2Fauto-orient%2Co_1%2Fresize%2Cw_1242%2Climit_1%2Fquality%2CQ_86%2Fformat%2Cf_auto"
+  },
+  "NM_VE_026": {
+    "nameVi": "Đậu đũa luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/13270322",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/706119ca4798a69f/680x781f0.5_0.500038_1.0q80/d%E1%BA%ADu-dua-lu%E1%BB%99c-recipe-main-photo.jpg"
+  },
+  "NM_VE_027": {
+    "nameVi": "Giá đỗ luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/my/recipes/16931126",
+    "originalUrl": "https://img-global.cpcdn.com/steps/cda7e261f1a3938a/400x400cq80/photo.jpg"
+  },
+  "NM_VE_028": {
+    "nameVi": "Măng tây luộc",
+    "credit": "recipe.rakuten.co.jp",
+    "sourceUrl": "https://recipe.rakuten.co.jp/recipe/1120011110/",
+    "originalUrl": "https://recipe.r10s.jp/recipe-space/d/strg/ctrl/3/0473884161fea47af603484d103f0df94e579b93.77.2.3.2.jpg"
+  },
+  "NM_VE_029": {
+    "nameVi": "Mướp luộc",
+    "credit": "vtcnews.vn",
+    "sourceUrl": "https://vtcnews.vn/cach-luoc-muop-ngon-gion-ngot-lim-khong-bi-tham-va-nhun-ar947823.html",
+    "originalUrl": "https://cdn-i.vtcnews.vn/resize/th/upload/2025/06/09/504282039243287293667353768706529699333067655n-09594792.jpeg"
+  },
+  "NM_VE_030": {
+    "nameVi": "Mướp xào bơ tỏi",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/bep-eva/xao-muop-dieu-toi-ky-la-cho-truc-tiep-vao-chao-nho-them-2-buoc-muop-xanh-nhu-ngoc-chang-lo-tham-den-c162a659717.html",
+    "originalUrl": "https://cdn.eva.vn/upload/1-2026/images/hank/xao-muop-dieu-toi-ky-la-cho-truc-tiep-vao-chao-nho-them-2-buoc-muop-xanh-nhu-ngoc-chang-lo-tham-den-muop-vua-cho-vao-chao-xao-da-bi-den-bep-truong-tie-1768454282-863-width780height517.jpg"
+  },
+  "NM_VE_031": {
+    "nameVi": "Rau dền cơm luộc",
+    "credit": "eva.vn",
+    "sourceUrl": "https://eva.vn/di-dau-xem-gi/cay-dai-moc-tua-tua-sau-mua-xua-nho-bo-gio-thanh-dac-san-noi-tieng-o-thanh-pho-muon-mua-cung-kho-c40a663261.html",
+    "originalUrl": "https://cdn.eva.vn/upload/1-2026/images/lienntt1/canh-tom-nau-rau-den-com-thoi-gian-cach-4-42-1771853490-231-width780height541.webp"
+  },
+  "NM_VE_032": {
+    "nameVi": "Rau lang luộc",
+    "credit": "laodongdongnai.vn",
+    "sourceUrl": "https://laodongdongnai.vn/rau-khoai-lang-co-tac-dung-gi-suc-khoe-1646815648/",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2020/07/16/1271203/loai-rau-nhieu-vitamin-hon-cu-khoai-lang-gap-10-lan-dac-biet-cuc-tot-cho-phu-nu-trong-ngay-den-do-202102231148165414.jpg"
+  },
+  "NM_VE_033": {
+    "nameVi": "Rau muống luộc",
+    "credit": "cookbeo.com",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-muong-luoc",
+    "originalUrl": "https://cookbeo.com/media/2025/09/rau-muong-luoc/rau-muong-luoc.jpg"
+  },
+  "NM_VE_034": {
+    "nameVi": "Su hào luộc",
+    "credit": "www.24h.com.vn",
+    "sourceUrl": "https://www.24h.com.vn/am-thuc/giai-cuu-rau-cu-sach-hai-duong-voi-4-mon-ngon-tu-su-hao-c460a1229543.html",
+    "originalUrl": "https://cdn.24h.com.vn/upload/1-2021/images/2021-02-26/picture-2-1614321130-671-width2000height2000.jpg"
+  },
+  "NM_VE_035": {
+    "nameVi": "Su hào xào bơ tỏi",
+    "credit": "toyenxin.com",
+    "sourceUrl": "https://toyenxin.com/blog-1/lam-su-hao-xao-vi-cb.html",
+    "originalUrl": "https://cdn.tgdd.vn/2021/12/CookDish/cach-lam-su-hao-xao-toi-gion-thom-thanh-vi-cho-bua-an-hap-dan-avt-1200x676-2.jpg"
+  },
+  "NM_VE_036": {
+    "nameVi": "Su su luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/11711191-su-su-lu%E1%BB%99c",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/c72b803a3f22a879/751x532cq70/su-su-lu%E1%BB%99c-recipe-main-photo.jpg"
+  },
+  "NM_VE_037": {
+    "nameVi": "Súp lơ trắng luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/15204744",
+    "originalUrl": "https://img-global.cpcdn.com/steps/86aac770486a8bfd/400x400cq80/photo.jpg"
+  },
+  "NM_VE_038": {
+    "nameVi": "Súp lơ xanh luộc",
+    "credit": "phunutoday.vn",
+    "sourceUrl": "https://phunutoday.vn/sup-lo-xanh-mang-lai-nhieu-loi-ich-tuyet-voi-cho-suc-khoe-d442307.html",
+    "originalUrl": "https://media.phunutoday.vn/files/news/2024/12/19/sup-lo-xanh-nongnghiep-235713.jpg"
+  },
+  "NM_VE_039": {
+    "nameVi": "Đậu đũa trộn đậu phộng rang",
+    "credit": "www.tripadvisor.com.au",
+    "sourceUrl": "https://www.tripadvisor.com.au/Attraction_Review-g608455-d13413833-Reviews-Bokor_Night_Market-Kampot_Kampot_Province.html",
+    "originalUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/15/07/4b/cf/img-20181013-200359-largejpg.jpg?h=1200&s=1&w=1200"
+  },
+  "NM_VE_040": {
+    "nameVi": "Bắp cải trộn lạc rang",
+    "credit": "www.fantuanorder.com",
+    "sourceUrl": "https://www.fantuanorder.com/dianping/store/yue-lai-buffet-7587913830-ca",
+    "originalUrl": "https://storage.fantuan.ca/fantuan/mer-rev/mer/store/img/mg/4c16bbfd32654a2c9c636a442721ef11/7143966ab8ec40a480a6b4bf48061805.jpg"
+  },
+  "NM_VE_041": {
+    "nameVi": "Súp lơ trắng trộn lạc rang",
+    "credit": "cookidoo.at",
+    "sourceUrl": "https://cookidoo.at/recipes/recipe/de-AT/r550587",
+    "originalUrl": "https://assets.tmecosys.com/image/upload/t_web_rdp_recipe_584x480_1_5x/img/recipe/ras/Assets/A59302F5-C5B9-43DD-9620-45D5FC3341B3/Derivates/3fffec5d-946d-41a5-b4ef-a2d1ac710a67.jpg"
+  },
+  "NM_VE_042": {
+    "nameVi": "Rau cần xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-can-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2026/11/rau-can-xao-toi/rau-can-xao-toi.jpg"
+  },
+  "NM_VE_043": {
+    "nameVi": "Khoai tây xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/khoai-tay-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2025/12/khoai-tay-xao-toi/thumbnails/khoai-tay-xao-toi-16x9-768.jpg"
+  },
+  "NM_VE_044": {
+    "nameVi": "Bắp cải xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bap-cai-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2025/12/bap-cai-xao-toi/thumbnails/bap-cai-xao-toi-4x3-768.jpg"
+  },
+  "NM_VE_045": {
+    "nameVi": "Cải ngồng xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-ngong-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2025/12/cai-ngong-xao-toi/thumbnails/cai-ngong-xao-toi-768.jpg"
+  },
+  "NM_VE_046": {
+    "nameVi": "Cải thảo xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-thao-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2025/09/cai-thao-xao-toi/thumbnails/cai-thao-xao-toi-16x9-768.jpg"
+  },
+  "NM_VE_047": {
+    "nameVi": "Bầu xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bau-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2021/06/bau-xao-trung/thumbnails/bau-xao-trung-5x7-768.jpg"
+  },
+  "NM_VE_048": {
+    "nameVi": "Đậu bắp xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-bap-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/06/dau-bap-xao-toi/thumbnails/dau-bap-xao-toi-4x3-768.jpg"
+  },
+  "NM_VE_049": {
+    "nameVi": "Rau lang xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-lang-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2020/11/rau-lang-xao-toi/rau-lang-xao-toi.jpg"
+  },
+  "NM_VE_050": {
+    "nameVi": "Măng tây xào tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/mang-tay-xao-tom",
+    "originalUrl": "https://cookbeo.com/media/2021/06/mang-tay-xao-tom/mang-tay-xao-tom.jpg"
+  },
+  "NM_VE_051": {
+    "nameVi": "Bí đỏ xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bi-do-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/10/bi-do-xao-toi/thumbnails/bi-do-xao-toi-5x7-768.jpg"
+  },
+  "NM_VE_052": {
+    "nameVi": "Bí ngòi xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bi-ngoi-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2021/04/bi-ngoi-xao-thit-bo/thumbnails/bi-ngoi-xao-thit-bo-16x9-768.jpg"
+  },
+  "NM_VE_053": {
+    "nameVi": "Rau muống xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-rau-muong",
+    "originalUrl": "https://cookbeo.com/media/2023/06/thit-bo-xao-rau-muong/thit-bo-xao-rau-muong.jpg"
+  },
+  "NM_VE_054": {
+    "nameVi": "Bí ngòi xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bi-ngoi-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/04/bi-ngoi-xao-toi/thumbnails/bi-ngoi-xao-toi-5x7-768.jpg"
+  },
+  "NM_VE_055": {
+    "nameVi": "Măng tây xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/mang-tay-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/06/mang-tay-xao-toi/mang-tay-xao-toi.jpg"
+  },
+  "NM_VE_056": {
+    "nameVi": "Khoai tây xào cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/khoai-tay-xao-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/06/khoai-tay-xao-ca-chua/thumbnails/khoai-tay-xao-ca-chua-16x9-768.jpg"
+  },
+  "NM_VE_057": {
+    "nameVi": "Mướp đắng xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/kho-qua-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2021/05/kho-qua-xao-trung/thumbnails/kho-qua-xao-trung-16x9-768.jpg"
+  },
+  "NM_VE_058": {
+    "nameVi": "Nấm xào chay",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nam-xao-chay",
+    "originalUrl": "https://cookbeo.com/media/2024/01/nam-xao-chay/nam-xao-chay.jpg"
+  },
+  "NM_VE_059": {
+    "nameVi": "Ngô bao tử xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ngo-bao-tu-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2024/02/ngo-bao-tu-xao-thit-bo/ngo-bao-tu-xao-thit-bo.jpg"
+  },
+  "NM_VE_060": {
+    "nameVi": "Su su xào thịt lợn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/su-su-xao-thit-lon",
+    "originalUrl": "https://cookbeo.com/media/2024/02/su-su-xao-thit-lon/su-su-xao-thit-lon.jpg"
+  },
+  "NM_VE_061": {
+    "nameVi": "Ngọn su su xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ngon-su-su-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2024/02/ngon-su-su-xao-toi/ngon-su-su-xao-toi.jpg"
+  },
+  "NM_VE_062": {
+    "nameVi": "Bầu xào tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bau-xao-tom",
+    "originalUrl": "https://cookbeo.com/media/2024/04/bau-xao-tom/thumbnails/bau-xao-tom-16x9-768.jpg"
+  },
+  "NM_VE_063": {
+    "nameVi": "Mướp xào nấm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muop-xao-nam",
+    "originalUrl": "https://cookbeo.com/media/2024/05/muop-xao-nam/muop-xao-nam.jpg"
+  },
+  "NM_VE_064": {
+    "nameVi": "Đậu rồng xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-rong-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2024/01/dau-rong-xao-trung/thumbnails/dau-rong-xao-trung-16x9-768.jpg"
+  },
+  "NM_VE_065": {
+    "nameVi": "Đậu cô ve xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-cove-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2023/12/dau-cove-xao-thit-bo/thumbnails/dau-cove-xao-thit-bo-5x7-768.jpg"
+  },
+  "NM_VE_066": {
+    "nameVi": "Su su xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/su-su-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2023/11/su-su-xao-trung/thumbnails/su-su-xao-trung-5x7-768.jpg"
+  },
+  "NM_VE_067": {
+    "nameVi": "Củ cải xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cu-cai-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2020/10/cu-cai-xao-trung/thumbnails/cu-cai-xao-trung-4x3-768.jpg"
+  },
+  "NM_VE_068": {
+    "nameVi": "Ngó sen xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/ngo-sen-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2023/07/ngo-sen-xao-thit-bo/ngo-sen-xao-thit-bo.jpg"
+  },
+  "NM_VE_069": {
+    "nameVi": "Rau bí xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-bi-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2020/11/rau-bi-xao-toi/rau-bi-xao-toi.jpg"
+  },
+  "NM_VE_070": {
+    "nameVi": "Bí đao xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bi-xanh-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2020/10/bi-xanh-xao-thit-bo/thumbnails/bi-xanh-xao-thit-bo-4x3-768.jpg"
+  },
+  "NM_VE_071": {
+    "nameVi": "Cải bó xôi xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-bo-xoi-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2021/05/cai-bo-xoi-xao-thit-bo/thumbnails/cai-bo-xoi-xao-thit-bo-5x7-768.jpg"
+  },
+  "NM_VE_072": {
+    "nameVi": "Su hào xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/su-hao-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2020/10/Su-hao-xao-trung/su-hao-xao-trung.jpg"
+  },
+  "NM_VE_073": {
+    "nameVi": "Su hào xào cà rốt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/su-hao-xao-ca-rot",
+    "originalUrl": "https://cookbeo.com/media/2020/10/su-hao-xao-ca-rot/su-hao-xao-ca-rot.jpg"
+  },
+  "NM_VE_074": {
+    "nameVi": "Su hào xào cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/su-hao-xao-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/08/su-hao-xao-ca-chua/su-hao-xao-ca-chua.jpg"
+  },
+  "NM_VE_075": {
+    "nameVi": "Bí đao xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bi-xanh-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2021/07/bi-xanh-xao-toi/thumbnails/bi-xanh-xao-toi-16x9-768.jpg"
+  },
+  "NM_VE_076": {
+    "nameVi": "Giá đỗ xào trứng",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/gia-xao-trung",
+    "originalUrl": "https://cookbeo.com/media/2021/06/gia-xao-trung/gia-xao-trung.jpg"
+  },
+  "NM_VE_077": {
+    "nameVi": "Bắp cải xào cà chua",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/bap-cai-xao-ca-chua",
+    "originalUrl": "https://cookbeo.com/media/2021/05/bap-cai-xao-ca-chua/thumbnails/bap-cai-xao-ca-chua-4x5-768.jpg"
+  },
+  "NM_VE_078": {
+    "nameVi": "Dưa cải xào",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-chua-xao-chay",
+    "originalUrl": "https://cookbeo.com/media/2021/05/cai-chua-xao-chay/thumbnails/cai-chua-xao-chay-5x7-768.jpg"
+  },
+  "NM_VE_079": {
+    "nameVi": "Súp lơ xào tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/sup-lo-xao-tom",
+    "originalUrl": "https://cookbeo.com/media/2020/12/sup-lo-xao-tom/sup-lo-xao-tom-4x3.jpg"
+  },
+  "NM_VE_080": {
+    "nameVi": "Mồng tơi xào tỏi",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-mong-toi-xao-toi",
+    "originalUrl": "https://cookbeo.com/media/2020/12/rau-mong-toi-xao-toi/rau-mong-toi-xao-toi.jpg"
+  },
+  "NM_VE_081": {
+    "nameVi": "Đậu cô ve xào tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-que-xao-tom-tuoi",
+    "originalUrl": "https://cookbeo.com/media/2020/11/dau-que-xao-tom-tuoi/thumbnails/dau-que-xao-tom-tuoi-5x7-768.jpg"
+  },
+  "NM_VE_082": {
+    "nameVi": "Salad bơ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/salad-bo",
+    "originalUrl": "https://cookbeo.com/media/2025/10/salad-bo/salad-bo.jpg"
+  },
+  "NM_VE_083": {
+    "nameVi": "Salad dưa chuột",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/salad-dua-chuot",
+    "originalUrl": "https://cookbeo.com/media/2020/11/salad-dua-chuot/salad-dua-chuot.jpg"
+  },
+  "NM_VE_084": {
+    "nameVi": "Đậu bắp luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-bap-luoc",
+    "originalUrl": "https://cookbeo.com/media/2021/05/dau-bap-luoc/thumbnails/dau-bap-luoc-16x9-768.jpg"
+  },
+  "NM_VE_085": {
+    "nameVi": "Salad rau trộn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-salad-rau",
+    "originalUrl": "https://cookbeo.com/media/2020/10/salad-rau/salad-rau.jpg"
+  },
+  "NM_VE_086": {
+    "nameVi": "Gỏi bắp cải gà xé",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/goi-ga-bap-cai",
+    "originalUrl": "https://cookbeo.com/media/2021/06/goi-ga-bap-cai/goi-ga-bap-cai.jpg"
+  },
+  "NM_VE_087": {
+    "nameVi": "Gỏi ngó sen tôm thịt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/goi-ngo-sen-tom-thit",
+    "originalUrl": "https://cookbeo.com/media/2023/07/goi-ngo-sen-tom-thit/thumbnails/goi-ngo-sen-tom-thit-16x9-768.jpg"
+  },
+  "NM_VE_088": {
+    "nameVi": "Nộm rau muống",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nom-rau-muong",
+    "originalUrl": "https://cookbeo.com/media/2021/09/nom-rau-muong/nom-rau-muong.jpg"
+  },
+  "NM_VE_089": {
+    "nameVi": "Cải bó xôi luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-bo-xoi-luoc",
+    "originalUrl": "https://cookbeo.com/media/2021/05/cai-bo-xoi-luoc/thumbnails/cai-bo-xoi-luoc-5x7-768.jpg"
+  },
+  "NM_VE_090": {
+    "nameVi": "Cải thìa xào dầu hào",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cai-thia-xao-dau-hao",
+    "originalUrl": "https://cookbeo.com/media/2020/11/cai-thia-xao-dau-hao/cai-thia-xao-dau-hao-5x7.jpg"
+  },
+  "NM_VE_091": {
+    "nameVi": "Củ dền luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cu-den-luoc",
+    "originalUrl": "https://cookbeo.com/media/2020/12/cu-den-luoc/cu-den-luoc-5x7.jpg"
+  },
+  "NM_VE_092": {
+    "nameVi": "Salad tôm",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-salad-tom",
+    "originalUrl": "https://cookbeo.com/media/2020/10/salad-tom/salad-tom.jpg"
+  },
+  "NM_VE_093": {
+    "nameVi": "Nộm su hào cà rốt",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nom-su-hao-ca-rot",
+    "originalUrl": "https://cookbeo.com/media/2021/08/nom-su-hao-ca-rot/nom-su-hao-ca-rot.jpg"
+  },
+  "NM_VE_094": {
+    "nameVi": "Đậu cô ve luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-cove-luoc",
+    "originalUrl": "https://cookbeo.com/media/2021/06/dau-cove-luoc/thumbnails/dau-cove-luoc-4x3-768.jpg"
+  },
+  "NM_VE_095": {
+    "nameVi": "Rau muống xào chao",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-muong-xao-chao",
+    "originalUrl": "https://cookbeo.com/media/2021/04/rau-muong-xao-chao/rau-muong-xao-chao.jpg"
+  },
+  "NM_VE_096": {
+    "nameVi": "Nộm củ đậu",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/nom-cu-dau",
+    "originalUrl": "https://cookbeo.com/media/2021/04/nom-cu-dau/nom-cu-dau-5x7.jpg"
+  },
+  "NM_VE_097": {
+    "nameVi": "Rau bí luộc",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/rau-bi-luoc",
+    "originalUrl": "https://cookbeo.com/media/2020/11/rau-bi-luoc/rau-bi-luoc.jpg"
+  },
+  "NM_VE_098": {
+    "nameVi": "Mồng tơi luộc",
+    "credit": "cookpad.com",
+    "sourceUrl": "https://cookpad.com/vn/cong-thuc/555880",
+    "originalUrl": "https://img-global.cpcdn.com/recipes/c34eb54dd1214cb8/680x781cq80/rau-m%E1%BB%93ng-t%C6%A1i-lu%E1%BB%99c-recipe-main-photo.jpg"
+  },
+  "NM_VE_099": {
+    "nameVi": "Rau ngót luộc",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/rau-ngot-bao-nhieu-calo-an-rau-ngot-co-giam-can-khong-1369419",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/07/20/1369419/rau-ngot-bao-nhieu-calo-an-rau-ngot-co-giam-can-khong-202107201210051110.jpg"
+  },
+  "NM_VE_100": {
+    "nameVi": "Su hào cà rốt luộc",
+    "credit": "www.bachhoaxanh.com",
+    "sourceUrl": "https://www.bachhoaxanh.com/kinh-nghiem-hay/goi-y-6-mam-com-duoi-100k-cho-cuoi-tuan-gia-dinh-cung-thuong-thuc-1398238",
+    "originalUrl": "https://cdn.tgdd.vn/Files/2021/11/16/1398238/goi-y-6-mam-com-duoi-100k-cho-cuoi-tuan-gia-dinh-cung-thuong-thuc-202111160035176053.jpg"
+  },
+  "NM_VE_101": {
+    "nameVi": "Salad khoai tây giò lụa",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-potato-salad/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2017/05/Vietnamese-Russian-style-potato-salad-2-600x400.jpg"
+  },
+  "NM_VE_102": {
+    "nameVi": "Gỏi dưa chuột đậu phụ",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/tofu-salad-with-cucumber/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2022/12/Tofu-Salad-with-Cucumber-683x1024.jpg"
+  },
+  "NM_VE_103": {
+    "nameVi": "Salad cà rốt mè rang",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/easy-asian-carrot-salad/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2024/03/Easy-Asian-Carrot-Salad-683x1024.jpg"
+  },
+  "NM_VE_104": {
+    "nameVi": "Salad ớt chuông sốt mù tạt",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/easy-bell-pepper-salad/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2022/06/Sweet-Bell-Pepper-Salad-683x1024.jpg"
+  },
+  "NM_VE_105": {
+    "nameVi": "Salad củ dền cam và óc chó",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/roasted-beet-and-orange-salad/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2022/05/Roasted-Beet-and-Orange-Salad-683x1024.jpg"
+  },
+  "NM_VE_106": {
+    "nameVi": "Xà lách trộn sốt gừng mè",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/lettuce-salad-with-ginger-dressing/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2022/04/Iceberg-Lettuce-Salad-with-Ginger-Dressing-683x1024.jpg"
+  },
+  "NM_VE_107": {
+    "nameVi": "Dưa chuột xào trứng",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/stir-fried-cucumber-with-egg/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/10/Stir-fried-cucumber-with-egg-683x1024.jpg"
+  },
+  "NM_VE_108": {
+    "nameVi": "Cà tím nướng mỡ hành",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/vietnamese-grilled-eggplant-scallion-oil/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2019/09/Vietnamese-Grilled-Whole-Eggplant-Ca-tim-nuong-mo-hanh-683x1024.jpg"
+  },
+  "NM_VE_109": {
+    "nameVi": "Bắp cải xào tôm khô",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/stir-fried-cabbage-with-dried-shrimp/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2025/09/Stir-fried-cabbage-with-dried-shrimp-683x1024.jpg"
+  },
+  "NM_VE_110": {
+    "nameVi": "Măng tây xào bò",
+    "credit": "Delightful Plate",
+    "sourceUrl": "https://delightfulplate.com/stir-fried-asparagus-with-beef/",
+    "originalUrl": "https://delightfulplate.com/wp-content/uploads/2025/10/Quick-Easy-Stir-fried-Asparagus-and-Beef-683x1024.jpg"
+  },
+  "NM_VE_111": {
+    "nameVi": "Đậu Hà Lan xào thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/dau-ha-lan-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2026/11/dau-ha-lan-xao-thit-bo/dau-ha-lan-xao-thit-bo.jpg"
+  },
+  "NM_VE_112": {
+    "nameVi": "Súp lơ hai màu xào bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/thit-bo-xao-sup-lo",
+    "originalUrl": "https://cookbeo.com/media/2024/01/thit-bo-xao-sup-lo/thit-bo-xao-sup-lo.jpg"
+  },
+  "NM_VE_113": {
+    "nameVi": "Mướp xào thịt bò",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/muop-xao-thit-bo",
+    "originalUrl": "https://cookbeo.com/media/2023/06/muop-xao-thit-bo/muop-xao-thit-bo.jpg"
+  },
+  "NM_VE_114": {
+    "nameVi": "Salad cá hồi và bơ",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/salad-ca-hoi",
+    "originalUrl": "https://cookbeo.com/media/2025/09/salad-ca-hoi/salad-ca-hoi.jpg"
+  },
+  "NM_VE_115": {
+    "nameVi": "Nộm dưa chuột tai lợn",
+    "credit": "Cookbeo",
+    "sourceUrl": "https://cookbeo.com/recipes/cach-lam-nom-tai-heo-dua-chuot",
+    "originalUrl": "https://cookbeo.com/media/2020/06/620222789/nom-tai-heo.jpg"
+  }
+}

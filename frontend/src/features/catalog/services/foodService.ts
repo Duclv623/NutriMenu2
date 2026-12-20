@@ -20,6 +20,7 @@ export type Dish = {
   code: string; recipePreparation?: string; sourceRecordId?: string; sourceUrl?: string; nutritionBasis?: string;
   nutritionQualityJson?: string; solverEligible?: boolean; servingWeightBasis?: string;
   id: number; nameVi: string; role: string; householdUnitLabel: string; imageUrl?: string;
+  imageSourceUrl?: string; imageCredit?: string;
   standardServingCookedG: number | null; mealSlots: string[]; medicalTags: string[];
   recipeBreakdown: {
     ingredientGroup?: IngredientGroup;
@@ -106,6 +107,7 @@ export function toFood(dish: Dish): Food {
       mealSlots: meals.map(meal => meal.toUpperCase()),
     }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
+    imageSourceUrl: dish.imageSourceUrl, imageCredit: dish.imageCredit,
     giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, giModeled: dish.giModeled, glycemicLoad: dish.glycemicLoad,
     grams: dish.standardServingCookedG, minutes: null, meals,
     allergenEvidence,

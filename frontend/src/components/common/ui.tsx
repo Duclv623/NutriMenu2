@@ -9,8 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { CatalogNutrients, Food } from "../../types";
-import { CARBS_LABEL, number } from "../../utils";
-import { foodImageSources, recipePhoto } from "../../foodImages";
+import { CARBS_LABEL, number, safeUrl } from "../../utils";
 export function Button({
   children,
   variant = "primary",
@@ -245,10 +244,7 @@ export function DishImage({ food, src, ...props }: {
   food: Food;
   src: string;
 } & Pick<ComponentProps<"img">, "onError" | "loading">) {
-  const photo = recipePhoto(food);
-  const mask = photo?.path === src ? photo.mask : undefined;
-  return <img {...props} className="dish-image" src={src} alt={food.name}
-    style={mask ? { maskImage: `url("${mask}")` } : undefined} />;
+  return <img {...props} className="dish-image" src={src} alt={food.name} />;
 }
 
 export function FoodMark({
@@ -260,15 +256,11 @@ export function FoodMark({
   small?: boolean;
   onZoom?: (src: string) => void;
 }) {
-  const sources = foodImageSources(food);
-  const [failedCount, setFailedCount] = useState(0);
-  useEffect(() => {
-    setFailedCount(0);
-  }, [food.image, food.recipeSource]);
-  const src = sources[failedCount];
-  if (src) {
+  const [failed, setFailed] = useState<string>();
+  const src = safeUrl(food.image);
+  if (src && src !== failed) {
     const photo = <DishImage food={food} src={src} loading="lazy"
-      onError={() => setFailedCount((count) => count + 1)} />;
+      onError={() => setFailed(src)} />;
     if (onZoom) {
       return (
         <button

@@ -3819,16 +3819,11 @@ td {
 .dish-photo-viewer {
   background: var(--surface-card);
 }
-.dish-image {
-  mask-size: contain;
-  mask-position: center;
-  mask-repeat: no-repeat;
-}
 .food-mark img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 @media (max-width: 760px) {

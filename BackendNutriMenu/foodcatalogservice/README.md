@@ -12,6 +12,16 @@ Cả 690 món mang nhãn `estimate` trong [phân loại](src/main/resources/cata
 
 [Tài liệu luồng xử lý](docs/luong-xu-ly-api.html) mô tả các API thư viện, sở thích, quản trị và lập thực đơn. `GET /api/foods/{id}` có thêm chế độ `historical=true` cho lịch sử thực đơn.
 
+## Ảnh minh họa món ăn
+
+Mỗi mã trong danh mục 690 món có một ảnh WebP tại [static/food-images](src/main/resources/static/food-images). Cột `dishes.image_url` lưu đường dẫn như `/api/food-images/NM_ST_001.webp`. Gateway chuyển yêu cầu GET hoặc HEAD đến `/food-images/NM_ST_001.webp` của Food Catalog. Frontend dùng `imageUrl` từ API. Đường dẫn và tên nguồn ảnh trong `imageSourceUrl` và `imageCredit` lấy từ [danh sách nguồn](src/main/resources/catalog/dish-photos.json). Ảnh chỉ minh họa món, khẩu phần và nguyên liệu có thể khác công thức NutriMenu.
+
+Khi `CATALOG_SEED_ENABLED=true`, lần khởi động tiếp theo điền đường dẫn còn trống cho công thức chung trùng mã và tên trong bộ Excel. Dịch vụ giữ nguyên URL đã nhập và công thức cá nhân. Không cần xóa database. Nếu tắt nạp dữ liệu, bước điền này cũng tắt.
+
+Dockerfile hiện tại đóng gói ảnh vào JAR. Khi đổi ảnh, thay file theo mã, cập nhật nguồn, rồi build lại Food Catalog. Khi triển khai lần đầu, cập nhật cả Gateway và frontend, chuyển tiếp `/api` đến Gateway và đặt `FOOD_CATALOG_URL` theo tên dịch vụ trong mạng Docker. Đặt `GATEWAY_HOST=0.0.0.0` để các container khác kết nối được. Không cần volume cho bộ ảnh tĩnh này.
+
+Đối chiếu điều kiện sử dụng ảnh của từng nguồn trước khi phát hành công khai. Nếu cần thay bằng ảnh tự chụp, giữ nguyên tên file và cập nhật thông tin ghi nguồn tương ứng.
+
 ## Quản trị dữ liệu nguồn
 
 Trong **Quản trị dinh dưỡng → Danh mục món ăn**, chọn **Sao chép** để mở công thức. Giao diện tải món chung qua `GET /api/admin/catalog/admin/dishes/{id}`, kể cả món đã ẩn hoặc tạm tắt. Công thức cá nhân trả 404. Chưa có dữ liệu nào được ghi khi mở hoặc đóng biểu mẫu.

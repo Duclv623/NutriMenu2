@@ -63,6 +63,13 @@ spring:
               uri: ${USER_SERVICE_URL:http://127.0.0.1:8083}
               predicates:
                 - Path=/api/auth/**,/api/users/me,/api/users/me/profile,/api/me/profile,/api/me/profile/preview,/api/me/shopping-list,/api/me/pantry,/api/me/pantry/**,/api/me/check-ins/**,/api/internal/identity
+            - id: food-images
+              uri: ${FOOD_CATALOG_URL:http://127.0.0.1:8081}
+              predicates:
+                - Path=/api/food-images/{filename}
+                - Method=GET,HEAD
+              filters:
+                - StripPrefix=1
             - id: food-catalog
               uri: ${FOOD_CATALOG_URL:http://127.0.0.1:8081}
               predicates:

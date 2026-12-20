@@ -239,9 +239,10 @@ public class FoodCatalogService {
                                  tools.jackson.databind.JsonNode cookingIngredients) {}
 
     private static class Guides {
-        static final tools.jackson.databind.JsonNode DATA = load();
-        private static tools.jackson.databind.JsonNode load() {
-            try (var in = new org.springframework.core.io.ClassPathResource("catalog/cooking-guides.json").getInputStream()) {
+        static final tools.jackson.databind.JsonNode DATA = load("catalog/cooking-guides.json");
+        static final tools.jackson.databind.JsonNode PHOTOS = load("catalog/dish-photos.json");
+        private static tools.jackson.databind.JsonNode load(String path) {
+            try (var in = new org.springframework.core.io.ClassPathResource(path).getInputStream()) {
                 return new tools.jackson.databind.ObjectMapper().readTree(in);
             } catch (java.io.IOException e) {
                 throw new java.io.UncheckedIOException(e);
@@ -276,6 +277,11 @@ public class FoodCatalogService {
     DishDetailResponse libraryDetail(Dish dish) {
         var detail = reviewedDetail(dish, true);
         if (dish.getCreatedByUserId() == null && dish.getCode() != null) {
+            var photo = Guides.PHOTOS.get(dish.getCode());
+            if (photo != null && ("/api/food-images/" + dish.getCode() + ".webp").equals(dish.getImageUrl())) {
+                detail.setImageSourceUrl(photo.required("sourceUrl").asString());
+                detail.setImageCredit(photo.required("credit").asString());
+            }
             var steps = Guides.DATA.path(dish.getCode()).path("steps");
             if (steps.isArray() && !steps.isEmpty()) {
                 List<String> instructions = new ArrayList<>();

@@ -73,13 +73,10 @@ def main():
     for tag, codes in allergen_review["sourceTitle"].items():
         for code in codes:
             source_title_tags[code].append(tag)
-    image_registry = (ROOT / "frontend/src/data/ninImages.ts").read_text(encoding="utf-8")
+    # The frozen legacy fixture owns its source IDs independently of the current UI.
     catalog_images = {
-        f"{area}-{index}": (f"{prefix}_{area}_{index}", url)
-        for prefix, area, index, url in re.findall(
-            r'"(NIN_(?:BULK|REAL))_([A-Z]+)_(\d+)"\s*:\s*\{\s*"originalApiImageUrl":\s*"([^"]+)"',
-            image_registry,
-        )
+        "-".join(row["code"].split("_")[-2:]): (row["code"], row["imageUrl"])
+        for row in json.loads(OUTPUT.read_text(encoding="utf-8"))
     }
     nutrient_rows = defaultdict(lambda: defaultdict(set))
     for nutrient in read_csv("nutrients_long.csv"):
