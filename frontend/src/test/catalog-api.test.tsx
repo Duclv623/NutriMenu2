@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { FoodLibraryPage } from "../features/catalog/pages/FoodLibraryPage";
 import { CatalogReview } from "../features/admin/components/CatalogReview";
@@ -14,8 +14,54 @@ vi.mock("../store/UserDataProvider", () => ({
 }));
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it("keeps Vietnamese composition intact and searches only the completed dish name", async () => {
+  const search = vi.spyOn(foodService, "search").mockResolvedValue({
+    content: [], total: 0, roles: [],
+  });
+  render(<MemoryRouter><FoodLibraryPage /></MemoryRouter>);
+  await screen.findByText("0 kết quả");
+  search.mockClear();
+  vi.useFakeTimers();
+  const input = screen.getByLabelText("Tìm tên món ăn");
+  input.focus();
+  fireEvent.compositionStart(input);
+  fireEvent.change(input, { target: { value: "phơ" } });
+  await act(() => vi.advanceTimersByTimeAsync(400));
+  expect(input).toHaveValue("phơ");
+  expect(search).not.toHaveBeenCalled();
+  const dish = "phở bò".normalize("NFD");
+  fireEvent.change(input, { target: { value: dish } });
+  fireEvent.compositionEnd(input);
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  await act(() => vi.advanceTimersByTimeAsync(1));
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue(dish);
+  expect(search).toHaveBeenCalledTimes(1);
+  expect(new URLSearchParams(search.mock.calls[0][0]).get("keyword")).toBe("phở bò");
+});
+
+it("keeps the caret in place when a keyboard replaces letters without composition events", async () => {
+  const search = vi.spyOn(foodService, "search").mockResolvedValue({
+    content: [], total: 0, roles: [],
+  });
+  render(<MemoryRouter initialEntries={["/mon-an?q=pho+ga"]}><FoodLibraryPage /></MemoryRouter>);
+  await screen.findByText("0 kết quả");
+  search.mockClear();
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Tìm tên món ăn" });
+  input.focus();
+  for (const value of ["ph ga", "phơ ga", "ph ga", "phở ga"]) {
+    const cursor = value.indexOf(" ");
+    fireEvent.change(input, { target: { value, selectionStart: cursor, selectionEnd: cursor } });
+    expect(input.selectionStart).toBe(cursor);
+  }
+  await waitFor(() => expect(search).toHaveBeenCalledTimes(1));
+  expect(input).toHaveValue("phở ga");
+  expect(new URLSearchParams(search.mock.calls[0][0]).get("keyword")).toBe("phở ga");
 });
 
 it("uses the server total and sends filters and page changes to the catalog", async () => {

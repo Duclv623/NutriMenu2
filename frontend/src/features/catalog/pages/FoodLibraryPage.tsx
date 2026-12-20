@@ -28,6 +28,49 @@ import { CATALOG_MEALS } from "../../meals/services/energyBands";
 const MIN_PAGE_SIZE = 12;
 const DESKTOP_ROWS = 3;
 
+function FoodSearchInput({ search, personal, onSearch }: {
+  search: string;
+  personal: boolean;
+  onSearch: (value: string) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
+  const submitted = useRef<string | null>(null);
+
+  // Let the keyboard own the text and caret. Only restore external URL changes.
+  useLayoutEffect(() => {
+    if (input.current && !composing.current && submitted.current !== search) {
+      input.current.value = search;
+    }
+    submitted.current = null;
+  }, [search]);
+
+  function commit(value: string) {
+    const keyword = value.normalize("NFC");
+    if (keyword === search || keyword === submitted.current) return;
+    submitted.current = keyword;
+    onSearch(keyword);
+  }
+
+  return (
+    <input
+      ref={input}
+      aria-label={personal ? "Tìm công thức" : "Tìm tên món ăn"}
+      maxLength={200}
+      defaultValue={search}
+      onChange={(event) => {
+        if (!composing.current) commit(event.currentTarget.value);
+      }}
+      onCompositionStart={() => { composing.current = true; }}
+      onCompositionEnd={(event) => {
+        composing.current = false;
+        commit(event.currentTarget.value);
+      }}
+      placeholder={personal ? "Tìm công thức…" : "Bạn muốn tìm món gì?"}
+    />
+  );
+}
+
 function libraryGiLevel(food: Food) {
   const gi = dishGi(food);
   if (gi == null) return "NONE";
@@ -299,12 +342,11 @@ export function FoodLibraryView({
       <div className={`panel library-filters${personal ? " recipe-filters" : ""}`}>
         <div className="search-input">
           <Search size={18} />
-          <input
-            aria-label={personal ? "Tìm công thức" : "Tìm tên món ăn"}
-            maxLength={200}
-            value={search}
-            onChange={(e) => change({ ...firstPage, q: e.target.value }, "replace")}
-            placeholder={personal ? "Tìm công thức…" : "Bạn muốn tìm món gì?"}
+          <FoodSearchInput
+            key={String(personal)}
+            personal={personal}
+            search={search}
+            onSearch={(q) => change({ ...firstPage, q }, "replace")}
           />
         </div>
         <select
