@@ -1,15 +1,17 @@
 """Catalog questions use authenticated current records and preserve reference lookups."""
 
+import json
+from pathlib import Path
 from unittest.mock import Mock
 
 import httpx
 import pytest
 
-from rag_app.catalog_lookup import CatalogGateway, catalog_question
+from rag_app.catalog_lookup import FIELDS, CatalogGateway, catalog_question
 from rag_app.config import Settings
 from rag_app.domain import ChatRequest
+from rag_app.retrieval import fold
 from rag_app.service import ChatService
-
 
 PHO = {
     "id": 123, "code": "WEB_PHO", "nameVi": "Phở bò chín", "catalogUse": "estimate",
@@ -131,3 +133,60 @@ def test_general_nutrition_and_source_selection():
         assert parsed.keyword == "phở bò chín" and parsed.fields == ["energyKcal"]
     cfg = Settings(_env_file=None, meal_service_mode="http", meal_api_base_url="http://gateway.test/api/internal/")
     assert cfg.catalog_api_base_url == "http://gateway.test/api/"
+
+
+@pytest.fixture(scope="module")
+def workbook_dishes():
+    path = (Path(__file__).resolve().parents[2] / "BackendNutriMenu" / "foodcatalogservice"
+            / "src" / "main" / "resources" / "catalog" / "food-catalog-vi-qa.json")
+    return json.loads(path.read_text(encoding="utf-8"))["dishes"]
+
+
+@pytest.mark.parametrize(("template", "fields", "fold_name"), [
+    ("Món {name} trên web có bao nhiêu calo?", ["energyKcal"], False),
+    ("{name} trên web bao nhiêu kcal?", ["energyKcal"], False),
+    ("Món {name} trên web có calo không?", ["energyKcal"], False),
+    ("Calo của món {name} trên web?", ["energyKcal"], False),
+    ("Món {name} trên web có năng lượng là bao nhiêu?", ["energyKcal"], False),
+    ("Bao nhiêu calo trong món {name} ở NutriGuide?", ["energyKcal"], False),
+    ("Món {name} có bao nhiêu calo trên web?", ["energyKcal"], False),
+    ("Món {name} trên web chứa bao nhiêu protein?", ["proteinG"], False),
+    ("Món {name} trên web có bao nhiêu chất béo?", ["fatG"], False),
+    ("Món {name} trong danh mục NutriGuide có bao nhiêu kcal và carb?", ["energyKcal", "netCarbG"], False),
+    ("Món {name} trong danh mục NutriGuide có những chất dinh dưỡng gì?", list(FIELDS)[:8], False),
+    ("Giá trị dinh dưỡng của món {name} trên web?", list(FIELDS)[:8], False),
+    ("100 g {name} trên web có bao nhiêu kcal?", ["energyKcal"], False),
+    ("{name} trên web kcal?", ["energyKcal"], False),
+    ("Mon {name} tren web bao nhieu calo?", ["energyKcal"], True),
+    ("Mon {name} tren web chua bao nhieu calo?", ["energyKcal"], True),
+    ("Món {name} trên web có kcal bao nhiêu?", ["energyKcal"], False),
+    ("Trong danh mục NutriGuide, món {name} có bao nhiêu calo?", ["energyKcal"], False),
+    ("Món {name} trên web chứa bao nhiêu kcal?", ["energyKcal"], False),
+])
+def test_every_workbook_name_is_preserved_in_catalog_question(workbook_dishes, template, fields, fold_name):
+    for dish in workbook_dishes:
+        name = fold(dish["nameVi"]) if fold_name else dish["nameVi"]
+        question = template.format(name=name)
+        parsed = catalog_question(question)
+        assert parsed is not None, question
+        assert parsed.keyword == name, question
+        assert parsed.fields == fields, question
+
+
+def test_workbook_calorie_questions_search_and_answer_the_exact_catalog_item(chat, workbook_dishes):
+    ask, provider, calls, rows, _ = chat
+    for index, dish in enumerate(workbook_dishes, start=1):
+        name = dish["nameVi"]
+        rows[:] = [{
+            "id": index, "code": dish["code"], "nameVi": name,
+            "catalogUse": dish["catalogUse"], "energyKcal": dish["caloriesKcal"],
+            "householdUnitLabel": dish["householdUnitLabel"],
+        }]
+        response = ask(f"Món {name} trên web có bao nhiêu calo?")
+        assert calls[-1].url.params["keyword"] == name, name
+        assert response.status == "answered" and response.catalog_result, name
+        assert response.catalog_result["item"]["code"] == dish["code"], name
+        assert response.catalog_result["request"]["fields"] == ["energyKcal"], name
+        assert response.food_result is None and response.answer_origin == "static", name
+    assert len(calls) == len(workbook_dishes)
+    assert not provider.plan_food.called and not provider.generate_food.called and not provider.plan_response.called

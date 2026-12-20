@@ -3,13 +3,12 @@
 import re
 import unicodedata
 from dataclasses import asdict, dataclass
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
 from rag_app.retrieval import fold
-
 
 FIELDS = {
     "energyKcal": (r"calo|kcal|nang luong", "năng lượng", "kcal"),
@@ -32,6 +31,15 @@ AMOUNT = re.compile(r"\b(\d+(?:[.,]\d+)?|mot|hai|ba|nua)\s*"
                     r"(kg|gram|gam|g|ml|suat|khau phan|phan|to|bat|dia|chen|coc|qua|mieng|cai)\b")
 GENERAL_NUTRITION = r"\b(?:dinh duong|thanh phan dinh duong|cac chat)\b"
 ADVICE = r"\b(?:nen an|co nen|phu hop|an toan|di ung|kieng|an duoc khong|co duoc an|an bao nhieu|giam can|tang can)\b"
+QUANTITY_QUESTION = re.compile(r"\b(?:bao nhieu|may)\b")
+FIELD_TERM = r"\b(?:" + "|".join(pattern for pattern, _, _ in FIELDS.values()) + r")\b"
+FIELD_LIST = rf"{FIELD_TERM}(?:(?:\s*[,/]\s*|\s+(?:va|voi|hay)\s+){FIELD_TERM})*"
+LEADING_FIELDS = re.compile(rf"^(?P<fields>{FIELD_LIST})")
+TRAILING_FIELDS = re.compile(rf"(?P<fields>{FIELD_LIST})(?:\s+(?:la|khong))?$")
+EXPLICIT_TRAILING_FIELDS = re.compile(rf"\b(?:co|chua|la)\s+(?P<fields>{FIELD_LIST})(?:\s+(?:la|khong))?$")
+GENERAL_FIELDS = r"\b(?:(?:nhung|cac)\s+)?(?:chat\s+)?(?:(?:gia tri|thanh phan)\s+)?dinh duong\b|\b(?:nhung|cac) chat\b"
+GENERAL_TRAILING = re.compile(rf"(?:{GENERAL_FIELDS})(?:\s+(?:gi|nao|the nao))?$")
+GENERAL_LEADING = re.compile(rf"^(?:{GENERAL_FIELDS})")
 
 
 @dataclass
@@ -74,6 +82,87 @@ def _name_key(text):
     return " ".join(unicodedata.normalize("NFC", text).casefold().split())
 
 
+def _without_scope_amount(text):
+    return " ".join(_strip_spans(_strip_spans(text, SCOPE), AMOUNT).strip(" ,.!?:").split())
+
+
+def _without_question_verb(text):
+    # Folding accents conflates the ingredients "cà chua", "hành lá" with
+    # question verbs "chứa", "là". Only remove an unaccented ambiguous verb
+    # when it follows the explicit catalog marker rather than a dish name.
+    text = text.rstrip()
+    verb = re.search(r"\s+(?:có|co|chứa|chua|là|la)$", text, re.I)
+    if not verb:
+        return text
+    before = text[:verb.start()]
+    if verb.group().strip().casefold() in {"chua", "la"}:
+        scopes = list(SCOPE.finditer(fold(before)))
+        if not scopes or before[scopes[-1].end():].strip():
+            return text
+    return before
+
+
+def _catalog_name(text):
+    name = _without_scope_amount(text)
+    prefix = re.match(r"^(?:(?:cho (?:toi|minh) biet|tra cuu|xem|tinh|hoi|trong|cua|mon(?: an)?)\s+)+", fold(name))
+    if prefix:
+        name = name[prefix.end():]
+    return name.strip(" ,.!?:")
+
+
+def _matched_fields(text, match):
+    phrase = text[match.start("fields"):match.end("fields")]
+    return _fields(fold(phrase), phrase)
+
+
+def _catalog_parts(text):
+    # Extract nutrient clauses separately from the dish name. In particular,
+    # "ít béo" inside a dish name must not request fat in a calorie question.
+    marker = QUANTITY_QUESTION.search(fold(text))
+    if marker:
+        before = text[:marker.start()].strip()
+        after = _without_scope_amount(text[marker.end():])
+        name = _catalog_name(_without_question_verb(before))
+        if not name:
+            # "Bao nhiêu calo trong món ...?"
+            leading = LEADING_FIELDS.match(fold(after))
+            if leading and (fields := _matched_fields(after, leading)):
+                return _catalog_name(after[leading.end():]), fields
+            return None
+
+        after_fields = _fields(fold(after), after)
+        before_clean = _without_scope_amount(before)
+        # "Món ... có năng lượng là bao nhiêu?" or "... Carbs bao nhiêu?"
+        # With an explicit nutrient suffix, accept only an explicit clause in
+        # the prefix, so a name ending in "ít béo" stays intact.
+        trailing = EXPLICIT_TRAILING_FIELDS.search(fold(before_clean))
+        if not trailing and not after_fields:
+            trailing = TRAILING_FIELDS.search(fold(before_clean))
+        if trailing and (fields := _matched_fields(before_clean, trailing)):
+            return (_catalog_name(_without_question_verb(before_clean[:trailing.start("fields")])),
+                    list(dict.fromkeys([*fields, *after_fields])))
+        if after_fields:
+            return name, after_fields
+        if re.search(GENERAL_NUTRITION, fold(after)):
+            return name, []
+        return None
+
+    body = _without_scope_amount(text)
+    folded = fold(body)
+    if (leading := LEADING_FIELDS.match(folded)) and (fields := _matched_fields(body, leading)):
+        # "Calo của món ..."
+        return _catalog_name(body[leading.end():]), fields
+    if general := GENERAL_TRAILING.search(folded):
+        return _catalog_name(_without_question_verb(body[:general.start()])), []
+    if general := GENERAL_LEADING.match(folded):
+        return _catalog_name(body[general.end():]), []
+    # "Món ... có calo không?" or "Món ... kcal?"
+    trailing = EXPLICIT_TRAILING_FIELDS.search(folded) or TRAILING_FIELDS.search(folded)
+    if trailing and (fields := _matched_fields(body, trailing)):
+        return _catalog_name(_without_question_verb(body[:trailing.start("fields")])), fields
+    return None
+
+
 def catalog_question(message, previous=None, *, contextual=False):
     """Only explicit catalog questions or unambiguous follow-ups use this route."""
     text = unicodedata.normalize("NFC", message).strip()
@@ -82,41 +171,8 @@ def catalog_question(message, previous=None, *, contextual=False):
         return None
     fields = _fields(folded, text)
     if SCOPE.search(folded) and (fields or re.search(GENERAL_NUTRITION, folded)):
-        # Separate the source marker and the measured nutrient from the dish name.
-        name = _strip_spans(_strip_spans(text, SCOPE), AMOUNT)
-        question_words = re.compile(
-            r"\b(?:co|chua|la)?\s*(?:bao nhieu|may)\b"
-            r"|\b(?:(?:co|chua) (?:nhung|cac)?\s*(?:chat )?|(?:gia tri|thanh phan) )dinh duong\b"
-        )
-        marker = question_words.search(fold(name))
-        field_words = re.compile(r"\b(?:" + "|".join(FIELDS[key][0] for key in fields) + r")\b") if fields else None
-        if marker:
-            if not name[:marker.start()].strip(" ,:") and field_words:
-                # "Bao nhiêu calo trong món ...?"
-                name = name[marker.end():].strip()
-                prefix_field = field_words.match(fold(name))
-                if prefix_field:
-                    name = name[prefix_field.end():].strip()
-            else:
-                name = name[:marker.start()]
-                # "Món ... có năng lượng là bao nhiêu?"
-                if field_words:
-                    trailing_field = field_words.search(fold(name))
-                    if trailing_field and not fold(name[trailing_field.end():]).strip(" ,:"):
-                        name = name[:trailing_field.start()]
-        else:
-            # Also accept "calo của món ..." and "món ... có calo không?".
-            match = field_words.search(fold(name)) if field_words else None
-            if match:
-                if not fold(name[:match.start()]).strip(" ,:"):
-                    name = name[match.end():]
-                else:
-                    name = name[:match.start()]
-        name = name.strip(" ,.!?:")
-        prefix = re.match(r"^(?:(?:cho (?:toi|minh) biet|tra cuu|xem|tinh|hoi|trong|cua|mon(?: an)?)\s+)+", fold(name))
-        if prefix:
-            name = name[prefix.end():]
-        name = " ".join(re.sub(r"\s+(?:có|co|chứa|chua|là|la)\s*$", "", name, flags=re.I).strip(" ,.!?:").split())
+        parts = _catalog_parts(text)
+        name, fields = parts if parts is not None else ("", fields)
         amount, unit = _amount(folded)
         if fold(name) in {"nao", "gi", "nhung nao"} or re.search(r"\b(?:so sanh|hay|voi)\b", fold(name)) or len(AMOUNT.findall(folded)) > 1:
             name = ""
