@@ -473,7 +473,7 @@ class OpenAIProvider:
     def request_options(self, *, streaming=False):
         if self.name != 'openai' or operation_deadline.get() is None:
             return {}
-        limit = 4 if streaming else 8
+        limit = 12 if streaming else 20
         return {"timeout": remaining_time(min(limit, self.settings.openai_timeout))}
 
     def parse(self, **options):

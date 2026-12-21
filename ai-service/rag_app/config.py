@@ -30,10 +30,10 @@ class Settings(BaseSettings):
     # Applied only to interactive chat. Evaluation and indexing use the specified model.
     openai_fallback_enabled: bool = True
     breaker_redis_url: SecretStr = SecretStr("")
-    gemini_first_token_timeout: float = Field(default=4, gt=0, le=60)
-    gemini_inter_token_timeout: float = Field(default=3, gt=0, le=60)
-    chat_primary_budget: float = Field(default=12, gt=0, le=120)
-    chat_provider_budget: float = Field(default=20, gt=0, le=180)
+    gemini_first_token_timeout: float = Field(default=12, gt=0, le=60)
+    gemini_inter_token_timeout: float = Field(default=8, gt=0, le=60)
+    chat_primary_budget: float = Field(default=40, gt=0, le=120)
+    chat_provider_budget: float = Field(default=70, gt=0, le=180)
     chat_embedding_timeout: float = Field(default=3, gt=0, le=60)
     storage_dir: Path = ROOT / "storage"
     postgres_dsn: SecretStr = SecretStr("")

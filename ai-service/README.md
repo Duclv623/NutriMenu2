@@ -75,8 +75,8 @@ Set the flag to `false` to disable this transfer. `ANSWER_MODE=openai` selects
 OpenAI alone. The standalone `create_provider(settings)` used by benchmarks and
 indexing stays on the selected provider.
 
-Gemini chat calls use SSE internally. The default waits are 4 seconds for the first
-upstream text and 3 seconds between deltas (`GEMINI_FIRST_TOKEN_TIMEOUT`,
+Gemini chat calls use SSE internally. The default waits are 12 seconds for the first
+upstream text and 8 seconds between deltas (`GEMINI_FIRST_TOKEN_TIMEOUT`,
 `GEMINI_INTER_TOKEN_TIMEOUT`). These limits apply per call, including planning and
 review. Only verified paragraphs are published. An interrupted partial result sends
 `reset_draft` before the next answer. Review failures and safety refusals never
@@ -85,8 +85,8 @@ trigger a provider switch. Gemini retries HTTP 503 or connection loss once with
 quota, authentication and other configured availability errors skip retries.
 
 `CHAT_EMBEDDING_TIMEOUT` defaults to 3 seconds. `CHAT_PRIMARY_BUDGET` reserves up to
-12 seconds for Gemini when the standby is available. `CHAT_PROVIDER_BUDGET` limits
-model work to a shared 20-second budget, checked between operations and used to
+40 seconds for Gemini when the standby is available. `CHAT_PROVIDER_BUDGET` limits
+model work to a shared 70-second budget, checked between operations and used to
 cap network waits. These are service budgets, not a browser latency guarantee.
 The breaker isolates embedding from generation, scoped by provider, model and a
 credential fingerprint. It opens for 60 seconds after five consecutive failures or
