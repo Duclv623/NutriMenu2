@@ -74,7 +74,7 @@ public class ReplacementService {
         var neighbors = MealRepetitionPolicy.load(plans, account.serviceUserId(), plan.getPlanDate(), 1)
                 .around(plan.getPlanDate());
         var tags = meals.allergyTags(account.profile());
-        var policy = new MealEditPolicy(plan.getVersion(), meals.exclusions(token, account.profile()), tags)
+        var policy = new MealEditPolicy(plan.getVersion(), meals.exclusions(account.profile()), tags)
                 .withRecordedFilters(plan);
         // Use the same catalog, saved policy and serving increments as the signed preview.
         var candidates = catalog.combinedType2Candidates(account.serviceUserId(), plan.getMaxGiAllowed(),

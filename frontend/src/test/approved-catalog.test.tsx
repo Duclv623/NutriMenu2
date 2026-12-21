@@ -417,6 +417,23 @@ it("uses the same fish and missing-source safeguards for the planner and chat", 
   expect(chatDishRestrictionReasons(unmatched, profile)).not.toHaveLength(0);
 });
 
+it("matches cuts by ingredient group and keeps unrelated Vietnamese words and dairy", () => {
+  const dish = (name: string, ingredientGroup: Food["ingredients"][number]["ingredientGroup"]): Food => ({
+    ...state.foods[0], name: "Món thử", ingredientsComplete: true,
+    ingredients: [{ id: "1", name, ingredientGroup, grams: 100 }],
+  });
+  for (const term of ["Thịt bò", "thit bo"]) {
+    const profile = { ...state.profile, allergies: [], excludedFoods: [term] };
+    expect(chatDishRestrictionReasons(dish("Bắp bò", "BEEF"), profile)[0]).toContain(term);
+    expect(chatDishRestrictionReasons(dish("Sữa bò tươi", "MILK_DAIRY"), profile)).toEqual([]);
+    expect(chatDishRestrictionReasons(dish("Thịt vịt bỏ da", "POULTRY"), profile)).toEqual([]);
+    expect(chatDishRestrictionReasons(dish("Thịt bồ câu non", "POULTRY"), profile)).toEqual([]);
+  }
+  const profile = { ...state.profile, allergies: [], excludedFoods: ["cá"] };
+  expect(chatDishRestrictionReasons(dish("Dầu hạt cải", "OIL_FAT"), profile)).toEqual([]);
+  expect(chatDishRestrictionReasons(dish("Cá thu", "FISH_SEAFOOD"), profile)[0]).toContain("cá");
+});
+
 it("only offers dishes that pass the combined planner's catalog and GI filters", () => {
   const profile = { ...state.profile, allergies: [], excludedFoods: [] };
   const candidates = foods.filter(food => canIncludePlanDish(food, profile));

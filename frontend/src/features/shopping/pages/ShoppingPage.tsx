@@ -426,6 +426,10 @@ export function ShoppingPage() {
             )}
           </aside>
           <div className="stack market-list" aria-busy={busy}>
+            <div className="market-list-heading">
+              <h2>Nguyên liệu cần mua</h2>
+              <ShoppingActions text={text} disabled={!summary.remaining || busy} />
+            </div>
             {!!summary.warnings.length && (
               <Alert>
                 <strong>Cần kiểm tra thêm</strong>
@@ -490,14 +494,8 @@ export function ShoppingPage() {
               </p>
             ))}
           </div>
-          <ShoppingActions
-            text={text}
-            fileName={"di-cho-" + date + "-" + days + "-ngay.txt"}
-            disabled={!summary.remaining || busy}
-          />
         </div>
       </div>
-      <div className="market-print">{text}</div>
     </>
   );
 }

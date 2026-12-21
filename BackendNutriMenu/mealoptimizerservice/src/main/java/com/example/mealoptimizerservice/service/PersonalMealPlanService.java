@@ -17,8 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import java.util.*;
-import java.util.stream.Collectors;
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.math.BigDecimal;
@@ -70,7 +68,7 @@ public class PersonalMealPlanService {
         eligible(profile, profileVersion);
         var defaults = GenerateDailyMealRequest.builder().build();
         var candidates = catalog.combinedType2Candidates(account.serviceUserId(), defaults.getMaxGiAllowed(),
-                        allergyTags(profile), exclusions(token, profile), EnergyBand.forKcal(profile.weightEnergy().targetKcal()).slots(),
+                        allergyTags(profile), exclusions(profile), EnergyBand.forKcal(profile.weightEnergy().targetKcal()).slots(),
                         !profile.excludedFoods().isEmpty());
         var conflicts = new HashMap<String, LocalDate>();
         if (date != null) {
@@ -101,7 +99,7 @@ public class PersonalMealPlanService {
         var daily = GenerateDailyMealRequest.builder()
                 .planDate(request.date()).sourceProfileVersion(profile.version())
                 .generalReference(true).combinedType2(true).teamRecipe(teamOnly)
-                .patientContraindications(tags).excludedDishIds(exclusions(token, profile))
+                .patientContraindications(tags).excludedDishIds(exclusions(profile))
                 .includeDishId(request.includeDishId())
                 .templateCode(band.templateCode()).targetCaloriesKcal(BigDecimal.valueOf(kcal))
                 .targetNetCarbG(band.carbG(kcal))
@@ -133,7 +131,7 @@ public class PersonalMealPlanService {
             throw new OptimizerBusinessException(BAD_REQUEST, "Cần xem trước phương án trước khi xác nhận");
         var input = CheckedMealChangeRequest.builder().expectedVersion(request.baseVersion() - 1)
                 .itemId(numericId(request.itemId())).newDishId(numericId(request.dishId())).newServingScaledX2((int) scaled)
-                .contraindications(allergyTags(account.profile())).excludedDishIds(exclusions(token, account.profile()))
+                .contraindications(allergyTags(account.profile())).excludedDishIds(exclusions(account.profile()))
                 .previewSignature(request.previewSignature()).build();
         var result = preview ? changes.preview(account.serviceUserId(), id, input) : changes.apply(account.serviceUserId(), id, input);
         if (!result.isValidationPassed()) throw new OptimizerBusinessException(BAD_GATEWAY, "Thay đổi chưa được xác nhận");
@@ -216,36 +214,9 @@ public class PersonalMealPlanService {
         return tags;
     }
 
-    Set<Long> exclusions(String token, Profile profile) {
-        Set<Long> result = new LinkedHashSet<>();
-        if (profile.excludedFoods().isEmpty()) return result;
-        var dishes = catalog.foods(token).stream()
-                .filter(d -> ("NHOM_RECIPE".equals(d.path("nutritionBasis").asText())
-                        && "type2".equals(d.path("catalogUse").asText()))
-                        || ("INGREDIENT_SUM_PER_SERVING".equals(d.path("nutritionBasis").asText())
-                        && "estimate".equals(d.path("catalogUse").asText())))
-                .toList();
-        for (String restriction : profile.excludedFoods()) {
-            boolean unaccented = restriction.chars().allMatch(c -> c < 128);
-            Set<String> words = words(restriction, unaccented);
-            boolean matched = false;
-            for (JsonNode dish : dishes) {
-                List<String> names = new ArrayList<>(); names.add(dish.path("nameVi").asText());
-                dish.path("recipeBreakdown").forEach(i -> names.add(i.path("ingredientNameVi").asText()));
-                if (!words.isEmpty() && names.stream().anyMatch(name -> words(name, unaccented).containsAll(words))) {
-                    result.add(dish.path("id").asLong()); matched = true;
-                }
-            }
-            if (!matched) throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Chưa nhận diện được mục không ăn: " + restriction);
-        }
-        dishes.forEach(d -> { if (d.path("recipeBreakdown").isEmpty()) result.add(d.path("id").asLong()); });
-        return result;
-    }
-
-    private Set<String> words(String value, boolean unaccented) {
-        String text = value.toLowerCase(Locale.ROOT);
-        if (unaccented) text = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace('đ', 'd');
-        return Arrays.stream(text.split("[^\\p{L}]+")).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+    Set<Long> exclusions(Profile profile) {
+        if (profile.excludedFoods().isEmpty()) return Set.of();
+        return catalog.planningExclusions(profile.excludedFoods());
     }
 
 }

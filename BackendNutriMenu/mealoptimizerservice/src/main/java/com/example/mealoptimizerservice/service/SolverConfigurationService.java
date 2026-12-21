@@ -26,6 +26,9 @@ public class SolverConfigurationService {
 
     @Transactional
     public SolverWeightProfile createWeightProfile(SolverWeightProfile req) {
+        // Only activateDefaultProfile may switch the active configuration.
+        req.setId(null);
+        req.setIsDefault(false);
         return profileRepo.save(req);
     }
 

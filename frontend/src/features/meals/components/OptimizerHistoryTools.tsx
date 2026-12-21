@@ -43,7 +43,7 @@ export function OptimizerHistoryTools() {
         {error && <Alert error>{error}</Alert>}
         {analytics &&
           (analytics.completedItemsCount ? (
-            <dl className="service-result-fields">
+            <dl className="service-result-fields meal-history-stats">
               {[
                 ["Món đã ăn", String(analytics.completedItemsCount)],
                 ["Tỷ lệ ghi nhận", number(analytics.adherenceRatePct, 1) + "%"],

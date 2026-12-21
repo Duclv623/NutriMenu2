@@ -44,6 +44,7 @@ class PersonalRecipeTest {
     private static final String AUTH = "Authorization";
     @Autowired FoodCatalogService catalog;
     @Autowired IngredientService search;
+    @Autowired CatalogSearch catalogSearch;
     @Autowired PersonalRecipeService recipes;
     @Autowired DishRepository dishes;
     @Autowired IngredientRepository ingredients;
@@ -62,7 +63,7 @@ class PersonalRecipeTest {
         };
         var controller = new FoodLibraryController(catalog, accounts, null, search, recipes);
         mvc = MockMvcBuilders.standaloneSetup(controller,
-                        new AdminCatalogController(catalog, null, search), new InternalSolverCatalogController(catalog))
+                        new AdminCatalogController(catalog, null, search), new InternalSolverCatalogController(catalog, catalogSearch))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
         chicken = ingredients.save(Ingredient.builder().nameVi("Ức gà").ingredientGroup(IngredientGroup.POULTRY)
                 .caloriesPer100g(new BigDecimal("120")).proteinG(new BigDecimal("23")).build()).getId();

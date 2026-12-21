@@ -180,7 +180,7 @@ function openDemo(owner: string) {
     </MemoryRouter>,
   );
 }
-it("shares the same outstanding list without the account, meals or stocked ingredients", async () => {
+it("only offers copy and omits the account, meals and stocked ingredients", async () => {
   const data = fixture();
   data.foods[0].ingredients.push(
     {
@@ -193,9 +193,8 @@ it("shares the same outstanding list without the account, meals or stocked ingre
     { id: "21", name: "Muối", ingredientGroup: "CONDIMENT", grams: 1 },
     { id: "22", name: "Tiêu", ingredientGroup: "CONDIMENT", grams: 2 },
   );
-  const share = vi.fn().mockResolvedValue(undefined);
   const writeText = vi.fn().mockResolvedValue(undefined);
-  vi.stubGlobal("navigator", { share, clipboard: { writeText } });
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
   localStorage.setItem("nutriguide.workspace.v1.demo", JSON.stringify(data));
   openDemo("demo");
   fireEvent.click(
@@ -205,13 +204,13 @@ it("shares the same outstanding list without the account, meals or stocked ingre
     screen.getByRole("checkbox", { name: "Đã mua tất cả gia vị" }),
   );
   fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
-  fireEvent.click(screen.getByRole("button", { name: "Zalo" }));
+  expect(screen.queryByRole("button", { name: /^(Zalo|In|Tải TXT)$/ })).toBeNull();
   const text = writeText.mock.calls[0][0];
-  expect(share).toHaveBeenCalledWith({ title: "Danh sách đi chợ", text });
   expect(text).toContain("Trứng gà — ≈ 2 quả");
   expect(text).not.toMatch(/Cá thu|Muối|Tiêu|Cá kho|Minh Anh/);
 });
-it("opens old links, restores pantry per owner, supports undo and Zalo fallback", async () => {
+it("opens old links, restores pantry per owner, supports undo and manual copy", async () => {
+  vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
   const data = fixture();
   for (const key of ["a", "b"])
     localStorage.setItem(
@@ -224,7 +223,7 @@ it("opens old links, restores pantry per owner, supports undo and Zalo fallback"
     screen.getByRole("button", { name: "Chi tiết Cá thu" }),
   ).toHaveTextContent("≈ 120 g");
   fireEvent.click(screen.getByRole("button", { name: "Tôi đã có sẵn Cá thu" }));
-  expect(screen.getByRole("button", { name: "Zalo" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Sao chép" })).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Hoàn tác" }));
   fireEvent.click(screen.getByRole("button", { name: "Tôi đã có sẵn Cá thu" }));
   page.unmount();
@@ -233,7 +232,7 @@ it("opens old links, restores pantry per owner, supports undo and Zalo fallback"
   expect(screen.getByRole("button", { name: "Đã hết" })).toBeEnabled();
   restored.unmount();
   openDemo("b");
-  fireEvent.click(await screen.findByRole("button", { name: "Zalo" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Sao chép" }));
   const dialog = await screen.findByRole("dialog");
   expect(within(dialog).getByRole("textbox")).toHaveProperty(
     "value",

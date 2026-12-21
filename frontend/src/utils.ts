@@ -195,6 +195,29 @@ export function allergyScreeningIssue(food: Food, profile: Profile): string {
     : "Dữ liệu thành phần chưa đầy đủ để kiểm tra dị ứng.";
 }
 
+export function matchesFoodExclusion(food: Food, entry: string) {
+  const ascii = /^[\x00-\x7f]+$/.test(entry);
+  const words = (value: string, fold = ascii) => {
+    const text = value.normalize("NFC").toLocaleLowerCase("vi");
+    const normalized = fold ? text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d") : text;
+    return new Set(normalized.match(/\p{L}+/gu) ?? []);
+  };
+  const terms = [...words(entry)];
+  if (!terms.length) return false;
+  const beef = terms.length === 2 && terms.includes(ascii ? "thit" : "thịt") && terms.includes(ascii ? "bo" : "bò");
+  const matches = (name: string) => {
+    if (beef && ascii && /[^\x00-\x7f]/.test(name)) {
+      const tokens = words(name, false);
+      return tokens.has("thịt") && tokens.has("bò");
+    }
+    const tokens = words(name);
+    return terms.every(term => tokens.has(term));
+  };
+  return matches(food.name) || food.ingredients.some(i =>
+    (beef && i.ingredientGroup === "BEEF") || matches(i.name),
+  );
+}
+
 export function allowedFood(food: Food, profile: Profile) {
   if (allergyScreeningIssue(food, profile)) return false;
   if (food.ingredientsComplete === false && profile.excludedFoods.length) return false;
@@ -203,19 +226,7 @@ export function allowedFood(food: Food, profile: Profile) {
       && hasFishIngredient(food)) return false;
   return (
     !food.allergens.some((a) => excludedAllergens.has(foodAllergenTag(a))) &&
-    !profile.excludedFoods.some(ex => {
-      const unaccented = /^[\x00-\x7f]+$/.test(ex);
-      const words = (value: string) => {
-        const text = value.normalize("NFC").toLocaleLowerCase("vi");
-        const normalized = unaccented ? text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d") : text;
-        return normalized.match(/\p{L}+/gu) ?? [];
-      };
-      const excluded = words(ex);
-      return [food.name, ...food.ingredients.map(i => i.name)].some(name => {
-        const terms = new Set(words(name));
-        return excluded.every(term => terms.has(term));
-      });
-    })
+    !profile.excludedFoods.some(ex => matchesFoodExclusion(food, ex))
   );
 }
 export function mealProfileIssue(profile: Profile) {

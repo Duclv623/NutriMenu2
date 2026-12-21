@@ -111,7 +111,8 @@ export function FoodLibraryView({
     : "favorite";
   const personal = favoritesOnly && preference === "personal";
   const giLevel = personal ? "all" : queryChoice(params.get("gi"), ["LOW", "MEDIUM", "HIGH", "all"], "all");
-  const sort = queryChoice(params.get("sort"), fetchPage ? ["name", "energyKcal"] : ["name", "energyKcal", "time"], "name");
+  const sort = queryChoice(params.get("sort"),
+    ["name", "energyKcal", "energyKcalDesc", ...(!fetchPage ? ["time"] : [])], "name");
   const [deleting, setDeleting] = useState<Food | null>(null);
   const [picked, setPicked] = useState<Food>();
   const [pageSize, setPageSize] = useState(MIN_PAGE_SIZE);
@@ -150,15 +151,15 @@ export function FoodLibraryView({
           (giLevel === "all" || giLevel === libraryGiLevel(f)) &&
           (!compatible || allowedFood(f, w.profile)),
       )
-      .sort((a, b) =>
-        sort === "energyKcal"
-          ? (a.nutrition.energyKcal ?? Infinity) -
-            (b.nutrition.energyKcal ?? Infinity)
-          : sort === "time"
-            ? (a.minutes ?? Infinity) - (b.minutes ?? Infinity)
-            : a.name.localeCompare(b.name, "vi") ||
-              (a.recipeSource ?? "").localeCompare(b.recipeSource ?? ""),
-      );
+      .sort((a, b) => {
+        if (sort === "energyKcal")
+          return (a.nutrition.energyKcal ?? Infinity) - (b.nutrition.energyKcal ?? Infinity);
+        if (sort === "energyKcalDesc")
+          return (b.nutrition.energyKcal ?? -Infinity) - (a.nutrition.energyKcal ?? -Infinity);
+        if (sort === "time") return (a.minutes ?? Infinity) - (b.minutes ?? Infinity);
+        return a.name.localeCompare(b.name, "vi") ||
+          (a.recipeSource ?? "").localeCompare(b.recipeSource ?? "");
+      });
     return groupCatalogFoods(filtered);
   }, [
     w,
@@ -368,6 +369,7 @@ export function FoodLibraryView({
         >
           <option value="name">Theo tên A–Z</option>
           <option value="energyKcal">Năng lượng tăng dần</option>
+          <option value="energyKcalDesc">Năng lượng giảm dần</option>
           {hasCookingTimes && <option value="time">Nấu nhanh nhất</option>}
         </select>
         {personal ? createButton : API_MODE === "api" && (

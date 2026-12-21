@@ -98,6 +98,7 @@ public class CatalogSearch {
         }
         String order = switch (filter.sort()) {
             case "energyKcal" -> "energy ASC NULLS LAST, normalized, code, id";
+            case "energyKcalDesc" -> "energy DESC NULLS LAST, normalized, code, id";
             case "name" -> "normalized, name_vi, code, id";
             default -> throw invalid("Kiểu sắp xếp không hợp lệ.");
         };
@@ -127,41 +128,55 @@ public class CatalogSearch {
 
     private void restrict(StringBuilder where, Map<String,Object> args, DietaryProfile profile) {
         if (profile.allergies().isEmpty() && profile.excludedFoods().isEmpty()) return;
-        if (!profile.allergies().isEmpty()) {
-            Set<MedicalTag> tags = EnumSet.noneOf(MedicalTag.class);
-            for (String name : profile.allergies()) {
-                String tag = ALLERGENS.getOrDefault(name, name);
-                if (!ALLERGENS.containsValue(tag)) {
-                    where.append(" AND false");
-                    return;
-                }
-                tags.add(MedicalTag.valueOf(tag));
+        Set<MedicalTag> tags = EnumSet.noneOf(MedicalTag.class);
+        for (String name : profile.allergies()) {
+            String tag = ALLERGENS.getOrDefault(name, name);
+            if (!ALLERGENS.containsValue(tag)) {
+                where.append(" AND false");
+                return;
             }
-            // Screen each variant before grouping names, counting and paging.
-            var ids = jdbc.queryForList("SELECT d.id FROM dishes d WHERE " + where, args, Long.class);
-            var eligible = dishes.findAllById(ids).stream().filter(d -> allergens.screen(d).allows(tags))
-                    .map(Dish::getId).toList();
-            if (eligible.isEmpty()) where.append(" AND false");
-            else {
-                args.put("eligible", eligible);
-                where.append(" AND d.id IN (:eligible)");
-            }
+            tags.add(MedicalTag.valueOf(tag));
         }
-        if (!profile.excludedFoods().isEmpty()) {
+        var exclusions = profile.excludedFoods().stream().map(FoodExclusion::new).toList();
+        if (!exclusions.isEmpty()) {
             where.append("""
                      AND EXISTS (SELECT 1 FROM dish_ingredients i WHERE i.dish_id=d.id)
                      AND COALESCE(jsonb_array_length(CAST(d.nutrition_quality_json AS jsonb)->'blockingOcrUncertainties'),0)=0
                      AND COALESCE(jsonb_array_length(CAST(d.nutrition_quality_json AS jsonb)->'nonQuantifiedSourceAnnotations'),0)=0
                     """);
-            args.put("terms", profile.excludedFoods().stream().map(VietnameseTextUtils::removeAccents).toList());
-            where.append("""
-                     AND NOT EXISTS (
-                        SELECT 1 FROM unnest(ARRAY[:terms]) AS banned(term)
-                        WHERE strpos(d.name_normalized, term)>0 OR EXISTS (
-                            SELECT 1 FROM dish_ingredients r JOIN ingredients i ON i.id=r.ingredient_id
-                            WHERE r.dish_id=d.id AND strpos(i.name_normalized, term)>0))
-                    """);
         }
+        // Screen each variant before grouping names, counting and paging.
+        var ids = jdbc.queryForList("SELECT d.id FROM dishes d WHERE " + where, args, Long.class);
+        var eligible = dishes.findAllById(ids).stream()
+                .filter(d -> tags.isEmpty() || allergens.screen(d).allows(tags))
+                .filter(d -> exclusions.stream().noneMatch(rule -> rule.matches(d)))
+                .map(Dish::getId).toList();
+        if (eligible.isEmpty()) where.append(" AND false");
+        else {
+            args.put("eligible", eligible);
+            where.append(" AND d.id IN (:eligible)");
+        }
+    }
+
+    public record PlanningExclusions(Set<Long> dishIds, Set<String> unmatched) {}
+
+    public PlanningExclusions planningExclusions(Set<String> entries) {
+        var recipes = dishes.findPlanningRecipes();
+        Set<Long> ids = new LinkedHashSet<>();
+        Set<String> unmatched = new LinkedHashSet<>();
+        for (String entry : entries) {
+            var rule = new FoodExclusion(entry);
+            boolean matched = false;
+            for (Dish dish : recipes) {
+                if (rule.matches(dish)) {
+                    ids.add(dish.getId());
+                    matched = true;
+                }
+            }
+            if (!matched) unmatched.add(entry);
+        }
+        recipes.stream().filter(d -> d.getIngredients().isEmpty()).map(Dish::getId).forEach(ids::add);
+        return new PlanningExclusions(ids, unmatched);
     }
 
     public AdminPage admin(String keyword, String usage, int page, int size) {

@@ -93,6 +93,12 @@ it("uses the server total and sends filters and page changes to the catalog", as
   expect(params().get("page")).toBe("0");
   expect(params().get("meal")).toBe("breakfast");
   expect(params().get("sort")).toBe("energyKcal");
+  fireEvent.change(screen.getByLabelText("Sắp xếp món"), {
+    target: { value: "energyKcalDesc" },
+  });
+  await waitFor(() => expect(params().get("sort")).toBe("energyKcalDesc"));
+  expect(params().get("keyword")).toBe("phở");
+  expect(params().get("meal")).toBe("breakfast");
   expect(
     search.mock.calls.some(
       ([query]) => new URLSearchParams(query).get("keyword") === "ph",

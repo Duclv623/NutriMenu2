@@ -131,12 +131,18 @@ public class FoodCatalogIntegrationClient {
         }
     }
 
-    public List<JsonNode> foods(String authorization) {
+    private record PlanningExclusions(Set<Long> dishIds, Set<String> unmatched) {}
+
+    public Set<Long> planningExclusions(Set<String> entries) {
         try {
-            var foods = restClient.get().uri("/api/foods").header("Authorization", authorization)
-                    .retrieve().body(new ParameterizedTypeReference<List<JsonNode>>() {});
-            if (foods == null) throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Thiếu danh sách món ăn");
-            return foods;
+            var result = restClient.post().uri(DISHES_PATH + "/exclusions")
+                    .contentType(MediaType.APPLICATION_JSON).body(entries).retrieve().body(PlanningExclusions.class);
+            if (result == null || result.dishIds() == null || result.unmatched() == null)
+                throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Thiếu dữ liệu đối chiếu món không ăn.");
+            if (!result.unmatched().isEmpty())
+                throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
+                        "Chưa nhận diện được mục không ăn: " + String.join(", ", result.unmatched()));
+            return result.dishIds();
         } catch (RestClientException e) {
             throw catalogFailure(e);
         }

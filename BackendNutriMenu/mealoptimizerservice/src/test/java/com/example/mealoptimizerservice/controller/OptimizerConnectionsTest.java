@@ -3,6 +3,8 @@ package com.example.mealoptimizerservice.controller;
 import com.example.mealoptimizerservice.client.MealAccountClient;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
 import com.example.mealoptimizerservice.dao.repository.MealSlotTemplateRepository;
+import com.example.mealoptimizerservice.dao.repository.SolverWeightProfileRepository;
+import com.example.mealoptimizerservice.entity.SolverWeightProfile;
 import com.example.mealoptimizerservice.entity.MealSlotTemplate;
 import com.example.mealoptimizerservice.entity.enums.MealSlot;
 import com.example.mealoptimizerservice.exception.GlobalExceptionHandler;
@@ -24,14 +26,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class OptimizerConnectionsTest {
     private final MealSlotTemplateRepository templates = mock(MealSlotTemplateRepository.class);
+    private final SolverWeightProfileRepository profiles = mock(SolverWeightProfileRepository.class);
     private final MealPlanRepository plans = mock(MealPlanRepository.class);
     private final MealAccountClient accounts = mock(MealAccountClient.class);
     private final MealOptimizerService optimizer = new MealOptimizerService(null, null, plans, null, null, null, null, null);
     private final MockMvc api = MockMvcBuilders.standaloneSetup(
             new MealPlanController(null, accounts, optimizer),
-            new AdminOptimizerController(optimizer, new SolverConfigurationService(null, templates)))
+            new AdminOptimizerController(optimizer, new SolverConfigurationService(profiles, templates)))
             .setControllerAdvice(new GlobalExceptionHandler()).build();
     private static final String TEMPLATE = "/api/v1/admin/optimizer/meal-templates/42";
+
+    @Test void newWeightProfileIsInactiveUntilExplicitlyActivated() throws Exception {
+        when(profiles.save(any(SolverWeightProfile.class))).thenAnswer(call -> call.getArgument(0));
+        for (String extra : new String[]{"", ",\"isDefault\":true"}) {
+            api.perform(post("/api/v1/admin/optimizer/profiles").contentType(MediaType.APPLICATION_JSON).content("""
+                    {"code":"QA","nameVi":"Kiểm thử","weightCarbDeviation":180,"weightGlycemicLoad":35,
+                    "weightCalorieDeviation":30,"weightProteinFatDeviation":45,"weightFiberBonus":30,
+                    "weightPreferenceBonus":50,"maxTimeSeconds":1.5,"numSearchWorkers":2%s}
+                    """.formatted(extra)))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.isDefault").value(false));
+        }
+    }
 
     @Test void savesAllFieldsIncludingFalseAndZeroAndKeepsTheSlotIdentity() throws Exception {
         var slot = MealSlotTemplate.builder().id(42L).templateCode("STANDARD_4_MEALS")

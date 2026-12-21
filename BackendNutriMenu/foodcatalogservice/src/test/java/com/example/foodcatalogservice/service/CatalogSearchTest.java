@@ -39,6 +39,59 @@ class CatalogSearchTest {
         return new CatalogSearch.Filters(keyword, "all", "all", "all", "all", "name", page, 12);
     }
 
+    @Test
+    void planningAndLibraryExcludeBeefCutsButKeepMilk() {
+        for (String term : Set.of("Thịt bò", "thit bo")) {
+            var profile = new DietaryProfile(Set.of(), Set.of(term));
+            var blocked = search.planningExclusions(profile.excludedFoods());
+            assertTrue(blocked.unmatched().isEmpty());
+            for (String name : Set.of("Bắp bò luộc", "Bò kho tiêu", "Bún bò Huế", "Phở bò thăn và nạm")) {
+                var rows = search.search(800L, options(name, 0), null).content();
+                assertFalse(rows.isEmpty(), name);
+                assertTrue(rows.stream().allMatch(row -> blocked.dishIds().contains(row.getId())), name);
+                assertEquals(0, search.search(800L, options(name, 0), profile).total(), name);
+            }
+            for (String name : Set.of("Sữa bò tươi", "Vịt xào gừng", "Cháo chim bồ câu")) {
+                var rows = search.search(800L, options(name, 0), profile).content();
+                assertFalse(rows.isEmpty(), name);
+                assertFalse(blocked.dishIds().contains(rows.getFirst().getId()), name);
+            }
+        }
+        assertEquals(Set.of("xyz"), search.planningExclusions(Set.of("thịt bò", "xyz")).unmatched());
+    }
+
+    @Test
+    void fishExclusionMatchesWholeVietnameseWordsBeforePaging() {
+        var profile = new DietaryProfile(Set.of(), Set.of("cá"));
+        var blocked = search.planningExclusions(profile.excludedFoods());
+        for (String name : Set.of("Đậu phụ rán", "Canh bí đao thịt nạc băm", "Hạt mắc ca")) {
+            var rows = search.search(800L, options(name, 0), profile).content();
+            assertFalse(rows.isEmpty(), name);
+            assertFalse(blocked.dishIds().contains(rows.getFirst().getId()), name);
+        }
+        var fish = options("Cá hồi hấp gừng", 0);
+        assertTrue(blocked.dishIds().contains(search.search(800L, fish, null).content().getFirst().getId()));
+        assertEquals(0, search.search(800L, fish, profile).total());
+    }
+
+    @Test
+    void energyOrderAppliesAcrossPagesInBothDirections() {
+        for (String sort : Set.of("energyKcal", "energyKcalDesc")) {
+            BigDecimal previous = null;
+            for (int page = 0; page < 2; page++) {
+                var filters = new CatalogSearch.Filters("", "all", "all", "all", "all", sort, page, 12);
+                var results = search.search(800L, filters, null).content();
+                assertEquals(12, results.size());
+                for (var row : results) {
+                    var energy = row.getEnergyKcal();
+                    if (previous != null) assertTrue(sort.equals("energyKcal")
+                            ? energy.compareTo(previous) >= 0 : energy.compareTo(previous) <= 0);
+                    previous = energy;
+                }
+            }
+        }
+    }
+
     // These checks use the original 352 reviewed variants. Keep the workbook seed
     // and the later Asian recipes out of their counts within the test transaction.
     private void useLegacyCatalog() throws Exception {

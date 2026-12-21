@@ -50,7 +50,7 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | POST | `/auth/logout` | Hủy phiên server, 204 |
 | GET | `/me/profile` | Profile kèm `mealProfileIssue` (rỗng nếu hồ sơ đủ điều kiện) và `weightEnergy` |
 | POST | `/me/profile/preview` | Gửi ngày sinh, giới tính, số đo, mục tiêu, mức vận động và tình trạng sức khỏe. Trả `{bmi, options: [{pace, energy, days}]}` mà không ghi hồ sơ. |
-| GET | `/foods/search` | Tìm theo trang. Tham số preference nhận all, favorite, dislike hoặc personal cho công thức của chính tài khoản. |
+| GET | `/foods/search` | Tìm theo trang. Tham số preference nhận all, favorite, dislike hoặc personal cho công thức của chính tài khoản. Tham số sort nhận name, energyKcal (tăng dần) hoặc energyKcalDesc (giảm dần). Món thiếu năng lượng nằm cuối khi sắp theo năng lượng. |
 | GET | `/foods`, `/foods/:id` | Catalog dishes with recipe and nutritional details |
 | GET | `/foods/:id?historical=true` | Đọc món trong lịch sử thực đơn, kể cả công thức đã xóa mềm của chính tài khoản |
 | GET | `/foods/tools/ingredients?keyword=...` | Up to 30 ingredients supported by the recipe calculator, with `id` and `nameVi` |

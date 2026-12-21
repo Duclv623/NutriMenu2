@@ -1,5 +1,6 @@
 package com.example.mealoptimizerservice.service;
 
+import com.example.mealoptimizerservice.client.FoodCatalogIntegrationClient;
 import com.example.mealoptimizerservice.client.MealAccountClient;
 import com.example.mealoptimizerservice.entity.enums.EnergyBand;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
@@ -30,6 +31,7 @@ import static org.mockito.Mockito.when;
 class WeeklyHttpTest {
     @MockitoBean MealAccountClient accounts;
     @Autowired MealPlanRepository plans;
+    @Autowired FoodCatalogIntegrationClient catalog;
     @Value("${local.server.port}") int port;
 
     private final LocalDate start = LocalDate.of(2031, 1, 1);
@@ -154,29 +156,16 @@ class WeeklyHttpTest {
                 .anyMatch(i -> i.getDishId().equals(pin)));
     }
 
-    @Test void allergyAndExcludedFood() throws Exception {
-        // Only the external Catalog's identity lookup is stubbed here, on the loopback test port.
-        var identity = com.sun.net.httpserver.HttpServer.create(
-                new java.net.InetSocketAddress("127.0.0.1", Integer.getInteger("weekly.identityPort", 58139)), 0);
-        identity.createContext("/api/internal/identity", exchange -> {
-            try (exchange) {
-                if (!("Bearer " + base).equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
-                    exchange.sendResponseHeaders(401, -1);
-                    return;
-                }
-                var body = ("{\"serviceUserId\":" + base + "}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                exchange.getResponseHeaders().set("Content-Type", "application/json");
-                exchange.sendResponseHeaders(200, body.length);
-                exchange.getResponseBody().write(body);
-            }
-        });
-        identity.start();
-        try {
-            profile(base, 1800, Set.of("Trứng"), Set.of("thịt bò"));
-            assertEquals(200, generate(base, start, 7, null, "filtered"));
-            validate(base, 7);
-        } finally {
-            identity.stop(0);
+    @Test void allergyAndExcludedFood() {
+        var restrictions = Set.of("thịt bò");
+        var excludedIds = catalog.planningExclusions(restrictions);
+        assertFalse(excludedIds.isEmpty());
+        profile(base, 1800, Set.of("Trứng"), restrictions);
+        assertEquals(200, generate(base, start, 7, null, "filtered"));
+        validate(base, 7);
+        var saved = plans.findScheduleWithItems(base, start, start.plusDays(6));
+        for (var plan : saved) {
+            for (var item : plan.getItems()) assertFalse(excludedIds.contains(item.getDishId()));
         }
     }
 }

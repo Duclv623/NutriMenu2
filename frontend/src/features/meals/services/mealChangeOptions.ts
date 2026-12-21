@@ -5,7 +5,7 @@ import type {
   PlanItem,
   Profile,
 } from "../../../types";
-import { allowedFood, allergyScreeningIssue, hasFishIngredient, sumNutrition } from "../../../utils";
+import { allowedFood, allergyScreeningIssue, hasFishIngredient, matchesFoodExclusion, sumNutrition } from "../../../utils";
 import { canReplacePlanDish } from "./planDishSelection";
 import { catalogMeal } from "./energyBands";
 import {
@@ -57,14 +57,7 @@ export function chatDishRestrictionReasons(food: Food, profile: Profile) {
     );
   else if (allergyTags.has("ALLERGEN_FISH") && hasFishIngredient(food) && !conflicts.length)
     reasons.push("Tên món hoặc nguyên liệu có nhắc đến cá, trùng với dị ứng trong hồ sơ.");
-  const excluded = profile.excludedFoods.filter((term) =>
-    [food.name, ...food.ingredients.map((i) => i.name)].some((name) =>
-      name
-        .trim()
-        .toLocaleLowerCase("vi")
-        .includes(term.trim().toLocaleLowerCase("vi")),
-    ),
-  );
+  const excluded = profile.excludedFoods.filter(term => matchesFoodExclusion(food, term));
   if (excluded.length)
     reasons.push(
       `Có món hoặc nguyên liệu bạn đã chọn tránh: ${excluded.join(", ")}.`,
