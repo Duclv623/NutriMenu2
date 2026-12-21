@@ -293,14 +293,18 @@ export function Nutrition({
   compact = false,
   summary = false,
   knownOnly = false,
+  cholesterolMg,
   gi,
+  glycemicLoad,
   carbLabel = CARBS_LABEL,
 }: {
   value: CatalogNutrients;
   compact?: boolean;
   summary?: boolean;
   knownOnly?: boolean;
+  cholesterolMg?: number | null;
   gi?: string;
+  glycemicLoad?: number | null;
   carbLabel?: string;
 }) {
   const entries = [
@@ -310,10 +314,13 @@ export function Nutrition({
     ["Chất béo", value.fatG, "g"],
     ["Chất xơ", value.fiberG, "g"],
     ["Natri", value.sodiumMg, "mg"],
+    ["Cholesterol", cholesterolMg, "mg"],
+    ["GI", gi, ""],
+    ["GL", glycemicLoad, ""],
   ] as const;
   const visible = (summary ? entries.slice(0, 3) : entries).filter(([, amount]) =>
-    !knownOnly || (amount != null && Number.isFinite(amount)));
-  if (!visible.length && gi === undefined) return null;
+    amount !== undefined && (!knownOnly || typeof amount === "string" || Number.isFinite(amount)));
+  if (!visible.length) return null;
   return (
     <dl
       className={`nutrition-grid${compact ? " compact" : ""}${summary ? " summary" : ""}`}
@@ -326,22 +333,11 @@ export function Nutrition({
           >
             <dt>{label}</dt>
             <dd>
-              {amount === null ? (
-                "Chưa có"
-              ) : (
-                <>
-                  {number(amount, 1)} <small>{unit}</small>
-                </>
-              )}
+              {typeof amount === "string" ? amount : number(amount, 1)}
+              {unit && amount != null && <small> {unit}</small>}
             </dd>
           </div>
         ),
-      )}
-      {gi !== undefined && (
-        <div>
-          <dt>GI</dt>
-          <dd>{gi}</dd>
-        </div>
       )}
     </dl>
   );

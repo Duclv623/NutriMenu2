@@ -484,7 +484,7 @@ it("opens a rated plan's nutrition in one click and retries a failed request", a
   fireEvent.click(details);
   const dialog = within(screen.getByRole("dialog", { name: "Chi tiết dinh dưỡng" }));
   expect(await dialog.findByText("225,3 g")).toBeVisible();
-  expect(dialog.getByText("Tải lượng đường huyết").nextElementSibling).toHaveTextContent(/^0$/);
+  expect(dialog.getByText("GL").nextElementSibling).toHaveTextContent(/^0$/);
   expect(dialog.queryByRole("button", { name: "Xem số liệu" })).toBeNull();
   expect(fetchDetails).toHaveBeenCalledExactlyOnceWith(
     "/api/meal-plans/tools/users/me/meal-plans/42", expect.objectContaining({ method: "GET" }),
@@ -506,11 +506,21 @@ it("asks for a profile update when the server has no eligible energy estimate", 
 it("shows GI and GL zeros for a planned half serving of boiled chicken eggs", async () => {
   const data = createDemoData();
   const egg: Food = { ...data.foods[0], name: "Trứng gà luộc", role: "PROTEIN_DISH", catalogUse: "estimate",
-    nutritionBasis: "INGREDIENT_SUM_PER_SERVING", estimatedGi: 0, glycemicLoad: 0 };
+    nutritionBasis: "INGREDIENT_SUM_PER_SERVING", estimatedGi: 0, glycemicLoad: 0, cholesterolMg: 399.5 };
   const plan: Plan = { ...data.plans[0], date: localDate(), planningMode: "COMBINED_TYPE2",
-    items: [{ ...data.plans[0].items[0], meal: "lunch", dishId: egg.id, servingMultiplier: 0.5, glycemicLoad: 0 }] };
+    items: [{ ...data.plans[0].items[0], meal: "lunch", dishId: egg.id, servingMultiplier: 0.5,
+      nutrition: egg.nutrition, glycemicLoad: 0, cholesterolMg: 199.75 }] };
   openApp(savedProfile, [plan], "/thuc-don", [egg]);
   expect(await screen.findByText(/GI 0 \(quy ước\).*GL ước tính 0/)).toBeVisible();
+  click(egg.name);
+  const detail = within(screen.getByRole("dialog", { name: "Chi tiết món ăn" }));
+  const portion = detail.getByText("Khẩu phần trong thực đơn");
+  fireEvent.click(portion);
+  const planned = within(portion.closest("details")!);
+  expect(planned.getByText("GL").nextElementSibling).toHaveTextContent(/^0$/);
+  expect(planned.getByText("Cholesterol").nextElementSibling).toHaveTextContent(/^199,8 mg$/);
+  const standard = within(detail.getByText("Dinh dưỡng mỗi khẩu phần").closest("section")!);
+  expect(standard.getByText("Cholesterol").nextElementSibling).toHaveTextContent(/^399,5 mg$/);
 });
 
 it("loads occupied dates from the catalog and includes the selected dish on the first day", async () => {

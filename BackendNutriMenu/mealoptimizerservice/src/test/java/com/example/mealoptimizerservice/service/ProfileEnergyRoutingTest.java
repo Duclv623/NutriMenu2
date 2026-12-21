@@ -4,7 +4,9 @@ import com.example.mealoptimizerservice.client.MealAccountClient;
 import com.example.mealoptimizerservice.client.MealAccountClient.*;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
 import com.example.mealoptimizerservice.dto.request.*;
+import com.example.mealoptimizerservice.dto.response.MealPlanItemResponse;
 import com.example.mealoptimizerservice.dto.response.MealPlanResponse;
+import com.example.mealoptimizerservice.entity.enums.MealSlot;
 import com.example.mealoptimizerservice.entity.enums.MedicalTag;
 import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
 import com.example.mealoptimizerservice.mapper.MealPlanMapper;
@@ -133,6 +135,30 @@ class ProfileEnergyRoutingTest {
         assertEquals(2, result.profileVersion());
         assertEquals(1650, result.target().intValueExact());
         verifyNoInteractions(optimizer);
+    }
+
+    @Test void swapPreviewExposesOptimizerTotalsAndPreservesUnknownCholesterol() {
+        var json = JsonMapper.builder().build();
+        var mapper = new MealPlanMapper(json);
+        var portion = MealPlanItemResponse.builder().itemId(1L).dishId(42L)
+                .servingMultiplier(new BigDecimal("0.5"))
+                .cholesterolMg(new BigDecimal("39.5")).glycemicLoad(new BigDecimal("6.2")).build();
+        var preview = MealPlanResponse.builder()
+                .planId(19L).version(0L).userId(7L).planDate(date).combinedType2(true)
+                .solverStatus(com.example.mealoptimizerservice.entity.enums.SolverRunStatus.FEASIBLE)
+                .medicalWarnings(List.of()).mealsBySlot(Map.of(MealSlot.LUNCH, List.of(portion))).validationPassed(true)
+                .actualCholesterolMg(new BigDecimal("142.5")).actualTotalGl(new BigDecimal("68.4")).build();
+        var result = json.valueToTree(mapper.toResponse(account(null, 3), preview));
+        assertEquals(142.5, result.path("actualCholesterolMg").asDouble());
+        assertEquals(68.4, result.path("actualTotalGl").asDouble());
+        assertEquals(39.5, result.at("/items/0/cholesterolMg").asDouble());
+        assertEquals(6.2, result.at("/items/0/glycemicLoad").asDouble());
+
+        preview.setActualCholesterolMg(null);
+        preview.setActualTotalGl(BigDecimal.ZERO);
+        var partial = mapper.toResponse(account(null, 3), preview);
+        assertNull(partial.actualCholesterolMg());
+        assertEquals(BigDecimal.ZERO, partial.actualTotalGl());
     }
 
     @Test void historicalLimitsUseCarbsInPlanResponses() {

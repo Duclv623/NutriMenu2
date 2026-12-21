@@ -10,10 +10,12 @@ public record PersonalMealPlanResponseDTO(
         String solverStatus, String dataMode, BigDecimal target, List<String> notes,
         List<Item> skippedItems, Integer rating, String feedback, String createdAt, boolean validationPassed, String changeSignature,
         String planningMode, Integer mainMealCarbsLimitG, Integer snackCarbsLimitG,
-        Integer energyPolicyVersion, Integer energyTolerancePct, BigDecimal minEnergyKcal, BigDecimal maxEnergyKcal) {
+        Integer energyPolicyVersion, Integer energyTolerancePct, BigDecimal minEnergyKcal, BigDecimal maxEnergyKcal,
+        BigDecimal actualCholesterolMg, BigDecimal actualTotalGl) {
 
     public record Item(String name, String id, String dishId, String meal, BigDecimal servingMultiplier,
-                       boolean locked, boolean completed, Nutrition nutrition, BigDecimal glycemicLoad) {}
+                       boolean locked, boolean completed, Nutrition nutrition, BigDecimal glycemicLoad,
+                       BigDecimal cholesterolMg) {}
 
     public record Summary(Nutrition planned, Nutrition recorded, int recordedCount, int itemCount,
                           Map<String, Nutrition> byMeal) {}

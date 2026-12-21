@@ -16,6 +16,7 @@ export type Dish = {
   recipeServings?: number;
   cookingMethod?: string;
   giLevel?: Food["giLevel"];
+  cholesterolMg?: number | null;
   estimatedGi?: number | null; giModeled?: boolean; glycemicLoad?: number | null;
   code: string; recipePreparation?: string; sourceRecordId?: string; sourceUrl?: string; nutritionBasis?: string;
   nutritionQualityJson?: string; solverEligible?: boolean; servingWeightBasis?: string;
@@ -108,6 +109,7 @@ export function toFood(dish: Dish): Food {
     }),
     description: dish.householdUnitLabel, image: dish.imageUrl || "", emoji: "🥗", color: "#81b29a",
     imageSourceUrl: dish.imageSourceUrl, imageCredit: dish.imageCredit,
+    cholesterolMg: dish.cholesterolMg,
     giLevel: dish.giLevel, estimatedGi: dish.estimatedGi, giModeled: dish.giModeled, glycemicLoad: dish.glycemicLoad,
     grams: dish.standardServingCookedG, minutes: null, meals,
     allergenEvidence,

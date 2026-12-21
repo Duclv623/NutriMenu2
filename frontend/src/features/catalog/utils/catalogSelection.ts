@@ -6,6 +6,11 @@ export function dishGi(food: Food): number | null {
   return gi != null && Number.isFinite(gi) && gi >= 0 ? gi : null;
 }
 
+export function dishGl(food: Food): number | null {
+  const gl = food.glycemicReview?.gl ?? food.type2GiReference?.screeningGl ?? food.glycemicLoad;
+  return gl != null && Number.isFinite(gl) && gl >= 0 ? gl : null;
+}
+
 export function formatDishGi(gi: unknown, modeled = false) {
   if (typeof gi !== "number" || !Number.isFinite(gi) || gi < 0) return "—";
   return (modeled ? "≈ " : "") + number(gi, 1);

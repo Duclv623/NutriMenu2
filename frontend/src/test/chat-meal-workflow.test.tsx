@@ -398,12 +398,14 @@ it.each([
   data.foods = [duck, replacement];
   data.disliked = term === "gà" ? [replacement.id] : [];
   const item = { id: "lunch", dishId: duck.id, name: duck.name, meal: "lunch" as const, servingMultiplier: 1, locked: false };
-  const plan = { ...data.plans[0], id: "current", profileVersion: 1, items: [item] };
+  const plan = { ...data.plans[0], id: "current", profileVersion: 1, items: [item], energyTolerancePct: 3,
+    actualCholesterolMg: 185, actualTotalGl: 72 };
   data.plans = [plan];
   vi.stubGlobal("fetch", vi.fn(async () => Response.json([{
     dishId: replacement.id, itemId: item.id, amount: 1, portions: [1], nutrition: replacement.nutrition,
   }])));
   const changed = { ...plan, validationPassed: true, solverStatus: "FEASIBLE" as const, changeSignature: "signature",
+    actualCholesterolMg: term === "gà" ? 142.5 : null, actualTotalGl: term === "gà" ? 68.4 : 0,
     items: [{ ...item, dishId: replacement.id, name: replacement.name }] };
   vi.mocked(rag.context).mockImplementation(async () => ({ dataMode: "http", plan: data.plans[0], profile: {} }));
   vi.mocked(rag.chat).mockResolvedValueOnce({
@@ -439,6 +441,11 @@ it.each([
   fireEvent.click(swap.getByRole("button", { name: "Xem trước thay đổi" }));
   await waitFor(() => expect(mealPlanService.previewSwap).toHaveBeenCalled());
   expect(await swap.findByText("Thay đổi dự kiến")).toBeVisible();
+  expect(swap.getByText("Tổng dinh dưỡng sau thay đổi")).toBeVisible();
+  expect(swap.getByText("Cholesterol").nextElementSibling).toHaveTextContent(term === "gà" ? /^142,5 mg$/ : /^Chưa có$/);
+  expect(swap.getByText("GL").nextElementSibling).toHaveTextContent(term === "gà" ? /^68,4$/ : /^0$/);
+  expect(swap.queryByText(/Khoảng cho phép/)).not.toBeInTheDocument();
+  expect(swap.queryByText(/Khi bạn đổi món, hệ thống sẽ kiểm tra lại/)).not.toBeInTheDocument();
   expect(mealPlanService.swap).not.toHaveBeenCalled();
   fireEvent.click(swap.getByRole("button", { name: "Áp dụng thay đổi" }));
   expect(await screen.findByText(`Đã lưu ${replacement.name}, 1 suất.`)).toBeVisible();

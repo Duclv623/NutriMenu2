@@ -69,13 +69,16 @@ it("opens the meal plan photo and restores focus when it closes", async () => {
   expect(screen.getByRole("dialog", { name: "Chi tiết món ăn" })).toBeVisible();
 });
 
-it("shows the catalog URL and credits the image in the zoom viewer", () => {
+it("shows the catalog photo without a source link or caption in the zoom viewer", () => {
   render(<FoodPhoto food={food} />);
   const src = new URL(image, window.location.origin).href;
   expect(screen.getByRole("img")).toHaveAttribute("src", src);
   fireEvent.click(screen.getByRole("button", { name: /Phóng to ảnh/ }));
-  expect(screen.getByRole("dialog").querySelector("img")).toHaveAttribute("src", src);
-  expect(screen.getByRole("link", { name: food.imageCredit })).toHaveAttribute("href", food.imageSourceUrl);
+  const viewer = screen.getByRole("dialog", { name: food.name });
+  expect(within(viewer).getByRole("img", { name: food.name })).toHaveAttribute("src", src);
+  expect(within(viewer).queryByRole("link")).not.toBeInTheDocument();
+  expect(viewer).not.toHaveTextContent("Ảnh minh họa");
+  expect(viewer).not.toHaveTextContent(food.imageCredit);
 });
 
 it("falls back to the icon without guessing by name or code and recovers for a new URL", () => {

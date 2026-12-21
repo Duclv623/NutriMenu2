@@ -4106,6 +4106,20 @@ td > div > a {
   border-radius: 14px;
   box-shadow: var(--shadow-card);
 }
+.meal-change-body {
+  container-type: inline-size;
+}
+.meal-change-body > .nutrition-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.meal-change-body > .nutrition-grid dd {
+  margin-top: auto;
+}
+@container (max-width: 36rem) {
+  .meal-change-body > .nutrition-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .meal-change-body > .modal-actions {
   position: sticky;
   bottom: 0;
@@ -5671,7 +5685,6 @@ button.chat-dish-preview:hover,
 }
 .dish-photo-viewer {
   margin: 0;
-  text-align: center;
 }
 .dish-photo-viewer img {
   display: block;
@@ -5679,10 +5692,6 @@ button.chat-dish-preview:hover,
   height: auto;
   max-height: min(72dvh, 48rem);
   object-fit: contain;
-}
-.dish-photo-viewer figcaption {
-  margin-top: .5rem;
-  font-size: var(--text-caption);
 }
 @media (max-width: 560px) {
   .dish-overview {

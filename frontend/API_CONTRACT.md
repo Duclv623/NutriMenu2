@@ -110,7 +110,9 @@ Máy chủ tự sinh mã món và trả về `catalogUse: "personal"`. Dinh dư�
 
 Ứng dụng gọi [API thư viện món và sở thích](../BackendNutriMenu/foodcatalogservice/README.md#chuyen-doi) qua Gateway với Bearer token. Máy chủ xác định chủ công thức và sở thích từ token đăng nhập. Chỉ gửi `X-User-Id` sẽ không cấp quyền truy cập dữ liệu cá nhân. Khi người dùng thay đổi sở thích, frontend cập nhật cả hai danh sách trong cùng bộ nhớ đệm của tài khoản.
 
-Ở chế độ API, Meal Optimizer trả `summary` cho từng thực đơn, kể cả kết quả xem trước đổi món. `planned` và `byMeal` tổng hợp các món chưa bị bỏ qua. `recorded` chỉ gồm món đã ăn và bằng `null` nếu chưa ghi nhận. Chỉ số bị thiếu vẫn là `null`. `items[].nutrition` và `items[].glycemicLoad` đã tính theo khẩu phần. FE chỉ tính từ danh mục mẫu khi chạy chế độ demo và không tự chuyển sang demo nếu API gặp lỗi.
+Ở chế độ API, Meal Optimizer trả `summary` cho từng thực đơn, kể cả kết quả xem trước đổi món. `planned` và `byMeal` tổng hợp các món chưa bị bỏ qua. `recorded` chỉ gồm món đã ăn và bằng `null` nếu chưa ghi nhận. Chỉ số bị thiếu vẫn là `null`. `items[].nutrition`, `items[].cholesterolMg` và `items[].glycemicLoad` đã tính theo khẩu phần. FE chỉ tính từ danh mục mẫu khi chạy chế độ demo và không tự chuyển sang demo nếu API gặp lỗi.
+
+Hai trường cấp thực đơn `actualCholesterolMg` (mg) và `actualTotalGl` (tải lượng đường huyết) là tổng cả ngày. Khi xem trước đổi món, hai giá trị này đã tính theo phương án mới và có thể là `null` nếu thiếu dữ liệu.
 
 ## Một phần tử trong mảng kết quả tạo thực đơn
 
@@ -130,11 +132,13 @@ Với `COMBINED_TYPE2`, máy chủ trả phiên bản và biên năng lượng c
   "energyTolerancePct": 3,
   "minEnergyKcal": 1746,
   "maxEnergyKcal": 1854,
+  "actualCholesterolMg": 42,
+  "actualTotalGl": 8.5,
   "createdAt": "2026-11-10T12:00:00Z",
   "notes": [],
   "items": [{
     "id": "10", "dishId": "42", "meal": "breakfast", "servingMultiplier": 1, "locked": false, "completed": false,
-    "glycemicLoad": 8.5,
+    "glycemicLoad": 8.5, "cholesterolMg": 42,
     "nutrition": { "energyKcal": 320, "netCarbG": 30, "proteinG": 15, "fatG": 12, "fiberG": null, "sodiumMg": 200 }
   }],
   "summary": {

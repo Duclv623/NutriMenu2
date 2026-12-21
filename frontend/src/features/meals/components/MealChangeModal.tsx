@@ -250,18 +250,15 @@ export function MealChangeModal({
             <h3>Thay đổi dự kiến</h3>
             <p>{item.name || currentFood?.name} · {number(item.servingMultiplier, 2)} suất → {food.name} · {number(servingMultiplier, 2)} suất</p>
             <p>Tổng năng lượng cả ngày {number(planNutrition(plan, w.foods)?.energyKcal, 2)} → {number(after.energyKcal, 2)} kcal</p>
-            {plan.energyTolerancePct != null && <p className="fineprint">
-              Khoảng cho phép (±{plan.energyTolerancePct}%) · {number(plan.minEnergyKcal, 2)}–{number(plan.maxEnergyKcal, 2)} kcal
-            </p>}
             <h3>Tổng dinh dưỡng sau thay đổi</h3>
             <Nutrition
               value={after}
+              cholesterolMg={checkedPreview.actualCholesterolMg ?? null}
+              glycemicLoad={checkedPreview.actualTotalGl ?? null}
             />
-            <Alert>
-              {API_MODE === "demo"
-                ? "Đây là xem trước phép cộng dữ liệu mẫu; chưa xác nhận ràng buộc của thực đơn."
-                : "Khi bạn đổi món, hệ thống sẽ kiểm tra lại khẩu phần và mục tiêu dinh dưỡng trước khi lưu."}
-            </Alert>
+            {API_MODE === "demo" && (
+              <Alert>Đây là xem trước phép cộng dữ liệu mẫu; chưa xác nhận ràng buộc của thực đơn.</Alert>
+            )}
           </>
         )}
         </>}

@@ -14,7 +14,7 @@ const nutrients = [
   ["actualFiberG", "Chất xơ", "g"],
   ["actualSodiumMg", "Natri", "mg"],
   ["actualCholesterolMg", "Cholesterol", "mg"],
-  ["actualTotalGl", "Tải lượng đường huyết", ""],
+  ["actualTotalGl", "GL", ""],
 ] as const;
 
 export function PlanNutritionDialog({

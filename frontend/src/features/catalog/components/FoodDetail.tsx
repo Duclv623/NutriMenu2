@@ -2,7 +2,7 @@ import { Clock3, Heart, HeartCrack, Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { queryChoice, usePageQuery } from "../../../lib/usePageQuery";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
-import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
+import { dishChoices, dishGi, dishGl, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
 import type { Food, PlanItem } from "../../../types";
 import { FoodPhoto } from "./FoodPhoto";
 import { OptimizerGenerateDialog, clearGeneration } from "../../meals/components/OptimizerGenerateDialog";
@@ -68,7 +68,14 @@ export function FoodDetail({
           <summary><h3>Khẩu phần trong thực đơn</h3> · {plannedItem.householdUnitDisplay || servingLabel(food, plannedItem.servingMultiplier)}
             {nutrients?.energyKcal != null && <> · {number(nutrients.energyKcal, 1)} kcal</>}
           </summary>
-          {nutrients && <Nutrition compact value={nutrients} />}
+          {nutrients && (
+            <Nutrition
+              compact
+              value={nutrients}
+              cholesterolMg={plannedItem.cholesterolMg}
+              glycemicLoad={plannedItem.glycemicLoad}
+            />
+          )}
         </details>
       )}
       <FoodDetailContent key={food.id} food={food} localOnly={localOnly} />
@@ -94,10 +101,7 @@ function DishHeader({ food, referenceOnly, localOnly }: { food: Food; referenceO
         {food.catalogUse === "lookup" && <Badge tone="neutral">Chỉ tra cứu</Badge>}
         <h2>{food.name}</h2>
         {disliked && <p className="fineprint">Bạn đã đánh dấu không thích món này. Hệ thống sẽ ưu tiên món khác khi lên thực đơn.</p>}
-        {!!restrictions.length && <Alert>Chưa thể áp dụng vào thực đơn. {restrictions.join(" ")}</Alert>}
-        {!restrictions.length && userData.profile.allergies.length > 0 && food.allergenScreening && (
-          <p className="fineprint">Đã đối chiếu nguyên liệu được ghi. Hãy kiểm tra nhãn gia vị và nguy cơ tiếp xúc chéo trước khi dùng.</p>
-        )}
+        {!!restrictions.length && <Alert>Chưa thể áp dụng vào thực đơn.</Alert>}
         {food.catalogUse === "personal" ? (
           <p>{food.cookingMethod && `${serviceLabel(food.cookingMethod)} · `}{food.recipeServings} khẩu phần · {food.householdUnitLabel} mỗi phần</p>
         ) : (food.grams != null || food.householdUnitLabel) && <p>Khẩu phần · {servingLabel(food)}</p>}
@@ -154,6 +158,7 @@ function FoodDetailContent({ food, localOnly }: { food: Food; localOnly: boolean
     });
     return () => { active = false; };
   }, [tab, chatMealsReady, loadMealData]);
+  const gl = dishGl(food);
   const cooking = food.cookingIngredients;
   const cookingItems = cooking?.items ?? food.ingredients.map(item => ({
     name: item.name,
@@ -212,9 +217,16 @@ function FoodDetailContent({ food, localOnly }: { food: Food; localOnly: boolean
   return (
     <>
       {food.description && food.description !== food.householdUnitLabel && <p>{food.description}</p>}
-      {Object.values(food.nutrition).some(value => value != null) && <section className="dish-nutrition">
+      {(Object.values(food.nutrition).some(value => value != null) || food.cholesterolMg != null || gl != null) && <section className="dish-nutrition">
         <h3>{food.catalogUse === "personal" ? "Dinh dưỡng ước tính mỗi khẩu phần" : "Dinh dưỡng mỗi khẩu phần"}</h3>
-        <Nutrition knownOnly gi={formatDishGi(dishGi(food), food.giModeled)} value={food.nutrition} carbLabel={food.catalogUse === "personal" ? "Carbs thuần" : undefined} />
+        <Nutrition
+          knownOnly
+          value={food.nutrition}
+          cholesterolMg={food.cholesterolMg}
+          gi={formatDishGi(dishGi(food), food.giModeled)}
+          glycemicLoad={gl}
+          carbLabel={food.catalogUse === "personal" ? "Carbs thuần" : undefined}
+        />
       </section>}
       {(isSourceFood(food) || food.nutritionBasis === "NHOM_RECIPE") && (
         <details className="dish-evidence">

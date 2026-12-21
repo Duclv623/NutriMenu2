@@ -370,7 +370,7 @@ it("allows viewing salmon with a seafood restriction while blocking chat and det
   );
   const dialog = screen.getByRole("dialog", { name: "Chi tiết món ăn" });
   expect(
-    within(dialog).getByText(/Chưa thể áp dụng vào thực đơn/),
+    within(dialog).getByText("Chưa thể áp dụng vào thực đơn."),
   ).toBeVisible();
   expect(
     within(dialog).queryByRole("button", { name: "Thêm vào thực đơn" }),

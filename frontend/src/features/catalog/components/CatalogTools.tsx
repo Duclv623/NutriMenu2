@@ -54,6 +54,7 @@ const nutritionFields = [
   ["fatG", "Chất béo", "g"],
   ["fiberG", "Chất xơ", "g"],
   ["sodiumMg", "Natri", "mg"],
+  ["cholesterolMg", "Cholesterol", "mg"],
 ] as const;
 
 export function ServingResult({ value }: { value: unknown }) {

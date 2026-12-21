@@ -30,7 +30,8 @@ public class MealPlanMapper {
                         row.getFatG(), row.getFiberG(), row.getSodiumMg());
                 destination.add(new Item(row.getDishNameVi(), row.getItemId().toString(), row.getDishId().toString(), meal,
                         row.getServingMultiplier(), Boolean.TRUE.equals(row.getIsLocked()),
-                        row.getStatus() == MealItemStatus.COMPLETED, nutrition, row.getGlycemicLoad()));
+                        row.getStatus() == MealItemStatus.COMPLETED, nutrition, row.getGlycemicLoad(),
+                        row.getCholesterolMg()));
             }
         });
         String id = raw.getPlanId().toString();
@@ -61,7 +62,8 @@ public class MealPlanMapper {
                 Objects.toString(raw.getChangeSignature(), ""), raw.isCombinedType2() ? "COMBINED_TYPE2" : raw.isTeamRecipe() ? "TEAM_TYPE2_REFERENCE" : type2Reference ? "TYPE2_REFERENCE"
                 : raw.isGeneralReference() ? "GENERAL_REFERENCE" : "MEDICAL",
                 raw.getMainMealCarbsLimitG(), raw.getSnackCarbsLimitG(), raw.getEnergyPolicyVersion(),
-                raw.getEnergyTolerancePct(), raw.getMinEnergyKcal(), raw.getMaxEnergyKcal());
+                raw.getEnergyTolerancePct(), raw.getMinEnergyKcal(), raw.getMaxEnergyKcal(),
+                raw.getActualCholesterolMg(), raw.getActualTotalGl());
     }
 
     private ObjectNode object(Object... values) {

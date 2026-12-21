@@ -52,10 +52,10 @@ class MealInsightsTest {
     }
 
     private PersonalMealPlanResponseDTO plan(int offset, boolean eaten, String savedName) {
-        var item = new Item(savedName, "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN);
+        var item = new Item(savedName, "20", "42", "lunch", ONE, false, eaten, NUTRIENTS, TEN, null);
         return new PersonalMealPlanResponseDTO(Integer.toString(101 + offset), DATE.plusDays(offset).toString(),
                 2, 1, List.of(item), "FEASIBLE", "api", valueOf(300), List.of(), List.of(), null, null,
-                "", true, "", "COMBINED_TYPE2", null, null, 2, 3, valueOf(291), valueOf(309));
+                "", true, "", "COMBINED_TYPE2", null, null, 2, 3, valueOf(291), valueOf(309), null, TEN);
     }
 
     @Test void chatSnapshotKeepsSavedNameAndNutritionAfterCatalogRename() {

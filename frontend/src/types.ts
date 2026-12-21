@@ -47,6 +47,7 @@ export type Food = {
   } | null;
   estimatedGi?: number | null;
   giModeled?: boolean;
+  cholesterolMg?: number | null;
   glycemicLoad?: number | null;
   giLevel?: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN" | "NONE" | "NA";
   listed?: boolean;
@@ -137,6 +138,7 @@ export type Profile = {
   version: number;
 };
 export type PlanItem = {
+  cholesterolMg?: number | null;
   glycemicLoad?: number | null;
   householdUnitDisplay?: string;
   completed?: boolean;
@@ -172,6 +174,8 @@ export type Plan = {
   energyTolerancePct?: number | null;
   minEnergyKcal?: number | null;
   maxEnergyKcal?: number | null;
+  actualCholesterolMg?: number | null;
+  actualTotalGl?: number | null;
   mainMealCarbsLimitG?: number | null;
   snackCarbsLimitG?: number | null;
   medicalReference?: boolean;
