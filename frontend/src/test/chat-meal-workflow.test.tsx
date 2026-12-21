@@ -209,6 +209,35 @@ it("shows a saved reply without a feedback row", async () => {
   expect(log.querySelector(".feedback-actions")).toBeNull();
 });
 
+it("starts a new conversation from the compact header and preserves the saved chat and plan", async () => {
+  const data = workspace();
+  vi.mocked(rag.chat).mockResolvedValueOnce({ session_id: "old-session", message_id: "m1", answer: "Câu trả lời cũ", citations: [], warnings: [], history_saved: true });
+  const view = render(<MemoryRouter><ChatPage mode="compact" /></MemoryRouter>);
+  const start = screen.getByRole("button", { name: "Tạo hội thoại mới" });
+  expect(screen.queryByRole("button", { name: "Tùy chọn hội thoại" })).toBeNull();
+  const composer = screen.getByLabelText("Nhập câu hỏi");
+  const log = screen.getByRole("log");
+  await waitFor(() => expect(rag.context).toHaveBeenCalledWith(data.plans[0].id));
+  fireEvent.change(composer, { target: { value: "Chào" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  expect(start).toBeDisabled();
+  expect(await within(log).findByText("Câu trả lời cũ")).toBeVisible();
+  expect(start).toBeEnabled();
+  fireEvent.change(composer, { target: { value: "Câu hỏi đang soạn" } });
+  fireEvent.click(start);
+  expect(within(log).queryByText("Câu trả lời cũ")).not.toBeInTheDocument();
+  expect(within(log).getByText("Bạn muốn tìm hiểu điều gì hôm nay?")).toBeVisible();
+  expect(composer).toHaveValue("");
+  expect(composer).toHaveFocus();
+  expect(data.conversations).toHaveLength(1);
+  expect(data.conversations[0].sessionId).toBe("old-session");
+  view.rerender(<MemoryRouter><ChatPage mode="full" /></MemoryRouter>);
+  openChatOptions();
+  expect(screen.getByLabelText("Thực đơn muốn hỏi")).toHaveValue(data.plans[0].id);
+  fireEvent.change(screen.getByLabelText("Chọn hội thoại đã lưu"), { target: { value: data.conversations[0].id } });
+  expect(await within(log).findByText("Câu trả lời cũ")).toBeVisible();
+});
+
 it("shows only locked or completed meals on the matching plan version", () => {
   const { plans, foods } = workspace();
   const plan = plans[0];

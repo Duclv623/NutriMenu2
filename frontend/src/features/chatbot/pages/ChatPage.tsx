@@ -474,7 +474,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
       return;
     if (chat.planId && API_MODE === "api" && !contextValid) {
       setError(
-        "Chưa xác nhận được thực đơn đã chọn. Bạn có thể chuyển sang hỏi kiến thức chung.",
+        compact
+          ? "Chưa xác nhận được thực đơn đã chọn. Hãy mở trang trợ lý để chọn lại hoặc hỏi kiến thức chung."
+          : "Chưa xác nhận được thực đơn đã chọn. Bạn có thể chuyển sang hỏi kiến thức chung.",
       );
       return;
     }
@@ -912,14 +914,14 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
             </option>
           ))}
         </select>
-        {compact && w.conversations.some(c => c.id === chat.id) && (
+        {w.conversations.some(c => c.id === chat.id) && (
           <IconButton label="Xóa hội thoại này" disabled={busy || !!applying} onClick={() => setDeleteChat(chat)}>
             <Trash2 size={16} />
           </IconButton>
         )}
       </div>
       {API_MODE === "api" && <Button variant="secondary" disabled={busy || !!applying} onClick={() => setGeneration(localDate())}>Tạo thực đơn</Button>}
-      {!compact && <Button variant="secondary" onClick={() => setHelpOpen(true)}><HelpCircle size={15} />Cách thử</Button>}
+      <Button variant="secondary" onClick={() => setHelpOpen(true)}><HelpCircle size={15} />Cách thử</Button>
       </div>
   );
   return (
@@ -937,13 +939,15 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         <header className="chat-quick-header">
           <span className="message-avatar"><Leaf size={18} /></span>
           <div><strong>NutriGuide</strong><small>{selectedPlan ? `Thực đơn ${dateLabel(selectedPlan.date)}` : "Trợ lý dinh dưỡng"}</small></div>
-          <IconButton label="Tùy chọn hội thoại" aria-expanded={toolsOpen} aria-controls="quick-chat-tools"
-            onClick={() => setToolsOpen(value => !value)}><SlidersHorizontal size={17} /></IconButton>
+          <IconButton label="Tạo hội thoại mới" type="button" className="chat-quick-new"
+            disabled={busy || !!applying} onClick={() => {
+              newChat(chat.planId);
+              composer.current?.focus({ preventScroll: true });
+            }}><Plus size={20} /></IconButton>
           <Link className="icon-button" to="/tro-ly" title="Mở trang trợ lý" aria-label="Mở trang trợ lý"><Maximize2 size={17} /></Link>
           <IconButton label="Thu nhỏ hội thoại" onClick={onMinimize}><Minus size={18} /></IconButton>
         </header>
       ) : null}
-      {compact && chatTools}
       {historyError && <Alert error>{historyError}</Alert>}
       {compact && mealLoadError && <Alert error>{mealLoadError} <button onClick={() => setMealLoadAttempt(n => n + 1)}>Thử lại</button></Alert>}
       <div

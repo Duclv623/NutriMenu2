@@ -4882,31 +4882,13 @@ button.chat-dish-preview:hover,
   font-size: 12px;
   color: var(--text-secondary);
 }
-.chat-quick-panel .chat-tools:not([hidden]) {
-  gap: 6px;
-  padding: 8px 12px;
-  max-height: 35%;
-  overflow-y: auto;
-  border-bottom: 1px solid var(--border-subtle);
+.chat-quick-header .chat-quick-new {
+  background: var(--surface-highlight);
+  color: var(--brand-dark);
 }
-.chat-quick-panel .chat-context-bar {
-  padding: 0;
-  border: 0;
-  flex-wrap: wrap;
-  gap: 6px;
-  box-shadow: none;
-}
-.chat-quick-panel .chat-context-select-group {
-  flex-basis: 100%;
-}
-.chat-quick-panel .mobile-chat-tools {
-  display: flex;
-  gap: 6px;
-  margin: 0;
-}
-.chat-quick-panel .mobile-chat-tools select {
-  flex: 1;
-  min-width: 0;
+.chat-quick-header .chat-quick-new:hover:not(:disabled) {
+  background: var(--brand-dark);
+  color: white;
 }
 .chat-quick-panel .chat-layout {
   flex: 1;
