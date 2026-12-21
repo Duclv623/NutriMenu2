@@ -463,12 +463,12 @@ it("respects saved restrictions without showing old item controls", async () => 
     skippedItems: [base.items[2]],
   };
   openApp(savedProfile, [plan], "/thuc-don");
-  expect(await screen.findByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
+  expect(await screen.findByText(/Thực đơn cũ có món đã bỏ qua/)).toBeVisible();
   expect(screen.queryByRole("button", { name: /^(Giữ |Bỏ giữ |Khôi phục)/ })).toBeNull();
   expect(screen.queryByText(/Tùy chọn món|Bỏ qua món|Món đã bỏ qua/)).toBeNull();
-  for (const swap of screen.getAllByRole("button", { name: "Đổi món / khẩu phần" })) {
-    expect(swap).toBeDisabled();
-  }
+  const swaps = screen.getAllByRole("button", { name: "Đổi món / khẩu phần" });
+  expect(swaps).toHaveLength(2);
+  expect(swaps.filter(button => !button.hasAttribute("disabled"))).toHaveLength(1);
 });
 
 it("opens a rated plan's nutrition in one click and retries a failed request", async () => {
@@ -568,6 +568,39 @@ it("ignores stale dates and requires a deliberate choice when a pinned dish repe
   expect(generate).not.toHaveBeenCalled();
   click("Bỏ lựa chọn");
   expect(screen.getByRole("button", { name: "Tạo thực đơn 1 ngày" })).toBeEnabled();
+});
+
+it("confirms only the chosen day and dish, with eaten and scheduled dates shown separately", async () => {
+  const data = createDemoData();
+  const dish: Food = { ...data.foods[0], id: "42", name: "Gà luộc", meals: ["lunch", "dinner"],
+    role: "PROTEIN_DISH", nutritionBasis: "NHOM_RECIPE", catalogUse: "type2",
+    type2ReferenceEligible: true, type2PlanEligible: true };
+  vi.spyOn(foodService, "search").mockResolvedValue({ content: [dish], total: 1, roles: ["PROTEIN_DISH"] });
+  vi.spyOn(foodService, "preferences").mockResolvedValue({ favorites: ["42"], disliked: [] });
+  const date = localDate();
+  const occurrences = [{ date: addDays(date, -1), completed: true }, { date: addDays(date, 2), completed: false }];
+  const repeat = { date, dishId: "42", occurrences };
+  vi.spyOn(mealPlanService, "generationOptions").mockResolvedValue({
+    ids: [], conflicts: { "42": occurrences[0].date }, repeats: { "42": repeat },
+  });
+  const { generate } = openApp(savedProfile, [], "/mon-an", [dish, ...data.foods]);
+  fireEvent.click(await screen.findByRole("button", { name: dish.name }));
+  click("Thêm vào thực đơn");
+  const notice = await screen.findByLabelText("Xác nhận ăn lại");
+  expect(notice).toHaveTextContent(/Đã ăn .*Có trong thực đơn/);
+  for (const row of occurrences) expect(notice).toHaveTextContent(
+    dateLabel(row.date, { day: "2-digit", month: "2-digit", year: "numeric" }));
+  expect(screen.getByRole("button", { name: "Tạo thực đơn 1 ngày" })).toBeDisabled();
+  click("Chọn món khác");
+  const select = screen.getByRole("combobox", { name: /Món muốn có/ });
+  expect(select).toHaveValue("");
+  expect(generate).not.toHaveBeenCalled();
+  fireEvent.change(select, { target: { value: "42" } });
+  click("Vẫn chọn món này");
+  click("Tạo thực đơn 1 ngày");
+  await screen.findByText("Đã lưu thực đơn cho 1 ngày");
+  expect(generate).toHaveBeenCalledExactlyOnceWith("/api/meal-plans/generate",
+    { date, days: 1, profileVersion: savedProfile.version, includeDishId: dish.id, repeatConfirmation: repeat });
 });
 
 it("protects the whole week when the last date is occupied", async () => {

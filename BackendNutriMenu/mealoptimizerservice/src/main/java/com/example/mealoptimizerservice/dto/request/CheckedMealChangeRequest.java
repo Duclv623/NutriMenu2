@@ -14,4 +14,5 @@ public class CheckedMealChangeRequest {
     @NotNull @Builder.Default private Set<@Positive Long> excludedDishIds = new HashSet<>();
     @NotNull @Builder.Default private Set<MedicalTag> contraindications = new HashSet<>();
     @Size(max=100) private String previewSignature;
+    @jakarta.validation.Valid private RepeatConfirmation repeatConfirmation;
 }

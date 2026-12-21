@@ -107,7 +107,8 @@ def test_explicit_named_change_routes_to_the_editor(selected_meal):
     assert reply.payload['editor']['preferredTerms'] == ['gà']
 
 
-@pytest.mark.parametrize('message', ['tôi muốn ăn thịt bò cho bữa tối', 'toi muon an thit bo cho bua toi'])
+@pytest.mark.parametrize('message', ['tôi muốn ăn thịt bò cho bữa tối', 'toi muon an thit bo cho bua toi',
+                                     'tôi muốn ăn lại thịt bò cho bữa tối', 'tối nay tôi muốn ăn lại món thịt bò nhé'])
 @pytest.mark.parametrize('after_lunch', [False, True])
 def test_meal_preference_uses_all_and_only_the_requested_meal(selected_meal, message, after_lunch):
     gateway, context, snapshot, lunch = selected_meal
@@ -127,6 +128,20 @@ def test_meal_preference_uses_all_and_only_the_requested_meal(selected_meal, mes
     assert editor['targetMeal'] == 'dinner'
     assert editor['preferredTerms'] == ['bò'] and editor['replaceDish']
     assert not reply.payload['proposal']
+
+
+@pytest.mark.parametrize(('message', 'terms'), [
+    ('Hôm nay mình muốn ăn lại bún bò Huế nhé.', ['bún bò Huế']),
+    ('Tôi muốn ăn lại đậu đỏ', ['đậu đỏ']),
+    ('Tôi muốn ăn phô mai hôm nay', ['phô mai']),
+    ('Tôi muốn ăn lại món đó', []),
+    ('Tôi muốn ăn lại thịt bò ngày mai', []),
+    ('Hôm nay tôi muốn ăn gì để giảm cân', []),
+    ('Hôm nay tôi muốn ăn cá nhưng bị dị ứng', []),
+    ('Hôm nay tôi muốn ăn lại bún bò có được không?', []),
+])
+def test_deliberate_repeat_dish_name(message, terms):
+    assert catalog_discovery_terms(message) == terms
 
 
 def test_meal_preference_does_not_capture_skipping_advice_or_catalog(selected_meal):

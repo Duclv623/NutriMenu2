@@ -59,7 +59,8 @@ public class PersonalMealPlanService {
                 .map(plan -> mapper.toResponse(account, MealPlanResponse.fromEntity(plan, null, List.of()))).toList();
     }
 
-    public record GenerationOptions(List<String> ids, Map<String, LocalDate> conflicts) {}
+    public record GenerationOptions(List<String> ids, Map<String, LocalDate> conflicts,
+                                    Map<String, RepeatConfirmation> repeats) {}
 
     @Transactional(readOnly = true)
     public GenerationOptions generationOptions(String token, long profileVersion, LocalDate date) {
@@ -71,14 +72,20 @@ public class PersonalMealPlanService {
                         allergyTags(profile), exclusions(profile), EnergyBand.forKcal(profile.weightEnergy().targetKcal()).slots(),
                         !profile.excludedFoods().isEmpty());
         var conflicts = new HashMap<String, LocalDate>();
+        var repeats = new HashMap<String, RepeatConfirmation>();
         if (date != null) {
             var neighbors = MealRepetitionPolicy.load(plans, account.serviceUserId(), date, 1).around(date);
-            neighbors.dates().forEach((day, ids) ->
-                    ids.forEach(id -> conflicts.putIfAbsent(id.toString(), day)));
+            // Never offer a dietary exclusion as a repeatable option.
+            for (var dish : candidates) {
+                var repeat = neighbors.repeat(null, dish.getDishId());
+                if (repeat == null) continue;
+                conflicts.put(repeat.dishId(), repeat.occurrences().getFirst().date());
+                repeats.put(repeat.dishId(), repeat);
+            }
         }
         var ids = candidates.stream().map(d -> d.getDishId().toString())
                 .filter(id -> !conflicts.containsKey(id)).distinct().toList();
-        return new GenerationOptions(ids, conflicts);
+        return new GenerationOptions(ids, conflicts, repeats);
     }
 
     public List<PersonalMealPlanResponseDTO> generate(String token, GenerateMealPlanRequestDTO request) {
@@ -86,7 +93,8 @@ public class PersonalMealPlanService {
         var profile = account.profile();
         eligible(profile, request.profileVersion());
         long userId = account.serviceUserId();
-        var history = MealRepetitionPolicy.forGeneration(plans, userId, request.date(), request.days(), request.includeDishId());
+        var history = MealRepetitionPolicy.forGeneration(plans, userId, request.date(), request.days(),
+                request.includeDishId(), request.repeatConfirmation());
         // Use recipes with quantified ingredients for free-text exclusions.
         boolean teamOnly = !profile.excludedFoods().isEmpty();
 
@@ -132,7 +140,7 @@ public class PersonalMealPlanService {
         var input = CheckedMealChangeRequest.builder().expectedVersion(request.baseVersion() - 1)
                 .itemId(numericId(request.itemId())).newDishId(numericId(request.dishId())).newServingScaledX2((int) scaled)
                 .contraindications(allergyTags(account.profile())).excludedDishIds(exclusions(account.profile()))
-                .previewSignature(request.previewSignature()).build();
+                .repeatConfirmation(request.repeatConfirmation()).previewSignature(request.previewSignature()).build();
         var result = preview ? changes.preview(account.serviceUserId(), id, input) : changes.apply(account.serviceUserId(), id, input);
         if (!result.isValidationPassed()) throw new OptimizerBusinessException(BAD_GATEWAY, "Thay đổi chưa được xác nhận");
         recheckProfile(token, account.profile());

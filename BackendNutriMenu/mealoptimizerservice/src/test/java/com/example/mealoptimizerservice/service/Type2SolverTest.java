@@ -762,7 +762,43 @@ class Type2SolverTest {
         assertEquals(0L, plan.getVersion());
     }
 
-    @Test void repeatedDishCanKeepItsIdButReplacementsCannotCreateNewRepeats() {
+    @Test void skippedHistoryIsPreservedButNeverCountedWhenAnotherItemChanges() {
+        optimizer.generateOptimalDailyMealPlan(7L, day);
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        var originalKcal = plan.getActualCaloriesKcal();
+        var target = plan.getItems().stream().filter(i -> i.getDishRole() == PROTEIN_DISH).findFirst().orElseThrow();
+        // A retired recipe is still present in old meal history, but absent from the current catalog.
+        var skipped = new MealPlanItem();
+        org.springframework.beans.BeanUtils.copyProperties(target, skipped);
+        skipped.setId(999L);
+        skipped.setDishId(999L);
+        skipped.setStatus(MealItemStatus.SKIPPED);
+        plan.setItems(new ArrayList<>(plan.getItems()));
+        plan.getItems().add(skipped);
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        dishes.add(dish(100, PROTEIN_DISH));
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var input = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(skipped.getId())
+                .newDishId(100L).newServingScaledX2(2).build();
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> changes.preview(7L, 42L, input)).getStatus().value());
+        input.setItemId(target.getId());
+        var preview = changes.preview(7L, 42L, input);
+        assertEquals(0, originalKcal.compareTo(preview.getActualCaloriesKcal()));
+        assertTrue(preview.getMealsBySlot().get(target.getMealSlot()).stream()
+                .anyMatch(i -> skipped.getId().equals(i.getItemId()) && i.getStatus() == MealItemStatus.SKIPPED));
+        input.setPreviewSignature(preview.getChangeSignature());
+        var updated = changes.apply(7L, 42L, input);
+        assertEquals(0, originalKcal.compareTo(updated.getActualCaloriesKcal()));
+        assertEquals(100L, target.getDishId());
+        assertEquals(MealItemStatus.SKIPPED, skipped.getStatus());
+        assertEquals(999L, skipped.getDishId());
+    }
+
+    @Test void existingDishCanKeepItsIdButNewRepeatsAreRankedLastAndNeedConfirmation() {
         optimizer.generateOptimalDailyMealPlan(7L, day);
         var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
         verify(plans).saveAndFlush(saved.capture());
@@ -786,10 +822,24 @@ class Type2SolverTest {
         var intent = new ReplacementService.Intent(false, false, false, null, null, null, null, null, null);
         var options = replacements.options("token", 42L, new ReplacementService.Request(1, 1, target.getId(), intent));
         var ids = options.stream().map(ReplacementService.Option::dishId).toList();
-        assertFalse(ids.contains("100"));
+        assertEquals("100", ids.getLast());
+        var confirmation = options.getLast().repeat();
+        assertEquals("100", confirmation.dishId());
+        assertEquals(plan.getPlanDate().minusDays(2), confirmation.occurrences().getFirst().date());
+        assertTrue(options.stream().filter(o -> !o.dishId().equals("100")).allMatch(o -> o.repeat() == null));
         assertTrue(ids.contains("101"));
         assertTrue(ids.contains(target.getDishId().toString()));
         var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var replacement = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(target.getId())
+                .newDishId(100L).newServingScaledX2(2).build();
+        assertEquals(422, assertThrows(OptimizerBusinessException.class,
+                () -> changes.preview(7L, 42L, replacement)).getStatus().value());
+        replacement.setRepeatConfirmation(confirmation);
+        var checked = changes.preview(7L, 42L, replacement);
+        replacement.setPreviewSignature(checked.getChangeSignature());
+        replacement.setRepeatConfirmation(null);
+        assertEquals(409, assertThrows(OptimizerBusinessException.class,
+                () -> changes.apply(7L, 42L, replacement)).getStatus().value());
         var input = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(target.getId())
                 .newDishId(target.getDishId()).newServingScaledX2(1).build();
         var preview = changes.preview(7L, 42L, input);

@@ -10,7 +10,8 @@ import { dishChoices } from "../../catalog/utils/catalogSelection";
 import { ACTIVITY_LEVELS, estimateWeightEnergy, GOALS } from "../../profile/services/weightManagement";
 import { energyBand } from "../services/energyBands";
 import { generateDemo } from "../services/demoMealPlan";
-import { mealPlanService } from "../services/mealPlanService";
+import { mealPlanService, type RepeatConfirmation } from "../services/mealPlanService";
+import { RepeatNotice, repeatLabel } from "./RepeatNotice";
 import { matchesGeneration } from "../services/mealChangeValidation";
 import { useApiResource } from "../../../lib/useApiResource";
 
@@ -67,8 +68,17 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
   const start = validDate(requested) ? requested : availableStart(plans, date, 1);
   const include = params.get("include");
   const dishId = include === "none" ? "" : include ?? initialDishId ?? "";
-  const setDishId = (id: string) => change({ include: id || "none" }, "replace");
-  const setStart = (value: string) => change({ start: value }, "replace");
+  const [accepted, setAccepted] = useState<RepeatConfirmation>();
+  function setDishId(id: string) {
+    setAccepted(undefined);
+    setError("");
+    change({ include: id || "none" }, "replace");
+  }
+  function setStart(value: string) {
+    setAccepted(undefined);
+    setError("");
+    change({ start: value }, "replace");
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Plan[]>([]);
@@ -84,21 +94,27 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
   const load = useCallback((signal: AbortSignal) =>
     mealPlanService.generationOptions(profile.version, start, signal), [profile.version, start]);
   const options = useApiResource(!demo && !issue && start ? load : null);
-  const ids = new Set(options.data?.ids);
+  const repeats = options.data?.repeats ?? {};
+  const ids = new Set([...(options.data?.ids ?? []), ...Object.keys(repeats)]);
+  const repeat = repeats[dishId];
+  const needsConfirmation = !!repeat && accepted !== repeat;
   const repeatedOn = options.data?.conflicts[dishId];
-  const choices = dishChoices(foods.filter(food => ids.has(food.id)));
+  const priority = (id: string) => (repeats[id] ? 3 : 0) +
+    (userData.disliked?.includes(id) ? 2 : userData.favorites.includes(id) ? 0 : 1);
+  const choices = dishChoices(foods.filter(food => ids.has(food.id)))
+    .sort(([a], [b]) => priority(a) - priority(b));
   const selectedDish = choices.some(([id]) => id === dishId) ? dishId : "";
 
   const unavailable = !!dishId && !selectedDish;
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy || issue || conflict || !start || unavailable) return;
+    if (busy || issue || conflict || !start || unavailable || needsConfirmation) return;
     setBusy(true);
     setError("");
     try {
       const created = demo
         ? Array.from({ length: days }, (_, i) => generateDemo(addDays(start, i), userData))
-        : await mealPlanService.generate({ date: start, days }, profile.version, selectedDish || undefined);
+        : await mealPlanService.generate({ date: start, days }, profile.version, selectedDish || undefined, undefined, repeat);
       if (!demo && !matchesGeneration(created, { date: start, days }, profile.version))
         throw new Error("Chưa xác nhận được đủ ngày và phiên bản hồ sơ. Hãy tải lại thực đơn trước khi tạo lại.");
       setSaved(created);
@@ -108,6 +124,10 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
       }));
     } catch (failure) {
       setError((failure as Error).message);
+      if (repeat) {
+        setAccepted(undefined);
+        options.retry();
+      }
     } finally {
       setBusy(false);
     }
@@ -141,7 +161,7 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
             {([1, 7] as const).map(value => (
               <Button key={value} type="button" disabled={busy} aria-pressed={days === value}
                 variant={days === value ? "primary" : "secondary"}
-                onClick={() => { change({ duration: value }, "replace"); setError(""); }}>
+                onClick={() => { setAccepted(undefined); change({ duration: value }, "replace"); setError(""); }}>
                 {value} ngày
               </Button>
             ))}
@@ -168,8 +188,8 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
           {unavailable && options.data && (
             <Alert error>
               {repeatedOn
-                ? "Món đã chọn đã có trong thực đơn ngày " + dateLabel(repeatedOn) + ". Hãy chọn ngày cách ít nhất 3 ngày hoặc bỏ lựa chọn."
-                : "Món đã chọn không còn phù hợp với hồ sơ hiện tại."}{" "}
+                ? "Món đã chọn đã có trong thực đơn ngày " + dateLabel(repeatedOn) + ". Hãy đổi ngày hoặc bỏ lựa chọn."
+                : "Món đã chọn chưa đáp ứng điều kiện của hồ sơ hoặc bữa ăn. Hãy chọn món khác."}{" "}
               <Button type="button" onClick={() => setDishId("")}>Bỏ lựa chọn</Button>
             </Alert>
           )}
@@ -178,10 +198,16 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
               {days === 7 ? "Món muốn có trong ngày đầu tiên" : "Món muốn có trong ngày"}
               <select value={selectedDish} disabled={busy} onChange={event => { setDishId(event.target.value); setError(""); }}>
                 <option value="">Để hệ thống chọn</option>
-                {choices.map(([id, label]) => <option key={id} value={id}>{label}{userData.disliked?.includes(id) ? " · Không thích" : ""}</option>)}
+                {choices.map(([id, label]) => <option key={id} value={id}>
+                  {label}{userData.disliked?.includes(id) ? " · Không thích" : userData.favorites.includes(id) ? " · Yêu thích" : ""}
+                  {repeats[id] && " · " + repeatLabel(repeats[id])}
+                </option>)}
               </select>
             </label>
           )}
+          {repeat && selectedDish && !conflict && <RepeatNotice repeat={repeat}
+            name={foods.find(f => f.id === selectedDish)!.name} confirmed={!needsConfirmation} disabled={busy}
+            onAccept={() => setAccepted(repeat)} onCancel={() => setDishId("")} />}
           {selectedDish && userData.disliked?.includes(selectedDish) && (
             <p className="fineprint">Bạn đã đánh dấu không thích món này. Lựa chọn lần này sẽ giữ nguyên sở thích của bạn.</p>
           )}
@@ -197,10 +223,15 @@ function GeneratePlanForm({ date, initialDishId, onClose, localOnly }: GenerateD
             </div>
             {!busy && <Link to="/ho-so">Sửa hồ sơ</Link>}
           </div>
-          {error && <Alert error>{error}</Alert>}
+          {error && <Alert error>{error}{" "}
+            {selectedDish && <Button type="button" variant="secondary" onClick={() => setDishId("")}>Để hệ thống chọn</Button>}
+            {days === 7 && <Button type="button" variant="secondary" onClick={() => {
+              setAccepted(undefined); setError(""); change({ duration: 1 }, "replace");
+            }}>Chuyển sang 1 ngày</Button>}
+          </Alert>}
           <div className="modal-actions">
             <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>Hủy</Button>
-            <Button type="submit" busy={busy} disabled={conflict || !start || unavailable}>
+            <Button type="submit" busy={busy} disabled={conflict || !start || unavailable || needsConfirmation}>
               {busy ? "Đang tạo thực đơn…" : "Tạo thực đơn " + days + " ngày"}
             </Button>
           </div>

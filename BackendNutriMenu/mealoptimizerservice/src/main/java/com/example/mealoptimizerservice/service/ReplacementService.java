@@ -4,6 +4,7 @@ import com.example.mealoptimizerservice.client.*;
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
 import com.example.mealoptimizerservice.dto.DishSolverDto;
 import com.example.mealoptimizerservice.dto.request.MealEditPolicy;
+import com.example.mealoptimizerservice.dto.request.RepeatConfirmation;
 import com.example.mealoptimizerservice.dto.response.PersonalMealPlanResponseDTO.Nutrition;
 import com.example.mealoptimizerservice.entity.MealPlanItem;
 import com.example.mealoptimizerservice.entity.enums.*;
@@ -48,9 +49,11 @@ public class ReplacementService {
                           @NotNull @Valid Intent intent) {}
     public record Option(String itemId, String dishId, String name, List<BigDecimal> portions,
                          BigDecimal amount, Nutrition nutrition, BigDecimal difference, Map<String, BigDecimal> energyByPortion,
-                         boolean disliked) {}
+                         boolean disliked, boolean favorite, RepeatConfirmation repeat) {}
 
-    private static final Comparator<Option> ORDER = Comparator.comparing(Option::disliked)
+    private static final Comparator<Option> ORDER = Comparator.comparing((Option o) -> o.repeat() != null)
+            .thenComparing(Option::disliked)
+            .thenComparing(o -> !o.favorite())
             .thenComparing(Option::difference)
             .thenComparing(Option::name, Collator.getInstance(Locale.forLanguageTag("vi")));
 
@@ -66,9 +69,8 @@ public class ReplacementService {
                 || plan.getVersion() + 1 != request.baseVersion()
                 || !Objects.equals(plan.getSourceProfileVersion(), request.profileVersion()))
             throw new OptimizerBusinessException(CONFLICT, "Hãy tải lại thực đơn hoặc tạo mới theo hồ sơ hiện tại.");
-        if (plan.getItems().stream().anyMatch(i -> i.getStatus() == MealItemStatus.SKIPPED))
-            throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Hãy khôi phục các món đã bỏ qua trước khi đổi món.");
-        var targets = plan.getItems().stream().filter(i -> request.itemId() == null || i.getId().equals(request.itemId()))
+        var activeItems = plan.getItems().stream().filter(i -> i.getStatus() != MealItemStatus.SKIPPED).toList();
+        var targets = activeItems.stream().filter(i -> request.itemId() == null || i.getId().equals(request.itemId()))
                 .filter(i -> !Boolean.TRUE.equals(i.getIsLocked()) && i.getStatus() != MealItemStatus.COMPLETED).toList();
         if (targets.isEmpty()) return List.of();
         var neighbors = MealRepetitionPolicy.load(plans, account.serviceUserId(), plan.getPlanDate(), 1)
@@ -82,10 +84,9 @@ public class ReplacementService {
         var byId = new HashMap<Long, DishSolverDto>();
         candidates.forEach(d -> byId.putIfAbsent(d.getDishId(), d));
         var result = new ArrayList<Option>();
-        for (var target : targets) result.addAll(rank(target, candidates, request.intent(), plan.getItems(),
+        for (var target : targets) result.addAll(rank(target, candidates, request.intent(), activeItems,
                 tags.contains(MedicalTag.ALLERGEN_SEAFOOD),
-                (dish, half) -> neighbors.permits(target.getDishId(), dish.getDishId())
-                        && dayAllows(plan, target, dish, half, byId)));
+                (dish, half) -> dayAllows(plan, target, dish, half, byId), neighbors));
         result.sort(ORDER);
         return result;
     }
@@ -98,6 +99,12 @@ public class ReplacementService {
     static List<Option> rank(MealPlanItem target, List<DishSolverDto> dishes, Intent intent,
                              Collection<MealPlanItem> items, boolean avoidFish,
                              BiPredicate<DishSolverDto, Integer> allowedPortion) {
+        return rank(target, dishes, intent, items, avoidFish, allowedPortion, null);
+    }
+
+    private static List<Option> rank(MealPlanItem target, List<DishSolverDto> dishes, Intent intent,
+                             Collection<MealPlanItem> items, boolean avoidFish,
+                             BiPredicate<DishSolverDto, Integer> allowedPortion, MealRepetitionPolicy.Neighbors neighbors) {
         var options = new ArrayList<Option>();
         var original = nutrition(target);
         for (var dish : dishes) {
@@ -138,7 +145,9 @@ public class ReplacementService {
                 if (closest == null || difference.compareTo(closest.difference()) < 0)
                     closest = new Option(target.getId().toString(), dish.getDishId().toString(), dish.getNameVi(),
                             portions, amount, next, difference, energyByPortion,
-                            dish.getPreference() == DishSolverDto.Preference.DISLIKE);
+                            dish.getPreference() == DishSolverDto.Preference.DISLIKE,
+                            dish.getPreference() == DishSolverDto.Preference.FAVORITE,
+                            neighbors == null ? null : neighbors.repeat(target.getDishId(), dish.getDishId()));
             }
             if (closest != null) options.add(closest);
         }
@@ -155,6 +164,7 @@ public class ReplacementService {
                 IngredientGroup.FISH_SEAFOOD, IngredientGroup.SOY_TOFU);
         var seen = new HashSet<String>();
         for (var item : plan.getItems()) {
+            if (item.getStatus() == MealItemStatus.SKIPPED) continue;
             boolean changed = Objects.equals(item.getId(), target.getId());
             var dish = changed ? replacement : byId.get(item.getDishId());
             int portions = changed ? half : item.getServingScaledX2();

@@ -100,23 +100,22 @@ public class CheckedMealChangeService {
             throw error(HttpStatus.CONFLICT,"Thực đơn đã thay đổi. Hãy tải lại và xem trước lại.");
         MealPlanItem target = plan.getItems().stream().filter(i -> i.getId().equals(request.getItemId())).findFirst()
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND,"Không tìm thấy món cần đổi."));
-        if (Boolean.TRUE.equals(target.getIsLocked())) throw error(HttpStatus.CONFLICT,"Hãy bỏ giữ món trước khi thay đổi.");
+        if (Boolean.TRUE.equals(target.getIsLocked())) throw error(HttpStatus.CONFLICT,"Món đang khóa. Hãy chọn món khác để đổi.");
         if (target.getStatus()==MealItemStatus.COMPLETED) throw error(HttpStatus.CONFLICT,"Hãy bỏ ghi nhận đã ăn trước khi thay đổi món này.");
-        if (plan.getItems().stream().anyMatch(i -> i.getStatus()==MealItemStatus.SKIPPED))
-            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy khôi phục các món đã bỏ qua trước khi đổi món.");
+        if (target.getStatus()==MealItemStatus.SKIPPED)
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món này đã được bỏ qua. Hãy chọn một món còn trong thực đơn.");
         if (target.getDishId().equals(request.getNewDishId()) && target.getServingScaledX2().equals(request.getNewServingScaledX2()))
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy chọn món hoặc khẩu phần khác.");
         var neighbors = MealRepetitionPolicy.load(plans, plan.getUserId(), plan.getPlanDate(), 1)
                 .around(plan.getPlanDate());
-        if (confirming && !neighbors.permits(target.getDishId(), request.getNewDishId()))
-            throw error(HttpStatus.CONFLICT, "Lịch ăn đã thay đổi. Hãy xem trước lại trước khi xác nhận.");
-        neighbors.requireAllowed(target.getDishId(), request.getNewDishId());
-        Set<MealSlot> slots = plan.getItems().stream().map(MealPlanItem::getMealSlot).collect(Collectors.toSet());
+        neighbors.checkSelection(target.getDishId(), request.getNewDishId(), request.getRepeatConfirmation(), confirming);
+        Set<MealSlot> slots = plan.getItems().stream().filter(i -> i.getStatus() != MealItemStatus.SKIPPED)
+                .map(MealPlanItem::getMealSlot).collect(Collectors.toSet());
         List<MealSlotTemplate> active = templates.findByTemplateCodeOrderByIdAsc(plan.getTemplateCode());
         var band = EnergyBand.forTemplate(plan.getTemplateCode());
         if (!slots.equals(band.slots()) || active.size() != slots.size()
                 || !active.stream().map(MealSlotTemplate::getMealSlot).collect(Collectors.toSet()).equals(slots))
-            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Thiếu cấu trúc bữa để kiểm tra thực đơn.");
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Các món còn lại chưa đủ bữa để kiểm tra dinh dưỡng. Thực đơn được giữ nguyên.");
         var policy = new MealEditPolicy(
                 request.getExpectedVersion(), request.getExcludedDishIds(), request.getContraindications())
                 .withRecordedFilters(plan);
@@ -127,7 +126,7 @@ public class CheckedMealChangeService {
         Map<Long,DishSolverDto> byId = eligible.stream().collect(Collectors.toMap(DishSolverDto::getDishId, d -> d, (a,b)->a));
         DishSolverDto replacement = byId.get(request.getNewDishId());
         if (replacement==null || replacement.getRole()!=target.getDishRole())
-            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Món thay thế không thuộc nhóm món hoặc bộ lọc hợp lệ.");
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Hãy chọn món cùng nhóm, phù hợp với bữa ăn và các điều kiện trong hồ sơ.");
         Map<MealSlot,Map<Long,Integer>> pins = new EnumMap<>(MealSlot.class);
         List<MealPlanItem> previewItems = new ArrayList<>();
         Set<Long> desiredIds = new HashSet<>();
@@ -135,10 +134,17 @@ public class CheckedMealChangeService {
         var energyPolicy = EnergyPolicy.recorded(plan.getEnergyPolicyVersion());
         signature.append(":energy:").append(energyPolicy.version).append(':').append(plan.getTargetCaloriesKcal());
         signature.append(":calendar:").append(plan.getPlanDate());
+        signature.append(":repeat:").append(request.getRepeatConfirmation());
         neighbors.dates().forEach((date, ids) -> signature.append('|').append(date).append('=').append(ids));
         BigDecimal exactEnergy = BigDecimal.ZERO;
         // JPA does not guarantee the order of this collection across preview and apply.
         for (MealPlanItem item : plan.getItems().stream().sorted(Comparator.comparing(MealPlanItem::getId)).toList()) {
+            if (item.getStatus() == MealItemStatus.SKIPPED) {
+                // Preserve historical rows in the preview without feeding them to the solver or daily totals.
+                previewItems.add(item);
+                signature.append("|skipped:").append(item.getId());
+                continue;
+            }
             boolean changed = item.getId().equals(target.getId());
             Long dishId = changed ? request.getNewDishId() : item.getDishId();
             int portions = changed ? request.getNewServingScaledX2() : item.getServingScaledX2();
@@ -182,7 +188,9 @@ public class CheckedMealChangeService {
             throw error(HttpStatus.INTERNAL_SERVER_ERROR, "Mô hình kiểm tra đổi món không hợp lệ. Hãy liên hệ quản trị viên.");
         if (solved.getStatus()!=SolverRunStatus.OPTIMAL && solved.getStatus()!=SolverRunStatus.FEASIBLE)
             throw error(solved.getStatus()==SolverRunStatus.INFEASIBLE ? HttpStatus.UNPROCESSABLE_ENTITY : HttpStatus.SERVICE_UNAVAILABLE,
-                    "Phương án chưa đáp ứng các ràng buộc của bộ giải; thực đơn được giữ nguyên.");
+                    solved.getStatus()==SolverRunStatus.INFEASIBLE
+                            ? "Các món còn lại và khẩu phần mới chưa cân đối được dinh dưỡng. Hãy thử món hoặc khẩu phần khác."
+                            : "Đã hết thời gian kiểm tra. Thực đơn được giữ nguyên. Hãy thử lại sau.");
         MealPlan previewPlan = MealPlan.builder().id(plan.getId()).userId(plan.getUserId()).version(plan.getVersion())
                 .planDate(plan.getPlanDate()).targetCaloriesKcal(plan.getTargetCaloriesKcal()).targetNetCarbG(plan.getTargetNetCarbG())
                 .targetProteinG(plan.getTargetProteinG()).targetFatG(plan.getTargetFatG()).solverStatus(SolverRunStatus.FEASIBLE)

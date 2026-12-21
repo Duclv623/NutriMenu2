@@ -1,6 +1,7 @@
 package com.example.mealoptimizerservice.service;
 
 import com.example.mealoptimizerservice.dao.repository.MealPlanRepository;
+import com.example.mealoptimizerservice.dto.request.RepeatConfirmation;
 import com.example.mealoptimizerservice.entity.MealPlan;
 import com.example.mealoptimizerservice.entity.enums.*;
 import com.example.mealoptimizerservice.exception.OptimizerBusinessException;
@@ -17,6 +18,8 @@ final class MealRepetitionPolicy {
     private static final Set<MealItemStatus> STATUSES = EnumSet.of(MealItemStatus.PLANNED, MealItemStatus.COMPLETED, MealItemStatus.MODIFIED);
     private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern("dd/MM/uuuu");
     private final Map<LocalDate, Set<Long>> calendar;
+    private final Map<LocalDate, Set<Long>> completed = new HashMap<>();
+    private RepeatConfirmation acceptedPin;
 
     private MealRepetitionPolicy(Map<LocalDate, Set<Long>> calendar) {
         this.calendar = calendar;
@@ -31,14 +34,23 @@ final class MealRepetitionPolicy {
     }
 
     static MealRepetitionPolicy forGeneration(MealPlanRepository repo, long user, LocalDate first, int days, Long pin) {
+        return forGeneration(repo, user, first, days, pin, null);
+    }
+
+    static MealRepetitionPolicy forGeneration(MealPlanRepository repo, long user, LocalDate first, int days,
+                                              Long pin, RepeatConfirmation confirmation) {
         var history = load(repo, user, first, days);
         history.requireVacant(first, days);
-        history.around(first).requireAllowed(null, pin);
+        history.around(first).checkSelection(null, pin, confirmation, false);
+        history.acceptedPin = confirmation;
         return history;
     }
 
     MealRepetitionPolicy copy() {
-        return new MealRepetitionPolicy(new HashMap<>(calendar));
+        var copy = new MealRepetitionPolicy(new HashMap<>(calendar));
+        copy.completed.putAll(completed);
+        copy.acceptedPin = acceptedPin;
+        return copy;
     }
 
     void requireVacant(LocalDate first, int days) {
@@ -52,12 +64,16 @@ final class MealRepetitionPolicy {
     void record(MealPlan plan) {
         var date = plan.getPlanDate();
         var ids = new TreeSet<>(calendar.getOrDefault(date, Set.of()));
+        var eaten = new HashSet<>(completed.getOrDefault(date, Set.of()));
         for (var item : plan.getItems()) {
             if (Boolean.TRUE.equals(item.getCatalogDish()) && STATUSES.contains(item.getStatus())
-                    && ROLES.contains(item.getDishRole()) && item.getDishId() != null)
+                    && ROLES.contains(item.getDishRole()) && item.getDishId() != null) {
                 ids.add(item.getDishId());
+                if (item.getStatus() == MealItemStatus.COMPLETED) eaten.add(item.getDishId());
+            }
         }
         calendar.put(date, Collections.unmodifiableSortedSet(ids));
+        completed.put(date, Set.copyOf(eaten));
     }
 
     static boolean restricted(DishRole role) { return ROLES.contains(role); }
@@ -75,10 +91,30 @@ final class MealRepetitionPolicy {
             if (!blocked.isEmpty()) dates.put(near, blocked);
             ids.addAll(blocked);
         }
-        return new Neighbors(Collections.unmodifiableSortedMap(dates), Set.copyOf(ids));
+        // Do not remove entries from the calendar. Other days still have to avoid the pinned dish.
+        if (acceptedPin != null && acceptedPin.date().equals(date))
+            ids.remove(Long.valueOf(acceptedPin.dishId()));
+        return new Neighbors(date, Collections.unmodifiableSortedMap(dates), Set.copyOf(ids), Map.copyOf(completed));
     }
 
-    record Neighbors(SortedMap<LocalDate, Set<Long>> dates, Set<Long> ids) {
+    record Neighbors(LocalDate date, SortedMap<LocalDate, Set<Long>> dates, Set<Long> ids,
+                     Map<LocalDate, Set<Long>> completed) {
+        RepeatConfirmation repeat(Long originalId, Long newId) {
+            if (newId == null || permits(originalId, newId)) return null;
+            var occurrences = dates.entrySet().stream().filter(e -> e.getValue().contains(newId))
+                    .map(e -> new RepeatConfirmation.Occurrence(e.getKey(),
+                            completed.getOrDefault(e.getKey(), Set.of()).contains(newId))).toList();
+            return new RepeatConfirmation(date, newId.toString(), occurrences);
+        }
+
+        void checkSelection(Long originalId, Long newId, RepeatConfirmation confirmation, boolean savingPreview) {
+            if (Objects.equals(confirmation, repeat(originalId, newId))) return;
+            if (confirmation != null || savingPreview)
+                throw new OptimizerBusinessException(CONFLICT,
+                        "Lịch ăn hoặc lựa chọn đã thay đổi. Hãy tải lại danh sách món và xác nhận lại.");
+            requireAllowed(originalId, newId);
+        }
+
         boolean permits(Long originalId, Long newId) {
             return Objects.equals(originalId, newId) || !ids.contains(newId);
         }
@@ -88,7 +124,7 @@ final class MealRepetitionPolicy {
             var conflict = dates.entrySet().stream().filter(e -> e.getValue().contains(newId))
                     .findFirst().orElseThrow().getKey();
             throw new OptimizerBusinessException(UNPROCESSABLE_CONTENT, "Món này đã có trong thực đơn ngày "
-                    + conflict.format(DISPLAY) + ". Hãy chọn món khác hoặc chọn ngày cách ít nhất 3 ngày.");
+                    + conflict.format(DISPLAY) + ". Hãy xác nhận ăn lại, chọn món khác hoặc đổi ngày.");
         }
     }
 }

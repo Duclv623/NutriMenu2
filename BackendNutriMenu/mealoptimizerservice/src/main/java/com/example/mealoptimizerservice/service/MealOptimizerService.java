@@ -390,7 +390,7 @@ public class MealOptimizerService {
                         req.getPatientContraindications(), allExcludedDishIds, requiredSlots);
         if (req.getIncludeDishId() != null && candidates.stream().noneMatch(d -> req.getIncludeDishId().equals(d.getDishId())))
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                    "Món được chọn thiếu dữ liệu hoặc không đáp ứng bộ lọc của hồ sơ.");
+                    "Món đã chọn không phù hợp với bữa ăn, hồ sơ hoặc thiếu dữ liệu. Hãy chọn món khác hoặc để hệ thống chọn.");
         SolverWeightProfile wp = getActiveWeightProfile(req.getWeightProfileId());
 
         return CpSatMealOptimizationEngine.SolverInputContext.builder()
@@ -429,7 +429,9 @@ public class MealOptimizerService {
                 && result.getStatus() != SolverRunStatus.OPTIMAL)
             throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "Không có tổ hợp món vừa đạt mức năng lượng ±" + ctx.getEnergyPolicy().tolerancePct
-                            + "% vừa đáp ứng giới hạn dinh dưỡng và bộ lọc hiện tại.");
+                            + "% vừa đáp ứng giới hạn dinh dưỡng và bộ lọc hiện tại."
+                            + (req.getIncludeDishId() == null ? " Hãy thử ngày khác hoặc kiểm tra lại hồ sơ."
+                            : " Hãy đổi món đã chọn hoặc để hệ thống chọn."));
 
         MealPlan plan = MealPlan.builder()
                 .userId(userId != null ? userId : 0L)

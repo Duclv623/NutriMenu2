@@ -16,6 +16,7 @@ import type {
 } from "../../../types";
 import {
   assertEligible,
+  localDate,
   planOptionLabel,
   number,
   servingLabel,
@@ -23,7 +24,10 @@ import {
   mealProfileIssue,
 } from "../../../utils";
 import { groupCatalogFoods, isListedFood } from "../../catalog/utils/catalogSelection";
-import { mealPlanService } from "../../meals/services/mealPlanService";
+import { mealPlanService, type RepeatConfirmation } from "../../meals/services/mealPlanService";
+import { RepeatNotice, repeatLabel } from "../../meals/components/RepeatNotice";
+import { OptimizerGenerateDialog } from "../../meals/components/OptimizerGenerateDialog";
+import { canIncludePlanDish } from "../../meals/services/planDishSelection";
 import { matchesMealChange } from "../../meals/services/mealChangeValidation";
 import { catalogMeal } from "../../meals/services/energyBands";
 import { RevealSequence } from "./ProgressiveResponse";
@@ -37,7 +41,7 @@ import {
   replacementPortions,
 } from "../../meals/services/mealChangeOptions";
 
-type Selection = { food: Food; item: PlanItem; amount: number };
+type Selection = { food: Food; item: PlanItem; amount: number; repeat?: RepeatConfirmation };
 
 export function ChatDishSuggestions({
   plan,
@@ -70,9 +74,15 @@ export function ChatDishSuggestions({
   );
   const [limit, setLimit] = useState(3);
   const [selected, setSelected] = useState<Selection | null>(null);
+  const [pending, setPending] = useState<Selection | null>(null);
+  const [pinned, setPinned] = useState<Food | null>(null);
   const [choosing, setChoosing] = useState<Food | null>(null);
   useEffect(() => {
-    if (!visible) setChoosing(null);
+    if (!visible) {
+      setChoosing(null);
+      setPending(null);
+      setPinned(null);
+    }
   }, [visible]);
   const [checked, setChecked] = useState<Plan | null>(null);
   const [working, setWorking] = useState(false);
@@ -87,6 +97,7 @@ export function ChatDishSuggestions({
     panel.scrollIntoView?.({ block: "nearest" });
   }, [checked]);
   useEffect(() => {
+    setPending(null);
     setSelected(null);
     setChecked(null);
     setError("");
@@ -108,12 +119,12 @@ export function ChatDishSuggestions({
   const recordedAsEaten = (item: PlanItem) =>
     item.completed ||
     w.completedMeals.includes(`${plan?.id}:${item.id}`);
-  const unavailable = (item: PlanItem) => item.locked || recordedAsEaten(item);
+  const unavailable = (item: PlanItem) => item.locked || recordedAsEaten(item) ||
+    plan?.skippedItems?.some(row => row.id === item.id);
   const stale =
     !!editor &&
     (!plan || editor.planId !== plan.id || editor.baseVersion !== plan.version);
-  const skipped = !!plan?.skippedItems?.length;
-  const disabled = busy || working || stale || skipped || w.capabilities?.swap === false;
+  const disabled = busy || working || stale || w.capabilities?.swap === false;
   const targetMeal = editor?.targetMeal;
   const scopedItems = plan?.items.filter(item => !editor || (editor.itemIds.includes(item.id)
     && (!targetMeal || item.meal === targetMeal))) || [];
@@ -122,11 +133,19 @@ export function ChatDishSuggestions({
     ? (unavailable(source) ? [source] : [])
     : (targets.length === 0 ? scopedItems : []);
   const suggestionTargets = targetMeal ? targets : targets.filter(item => item.id === source?.id);
-  const optionsPlan = !skipped && !stale && (query || suggestionTargets.length > 0) ? plan : undefined;
+  const optionsPlan = !stale && (query || suggestionTargets.length > 0) ? plan : undefined;
   const remote = useReplacementOptions(optionsPlan, query || suggestionTargets.length !== 1 ? undefined : suggestionTargets[0].id, intent);
   const sourceFood = w.foods.find(food => food.id === source?.dishId);
   const disliked = new Set(w.disliked);
-  for (const row of remote.data ?? []) if (row.disliked) disliked.add(row.dishId);
+  const favorites = new Set(w.favorites);
+  const repeats = new Map<string, RepeatConfirmation>();
+  for (const row of remote.data ?? []) {
+    if (row.disliked) disliked.add(row.dishId);
+    if (row.favorite) favorites.add(row.dishId);
+    if (row.repeat) repeats.set(row.dishId, row.repeat);
+  }
+  const priority = (id: string) => (repeats.has(id) ? 3 : 0) +
+    (disliked.has(id) ? 2 : favorites.has(id) ? 0 : 1);
   const showReferences = !query && !targetMeal && !!source && !!sourceFood?.role && !!optionsPlan
     && plan?.profileVersion === w.profile.version && !mealProfileIssue(w.profile)
     && intent.replaceDish && !intent.keepDish && intent.requestedServings == null
@@ -137,7 +156,7 @@ export function ChatDishSuggestions({
     && isListedFood(food) && food.meals.includes(sourceFood.role === "SNACK" ? "snack" : catalogMeal(source.meal))
     && chatDishAllowed(food, w.profile) && matchesRequestedIngredients(food, intent),
   )).map(group => group.find(food => !disliked.has(food.id)) ?? group[0])
-    .sort((a, b) => Number(disliked.has(a.id)) - Number(disliked.has(b.id)))
+    .sort((a, b) => priority(a.id) - priority(b.id))
     .slice(0, 3) : [];
   const scopedOptions = (remote.data ?? []).filter(option => suggestionTargets.some(item => item.id === option.itemId));
   const suggestions = API_MODE === "api"
@@ -157,9 +176,8 @@ export function ChatDishSuggestions({
           query.terms.every((term) => matchesDishTerm(food, term)),
       )
     : [];
-  const catalog = catalogMatches.filter((food) =>
-    chatDishAllowed(food, w.profile),
-  );
+  const catalog = catalogMatches.filter(food => chatDishAllowed(food, w.profile))
+    .sort((a, b) => priority(a.id) - priority(b.id));
   const candidateTargets = (food: Food) => API_MODE === "api"
     ? targets.filter(item => remote.data?.some(option => option.itemId === item.id && option.dishId === food.id))
     : targets.filter(
@@ -197,6 +215,15 @@ export function ChatDishSuggestions({
   async function preview(selection: Selection) {
     if (!plan || disabled || inFlight.current || unavailable(selection.item))
       return;
+    const repeat = remote.data?.find(row =>
+      row.itemId === selection.item.id && row.dishId === selection.food.id)?.repeat;
+    if (repeat && selection.repeat !== repeat) {
+      setChecked(null);
+      setSelected(null);
+      setPending({ ...selection, repeat });
+      return;
+    }
+    setPending(null);
     inFlight.current = true;
     setWorking(true);
     onBusy(true);
@@ -219,6 +246,8 @@ export function ChatDishSuggestions({
           selection.food.id,
           selection.amount,
           intent,
+          undefined,
+          selection.repeat,
         );
         if (!matchesMealChange(plan, next, selection.item.id, selection.food.id, selection.amount, "preview"))
           throw new Error(
@@ -258,6 +287,7 @@ export function ChatDishSuggestions({
     setWorking(true);
     onBusy(true);
     setChecked(null);
+    setPending(null);
     setSelected(null);
     try {
       await loadChatMeals(true);
@@ -303,6 +333,7 @@ export function ChatDishSuggestions({
               selected.amount,
               checked.changeSignature,
               intent,
+              selected.repeat,
             )
           : { ...checked, version: plan.version + 1 };
       if (
@@ -357,9 +388,8 @@ export function ChatDishSuggestions({
   const after = checked && planNutrition(checked, w.foods);
   const choosingReasons = choosing ? applicationReasons(choosing) : [];
   const optionsStatus = <>
-    {skipped && plan && <Alert>
-      Thực đơn này không hỗ trợ đổi món hoặc khẩu phần.{" "}
-      <Link to={`/thuc-don?date=${plan.date}&plan=${plan.id}`} onClick={() => setChoosing(null)}>Xem thực đơn</Link>
+    {!!plan?.skippedItems?.length && <Alert>
+      Khi đổi món, hệ thống chỉ tính các món còn lại trong ngày.
     </Alert>}
     {remote.error && <Alert error>{remote.error} <Button onClick={remote.retry}>Thử lại</Button></Alert>}
     {API_MODE === "api" && optionsPlan && !remote.data && !remote.error &&
@@ -411,6 +441,7 @@ export function ChatDishSuggestions({
                     disabled={disabled}
                     onChange={(e) => {
                       setItemId(e.target.value);
+                      setPending(null);
                       setSelected(null);
                       setChecked(null);
                       setLimit(3);
@@ -463,6 +494,8 @@ export function ChatDishSuggestions({
                   <div>
                     <strong>{food.name}</strong>
                     {disliked.has(food.id) && <small>Bạn đã đánh dấu không thích món này.</small>}
+                    {favorites.has(food.id) && <small>Yêu thích</small>}
+                    {repeats.has(food.id) && <small>{repeatLabel(repeats.get(food.id)!)}</small>}
                     {targetMeal && item && <small>Thay {item.name || w.foods.find(row => row.id === item.dishId)?.name} · {MEALS[item.meal].name}</small>}
                     {w.foods.some(other => other.id !== food.id && other.name === food.name) && (
                       <small>{food.category} · {food.recipeSource || food.id}
@@ -495,6 +528,9 @@ export function ChatDishSuggestions({
                     >
                       Xem món
                     </Button>
+                    {query && API_MODE === "api" && canIncludePlanDish(food, w.profile) &&
+                      <Button variant="secondary" disabled={busy || working}
+                        onClick={() => setPinned(food)}>Tạo thực đơn với món này</Button>}
                     {query ? (
                       <Button
                         disabled={
@@ -525,6 +561,9 @@ export function ChatDishSuggestions({
                       </Button>
                     )}
                   </div>
+                  {pending?.repeat && pending.food.id === food.id && pending.item.id === item?.id &&
+                    <RepeatNotice repeat={pending.repeat} name={food.name} disabled={disabled}
+                      onAccept={() => void preview(pending)} onCancel={() => setPending(null)} />}
                 </article>
               );
             })}
@@ -586,6 +625,8 @@ export function ChatDishSuggestions({
           Tự chọn món / khẩu phần
         </Button>
       )}
+      {visible && pinned && <OptimizerGenerateDialog localOnly date={localDate()} initialDishId={pinned.id}
+        onClose={() => setPinned(null)} />}
       {visible && choosing && (
         <Modal title={`Đưa ${choosing.name} vào thực đơn`} onClose={() => setChoosing(null)}>
           <div className="stack">
@@ -608,7 +649,7 @@ export function ChatDishSuggestions({
               <Link to="/thuc-don" onClick={() => setChoosing(null)}>Tạo thực đơn để chọn món cần thay</Link>
             )}
             {optionsStatus}
-            {plan && !skipped && (API_MODE !== "api" || remote.data) && (choosingReasons.length ? (
+            {plan && (API_MODE !== "api" || remote.data) && (choosingReasons.length ? (
               <Alert>{choosingReasons.join(" ")}</Alert>
             ) : (
               <>
@@ -633,7 +674,7 @@ export function ChatDishSuggestions({
           </div>
         </Modal>
       )}
-      {selected && checked && before && after && !stale && !skipped && targets.some(item => item.id === selected.item.id) && (
+      {selected && checked && before && after && !stale && targets.some(item => item.id === selected.item.id) && (
         <div ref={previewRef} tabIndex={-1} role="group" className="chat-swap-preview" aria-label="Xem trước đổi món">
           <div className="chat-suggestions-heading">
             <strong>Đề xuất đổi món · {MEALS[selected.item.meal].name}</strong>

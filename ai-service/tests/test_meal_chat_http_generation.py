@@ -35,9 +35,10 @@ def service_for_missing_plan(tmp_path):
 
 
 @pytest.mark.parametrize(("message", "expected"), [
-    ("Món đã khóa có đổi được không?", "Bỏ giữ"),
+    ("Món đã khóa có đổi được không?", "Không thể đổi món đang khóa"),
     ("Món đã ghi nhận ăn rồi có đổi được không?", "Không thể đổi món đã ghi nhận ăn"),
-    ("Có món đã đánh dấu bỏ qua trong ngày, tôi đổi món khác được không?", "Khôi phục"),
+    ("Có món đã đánh dấu bỏ qua trong ngày, tôi đổi món khác được không?", "món khác chưa ăn"),
+    ("Tôi có thể ăn lại món đã ăn hôm qua không?", "Vẫn chọn món này"),
     ("Tạo lại thực đơn của ngày đang có.", "không bị ghi đè"),
     ("Hôm nay có những bữa nào?", "13/12/2026"),
 ])
@@ -47,8 +48,21 @@ def test_planner_rules_and_dated_meals_do_not_require_a_model(tmp_path, message,
         result = service.chat(ChatRequest(message=message, local_date="2026-12-13", save_history=False,
                                           inline_meal_generation=True), "rules", "Bearer fixture-token")
         assert expected in result.answer
+        assert "Khôi phục" not in result.answer and "Bỏ giữ" not in result.answer
         assert not (result.meal_result or {}).get("autoCreate")
         assert not (result.meal_result or {}).get("editor")
+        assert all(call.method == "GET" for call in calls)
+    finally:
+        gateway.close()
+
+
+def test_repeat_request_opens_catalog_without_applying_anything(tmp_path):
+    service, gateway, calls = service_for_missing_plan(tmp_path)
+    try:
+        reply = service.chat(ChatRequest(message="Hôm nay tôi muốn ăn lại Bún bò Huế.",
+                                         local_date="2026-12-13", save_history=False),
+                             "again", "Bearer fixture-token")
+        assert reply.dish_query == {"terms": ["Bún bò Huế"]}
         assert all(call.method == "GET" for call in calls)
     finally:
         gateway.close()

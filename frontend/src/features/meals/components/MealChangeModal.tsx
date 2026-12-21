@@ -1,5 +1,6 @@
 import { API_MODE } from "../../../lib/config";
-import { mealPlanService } from "../services/mealPlanService";
+import { mealPlanService, type RepeatConfirmation } from "../services/mealPlanService";
+import { RepeatNotice, repeatLabel } from "./RepeatNotice";
 import { matchesMealChange } from "../services/mealChangeValidation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -45,10 +46,12 @@ export function MealChangeModal({
     excludedTerms: editor.excludedTerms,
   }, [editor]);
   const { params, change } = usePageQuery(!!editor);
-  const dishId = initialDishId ?? params.get("target") ?? item.dishId;
+  const [chooseAnother, setChooseAnother] = useState(false);
+  const dishId = (!chooseAnother && initialDishId) || params.get("target") || item.dishId;
   const amount = Number(params.get("portion"));
   const selectedAmount = Number.isFinite(amount) && amount > 0 ? amount : undefined;
   const [saving, setSaving] = useState(false);
+  const [accepted, setAccepted] = useState<RepeatConfirmation>();
   const [error, setError] = useState("");
   const currentFood = w.foods.find((f) => f.id === item.dishId);
   const remote = useReplacementOptions(plan, item.id, intent);
@@ -56,7 +59,7 @@ export function MealChangeModal({
   const availableFoods = API_MODE === "api"
     ? (matchingOptions ?? []).flatMap(option => w.foods.find(f => f.id === option.dishId) ?? [])
     : replacementFoods(w.foods, w.profile, plan, item, intent);
-  const options = initialDishId ? availableFoods.filter(food => food.id === initialDishId) : availableFoods;
+  const options = initialDishId && !chooseAnother ? availableFoods.filter(food => food.id === initialDishId) : availableFoods;
   const food = options.find((f) => f.id === dishId);
   const amountsFor = (id: string) => {
     if (API_MODE === "api") return matchingOptions?.find(row => row.dishId === id)?.portions ?? [];
@@ -64,6 +67,8 @@ export function MealChangeModal({
     return choice ? replacementPortions(choice, item, intent, false) : [];
   };
   const chosen = matchingOptions?.find(row => row.dishId === dishId);
+  const repeat = chosen?.repeat ?? undefined;
+  const needsConfirmation = !!repeat && repeat !== accepted;
   const disliked = (id: string) => w.disliked?.includes(id) || matchingOptions?.some(row => row.dishId === id && row.disliked);
   const servingMultiplier = selectedAmount ??
     (API_MODE === "api" ? chosen?.amount : requested) ?? item.servingMultiplier;
@@ -74,7 +79,7 @@ export function MealChangeModal({
     ? chosen?.energyByPortion?.[servingMultiplier]
     : food?.nutrition.energyKcal == null ? null : food.nutrition.energyKcal * servingMultiplier;
   // A restored preview must be checked again. Its signature stays in memory.
-  const requestedPreview = params.get("preview") === "1" && changed && !!food && validPortion;
+  const requestedPreview = params.get("preview") === "1" && changed && !!food && validPortion && !needsConfirmation;
   const loadPreview = useCallback(async (signal: AbortSignal): Promise<Plan> => {
     assertEligible(w.profile);
     if (API_MODE === "demo") {
@@ -82,11 +87,11 @@ export function MealChangeModal({
         ? { ...row, dishId, servingMultiplier, nutrition: undefined } : row);
       return { ...plan, items };
     }
-    const result = await mealPlanService.previewSwap(plan, item.id, dishId, servingMultiplier, intent, signal);
+    const result = await mealPlanService.previewSwap(plan, item.id, dishId, servingMultiplier, intent, signal, repeat);
     if (!matchesMealChange(plan, result, item.id, dishId, servingMultiplier, "preview"))
       throw new Error("Máy chủ chưa xác nhận phương án thay đổi.");
     return result;
-  }, [plan, item.id, dishId, servingMultiplier, intent, w.profile]);
+  }, [plan, item.id, dishId, servingMultiplier, intent, w.profile, repeat]);
   const { data: checkedPreview, error: previewError, retry } = useApiResource(requestedPreview ? loadPreview : null);
   const busy = saving || (requestedPreview && !checkedPreview && !previewError);
   const after = checkedPreview && planNutrition(checkedPreview, w.foods);
@@ -97,7 +102,7 @@ export function MealChangeModal({
     else change({ target: dishId, portion: servingMultiplier, preview: 1 }, "replace");
   }
   async function apply() {
-    if (!checkedPreview || saving) return;
+    if (!checkedPreview || saving || needsConfirmation) return;
     setSaving(true);
     setError("");
     try {
@@ -115,6 +120,7 @@ export function MealChangeModal({
           servingMultiplier,
           checkedPreview.changeSignature,
           intent,
+          repeat,
         );
         if (!matchesMealChange(plan, next, item.id, dishId, servingMultiplier, "saved"))
           throw new Error("Chưa xác nhận được thay đổi đã chọn. Hãy tải lại thực đơn để kiểm tra.");
@@ -141,6 +147,8 @@ export function MealChangeModal({
       onClose();
     } catch (e) {
       change({ preview: null }, "replace");
+      setAccepted(undefined);
+      remote.retry();
       setError((e as Error).message);
     } finally {
       setSaving(false);
@@ -153,8 +161,10 @@ export function MealChangeModal({
         {API_MODE === "api" && !remote.error && !remote.data && <p role="status">Đang tìm món thay thế…</p>}
         {!options.length && (API_MODE === "demo" || remote.data) && (
           <Alert>
-            Chưa có món cùng nhóm phù hợp với yêu cầu và hồ sơ để thay thế. Bạn
-            có thể điều chỉnh yêu cầu; thực đơn vẫn được giữ nguyên.
+            Chưa có món cùng nhóm phù hợp với yêu cầu và hồ sơ để thay thế.{" "}
+            {plan.skippedItems?.length
+              ? "Các món còn lại phải đáp ứng giới hạn dinh dưỡng của cả ngày. Bạn có thể chọn món khác để đổi."
+              : "Hãy chọn bữa khác hoặc điều chỉnh yêu cầu. Thực đơn vẫn được giữ nguyên."}
           </Alert>
         )}
         {options.length > 0 && <>
@@ -172,6 +182,7 @@ export function MealChangeModal({
             disabled={busy}
             onChange={(e) => {
               const target = e.target.value;
+              setAccepted(undefined);
               const portion = API_MODE === "api" ? null : amountsFor(target)[0] ?? null;
               change({ target, portion, preview: null }, "replace");
               setError("");
@@ -182,14 +193,24 @@ export function MealChangeModal({
                 Chọn món khác phù hợp yêu cầu
               </option>
             )}
-            {dishChoices(options).map(([id, label]) => (
-              <option value={id} key={id}>
-                {label}{disliked(id) ? " · Không thích" : ""}
-              </option>
-            ))}
+            {dishChoices(options).map(([id, label]) => {
+              const option = matchingOptions?.find(row => row.dishId === id);
+              return <option value={id} key={id}>
+                {label}{disliked(id) ? " · Không thích" : option?.favorite || w.favorites.includes(id) ? " · Yêu thích" : ""}
+                {option?.repeat && " · " + repeatLabel(option.repeat)}
+              </option>;
+            })}
           </select>
         </label>
         {food && disliked(dishId) && <p className="fineprint">Bạn đã đánh dấu không thích món này.</p>}
+        {food && repeat && <RepeatNotice repeat={repeat} name={food.name} confirmed={!needsConfirmation}
+          disabled={busy} onAccept={() => setAccepted(repeat)}
+          onCancel={() => {
+            setChooseAnother(true);
+            setAccepted(undefined);
+            setError("");
+            change({ target: item.dishId, preview: null, portion: null }, "replace");
+          }} />}
         <label>
           Khẩu phần
           <select
@@ -244,7 +265,13 @@ export function MealChangeModal({
           </>
         )}
         </>}
-        {(error || previewError) && <Alert error>{error || previewError}</Alert>}
+        {(error || previewError) && <Alert error>{error || previewError}{" "}
+          {previewError && <Button type="button" variant="secondary" onClick={() => {
+            setAccepted(undefined);
+            change({ preview: null }, "replace");
+            remote.retry();
+          }}>Cập nhật lựa chọn</Button>}
+        </Alert>}
         <div className="modal-actions">
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             <ArrowLeft size={15} />
@@ -257,7 +284,7 @@ export function MealChangeModal({
           ) : (
             <Button
               busy={busy}
-              disabled={!food || !changed || !validPortion}
+              disabled={!food || !changed || !validPortion || needsConfirmation}
               onClick={checkPreview}
             >
               Xem trước thay đổi

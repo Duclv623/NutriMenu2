@@ -89,7 +89,7 @@ def meal_dish_preference(message):
     message = " ".join(unicodedata.normalize("NFC", message).split())
     text = fold(message)
     meal = rf"(?:(?:bua|buoi) (?P<slot>{MEAL_NAME})(?: nay)?|(?P<today>sang|trua|toi) nay)"
-    want = (r"(?:(?:(?:toi|minh|em) )?(?:muon|thich|them) (?:an|dung)"
+    want = (r"(?:(?:(?:toi|minh|em) )?(?:muon|thich|them) (?:an|dung)(?: lai)?(?: mon)?"
             r"|(?:goi y|de xuat)(?: (?:cho|giup) (?:toi|minh|em))? (?:vai )?mon) ")
     dish = r"(?P<dish>[\w -]{1,80}?)"
     end = r"(?: (?:nhe|nha|a))?[.!?]*"
@@ -141,6 +141,21 @@ def catalog_discovery_terms(message):
     text = fold(message)
     if meal_dish_preference(message):
         return []
+    # Only a plain, explicit request for today or to eat a dish again.
+    # Leave questions, restrictions and changes to a specific meal to their own routes.
+    original = " ".join(unicodedata.normalize("NFC", message).split())
+    requested = re.fullmatch(
+        r"(?:(?P<today>hom nay),? )?(?:toi |minh |em )?muon an (?:(?P<again>lai) )?(?:mon )?"
+        r"(?P<dish>[a-z][a-z ]{1,63}?)(?: (?P<suffix>hom nay))?(?: (?:nhe|nha|a))?[.!]*",
+        fold(original),
+    )
+    if (requested and (requested["today"] or requested["again"] or requested["suffix"])
+            and requested["dish"] not in {"do", "nay", "lai", "mon", "hom nay"}
+            and not re.search(
+                r"\b(?:khong|di ung|kieng|benh|thuoc|nen|duoc|co the|suc khoe|an toan|duong huyet|"
+                r"thuc don|bua|sang|trua|toi nay|hom qua|(?<!pho )mai|thay|doi|kcal|calo|gi|nao|nay|"
+                r"va|hoac|bao nhieu|phu hop|cach nau|cong thuc|tang|giam|carbs?|tranh)\b", requested["dish"])):
+        return [original[slice(*requested.span("dish"))]]
     from rag_app.routing import culinary_request
     if culinary_request(message) and not re.search(
         r"\b(?:thu vien|danh muc|trong he thong|tim mon|liet ke|mon (?:an )?(?:nao|gi) (?:duoc )?(?:nau|lam|che bien) tu)\b", text

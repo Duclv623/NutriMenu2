@@ -69,12 +69,12 @@ final class SolverExecution {
         } catch (TimeoutException e) {
             log.warn("Solver deadline reached, active={}, queued={}", executor.getActiveCount(),
                     executor.getThreadPoolExecutor().getQueue().size());
-            throw unavailable(batch, day, "Đã hết thời gian tính thực đơn.");
+            throw unavailable(batch, day, "Đã hết thời gian tính thực đơn. Hãy thử lại sau hoặc tạo từng ngày.");
         } catch (RejectedExecutionException | CancellationException e) {
-            throw unavailable(batch, day, "Bộ giải đang bận.");
+            throw unavailable(batch, day, "Hệ thống đang bận. Hãy thử lại sau ít phút.");
         } catch (ExecutionException e) {
             if (e.getCause() instanceof CancellationException)
-                throw unavailable(batch, day, "Đã hết thời gian tính thực đơn.");
+                throw unavailable(batch, day, "Đã hết thời gian tính thực đơn. Hãy thử lại sau hoặc tạo từng ngày.");
             if (e.getCause() instanceof OptimizerBusinessException problem) throw problem;
             throw new IllegalStateException("Solver failed", e.getCause());
         } finally {

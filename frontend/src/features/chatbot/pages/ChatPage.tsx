@@ -712,7 +712,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           ? draft.days === 1 ? "Ngày này đã có thực đơn. Bạn có thể xem các món ngay bên dưới." : "Khoảng ngày này có ngày đã có thực đơn. Bạn có thể xem các ngày hiện có hoặc chọn khoảng mới."
           : controller.signal.aborted || (e instanceof ApiError && [0, 408].includes(e.status))
             ? `Chưa xác nhận được kết quả cho ${generationDate(draft, true)}. Máy chủ có thể đang xử lý. Hãy kiểm tra lịch đã lưu trước khi tạo lại.`
-            : e instanceof ApiError && e.status < 500 ? `${failed} ${e.message}` : failed,
+            : e instanceof ApiError && (e.status < 500 || e.status === 503) ? `${failed} ${e.message}` : failed,
         retry,
         existing,
       } }));

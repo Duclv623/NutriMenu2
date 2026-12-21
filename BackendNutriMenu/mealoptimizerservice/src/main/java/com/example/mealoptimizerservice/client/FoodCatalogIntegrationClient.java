@@ -86,11 +86,17 @@ public class FoodCatalogIntegrationClient {
                 .filter(d -> d.supportsType2(maxGi) && !excludedIds.contains(d.getDishId()))
                 .filter(d -> slots.stream().anyMatch(d::fitsType2Slot))
                 .toList();
-        requireMealGroups(eligible, slots);
+        requireMealGroups(eligible, slots, maxGi, teamOnly || !allergies.isEmpty()
+                ? "Hãy kiểm tra danh sách dị ứng và thực phẩm không ăn trong hồ sơ. Chỉ sửa nếu đã nhập sai."
+                : "Hãy kiểm tra mục tiêu trong hồ sơ hoặc thử lại sau khi danh mục được bổ sung.");
         return eligible;
     }
 
     public static void requireMealGroups(List<DishSolverDto> dishes, Set<MealSlot> slots) {
+        requireMealGroups(dishes, slots, BigDecimal.valueOf(55), "");
+    }
+
+    private static void requireMealGroups(List<DishSolverDto> dishes, Set<MealSlot> slots, BigDecimal maxGi, String advice) {
         var missing = new java.util.ArrayList<String>();
         if (dishes.stream().noneMatch(d -> d.getRole() == DishRole.COMPOSITE_DISH
                 && d.fitsType2Slot(MealSlot.BREAKFAST))) missing.add("món bữa sáng");
@@ -102,8 +108,9 @@ public class FoodCatalogIntegrationClient {
                 .map(DishSolverDto::getDishId).distinct().count() < snacks)
             missing.add("bữa phụ (cần " + snacks + " món riêng)");
         if (!missing.isEmpty()) throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                "Thiếu món đủ dữ liệu dinh dưỡng, GI ≤ 55 và GL theo khẩu phần sau khi lọc theo hồ sơ và lịch ăn. Nhóm còn thiếu gồm "
-                + String.join(", ", missing) + ".");
+                ("Thiếu món đủ điều kiện cho các nhóm " + String.join(", ", missing)
+                        + ". Món cần có đủ dữ liệu dinh dưỡng, GI ≤ " + maxGi.stripTrailingZeros().toPlainString()
+                        + " và GL theo khẩu phần. " + advice).strip());
     }
 
     private static boolean coversMainMeals(List<DishSolverDto> dishes, DishRole role) {
@@ -141,7 +148,8 @@ public class FoodCatalogIntegrationClient {
                 throw new OptimizerBusinessException(HttpStatus.BAD_GATEWAY, "Thiếu dữ liệu đối chiếu món không ăn.");
             if (!result.unmatched().isEmpty())
                 throw new OptimizerBusinessException(HttpStatus.UNPROCESSABLE_CONTENT,
-                        "Chưa nhận diện được mục không ăn: " + String.join(", ", result.unmatched()));
+                        "Chưa nhận diện được mục không ăn " + String.join(", ", result.unmatched())
+                                + ". Hãy kiểm tra tên nguyên liệu và tách từng mục bằng dấu phẩy trong hồ sơ.");
             return result.dishIds();
         } catch (RestClientException e) {
             throw catalogFailure(e);

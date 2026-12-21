@@ -199,7 +199,7 @@ it("distinguishes target plans on the same date and lets users leave a skipped d
   fireEvent.change(select, { target: { value: skipped.id } });
   expect(props.onSelectPlan).toHaveBeenCalledWith(skipped.id);
   view.rerender(<MemoryRouter><ChatDishSuggestions {...props} plan={skipped} /></MemoryRouter>);
-  expect(screen.getByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
+  expect(screen.getByText(/chỉ tính các món còn lại/)).toBeVisible();
   expect(select).toBeEnabled();
   expect(choose).toBeDisabled();
   fireEvent.change(select, { target: { value: plan.id } });
@@ -429,8 +429,13 @@ it("ranks a valid portion and preserves quantity and nutrient constraints", () =
   ).toBe(true);
 });
 
-it("previews without writing, then passes the server signature to apply and records the saved plan", async () => {
+it.each([false, true])("previews without writing and applies only the approved selection (repeat %s)", async repeated => {
   const { props, plan, chicken, item, editor, onSaved } = setup();
+  const repeat = repeated ? { date: plan.date, dishId: chicken.id,
+    occurrences: [{ date: "2026-02-01", completed: true }] } : undefined;
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json([{
+    itemId: item.id, dishId: chicken.id, amount: 1, portions: [1], nutrition: chicken.nutrition, repeat,
+  }])));
   const next = {
     ...plan,
     validationPassed: true,
@@ -452,7 +457,13 @@ it("previews without writing, then passes the server signature to apply and reco
   fireEvent.click(
     await screen.findByRole("button", { name: `Xem trước ${chicken.name}` }),
   );
+  if (repeat) {
+    expect(mealPlanService.previewSwap).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Xác nhận ăn lại")).toHaveTextContent(/Đã ăn/);
+    fireEvent.click(screen.getByRole("button", { name: "Vẫn chọn món này" }));
+  }
   const preview = await screen.findByLabelText("Xem trước đổi món");
+  expect(mealPlanService.previewSwap).toHaveBeenCalledWith(plan, item.id, chicken.id, 1, expect.any(Object), undefined, repeat);
   expect(within(preview).getByText("Chất béo cả ngày")).toBeVisible();
   expect(preview).toHaveTextContent("1.732 → 1.649 kcal");
   expect(mealPlanService.swap).not.toHaveBeenCalled();
@@ -475,6 +486,7 @@ it("previews without writing, then passes the server signature to apply and reco
       preferredTerms: editor.preferredTerms,
       excludedTerms: editor.excludedTerms,
     }),
+    repeat,
   );
 });
 
@@ -505,7 +517,7 @@ it.each(["dinner match", "lunch only", "empty"])("scopes ingredient options and 
   const preview = await screen.findByLabelText("Xem trước đổi món");
   expect(preview).toHaveTextContent("Đậu luộc");
   expect(mealPlanService.previewSwap).toHaveBeenCalledWith(current, second.id, beef.id, 1.5,
-    expect.objectContaining({ preferredTerms: ["bò"], replaceDish: true }));
+    expect.objectContaining({ preferredTerms: ["bò"], replaceDish: true }), undefined, undefined);
   expect(mealPlanService.swap).not.toHaveBeenCalled();
 });
 
@@ -603,13 +615,13 @@ it.each(["plan", "portion", "version", "save"])("refuses a mismatched %s respons
   expect(onSaved).not.toHaveBeenCalled();
 });
 
-it("prevents changes on a skipped plan without suggesting removed controls", () => {
+it("allows a different active item to change without exposing skipped controls", async () => {
   const { props, plan, item } = setup();
-  render(<MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, skippedItems: [item] }} /></MemoryRouter>);
-  expect(screen.getByText(/Thực đơn này không hỗ trợ đổi món hoặc khẩu phần/)).toBeVisible();
+  render(<MemoryRouter><ChatDishSuggestions {...props} plan={{ ...plan, skippedItems: [{ ...item, id: "old" }] }} /></MemoryRouter>);
+  expect(screen.getByText(/chỉ tính các món còn lại/)).toBeVisible();
   expect(screen.queryByText(/Khôi phục|Món đã bỏ qua/)).toBeNull();
-  expect(screen.queryByText(/Tự chọn món/)).toBeNull();
-  expect(fetch).not.toHaveBeenCalled();
+  expect(await screen.findByRole("button", { name: /Xem trước Gà luộc/ })).toBeEnabled();
+  expect(fetch).toHaveBeenCalled();
 });
 
 it("does not expose an apply action after the preview is rejected", async () => {

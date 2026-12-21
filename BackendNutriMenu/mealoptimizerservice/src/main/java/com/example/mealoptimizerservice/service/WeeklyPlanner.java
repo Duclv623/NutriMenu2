@@ -35,7 +35,14 @@ final class WeeklyPlanner {
     static SolverInputContext eligible(SolverInputContext base, MealRepetitionPolicy.Neighbors neighbors, Long pin) {
         neighbors.requireAllowed(null, pin);
         var filtered = base.getCandidates().stream().filter(d -> !neighbors.ids().contains(d.getDishId())).toList();
-        FoodCatalogIntegrationClient.requireMealGroups(filtered, base.getEnergyBand().slots());
+        try {
+            FoodCatalogIntegrationClient.requireMealGroups(filtered, base.getEnergyBand().slots());
+        } catch (OptimizerBusinessException e) {
+            if (filtered.size() == base.getCandidates().size()) throw e;
+            throw new OptimizerBusinessException(e.getStatus(),
+                    "Không đủ món sau khi tránh trùng trong hai ngày trước và sau. " + e.getMessage()
+                    + " Hãy đổi ngày hoặc chọn một món trùng đủ điều kiện và xác nhận ăn lại.");
+        }
         return base.toBuilder().candidates(filtered).includeDishId(pin).build();
     }
 
@@ -94,7 +101,7 @@ final class WeeklyPlanner {
                     var result = entry.getValue();
                     switch (result.getStatus()) {
                         case INFEASIBLE -> throw new BlockedDay(first, day, waveIndex > 0,
-                                "Chưa ghép được các món đáp ứng năng lượng ±3%, dinh dưỡng và lịch ăn.");
+                                "Chưa ghép được các món đáp ứng năng lượng ±3%, dinh dưỡng và lịch ăn. Hãy thử ngày bắt đầu khác hoặc đổi món đã chọn.");
                         case MODEL_INVALID -> throw new OptimizerBusinessException(INTERNAL_SERVER_ERROR,
                                 message(first, day, "Mô hình tính thực đơn không hợp lệ."));
                         case FEASIBLE, OPTIMAL -> week[day] = result;
@@ -115,7 +122,7 @@ final class WeeklyPlanner {
     }
 
     private static OptimizerBusinessException timeout(LocalDate first, int day) {
-        return new OptimizerBusinessException(SERVICE_UNAVAILABLE, message(first, day, "Đã hết thời gian tính thực đơn."));
+        return new OptimizerBusinessException(SERVICE_UNAVAILABLE, message(first, day, "Đã hết thời gian tính thực đơn. Hãy thử lại hoặc tạo từng ngày."));
     }
 
     private static final class BlockedDay extends OptimizerBusinessException {

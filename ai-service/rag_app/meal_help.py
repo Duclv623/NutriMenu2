@@ -14,13 +14,17 @@ def planner_help(text):
         if has("danh sach di ung|mon bi loai"):
             return "Mình không thể bỏ điều kiện dị ứng để đưa món vào lịch. Bạn hãy kiểm tra thành phần và hồ sơ rồi chọn món khác đủ điều kiện."
         return None
+    if has("an lai|trung mon|lap mon") and has("duoc khong|co duoc|co the|lam sao|the nao|tai sao|vi sao"):
+        return ("Khi tự tạo thực đơn, hệ thống tránh lặp món đạm, món tổng hợp và canh trong hai ngày trước và sau. "
+                "Khi tự chọn một món đủ điều kiện, bạn có thể xem các ngày trùng và nhấn “Vẫn chọn món này” cho ngày đang chọn. "
+                "Các điều kiện về dị ứng, thực phẩm không ăn và dinh dưỡng vẫn áp dụng.")
     if has("mon") and has("doi|thay|chinh") and has("duoc khong|co duoc|co the|lam sao|the nao|tai sao|vi sao"):
         if has("da bo qua|danh dau bo qua|mon bi bo qua"):
-            return "Khi còn món đã bỏ qua, bạn chưa thể đổi món khác trong ngày. Mở Xem thực đơn, tìm mục Món đã bỏ qua và chọn Khôi phục trước khi đổi."
+            return "Món đã bỏ qua vẫn được giữ trong lịch sử. Bạn có thể chọn Đổi món / khẩu phần ở món khác chưa ăn. Chỉ phương án đáp ứng điều kiện dinh dưỡng của các món còn lại mới được lưu."
         if has("da an|an roi|ghi nhan an|ghi nhan da an"):
             return "Không thể đổi món đã ghi nhận ăn. Mở Xem thực đơn để kiểm tra. Chỉ khi ghi nhận nhầm, bạn mới cần bấm lại Đã ăn để bỏ ghi nhận rồi xem trước thay đổi."
         if has("da khoa|dang khoa|bi khoa|duoc khoa|dang giu"):
-            return "Không thể đổi món đang khóa. Nếu muốn mở khóa, vào Xem thực đơn, chọn Bỏ giữ ở đúng món rồi yêu cầu xem trước lại."
+            return "Không thể đổi món đang khóa trong thực đơn cũ. Bạn có thể chọn món khác chưa ăn và chưa khóa để xem trước thay đổi."
     if has("tao lai|lap lai") and has("thuc don|lich") and has("dang co|da co|dang chon|hien tai"):
         return "Ngày đã có thực đơn sẽ không bị ghi đè. Bạn có thể mở Xem thực đơn để đổi từng món hoặc chọn một ngày trống để tạo lịch mới."
     if has("tao theo ho so moi|tao theo ho so vua") and has("doi can nang|cap nhat|sua"):

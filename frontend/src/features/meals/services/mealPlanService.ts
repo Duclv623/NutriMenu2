@@ -1,21 +1,29 @@
 import { json, request } from "../../../lib/api";
 import type { MealChangeIntent, MealGeneration, Plan, UserData } from "../../../types";
 
+export type RepeatConfirmation = {
+  date: string;
+  dishId: string;
+  occurrences: { date: string; completed: boolean }[];
+};
+
 export const mealPlanService = {
   list: () => request<Plan[]>("/meal-plans"),
   generationOptions: (profileVersion: number, date: string, signal: AbortSignal) =>
-    request<{ ids: string[]; conflicts: Record<string, string> }>(
+    request<{ ids: string[]; conflicts: Record<string, string>; repeats?: Record<string, RepeatConfirmation> }>(
       "/meal-plans/generation-options?" + new URLSearchParams({ profileVersion: String(profileVersion), date, details: "true" }),
       { signal },
     ),
   capabilities: () => request<NonNullable<UserData["capabilities"]>>("/meal-plans/capabilities"),
-  generate: ({ date, days }: MealGeneration, profileVersion: number, includeDishId?: string, signal?: AbortSignal) =>
+  generate: ({ date, days }: MealGeneration, profileVersion: number, includeDishId?: string, signal?: AbortSignal,
+             repeatConfirmation?: RepeatConfirmation) =>
     request<Plan[]>("/meal-plans/generate", {
       method: "POST",
-      body: json({ date, days, profileVersion, includeDishId }),
+      body: json({ date, days, profileVersion, includeDishId, repeatConfirmation }),
       signal,
     }),
-  previewSwap: (plan: Plan, itemId: string, dishId: string, servingMultiplier: number, intent?: MealChangeIntent, signal?: AbortSignal) =>
+  previewSwap: (plan: Plan, itemId: string, dishId: string, servingMultiplier: number, intent?: MealChangeIntent,
+                signal?: AbortSignal, repeatConfirmation?: RepeatConfirmation) =>
     request<Plan>(`/meal-plans/${encodeURIComponent(plan.id)}/swap-preview`, {
       method: "POST",
       signal,
@@ -25,7 +33,8 @@ export const mealPlanService = {
         itemId,
         dishId,
         servingMultiplier,
-          intent,
+        intent,
+        repeatConfirmation,
       }),
     }),
   swap: (
@@ -35,6 +44,7 @@ export const mealPlanService = {
     servingMultiplier: number,
     previewSignature?: string,
     intent?: MealChangeIntent,
+    repeatConfirmation?: RepeatConfirmation,
   ) =>
     request<Plan>(`/meal-plans/${encodeURIComponent(plan.id)}/swap`, {
       method: "POST",
@@ -44,7 +54,8 @@ export const mealPlanService = {
         dishId,
         servingMultiplier,
         previewSignature,
-          intent,
+        intent,
+        repeatConfirmation,
         profileVersion: plan.profileVersion,
       }),
     }),

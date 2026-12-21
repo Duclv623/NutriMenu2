@@ -70,13 +70,13 @@ The chatbot snapshot uses its existing Python contract. Its carbohydrateG receiv
 | GET | `/me/shopping-list`, `/me/check-ins` | Account-specific lists |
 | GET | `/meal-plans`, `/meal-plans/capabilities` | Owned plans with item completion status, or available operations |
 | PUT | `/me/profile` | `Profile` → `Profile` có version mới; kiểm tra version hiện tại |
-| GET | `/meal-plans/generation-options?profileVersion=…&date=YYYY-MM-DD` | Mảng ID món đã lọc theo hồ sơ và hai ngày trước, hai ngày sau. Bỏ ngày để chỉ lọc theo hồ sơ. Khi gửi ngày kèm `details=true`, nhận `{ids: string[], conflicts: Record<string, string>}` với ngày trùng đầu tiên theo mã món. |
-| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition`, `energyByPortion` và `disliked`. Món có `disliked=true` xếp cuối. Loại món trùng mới trong hai ngày trước và sau, cho phép giữ ID để chỉnh khẩu phần. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
+| GET | `/meal-plans/generation-options?profileVersion=…&date=YYYY-MM-DD` | Mảng ID món đã lọc theo hồ sơ và hai ngày trước, hai ngày sau. Bỏ ngày để chỉ lọc theo hồ sơ. Khi gửi ngày kèm `details=true`, nhận `{ids: string[], conflicts: Record<string, string>, repeats: Record<string, RepeatConfirmation>}`. `conflicts` giữ ngày trùng đầu tiên theo mã món. |
+| POST | `/meal-plans/:id/replacement-options` | `{baseVersion,profileVersion,itemId?,intent}` → các lựa chọn kèm `itemId`, `dishId`, `portions`, `amount`, `nutrition`, `energyByPortion`, `favorite`, `disliked` và `repeat` nếu cần xác nhận. Món trùng xếp sau các món khác. Trong mỗi nhóm ưu tiên món yêu thích rồi đến món bình thường và cuối cùng là món không thích. Bỏ `itemId` để xem các vị trí có thể thay. Vẫn phải xem trước và xác nhận trước khi lưu. |
 | GET | `/meal-plans/trends?toDate=…&days=7` | Tổng dinh dưỡng theo ngày, số ngày đã ghi nhận, trung bình và các tín hiệu cho biểu đồ. Hỗ trợ 7, 14 hoặc 30 ngày. |
 | GET | `/meal-plans/shopping-list?fromDate=…&toDate=…&includeCompleted=false` | 1–7 ngày, tùy chọn `planId`. Bắt buộc gửi `includeCompleted` bằng `false` để bỏ qua món đã ăn hoặc `true` để tính cả món đã ăn. Thiếu tham số này trả HTTP 400. Kết quả gồm nhóm nguyên liệu, lượng cần mua, trạng thái đã mua, nguyên liệu có sẵn và cảnh báo. |
-| POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?}` → `Plan[]` |
-| POST | `/meal-plans/:id/swap-preview` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion}` → `Plan` có `changeSignature`, `validationPassed`; chưa lưu |
-| POST | `/meal-plans/:id/swap` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,previewSignature}` → `Plan` đã kiểm tra/giải lại |
+| POST | `/meal-plans/generate` | `{date,days?,profileVersion,includeDishId?,repeatConfirmation?}` → `Plan[]` |
+| POST | `/meal-plans/:id/swap-preview` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,intent?,repeatConfirmation?}` → `Plan` có `changeSignature`, `validationPassed`. Chưa lưu. |
+| POST | `/meal-plans/:id/swap` | `{baseVersion,itemId,dishId,servingMultiplier,profileVersion,previewSignature,intent?,repeatConfirmation?}` → `Plan` đã kiểm tra lại |
 | DELETE | `/meal-plans/:id` | 204 |
 | PATCH | `/meal-plans/:id/items/:itemId/lock` | `{baseVersion,locked}` → Plan từ Optimizer |
 | PUT/DELETE | `/me/favorites/:dishId` | PUT đánh dấu yêu thích và thay thế không thích nếu có, trả 422 với công thức cá nhân của người dùng. DELETE chỉ gỡ yêu thích. Cả hai trả 204 khi thành công. |
@@ -92,7 +92,11 @@ Frontend nạp tài nguyên theo từng trang. Khi mở thực đơn cũ, fronte
 
 Tạo thực đơn từ ngày ISO `date` cho `days` bằng 1 (mặc định) hoặc 7 ngày liên tiếp. Nếu gửi `includeDishId`, món phải có trong ngày đầu. Máy chủ đọc `weightEnergy.targetKcal` do User Service tính theo hồ sơ đã xác nhận, gồm mức vận động, mục tiêu và tốc độ thay đổi cân nặng. Bộ tối ưu áp dụng mẫu bốn bữa cho đái tháo đường típ 2 và các bộ lọc của hồ sơ. Máy chủ từ chối trường nhập mục tiêu dinh dưỡng thủ công và số ngày khác (400), ngày trùng hoặc phiên bản hồ sơ cũ (409), hồ sơ chưa đủ điều kiện hoặc không có phương án phù hợp (422). Toàn bộ khoảng ngày được lưu trong một giao dịch.
 
-API swap nhận ID món + số phần như một yêu cầu; server quyết định có chấp nhận hay giải lại, không lưu trực tiếp số client tự tính.
+### Xác nhận ăn lại
+
+`RepeatConfirmation` có dạng `{date: string, dishId: string, occurrences: {date: string, completed: boolean}[]}`. Các ngày dùng định dạng ISO. Chỉ ghi “Đã ăn” khi `completed=true`. Món có lịch nhưng chưa ghi nhận dùng nhãn “Có trong thực đơn”. Món đã bỏ qua không tham gia kiểm tra trùng hoặc tính dinh dưỡng khi đổi món khác.
+
+Với món đạm, món kết hợp và canh, mặc định tránh trùng hai ngày trước và sau. Sau khi người dùng chọn “Vẫn chọn món này”, gửi lại nguyên đối tượng từ `repeats[dishId]` hoặc `option.repeat` vào `repeatConfirmation`. Khi tạo tuần chỉ áp dụng cho món chỉ định ở ngày đầu. Khi đổi món phải gửi cùng xác nhận lúc xem trước và lúc lưu. Giữ nguyên món để đổi khẩu phần không cần xác nhận lại. Máy chủ vẫn kiểm tra hồ sơ, nguyên liệu loại trừ và dinh dưỡng. Thiếu xác nhận khi chọn món trùng trả 422. Nếu lịch thay đổi hoặc xác nhận sai, trả 409 để tải lại phương án và xác nhận lại.
 
 ## Công thức của tôi
 

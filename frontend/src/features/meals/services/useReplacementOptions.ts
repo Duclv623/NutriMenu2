@@ -2,12 +2,15 @@ import { useCallback } from "react";
 import { request } from "../../../lib/api";
 import { API_MODE } from "../../../lib/config";
 import { useApiResource } from "../../../lib/useApiResource";
+import type { RepeatConfirmation } from "./mealPlanService";
 import type { CatalogNutrients, MealChangeIntent, Plan } from "../../../types";
 
 export type ReplacementOption = {
   itemId: string;
   dishId: string;
   disliked?: boolean;
+  favorite?: boolean;
+  repeat?: RepeatConfirmation | null;
   amount: number;
   portions: number[];
   energyByPortion: Record<string, number | null>;

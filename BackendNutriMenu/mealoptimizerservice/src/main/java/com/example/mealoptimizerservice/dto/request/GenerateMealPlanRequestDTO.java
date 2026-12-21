@@ -9,7 +9,12 @@ public record GenerateMealPlanRequestDTO(
         @NotNull LocalDate date,
         Integer days,
         @NotNull @PositiveOrZero Long profileVersion,
-        @Positive Long includeDishId) {
+        @Positive Long includeDishId,
+        @jakarta.validation.Valid RepeatConfirmation repeatConfirmation) {
+
+    public GenerateMealPlanRequestDTO(LocalDate date, Integer days, Long profileVersion, Long includeDishId) {
+        this(date, days, profileVersion, includeDishId, null);
+    }
 
     public GenerateMealPlanRequestDTO {
         if (days == null) days = 1;

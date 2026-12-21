@@ -206,6 +206,45 @@ class MealInsightsTest {
         assertTrue(history.around(DATE.minusDays(1)).ids().isEmpty());
         assertTrue(history.around(DATE).permits(82L, 82L));
         assertFalse(history.around(DATE).permits(80L, 82L));
+        assertTrue(result.repeats().get("82").occurrences().getFirst().completed());
+        assertFalse(result.repeats().containsKey("80"));
+    }
+
+    @Test void explicitRepeatIsBoundToDishDayAndAllMatchingStatuses() {
+        var plans = mock(com.example.mealoptimizerservice.dao.repository.MealPlanRepository.class);
+        var eaten = MealPlanItem.builder().dishId(11L).catalogDish(true).dishRole(DishRole.SOUP)
+                .status(MealItemStatus.COMPLETED).build();
+        var planned = MealPlanItem.builder().dishId(11L).catalogDish(true).dishRole(DishRole.SOUP)
+                .status(MealItemStatus.PLANNED).build();
+        var other = MealPlanItem.builder().dishId(22L).catalogDish(true).dishRole(DishRole.PROTEIN_DISH)
+                .status(MealItemStatus.MODIFIED).build();
+        var past = com.example.mealoptimizerservice.entity.MealPlan.builder()
+                .planDate(DATE.minusDays(1)).items(List.of(eaten, other)).build();
+        var future = com.example.mealoptimizerservice.entity.MealPlan.builder()
+                .planDate(DATE.plusDays(2)).items(List.of(planned)).build();
+        when(plans.findScheduleWithItems(7L, DATE.minusDays(2), DATE.plusDays(2))).thenReturn(List.of(future, past));
+        var near = MealRepetitionPolicy.load(plans, 7, DATE, 1).around(DATE);
+        var consent = near.repeat(null, 11L);
+        assertEquals(2, consent.occurrences().size());
+        assertTrue(consent.occurrences().getFirst().completed());
+        assertFalse(consent.occurrences().getLast().completed());
+        assertNull(near.repeat(11L, 11L));
+        assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                () -> near.checkSelection(33L, 11L, null, false));
+        near.checkSelection(33L, 11L, consent, true);
+        for (Long id : List.of(33L, 22L)) {
+            assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                    () -> near.checkSelection(null, id, consent, false));
+        }
+        var history = MealRepetitionPolicy.forGeneration(plans, 7, DATE, 1, 11L, consent).copy();
+        assertTrue(history.around(DATE).permits(null, 11L));
+        assertFalse(history.around(DATE).permits(null, 22L));
+        assertFalse(history.around(DATE.plusDays(1)).permits(null, 11L));
+        assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                () -> history.around(DATE.plusDays(1)).checkSelection(null, 11L, consent, false));
+        eaten.setStatus(MealItemStatus.PLANNED);
+        assertThrows(com.example.mealoptimizerservice.exception.OptimizerBusinessException.class,
+                () -> MealRepetitionPolicy.forGeneration(plans, 7, DATE, 1, 11L, consent));
     }
 
     @Test void acceptsTheEditorsPartialIntentAndFiltersExactServingFactors() {

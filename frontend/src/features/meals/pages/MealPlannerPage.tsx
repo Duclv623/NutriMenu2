@@ -86,7 +86,8 @@ export function MealPlannerPage() {
     plan &&
     ["INFEASIBLE", "UNKNOWN", "MODEL_INVALID"].includes(plan.solverStatus);
   function canSwap(item: PlanItem) {
-    return plan && !stale && !hasSkipped && !item.locked &&
+    return plan && !stale && !item.locked && !item.completed &&
+      !plan.skippedItems?.some(row => row.id === item.id) &&
       !w.completedMeals.includes(`${plan.id}:${item.id}`) &&
       w.capabilities?.swap !== false &&
       (API_MODE !== "api" || plan.planningMode === "COMBINED_TYPE2");
@@ -276,7 +277,7 @@ export function MealPlannerPage() {
           <div className="planner-layout">
             <div className="stack">
               {hasSkipped && (
-                <Alert>Thực đơn này không hỗ trợ đổi món hoặc khẩu phần.</Alert>
+                <Alert>Thực đơn cũ có món đã bỏ qua. Khi đổi món, hệ thống chỉ tính các món còn lại trong ngày.</Alert>
               )}
               {MEAL_ORDER.map(
                 (meal) => {

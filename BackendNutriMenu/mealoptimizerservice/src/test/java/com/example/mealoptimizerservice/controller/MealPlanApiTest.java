@@ -52,9 +52,9 @@ class MealPlanApiTest {
     @Test void optionalGenerationDatePreservesListAndOffersConflictDetails() throws Exception {
         var date = LocalDate.of(2030, 1, 1);
         when(personal.generationOptions("Bearer token", 3, null)).thenReturn(
-                new PersonalMealPlanService.GenerationOptions(List.of("5", "8"), java.util.Map.of()));
+                new PersonalMealPlanService.GenerationOptions(List.of("5", "8"), java.util.Map.of(), java.util.Map.of()));
         when(personal.generationOptions("Bearer token", 3, date)).thenReturn(
-                new PersonalMealPlanService.GenerationOptions(List.of("5"), java.util.Map.of("8", date.plusDays(2))));
+                new PersonalMealPlanService.GenerationOptions(List.of("5"), java.util.Map.of("8", date.plusDays(2)), java.util.Map.of()));
         String url = "/api/meal-plans/generation-options?profileVersion=3";
         api.perform(get(url).header("Authorization", "Bearer token"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[1]").value("8"));

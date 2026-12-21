@@ -22,7 +22,10 @@ export function generateDemo(date: string, state: UserData): Plan {
       throw new Error(
         `Không có món cho ${MEALS[meal].name.toLocaleLowerCase("vi")} phù hợp với hồ sơ đã lưu.`,
       );
-    const food = candidates[Math.floor(Math.random() * candidates.length)];
+    const preferred = candidates.filter(food => !state.disliked?.includes(food.id));
+    const favorites = preferred.filter(food => state.favorites.includes(food.id));
+    const pool = favorites.length ? favorites : preferred.length ? preferred : candidates;
+    const food = pool[Math.floor(Math.random() * pool.length)];
     used.add(food.id);
     const mealTarget = target * share / 100;
     const rawServings =
