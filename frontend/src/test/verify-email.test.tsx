@@ -3,12 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { VerifyEmailForm } from "../features/auth/pages/VerifyEmailForm";
 import { PasswordRecoveryForm } from "../features/auth/pages/PasswordRecoveryForm";
 import {
+  resendRegistration,
+  resetPassword,
   startPasswordRecovery,
   verifyPasswordRecovery,
-  resetPassword,
-} from "../features/auth/services/authService";
-import {
-  resendRegistration,
   verifyRegistration,
 } from "../features/auth/services/authService";
 

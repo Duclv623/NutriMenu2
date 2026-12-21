@@ -1,5 +1,5 @@
 import { Clock3, Heart, HeartCrack, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { queryChoice, usePageQuery } from "../../../lib/usePageQuery";
 import { foodAllergenLabel, foodCategoryLabel } from "../utils/foodLabels";
 import { dishChoices, dishGi, formatDishGi, isListedFood, supportsFoodPreferences } from "../utils/catalogSelection";
@@ -29,7 +29,6 @@ import {
   Nutrition,
 } from "../../../components/common/ui";
 import { serviceAction, type Action } from "../../../lib/serviceActions";
-import type { ReactNode } from "react";
 import { ActionForm, serviceLabel } from "../../../components/common/ServiceAction";
 import {
   ComparisonResult,

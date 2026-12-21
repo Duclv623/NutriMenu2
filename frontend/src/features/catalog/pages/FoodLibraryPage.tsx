@@ -137,7 +137,9 @@ export function FoodLibraryView({
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLocaleLowerCase("vi")
-        .replace(/đ/g, "d");
+        .replace(/đ/g, "d")
+        .replace(/\s+/g, " ");
+    const keyword = normalize(search.trim());
     const filtered = listed
       .filter(
         (f) =>
@@ -145,7 +147,7 @@ export function FoodLibraryView({
             (preference === "favorite"
               ? w.favorites.includes(f.id)
               : w.disliked?.includes(f.id)))) &&
-          normalize(f.name).includes(normalize(search.trim())) &&
+          normalize(f.name).includes(keyword) &&
           (category === "Tất cả" || f.category === category) &&
           (meal === "all" || f.meals.some(slot => slot === meal)) &&
           (giLevel === "all" || giLevel === libraryGiLevel(f)) &&
@@ -339,210 +341,212 @@ export function FoodLibraryView({
         <Empty title="Hãy tạo công thức đầu tiên của bạn" action={createButton}>
           Lưu nguyên liệu và cách nấu để xem dinh dưỡng ước tính cho từng khẩu phần.
         </Empty>
-      ) : <>
-      <div className={`panel library-filters${personal ? " recipe-filters" : ""}`}>
-        <div className="search-input">
-          <Search size={18} />
-          <FoodSearchInput
-            key={String(personal)}
-            personal={personal}
-            search={search}
-            onSearch={(q) => change({ ...firstPage, q }, "replace")}
-          />
-        </div>
-        <select
-          aria-label="Lọc theo bữa"
-          value={meal}
-          onChange={(e) => change({ ...firstPage, meal: e.target.value === "all" ? null : e.target.value })}
-        >
-          <option value="all">Tất cả bữa ăn</option>
-          {CATALOG_MEALS.map(key => (
-            <option value={key} key={key}>
-              {MEALS[key].name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sắp xếp món"
-          value={sort}
-          onChange={(e) => change({ ...firstPage, sort: e.target.value === "name" ? null : e.target.value })}
-        >
-          <option value="name">Theo tên A–Z</option>
-          <option value="energyKcal">Năng lượng tăng dần</option>
-          <option value="energyKcalDesc">Năng lượng giảm dần</option>
-          {hasCookingTimes && <option value="time">Nấu nhanh nhất</option>}
-        </select>
-        {personal ? createButton : API_MODE === "api" && (
-          <select
-            aria-label="Lọc theo mức GI"
-            value={giLevel}
-            onChange={(event) => change({ ...firstPage, gi: event.target.value === "all" ? null : event.target.value })}
-          >
-            <option value="all">Tất cả mức GI</option>
-            <option value="LOW">GI thấp</option>
-            <option value="MEDIUM">GI trung bình</option>
-            <option value="HIGH">GI cao</option>
-          </select>
-        )}
-      </div>
-      <div className="library-subfilters">
-        <div className="chips">
-          {categories.map((c) => (
-            <button
-              key={foodCategoryLabel(c)}
-              className={`chip ${category === c ? "active" : ""}`}
-              aria-pressed={category === c}
-              onClick={() => change({ ...firstPage, role: c === "Tất cả" ? null : c })}
-            >
-              {foodCategoryLabel(c)}
-            </button>
-          ))}
-        </div>
-        <Checkbox
-          checked={compatible}
-          onChange={(value) => change({ ...firstPage, compatible: value ? 1 : null })}
-        >
-          Lọc theo dị ứng & món không ăn
-        </Checkbox>
-      </div>
-      <div className="result-meta">
-        <span>
-          <SlidersHorizontal size={15} />
-          {loading
-            ? "Đang tìm món…"
-            : error
-              ? "Không tải được danh mục"
-              : `${total} kết quả`}
-        </span>
-        {API_MODE === "demo" && (
-          <span>Danh mục minh họa · Chưa xác minh dinh dưỡng</span>
-        )}
-      </div>
-      {error ? (
-        <Alert error>
-          {error}{" "}
-          <Button onClick={() => setRetry((r) => r + 1)}>Thử lại</Button>
-        </Alert>
-      ) : hasResults ? (
+      ) : (
         <>
-          <div
-            className={personal ? "food-grid recipe-cards" : "food-grid"}
-            ref={gridRef}
-            aria-busy={loading}
-            inert={loading}
-          >
-            {visible.map((food) => {
-              const favorite = w.favorites.includes(food.id);
-              const isDisliked = !!w.disliked?.includes(food.id);
-              const { energyKcal, netCarbG, proteinG } = food.nutrition;
-              const nutrient = (value: number | null, unit: string, digits = 1) => (
-                value != null && Number.isFinite(value)
-                  ? <><strong>{number(value, digits)}</strong> {unit}</>
-                  : <span className="food-nutrient-missing">Chưa có</span>
-              );
-              return (
-                <article className="food-card panel" key={food.id}>
-                  <div className="food-card-media">
-                    <FoodPhoto food={food} />
-                    {supportsFoodPreferences(food) && (
-                      <IconButton
-                        type="button"
-                        className="food-card-favorite"
-                        label={
-                          isDisliked
-                            ? `Bỏ đánh dấu không thích ${food.name}`
-                            : favorite
-                              ? `Bỏ yêu thích ${food.name}`
-                              : `Yêu thích ${food.name}`
-                        }
-                        aria-pressed={favorite || isDisliked}
-                        disabled={pending.includes(food.id)}
-                        onClick={() =>
-                          void toggle(food, isDisliked ? "dislike" : "favorite")
-                        }
-                      >
-                        {isDisliked ? (
-                          <HeartCrack size={20} aria-hidden="true" />
-                        ) : (
-                          <Heart
-                            size={20}
-                            fill={favorite ? "currentColor" : "none"}
-                            aria-hidden="true"
-                          />
-                        )}
-                      </IconButton>
-                    )}
-                  </div>
-                  <div className="food-card-content">
-                    <span className="dish-category">
-                      {foodCategoryLabel(food.category)}
-                    </span>
-                    <div className="food-card-tags">
-                      {[...new Set(food.meals)].map(slot => (
-                        <span className="food-card-tag" key={slot}>{MEALS[slot].name}</span>
-                      ))}
-                    </div>
-                    <h2>
-                      <button
-                        type="button"
-                        className="food-name"
-                        onClick={() => openFood(food)}
-                      >
-                        {food.name}
-                      </button>
-                    </h2>
-                    {personal ? <>
-                      <p className="recipe-meta">
-                        {number(food.nutrition.energyKcal, 1)} kcal/phần · {food.ingredients.length} nguyên liệu
-                      </p>
-                      <div className="recipe-actions">
-                        <Button variant="secondary" onClick={() => openFood(food)}>Xem</Button>
-                        <Button variant="ghost" onClick={() => openFood(food, true)}>Sửa</Button>
-                        <IconButton label={`Xóa công thức ${food.name}`} disabled={pending.includes(food.id)}
-                          onClick={() => setDeleting(food)}><Trash2 size={17} /></IconButton>
-                      </div>
-                    </> : (
-                      <p className="food-card-nutrition" aria-label="Dinh dưỡng mỗi khẩu phần">
-                        <span>{nutrient(energyKcal, "kcal", 0)}</span>
-                        <span>{CARBS_LABEL} {nutrient(netCarbG, "g")}</span>
-                        <span>Đạm {nutrient(proteinG, "g")}</span>
-                      </p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <div className="pagination">
-            <button
-              disabled={loading || pageIndex === 0}
-              onClick={() => goToPage(pageIndex - 1)}
+          <div className={`panel library-filters${personal ? " recipe-filters" : ""}`}>
+            <div className="search-input">
+              <Search size={18} />
+              <FoodSearchInput
+                key={String(personal)}
+                personal={personal}
+                search={search}
+                onSearch={(q) => change({ ...firstPage, q }, "replace")}
+              />
+            </div>
+            <select
+              aria-label="Lọc theo bữa"
+              value={meal}
+              onChange={(e) => change({ ...firstPage, meal: e.target.value === "all" ? null : e.target.value })}
             >
-              Trang trước
-            </button>
+              <option value="all">Tất cả bữa ăn</option>
+              {CATALOG_MEALS.map(key => (
+                <option value={key} key={key}>
+                  {MEALS[key].name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Sắp xếp món"
+              value={sort}
+              onChange={(e) => change({ ...firstPage, sort: e.target.value === "name" ? null : e.target.value })}
+            >
+              <option value="name">Theo tên A–Z</option>
+              <option value="energyKcal">Năng lượng tăng dần</option>
+              <option value="energyKcalDesc">Năng lượng giảm dần</option>
+              {hasCookingTimes && <option value="time">Nấu nhanh nhất</option>}
+            </select>
+            {personal ? createButton : API_MODE === "api" && (
+              <select
+                aria-label="Lọc theo mức GI"
+                value={giLevel}
+                onChange={(event) => change({ ...firstPage, gi: event.target.value === "all" ? null : event.target.value })}
+              >
+                <option value="all">Tất cả mức GI</option>
+                <option value="LOW">GI thấp</option>
+                <option value="MEDIUM">GI trung bình</option>
+                <option value="HIGH">GI cao</option>
+              </select>
+            )}
+          </div>
+          <div className="library-subfilters">
+            <div className="chips">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  className={`chip ${category === c ? "active" : ""}`}
+                  aria-pressed={category === c}
+                  onClick={() => change({ ...firstPage, role: c === "Tất cả" ? null : c })}
+                >
+                  {foodCategoryLabel(c)}
+                </button>
+              ))}
+            </div>
+            <Checkbox
+              checked={compatible}
+              onChange={(value) => change({ ...firstPage, compatible: value ? 1 : null })}
+            >
+              Lọc theo dị ứng & món không ăn
+            </Checkbox>
+          </div>
+          <div className="result-meta">
             <span>
-              Trang {pageIndex + 1} / {pageCount}
+              <SlidersHorizontal size={15} />
+              {loading
+                ? "Đang tìm món…"
+                : error
+                  ? "Không tải được danh mục"
+                  : `${total} kết quả`}
             </span>
-            <button
-              disabled={loading || pageIndex + 1 >= pageCount}
-              onClick={() => goToPage(pageIndex + 1)}
-            >
-              Trang sau
-            </button>
+            {API_MODE === "demo" && (
+              <span>Danh mục minh họa · Chưa xác minh dinh dưỡng</span>
+            )}
           </div>
+          {error ? (
+            <Alert error>
+              {error}{" "}
+              <Button onClick={() => setRetry((r) => r + 1)}>Thử lại</Button>
+            </Alert>
+          ) : hasResults ? (
+            <>
+              <div
+                className={personal ? "food-grid recipe-cards" : "food-grid"}
+                ref={gridRef}
+                aria-busy={loading}
+                inert={loading}
+              >
+                {visible.map((food) => {
+                  const favorite = w.favorites.includes(food.id);
+                  const isDisliked = !!w.disliked?.includes(food.id);
+                  const { energyKcal, netCarbG, proteinG } = food.nutrition;
+                  const nutrient = (value: number | null, unit: string, digits = 1) => (
+                    value != null && Number.isFinite(value)
+                      ? <><strong>{number(value, digits)}</strong> {unit}</>
+                      : <span className="food-nutrient-missing">Chưa có</span>
+                  );
+                  return (
+                    <article className="food-card panel" key={food.id}>
+                      <div className="food-card-media">
+                        <FoodPhoto food={food} />
+                        {supportsFoodPreferences(food) && (
+                          <IconButton
+                            type="button"
+                            className="food-card-favorite"
+                            label={
+                              isDisliked
+                                ? `Bỏ đánh dấu không thích ${food.name}`
+                                : favorite
+                                  ? `Bỏ yêu thích ${food.name}`
+                                  : `Yêu thích ${food.name}`
+                            }
+                            aria-pressed={favorite || isDisliked}
+                            disabled={pending.includes(food.id)}
+                            onClick={() =>
+                              void toggle(food, isDisliked ? "dislike" : "favorite")
+                            }
+                          >
+                            {isDisliked ? (
+                              <HeartCrack size={20} aria-hidden="true" />
+                            ) : (
+                              <Heart
+                                size={20}
+                                fill={favorite ? "currentColor" : "none"}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </IconButton>
+                        )}
+                      </div>
+                      <div className="food-card-content">
+                        <span className="dish-category">
+                          {foodCategoryLabel(food.category)}
+                        </span>
+                        <div className="food-card-tags">
+                          {[...new Set(food.meals)].map(slot => (
+                            <span className="food-card-tag" key={slot}>{MEALS[slot].name}</span>
+                          ))}
+                        </div>
+                        <h2>
+                          <button
+                            type="button"
+                            className="food-name"
+                            onClick={() => openFood(food)}
+                          >
+                            {food.name}
+                          </button>
+                        </h2>
+                        {personal ? <>
+                          <p className="recipe-meta">
+                            {number(food.nutrition.energyKcal, 1)} kcal/phần · {food.ingredients.length} nguyên liệu
+                          </p>
+                          <div className="recipe-actions">
+                            <Button variant="secondary" onClick={() => openFood(food)}>Xem</Button>
+                            <Button variant="ghost" onClick={() => openFood(food, true)}>Sửa</Button>
+                            <IconButton label={`Xóa công thức ${food.name}`} disabled={pending.includes(food.id)}
+                              onClick={() => setDeleting(food)}><Trash2 size={17} /></IconButton>
+                          </div>
+                        </> : (
+                          <p className="food-card-nutrition" aria-label="Dinh dưỡng mỗi khẩu phần">
+                            <span>{nutrient(energyKcal, "kcal", 0)}</span>
+                            <span>{CARBS_LABEL} {nutrient(netCarbG, "g")}</span>
+                            <span>Đạm {nutrient(proteinG, "g")}</span>
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="pagination">
+                <button
+                  disabled={loading || pageIndex === 0}
+                  onClick={() => goToPage(pageIndex - 1)}
+                >
+                  Trang trước
+                </button>
+                <span>
+                  Trang {pageIndex + 1} / {pageCount}
+                </span>
+                <button
+                  disabled={loading || pageIndex + 1 >= pageCount}
+                  onClick={() => goToPage(pageIndex + 1)}
+                >
+                  Trang sau
+                </button>
+              </div>
+            </>
+          ) : loading ? null : (
+            <Empty
+              title={
+                personal ? "Chưa tìm thấy công thức phù hợp" : favoritesOnly
+                  ? "Chưa có món phù hợp với lựa chọn"
+                  : "Chưa tìm thấy món ăn"
+              }
+            >
+              Thử đổi bộ lọc hoặc tìm bằng từ khóa khác.
+            </Empty>
+          )}
         </>
-      ) : loading ? null : (
-        <Empty
-          title={
-            personal ? "Chưa tìm thấy công thức phù hợp" : favoritesOnly
-              ? "Chưa có món phù hợp với lựa chọn"
-              : "Chưa tìm thấy món ăn"
-          }
-        >
-          Thử đổi bộ lọc hoặc tìm bằng từ khóa khác.
-        </Empty>
       )}
-      </>}
       {direct.error && <Alert error>{direct.error} <Button onClick={direct.retry}>Thử lại</Button></Alert>}
       {editor && <RecipeEditor food={editor === "new" ? undefined : editor}
         onClose={() => change({ recipe: null }, "close")} onSaved={onSaved} />}
