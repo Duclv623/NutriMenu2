@@ -1,11 +1,13 @@
 import { API_MODE } from "../../../lib/config";
 import { ApiError } from "../../../lib/api";
 import { useSceneTransition } from "../../../lib/useSceneTransition";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { usePageQuery } from "../../../lib/usePageQuery";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  CircleCheck,
   Eye,
   EyeOff,
   Leaf,
@@ -31,6 +33,12 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   );
   const verificationEmail = API_MODE === "api" && params.get("view") === "verify" && pendingEmail ? pendingEmail : null;
   const [notice, setNotice] = useState("");
+  const [passwordReset, setPasswordReset] = useState(false);
+  useEffect(() => {
+    if (!passwordReset) return;
+    const timer = window.setTimeout(() => setPasswordReset(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [passwordReset]);
   const recovering = !register && API_MODE === "api" && params.get("view") === "recover";
   function setRecovering(open: boolean) {
     change({ view: open ? "recover" : null }, open ? "push" : "close");
@@ -98,6 +106,13 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       className="auth-page"
       id="main-content"
     >
+      {passwordReset && createPortal(
+        <div className="toast password-reset-toast" role="status">
+          <CircleCheck size={20} aria-hidden="true" />
+          Đặt lại mật khẩu thành công!
+        </div>,
+        document.body,
+      )}
       <div className="auth-form-side">
         <Link to="/" className="brand">
           <span className="brand-icon">
@@ -129,9 +144,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
               onComplete={() => {
                 void transition(() => {
                   setRecovering(false);
-                  setNotice(
-                    "Đã đặt lại mật khẩu. Bạn có thể đăng nhập bằng mật khẩu mới.",
-                  );
+                  setPasswordReset(true);
                 });
               }}
             />
