@@ -207,6 +207,12 @@ export type Citation = {
 };
 export type FoodChoice = { id: string; name: string; dataset?: string };
 
+export type FeedbackReason = "inaccurate" | "off_topic" | "incomplete" | "unclear" | "sources" | "slow";
+export type AnswerFeedback = {
+  rating: "helpful" | "not_helpful" | null;
+  reason?: FeedbackReason | null;
+};
+
 export type Message = {
   id: string;
   role: "user" | "assistant";
@@ -215,7 +221,8 @@ export type Message = {
   warnings?: string[];
   clarificationQuestion?: string;
   foodChoices?: FoodChoice[];
-  feedback?: string;
+  feedback?: AnswerFeedback;
+  canRegenerate?: boolean;
   remoteId?: string;
   historySaved?: boolean;
   mealResult?: MealResult;
@@ -294,6 +301,7 @@ export type MealResult = {
     carbohydrateDefinition?: string | null;
     nutrients: Omit<CatalogNutrients, "netCarbG"> & { carbohydrateG: number | null };
   }[] };
+  pendingGeneration?: MealGeneration;
   generation?: MealGeneration;
   autoCreate?: boolean;
   generatedPlans?: GeneratedMealDay[];

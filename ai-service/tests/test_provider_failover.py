@@ -107,8 +107,8 @@ def runtime(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("fail", [False, True])
 def test_chat_saves_one_reviewed_response_and_sticks_to_standby_for_the_turn(runtime, fail, monkeypatch):
-    runtime.google = [429] if fail else [PLAN, DRAFT, REVIEW]
-    runtime.openai = [PLAN, DRAFT, REVIEW] if fail else []
+    runtime.google = [429] if fail else [DRAFT, REVIEW]
+    runtime.openai = [DRAFT, REVIEW] if fail else []
     app = create_app(runtime.cfg)
     retriever = SimpleNamespace(chunks=[HIT.chunk], chroma=True,
                                 metadata={"mode": "dense", "embedding_identity": runtime.cfg.embedding_identity},
@@ -123,9 +123,9 @@ def test_chat_saves_one_reviewed_response_and_sticks_to_standby_for_the_turn(run
     assert body["answer_origin"] == body["mode"] == ("openai" if fail else "gemini")
     assert body["grounding_model"] == body["model"] == ("gpt-4.1-mini" if fail else "gemini-3.5-flash-lite")
     assert len(saved) == 1 and saved[0]["answer"] == body["answer"] == TEXT + " [C1]"
-    assert len(body["provider_response_ids"]) == 3
-    assert runtime.requests == (["gemini", "openai", "embedding", "openai", "openai"] if fail
-                                else ["gemini", "embedding", "gemini", "gemini"])
+    assert len(body["provider_response_ids"]) == 2
+    assert runtime.requests == (["embedding", "gemini", "openai", "openai"] if fail
+                                else ["embedding", "gemini", "gemini"])
 
 
 @pytest.mark.parametrize("failure", [401, 403, 429, 500, 502, 504, httpx.ReadTimeout("slow")])
@@ -139,11 +139,15 @@ def test_immediate_failover(runtime, failure):
 @pytest.mark.parametrize("failure", [503, httpx.ConnectError("offline")])
 def test_retry_one_call_with_jitter(runtime, failure, monkeypatch):
     sleeps = []
+    runtime.provider.start_trace()
     monkeypatch.setattr("rag_app.gemini_provider.time.sleep", sleeps.append)
     runtime.google, runtime.openai = [failure, 503], [PLAN]
     runtime.provider.plan_response("Test", [])
     assert runtime.requests == ["gemini", "gemini", "openai"]
     assert len(sleeps) == 1 and 0.5 <= sleeps[0] <= 0.8
+    trace = runtime.provider.trace()
+    assert trace['failed_gemini_plan_response_503'] == trace['provider_gemini_plan_response']
+    assert 'provider_openai_plan_response' in trace
 
 
 def test_open_generation_breaker_does_not_block_embeddings(runtime):

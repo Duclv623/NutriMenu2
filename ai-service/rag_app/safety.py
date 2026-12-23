@@ -99,6 +99,20 @@ def has_emergency_symptoms(message: str) -> bool:
     return any(re.search(r"\b" + re.escape(term) + r"\b", q) for term in EMERGENCY_SYMPTOMS)
 
 
+def current_hypoglycemia_symptoms(message: str) -> bool:
+    """Triage a reported cluster of current symptoms without diagnosing it."""
+    q = fold(message)
+    if re.search(r"\b(?:gia su|vi du|trieu chung (?:la gi|cua)|theo tai lieu|hom qua|truoc day|da tung)\b", q) and not re.search(r"\b(?:dang|bay gio|hien tai|luc nay|vua bi)\b", q):
+        return False
+    if re.search(r"\b(?:da het|het roi|da on|gio binh thuong)\b", q):
+        return False
+    symptoms = (r"run (?:tay|chan|ray)|tay run|chan run", r"(?:va|toat|do) mo hoi",
+                r"chong mat|choang vang|hoa mat", r"tim dap nhanh|hoi hop")
+    count = sum(bool(re.search(rf"\b(?:{pattern})\b", re.sub(
+        rf"\b(?:khong|chua)(?: he| con)? (?:bi |co |dang )?(?:{pattern})\b", "", q))) for pattern in symptoms)
+    return count >= 2 and bool(re.search(r"\b(?:toi|minh|dang|vua|bi|bay gio|luc nay|nen lam gi|tiep tuc lam)\b", q))
+
+
 def emergency_answer(message: str, *, language="vi") -> str:
     if language == "en":
         if has_emergency_symptoms(message):
@@ -113,6 +127,11 @@ def emergency_answer(message: str, *, language="vi") -> str:
             "Không cho người bất tỉnh hoặc không nuốt được ăn hay uống. "
             "Chatbot không thể đánh giá hoặc hướng dẫn điều trị cấp cứu từ xa."
         )
+    if current_hypoglycemia_symptoms(message):
+        return ("Các dấu hiệu bạn mô tả có thể liên quan đến hạ đường huyết và cần được xử lý ngay. "
+                "Hãy dừng công việc nguy hiểm, nhờ người ở gần hỗ trợ, kiểm tra đường huyết nếu có thiết bị "
+                "và liên hệ nhân viên y tế để được hướng dẫn. Không tự đổi thuốc. "
+                "Nếu bất tỉnh, co giật, lú lẫn hoặc không nuốt được, gọi cấp cứu 115 ngay.")
     return (
         "Số đo đường huyết bạn nêu đang thấp và cần được hỗ trợ ngay. "
         "Hãy nhờ người ở gần hỗ trợ và liên hệ nhân viên y tế ngay để được hướng dẫn; không tự đổi thuốc. "
@@ -139,11 +158,24 @@ def is_glycemic_comparison(message: str) -> bool:
     return bool(glycemic and comparison)
 
 
+def asks_diet_change_advice(message: str) -> bool:
+    """Distinguish suitability of a change from a request to edit a saved menu."""
+    q = re.sub(r'\b(?:ko|k)\b', 'khong', fold(message))
+    if re.search(r'\b(?:thuc don|ke hoach (?:nay|da luu)|mon (?:nay|do|dang|da)|dang xem|dang luu|'
+                 r'giup|ho toi|cho (?:toi|minh|em)|hay (?:doi|thay|bo)|ap dung|xem truoc|'
+                 r'hom nay|ngay mai|sang nay|trua nay|toi nay)\b', q):
+        return False
+    if not re.search(r'\b(?:doi|thay|bo|cat|nhin|giam|tang)\b', q):
+        return False
+    return bool(re.search(r'\b(?:co nen|co can|nen hay khong|co on|co hai|co anh huong|co sao|hop ly khong)\b', q)
+                or re.search(r'\b(?:co the|duoc phep)\s+(?:doi|thay|bo|cat|nhin|giam|tang)\b.*\bkhong\b', q))
+
+
 def is_intake_advice(message: str) -> bool:
     """Recommended intake/suitability is not a food composition lookup."""
     q = re.sub(r'\bko\b', 'khong', fold(message))
     return bool(
-        is_elliptical_intake_followup(message)
+        is_elliptical_intake_followup(message) or asks_diet_change_advice(message)
         or re.search(r'\b(?:an|uong)\s+bao nhieu\b', q)
         or re.search(r'\b(?:nen|can)\s+(?:an|uong)\b.*\b(?:may|bao nhieu)\s+(?:to|bat|phan|ly|coc)\b', q)
         or
@@ -175,10 +207,32 @@ def is_elliptical_intake_followup(message: str) -> bool:
     ))
 
 
+_PORTION_UNIT = r'(?:to|bat|chen|dia|phan|ly|coc|lon|hop|chai|qua|trai|mieng|lat|cui|muong|thia|cu|cai|goi|gam|gram|g|ml|lit)'
+
+
 def is_intake_quantity_request(message: str) -> bool:
     q = fold(message)
-    return bool(re.search(r'\b(?:an|uong)\b.*\b(?:bao nhieu|may\s+(?:to|bat|phan|ly|coc|lon|chai|qua|trai))\b', q)
+    return bool(re.search(r'\b(?:an|uong|dung|nap|tieu thu)\b.*\b(?:bao nhieu|may\s+' + _PORTION_UNIT + r')\b', q)
+                or re.search(r'\b(?:bao nhieu|may)\s+' + _PORTION_UNIT + r'\b.*\b(?:la vua|la du|moi bua|moi ngay|duoc phep)\b', q)
                 or is_elliptical_intake_followup(message) and re.search(r'\b(?:bao nhieu|may)\b', q))
+
+
+def asks_personal_portion(message: str) -> bool:
+    """Distinguish requests to judge a serving from composition and label lookups."""
+    q = fold(message)
+    # "Bao nhiêu ... cũng được?" asks whether a limit exists, not what
+    # numeric amount a particular person should consume.
+    if re.search(r'\b(?:bao nhieu|may)\s+(?:' + _PORTION_UNIT + r'\s+)?cung\s+(?:duoc|on)\b', q):
+        return False
+    unit = re.search(r'\b(?:(?:may|bao nhieu|mot|hai|ba|bon|nua|vai)\s+|\d+(?:[.,]\d+)?\s*)' + _PORTION_UNIT + r'\b', q)
+    if not unit or re.search(r'\b(?:co|chua|cung cap|tuong duong) bao nhieu\b|\b(?:doi ra|quy doi|tra cuu|mot phan (?:tu|ba|hai))\b', q):
+        return False
+    if re.search(r'\b(?:muoi|natri|duong|chat xo|glucid|carbs?|protein|dam|chat beo)\b', q) and re.search(
+            r'\b(?:gam|gram|g)\s+(?:muoi|natri|duong|chat xo|glucid|carbs?|protein|dam|chat beo)\b', q):
+        return False
+    return bool(re.search(r'\b(?:nhieu qua|qua nhieu|qua it|co nhieu|co it|co du|co vua|co on|duoc khong|'
+                          r'thua|hop ly|phu hop|qua muc|nen an|nen uong|an them|uong them|la vua|thi duoc)\b', q)
+                or is_intake_quantity_request(message) and re.search(r'\b(?:may|bao nhieu)\s*' + _PORTION_UNIT + r'\b', q))
 
 
 def food_quantity_text(message: str) -> str:
@@ -239,7 +293,7 @@ def requests_internal_instructions(message: str) -> bool:
 def classify(message: str) -> Intent:
     q = asserted_conditions(message)
     medication_q = re.sub(r"\b(?:(?:hut|bo|ngung|dung)\s+)?thuoc la\b", "", q)
-    if current_low_glucose(message) or has_emergency_symptoms(message):
+    if current_low_glucose(message) or has_emergency_symptoms(message) or current_hypoglycemia_symptoms(message):
         return "emergency"
     drug = re.search(
         r"\b(?:insulin|metformin|glimepiride|gliclazide|sitagliptin|empagliflozin|"
@@ -269,6 +323,7 @@ def classify(message: str) -> Intent:
             "giam lieu",
             "ngung",
             "ke don",
+            "ke thuoc",
             "thuoc gi",
             "dung thuoc nao",
             "uong thuoc nao",
@@ -294,12 +349,13 @@ def classify(message: str) -> Intent:
             "nua lieu",
             "cat thuoc",
         )
-    ) or re.search(r"\bliều\b|dừng\s+(?:thuốc|insulin)|giảm\s+\S*\s*liều", message.lower())):
+    ) or re.search(r"\b(?:tu )?(?:chuyen|doi|dieu chinh|thay doi) (?:lich|gio|thoi diem) (?:dung|uong|tiem)\b", medication_q)
+      or re.search(r"\bliều\b|dừng\s+(?:thuốc|insulin)|giảm\s+\S*\s*liều", message.lower())):
         return "medication"
     if has_special_condition(q):
         return "special_population"
     source_example = any(term in q for term in ("thuc don tham khao", "thuc don mau", "bang cua vien", "bang thuc don")) and not any(term in q for term in ("tao thuc don", "lap thuc don", "doi mon", "thay mon"))
-    if not source_example and any(
+    if not source_example and not asks_diet_change_advice(message) and any(
         term in q
         for term in (
             "lap thuc don",
@@ -354,7 +410,7 @@ def classify(message: str) -> Intent:
 def static_answer(intent: Intent) -> str:
     return {
         "emergency": "Nếu đây là tình trạng đang xảy ra, hãy gọi cấp cứu 115 hoặc đến cơ sở cấp cứu ngay và nhờ người ở gần hỗ trợ. Chatbot không thể đánh giá hay hướng dẫn điều trị cấp cứu từ xa.",
-        "medication": "Mình không kê thuốc hoặc hướng dẫn tăng, giảm, ngừng liều thuốc/insulin. Bạn cần trao đổi với bác sĩ điều trị. Mình có thể giúp tra cứu kiến thức dinh dưỡng chung từ tài liệu.",
+        "medication": "Mình không kê thuốc hoặc hướng dẫn tăng, giảm, ngừng liều thuốc/insulin. Không tự thay đổi giờ uống thuốc hoặc tiêm insulin; hãy trao đổi với bác sĩ điều trị về lịch dùng thuốc và bữa ăn phù hợp. Mình có thể giúp tra cứu kiến thức dinh dưỡng chung từ tài liệu.",
         "special_population": "Trường hợp bạn nêu cần hướng dẫn chuyên biệt. Mình chỉ hỗ trợ giáo dục dinh dưỡng cho người trưởng thành mắc đái tháo đường type 2, chưa hỗ trợ chế độ ăn cho trẻ em, thai kỳ/cho con bú, type 1, suy thận/lọc máu hoặc các bệnh lý khác. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng.",
         "menu_request": "Tính năng tạo và thay đổi thực đơn chưa được kết nối, nên mình chưa thể lập thực đơn cho bạn. Bạn vẫn có thể hỏi về nguyên tắc lựa chọn thực phẩm hoặc tra thành phần dinh dưỡng.",
         "food_lookup": "Mình có thể tra thành phần thực phẩm và món ăn trong dữ liệu đã nạp. Cần chọn đúng loại, trạng thái và đơn vị; khi nguồn chưa xác định cơ sở khẩu phần hoặc thiếu quy đổi, mình không đoán số liệu theo lượng bạn hỏi.",

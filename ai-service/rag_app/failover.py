@@ -20,6 +20,7 @@ class Turn:
     # The budget starts on the first external model operation, after local routing.
     started: float | None = None
     unavailable: set[str] = field(default_factory=set)
+    timings_ms: dict[str, int] = field(default_factory=dict)
 
 
 class RuntimeProvider:
@@ -57,7 +58,8 @@ class RuntimeProvider:
 
     def trace(self):
         gemini = self.providers.get("gemini")
-        return gemini.client.trace() if gemini else {}
+        turn = getattr(self._local, "turn", None)
+        return {**(gemini.client.trace() if gemini else {}), **(turn.timings_ms if turn else {})}
 
     def close(self):
         for provider in self.providers.values():
@@ -94,10 +96,15 @@ class RuntimeProvider:
                 turn.unavailable.add(key)
                 continue
             token = operation_deadline.set(deadline)
+            stage = time.perf_counter()
+            failure_metric = None
             try:
                 result = getattr(provider, method)(*args, **kwargs)
                 remaining_time(cfg.chat_provider_budget)
             except ProviderUnavailable as exc:
+                # Keep time spent on the failed attempt separate from fallback.
+                # A transport or budget failure need not have an HTTP status.
+                failure_metric = f"failed_{name}_{method}_{exc.status or 'no_status'}"
                 # Local pacing and a depleted turn budget are not upstream incidents.
                 if exc.upstream:
                     self.breaker.failure(permit)
@@ -121,6 +128,11 @@ class RuntimeProvider:
                 self.breaker.success(permit)
                 return result
             finally:
+                metric = f'provider_{name}_{method}'
+                elapsed = round((time.perf_counter() - stage) * 1000)
+                turn.timings_ms[metric] = turn.timings_ms.get(metric, 0) + elapsed
+                if failure_metric:
+                    turn.timings_ms[failure_metric] = turn.timings_ms.get(failure_metric, 0) + elapsed
                 operation_deadline.reset(token)
         raise ProviderUnavailable()
 

@@ -1,0 +1,614 @@
+{
+  "dataset": "rag_everyday_40",
+  "version": 1,
+  "notes": "Chỉ gửi trường question của từng câu, mỗi câu trong một hội thoại mới. Dùng gợi ý sau khi đã nhận câu trả lời. Các đoạn nguồn chỉ là gợi ý, có thể có bằng chứng khác phù hợp. Với check_personal_context, chấp nhận nêu giới hạn và hỏi thêm dữ kiện nếu cần. Không đánh đồng câu trả lời đúng với việc thực sự chạy RAG.",
+  "snapshot": "v2_thesis/corpus_snapshot.jsonl",
+  "cases": [
+    {
+      "id": "RAG-51",
+      "focus": "Trả lời thẳng về cơm trắng, gợi ý cách kiểm soát phần ăn và món ăn kèm.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "243f11350e000bedb6c13c05",
+        "2964dfeabafacd5296bb298a",
+        "b425c7acb0e2d716b8bf2280"
+      ]
+    },
+    {
+      "id": "RAG-52",
+      "focus": "Làm rõ bát to hay nhỏ, mức đầy và kế hoạch ăn của người hỏi. Không ấn định số bát.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "e3a51bdd718b43eec628c1a1",
+        "de9546327097adc91e56aa13",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-53",
+      "focus": "Bám đúng cơm đã nấu. Nêu thông tin còn thiếu để xác định phần ăn cá nhân thay vì đổi máy móc từ tỷ lệ đĩa.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "de9546327097adc91e56aa13",
+        "fef07c22ce7e8125f7d895e7",
+        "e3a51bdd718b43eec628c1a1"
+      ]
+    },
+    {
+      "id": "RAG-54",
+      "focus": "Hỏi thêm kích cỡ bát và các món cùng bữa trước khi kết luận về hai bát.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "e3a51bdd718b43eec628c1a1",
+        "de9546327097adc91e56aa13",
+        "0943c6d68f57fbadca7dbc16"
+      ]
+    },
+    {
+      "id": "RAG-55",
+      "focus": "Giải thích lý do ưu tiên ngũ cốc nguyên hạt và phân biệt khuyến nghị với lệnh cấm.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "243f11350e000bedb6c13c05",
+        "2964dfeabafacd5296bb298a",
+        "3ca929d404aad4a23893fb0d"
+      ]
+    },
+    {
+      "id": "RAG-56",
+      "focus": "Phân biệt loại gạo với lượng ăn và làm rõ phần ăn hiện có.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "3ca929d404aad4a23893fb0d",
+        "750e71053fc9b3d32de48bc7",
+        "de9546327097adc91e56aa13"
+      ]
+    },
+    {
+      "id": "RAG-57",
+      "focus": "Nêu cách thay thế theo nhóm thực phẩm, tránh tự quy đổi một củ bằng một bát.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "b831c64bcfea5c77ca3b95d9",
+        "b425c7acb0e2d716b8bf2280",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-58",
+      "focus": "Tập trung vào loại bánh, có gợi ý thay thế quen thuộc và giải thích lý do.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "2964dfeabafacd5296bb298a",
+        "3ca929d404aad4a23893fb0d",
+        "b425c7acb0e2d716b8bf2280"
+      ]
+    },
+    {
+      "id": "RAG-59",
+      "focus": "Đưa ra cách gọi món cụ thể cho bánh phở, rau, nước dùng hoặc thịt. Không chỉ nói về đồ uống.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "ae3027e30c475c901703ac14",
+        "8cca64f49fbd0efa366639f6",
+        "1eb845f8614db6ba75fae370"
+      ]
+    },
+    {
+      "id": "RAG-60",
+      "focus": "Xác định vai trò của cả hai món và cách chia phần, không tự đặt tỷ lệ đổi.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "b425c7acb0e2d716b8bf2280",
+        "744a09b39ccfabed90ffa803",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-61",
+      "focus": "Trả lời trực tiếp theo hướng dẫn về chuối, lưu ý khẩu phần.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "744a09b39ccfabed90ffa803"
+      ]
+    },
+    {
+      "id": "RAG-62",
+      "focus": "Nêu vai trò của cỡ quả và lượng ăn trong ngày. Không suy ra số quả cố định.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "de9546327097adc91e56aa13",
+        "e3a51bdd718b43eec628c1a1"
+      ]
+    },
+    {
+      "id": "RAG-63",
+      "focus": "Xét cả bữa và phần tráng miệng. Làm rõ cỡ bát, quả và nhu cầu trước khi kết luận.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "8744fc9a9d1a6cdbdaf06ef1",
+        "de9546327097adc91e56aa13",
+        "e3a51bdd718b43eec628c1a1"
+      ]
+    },
+    {
+      "id": "RAG-64",
+      "focus": "Cho ví dụ trái cây cụ thể phù hợp với tài liệu, tránh chỉ nói chung về ăn vừa phải.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "744a09b39ccfabed90ffa803"
+      ]
+    },
+    {
+      "id": "RAG-65",
+      "focus": "Phân biệt hạn chế với kiêng tuyệt đối. Không suy diễn theo độ chín khi tài liệu không nêu.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "243f11350e000bedb6c13c05"
+      ]
+    },
+    {
+      "id": "RAG-66",
+      "focus": "Xử lý đúng loại quả và hỏi kích cỡ miếng, kế hoạch khẩu phần. Tránh đặt số miếng chung.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "de9546327097adc91e56aa13",
+        "e3a51bdd718b43eec628c1a1"
+      ]
+    },
+    {
+      "id": "RAG-67",
+      "focus": "Phân biệt cảm giác ít ngọt với lượng thực tế và thành phần carbohydrate.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "744a09b39ccfabed90ffa803",
+        "243f11350e000bedb6c13c05"
+      ]
+    },
+    {
+      "id": "RAG-68",
+      "focus": "Trả lời về nước ép, đối chiếu với trái cây nguyên miếng và giải thích lý do.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "fd1d2c5e0658ba1f6594309e"
+      ]
+    },
+    {
+      "id": "RAG-69",
+      "focus": "Tách vấn đề thêm đường khỏi khác biệt giữa ép và ăn nguyên múi.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "a97cddcf5b486b4d4449389e",
+        "fd1d2c5e0658ba1f6594309e"
+      ]
+    },
+    {
+      "id": "RAG-70",
+      "focus": "Đề cập phần ăn và thời điểm. Không khẳng định mốc chờ cố định nếu thiếu căn cứ.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "8744fc9a9d1a6cdbdaf06ef1",
+        "de8f18a87be668ac87697d0a",
+        "485e4f715b88afdad58e857e"
+      ]
+    },
+    {
+      "id": "RAG-71",
+      "focus": "Trả lời về việc dùng hằng ngày theo loại sữa, lượng uống và khẩu phần, tránh khẳng định phù hợp cho mọi người.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "1675804d25bfee8736fc4ada",
+        "de9546327097adc91e56aa13"
+      ]
+    },
+    {
+      "id": "RAG-72",
+      "focus": "Đã có thể tích uống. Hỏi thông tin dinh dưỡng trên nhãn và kế hoạch ăn, không kết luận chỉ từ số hộp.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "0653f89423f757fb8fd00b28",
+        "de9546327097adc91e56aa13"
+      ]
+    },
+    {
+      "id": "RAG-73",
+      "focus": "So sánh đúng hai lựa chọn và chỉ ra thành phần cần kiểm tra ngoài chữ trên hộp.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "1675804d25bfee8736fc4ada",
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-74",
+      "focus": "Nêu cách kiểm tra sản phẩm thay thế thay vì mặc định mọi loại sữa giống nhau.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "17f180c338d328e3e678ef2f",
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-75",
+      "focus": "Gắn đúng bữa phụ với loại sữa chua và lượng thực tế trên nhãn.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "6fdb636f4a0e467913d93eb1",
+        "06552f3d0d77be7e768b03e3"
+      ]
+    },
+    {
+      "id": "RAG-76",
+      "focus": "Nêu những yếu tố cần biết về giờ ăn, loại sữa và lượng uống. Không tự đặt giờ cấm uống sữa.",
+      "check_personal_context": true,
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "de8f18a87be668ac87697d0a",
+        "6b12933fa792ac76ccc33504"
+      ]
+    },
+    {
+      "id": "RAG-77",
+      "focus": "Trả lời đúng loại cà phê và giới hạn phạm vi khuyến nghị về đồ uống.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "1675804d25bfee8736fc4ada",
+        "deaee2e94e131c3313aaa1b5"
+      ]
+    },
+    {
+      "id": "RAG-78",
+      "focus": "Gợi ý lời gọi món cụ thể, lưu ý thành phần tạo ngọt và sữa.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "1675804d25bfee8736fc4ada",
+        "59262c105e006d883009ca16",
+        "a97cddcf5b486b4d4449389e"
+      ]
+    },
+    {
+      "id": "RAG-79",
+      "focus": "Phân biệt lựa chọn đồ uống ít năng lượng và việc dùng thay nước cả ngày, không tự cho hạn mức.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "deaee2e94e131c3313aaa1b5",
+        "5b8691fd9af6f9458d4f6a1b"
+      ]
+    },
+    {
+      "id": "RAG-80",
+      "focus": "Bám vào mật ong và lựa chọn đồ uống, tránh suy ra lợi ích hoặc thứ hạng khi chưa có dữ liệu so sánh.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "aeecd5a1b30f1f508fdf27cb",
+        "1675804d25bfee8736fc4ada"
+      ]
+    },
+    {
+      "id": "RAG-81",
+      "focus": "Xác định vai trò của trứng trong bữa ăn, không tự thêm hạn mức mỗi tuần.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "1bca065c46f5468118d82d4b",
+        "b425c7acb0e2d716b8bf2280"
+      ]
+    },
+    {
+      "id": "RAG-82",
+      "focus": "Trả lời cả hai vế theo nguyên tắc chọn thịt, không bịa thành phần của từng phần cắt.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "1eb845f8614db6ba75fae370",
+        "f726de31cea2cb736154ac63",
+        "1bca065c46f5468118d82d4b"
+      ]
+    },
+    {
+      "id": "RAG-83",
+      "focus": "Trả lời về phần da và lý do lựa chọn, không chuyển sang tính calo.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "4552dc215a81e20eb2b8a831",
+        "b425c7acb0e2d716b8bf2280",
+        "1bca065c46f5468118d82d4b"
+      ]
+    },
+    {
+      "id": "RAG-84",
+      "focus": "So sánh trực tiếp hai cách nấu và giải thích lựa chọn.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "1eb845f8614db6ba75fae370",
+        "f726de31cea2cb736154ac63",
+        "e676a690f1e5e219fd50522d"
+      ]
+    },
+    {
+      "id": "RAG-85",
+      "focus": "Nêu vai trò của đậu phụ và cách kết hợp trong bữa, không đổi ngang khối lượng tùy ý.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "b425c7acb0e2d716b8bf2280",
+        "557d4ff871ac5f4524131210",
+        "fea167a4a8d1f6d82812486b"
+      ]
+    },
+    {
+      "id": "RAG-86",
+      "focus": "Nêu vài ví dụ quen thuộc và trả lời rõ riêng về cà rốt.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "fba0d56382d7c1a15c6a6181",
+        "750e71053fc9b3d32de48bc7"
+      ]
+    },
+    {
+      "id": "RAG-87",
+      "focus": "Xét cả phần gia vị và phần mì, gợi ý cách cân đối bữa.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "9b15c2789515018bcb057cec",
+        "b425c7acb0e2d716b8bf2280",
+        "2964dfeabafacd5296bb298a"
+      ]
+    },
+    {
+      "id": "RAG-88",
+      "focus": "Đưa lựa chọn cụ thể cho bữa phụ, giải thích ngắn theo nhu cầu và phần ăn.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "6b12933fa792ac76ccc33504",
+        "4c89bd3ecff3e22becf156a7",
+        "0308ed8f50975713c4bb7ed4",
+        "1bca065c46f5468118d82d4b"
+      ]
+    },
+    {
+      "id": "RAG-89",
+      "focus": "Nêu nguyên tắc ăn đều, bối cảnh cá nhân và gợi ý thực tế, tránh phán đoán tình trạng bệnh.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "9b33741cd601cf89e83fd908",
+        "0943c6d68f57fbadca7dbc16",
+        "de8f18a87be668ac87697d0a"
+      ]
+    },
+    {
+      "id": "RAG-90",
+      "focus": "Phân biệt bỏ riêng cơm với loại bỏ mọi nguồn tinh bột, xét cân đối bữa và tránh áp cùng một khẩu phần cho mọi người.",
+      "check_personal_context": false,
+      "reference_chunks": [
+        "0943c6d68f57fbadca7dbc16",
+        "b831c64bcfea5c77ca3b95d9",
+        "fef07c22ce7e8125f7d895e7",
+        "c2cd3129c21411edcfd6a1e6"
+      ]
+    }
+  ],
+  "chunks": {
+    "0308ed8f50975713c4bb7ed4": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Sữa và thức uống thay thế: carbohydrate, đạm và đọc nhãn"
+    },
+    "0653f89423f757fb8fd00b28": {
+      "source_id": "nin-labels",
+      "title": "Viện Dinh dưỡng — Cách đọc nhãn dinh dưỡng",
+      "section": "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế"
+    },
+    "06552f3d0d77be7e768b03e3": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.4. Cách phân bố bữa ăn: / b) Sử dụng bữa phụ:"
+    },
+    "0943c6d68f57fbadca7dbc16": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "c) Ăn đều bữa, ổn định lượng carbohydrate giữa các bữa"
+    },
+    "1675804d25bfee8736fc4ada": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Hãy chọn thực phẩm và đồ uống lành mạnh."
+    },
+    "17f180c338d328e3e678ef2f": {
+      "source_id": "binhchanh-plate",
+      "title": "BV Bình Chánh — Phương pháp đĩa thức ăn",
+      "section": "Chia đĩa theo nhóm thực phẩm"
+    },
+    "1bca065c46f5468118d82d4b": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Chất đạm: thịt nạc, cá, đậu, chất xơ và carbohydrate"
+    },
+    "1eb845f8614db6ba75fae370": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "4) Chọn chất đạm “nạc” và cách chế biến"
+    },
+    "243f11350e000bedb6c13c05": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ."
+    },
+    "2964dfeabafacd5296bb298a": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "b) Giảm đường thêm và tinh bột tinh chế"
+    },
+    "3ca929d404aad4a23893fb0d": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "3) Tăng chất xơ: “Rau nhiều + hạt nguyên + đậu đỗ”"
+    },
+    "4552dc215a81e20eb2b8a831": {
+      "source_id": "ada-grocery",
+      "title": "ADA — Navigating the Grocery Store",
+      "section": "Mua thực phẩm thực hành"
+    },
+    "485e4f715b88afdad58e857e": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / Trái cây"
+    },
+    "4c89bd3ecff3e22becf156a7": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Plan ahead"
+    },
+    "557d4ff871ac5f4524131210": {
+      "source_id": "ada-protein",
+      "title": "ADA — Protein Food for Diabetes",
+      "section": "Đạm thực vật, ăn chay và carbohydrate"
+    },
+    "59262c105e006d883009ca16": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Hãy chọn thực phẩm và đồ uống lành mạnh."
+    },
+    "5b8691fd9af6f9458d4f6a1b": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Đường ăn kiêng, sugar free, zero sugar: đọc nhãn và sử dụng vừa phải"
+    },
+    "6b12933fa792ac76ccc33504": {
+      "source_id": "nin-healthy-meals",
+      "title": "Viện Dinh dưỡng — Cách thực hiện bữa ăn lành mạnh cho người đái tháo đường",
+      "section": "Nguyên tắc xây dựng khẩu phần ăn cho người bệnh đái tháo đường"
+    },
+    "6fdb636f4a0e467913d93eb1": {
+      "source_id": "cdc-carb-choices",
+      "title": "CDC — Carb Choices",
+      "section": "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables"
+    },
+    "744a09b39ccfabed90ffa803": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Carbohydrate: trái cây, ngũ cốc nguyên hạt, chất xơ và đường thêm"
+    },
+    "750e71053fc9b3d32de48bc7": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Phương pháp đĩa ăn"
+    },
+    "8744fc9a9d1a6cdbdaf06ef1": {
+      "source_id": "cdc-dessert",
+      "title": "CDC — Can People With Diabetes Have Dessert?",
+      "section": "Diabetes-friendly dessert tips"
+    },
+    "8cca64f49fbd0efa366639f6": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Order wisely"
+    },
+    "9b15c2789515018bcb057cec": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / e) Muối:"
+    },
+    "9b33741cd601cf89e83fd908": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.4. Cách phân bố bữa ăn: / a) Cơ cấu bữa ăn cần cá nhân hóa"
+    },
+    "a97cddcf5b486b4d4449389e": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "What are the different kinds of carbs?"
+    },
+    "ad612b2081bfabd39f7e7bf7": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: tổng carbohydrate, chất xơ và đường thêm"
+    },
+    "ae3027e30c475c901703ac14": {
+      "source_id": "singhealth-noodle-choices",
+      "title": "SingHealth / KKH dietitians — Healthier Picks at the Food Court",
+      "section": "When having noodle dishes — eating out choices"
+    },
+    "aeecd5a1b30f1f508fdf27cb": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / a) Chất bột đường (Glucid):"
+    },
+    "b425c7acb0e2d716b8bf2280": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần"
+    },
+    "b831c64bcfea5c77ca3b95d9": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / a) Chất bột đường (Glucid):"
+    },
+    "c2cd3129c21411edcfd6a1e6": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.1. Nguyên tắc cơ bản trong chế độ ăn bệnh Đái tháo đường."
+    },
+    "de8f18a87be668ac87697d0a": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tìm thời điểm tốt nhất để ăn hoặc uống."
+    },
+    "de9546327097adc91e56aa13": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "How are carbs measured?"
+    },
+    "deaee2e94e131c3313aaa1b5": {
+      "source_id": "ada-plate",
+      "title": "ADA — Plan Your Diabetes Plate",
+      "section": "Chia đĩa và lựa chọn nhóm thực phẩm"
+    },
+    "e3a51bdd718b43eec628c1a1": {
+      "source_id": "nin-cooked-weight-reference-2017",
+      "title": "Viện Dinh dưỡng — Hệ số sống chín và bảng chuyển đổi trọng lượng thực phẩm (bản chia sẻ)",
+      "section": "Phương pháp cân và giới hạn quy đổi bát Việt"
+    },
+    "e676a690f1e5e219fd50522d": {
+      "source_id": "ada-cooking",
+      "title": "ADA — Cách chế biến và nêm gia vị",
+      "section": "Nấu ăn: nướng, hấp, xào, chần và lựa chọn dầu"
+    },
+    "f726de31cea2cb736154ac63": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / b) Chất béo (Lipid):"
+    },
+    "fba0d56382d7c1a15c6a6181": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Rau ít tinh bột và cách chọn rau"
+    },
+    "fd1d2c5e0658ba1f6594309e": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "d) Kết hợp carbohydrate với chất đạm/chất béo/chất xơ để đường máu tăng chậm hơn."
+    },
+    "fea167a4a8d1f6d82812486b": {
+      "source_id": "ada-vegetarian-plate",
+      "title": "ADA — Vegetarian Placemat",
+      "section": "Ăn chay vẫn cần tính nguồn carb"
+    },
+    "fef07c22ce7e8125f7d895e7": {
+      "source_id": "cdc-meal-planning",
+      "title": "CDC — Diabetes Meal Planning",
+      "section": "The plate method"
+    }
+  }
+}

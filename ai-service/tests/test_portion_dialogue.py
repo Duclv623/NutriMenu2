@@ -65,6 +65,8 @@ def test_portion_details_answer_the_clarification_without_losing_subject(system)
     system.client.post('/api/chat', json={'message':'tôi ăn bao nhiêu thì ổn', 'session_id':first['session_id']})
     response = system.client.post('/api/chat', json={'message':'tô nhỏ, ăn hết', 'session_id':first['session_id']}).json()
     assert system.provider.generate_calls[-1][0].startswith('sáng tôi ăn phở được không\nCâu hỏi tiếp: ')
+    assert system.provider.generate_calls[-1][0].endswith('tô nhỏ, ăn hết')
+    assert response['response_strategy'] == 'evidence_rag' and response['citations']
     assert response['clarification_question'] is None
     response = system.client.post('/api/chat', json={'message':'vậy ăn bao nhiêu là vừa?', 'session_id':first['session_id']}).json()
     assert response['clarification_question'] is None

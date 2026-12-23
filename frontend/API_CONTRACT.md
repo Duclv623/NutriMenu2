@@ -164,10 +164,15 @@ Prefix RAG của frontend là `/api/chatbot`, qua gateway tới FastAPI `http://
 | POST | `/chat` | `{message,session_id?,save_history:true,meal_context?:{plan_id}}` |
 | DELETE | `/sessions/:id` | Xóa hội thoại theo owner |
 | GET | `/sessions` | Danh sách hội thoại đã lưu thuộc owner |
-| GET | `/sessions/:id` | Các lượt `{id,question,response,created_at}` của hội thoại |
+| GET | `/sessions/:id` | Các lượt `{id,question,response,created_at,rating,rating_reason}` của hội thoại |
+| PUT | `/sessions/:id/messages/:messageId/feedback` | Lưu, thay hoặc bỏ đánh giá của chủ hội thoại. Thành công trả về 204. |
 | GET | `/documents/:id/...` | Xem tài liệu qua URL trả trong citation |
 
 Chat lớn và chat nhỏ tự động yêu cầu lưu mọi lượt hỏi đáp, bao gồm khi streaming chuyển sang `/chat`. Giao diện chỉ đưa lượt trả lời vào lịch sử đã lưu sau khi server xác nhận `history_saved: true`; nếu server báo chưa lưu được, cảnh báo vẫn hiển thị.
+
+Đánh giá dùng `{"rating":"helpful"}`, `{"rating":"not_helpful","reason":"off_topic"}` hoặc `{"rating":null}` để bỏ đánh giá. Chỉ `not_helpful` yêu cầu một lý do trong `inaccurate`, `off_topic`, `incomplete`, `unclear`, `sources`, `slow`. Gửi đánh giá không tạo lượt chat và không gọi mô hình.
+
+Khi người dùng chọn **Trả lời lại**, `POST /chat/stream` hoặc `POST /chat` gửi câu hỏi gốc cùng `session_id`, `regenerate_of` (ID câu trả lời đã lưu) và `inline_meal_generation: false`. Không gửi `meal_action`. Máy chủ kiểm tra quyền sở hữu, nội dung câu hỏi và loại lượt chat. Câu trả lời mới có ID riêng. Giữ lại đánh giá trên câu trả lời cũ.
 
 Response chat giữ snake_case như chatbot hiện tại: `session_id,message_id,answer,citations,warnings`. Adapter ánh xạ về kiểu UI, giữ session để hỏi tiếp. Chỉ gửi plan_id từ backend thật; không gửi id fixture. Citation được render bằng text React, không chèn HTML tùy ý; chỉ mở URL http/https. Khi lưu chat bật, server còn áp dụng retention và owner của riêng chatbot.
 

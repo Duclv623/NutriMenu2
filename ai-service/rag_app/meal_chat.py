@@ -32,8 +32,8 @@ from rag_app.meal_requests import (
     catalog_discovery_terms,
 )
 from rag_app.retrieval import fold
-from rag_app.routing import culinary_request, label_reading_request
-from rag_app.safety import is_glycemic_comparison, is_intake_advice, meal_capabilities
+from rag_app.routing import culinary_request, educational_request, label_reading_request
+from rag_app.safety import asks_diet_change_advice, is_glycemic_comparison, is_intake_advice, meal_capabilities
 
 LABELS = {"BREAKFAST": "Bữa sáng", "MORNING_SNACK": "Bữa phụ sáng", "LUNCH": "Bữa trưa",
           "AFTERNOON_SNACK": "Bữa phụ chiều", "SNACK": "Bữa phụ", "DINNER": "Bữa tối", "EVENING_SNACK": "Bữa phụ tối"}
@@ -259,6 +259,11 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
         r"(?:mon|phan) [^,.?!]{1,45} dang (?:la|co)|"
         r"demo:[\w.-]+|(?:doi|thay) (?:(?:sang|qua) )?(?:mon|bua))\b", text
     )
+    # Work shifts are a nutrition/schedule topic. They do not authorize edits
+    # to a selected plan or reactivate an earlier allergy-blocked swap.
+    if (not explicit and not stored_reference and re.search(r"\b(?:doi ca|ca dem|ca lam|lam ca|tan ca|gio ngu)\b", text)
+            and not re.search(r"\b(?:doi mon|thay mon|tao thuc don|lap thuc don|dang luu|dang xem)\b", text)):
+        return None
     if re.search(PROTECT_EXCLUSIONS, text):
         return "protect_exclusions"
     if not explicit and "ho so" in text and "di ung" in text and re.search(HYPOTHETICAL_EXCLUSION, text):
@@ -283,6 +288,8 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
         return "keep"
     if explicit:
         return explicit
+    if not menu and asks_diet_change_advice(message):
+        return None
     if menu and re.search(r"\bxem truoc\b", text) and DAY_EXPRESSION.search(text) and not re.search(CHANGE, text):
         return "generate"
     if menu and meals and re.search(MEAL_CONTENTS, text) and not nutrient_fields(text) and not re.search(CHANGE, text):
@@ -290,6 +297,8 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
         return "swap" if re.search(ALTERNATIVE, text) else "show"
     # A catalog question is independent of whichever plan/item is selected.
     if catalog_discovery_terms(message):
+        return None
+    if not stored_reference and (educational_request(message) or label_reading_request(message)):
         return None
     if is_glycemic_comparison(message):
         return None
@@ -374,7 +383,7 @@ def meal_action(message, context=None, explicit=None, *, followup=False):
     # structured path, including when a meal context is already open.
     if (not menu and meals and re.search(
             r'\b(?:co on|on khong|duoc khong|dc ko|co the|co phai|bat buoc|nen|co can)\b', text)
-            and re.search(r'\b(?:an|uong|bo bua|doi|thay|doi bung|hay doi)\b', text)
+            and re.search(r'\b(?:an|uong|bo (?:qua )?bua|doi|thay|doi bung|hay doi)\b', text)
             and not re.search(r'\b(?:dang xem|mon nay|mon do|trong (?:bua|ke hoach)|doi giup|thay giup|doi mon|thay mon|doi bua)\b', text)):
         return None
     if (context or stored_reference or meals) and re.search(DISLIKE, text):
@@ -766,10 +775,10 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                                      {"view": "generate"}, status="needs_clarification", cancel_pending=True)
             period = f"Khoảng 7 ngày từ {start:%d/%m/%Y} đến {end:%d/%m/%Y}" if days == 7 else f"Ngày {start:%d/%m/%Y}"
             command = "Xác nhận tạo tuần" if days == 7 else "Xác nhận tạo ngày"
-            answer = f"{period}. Nhắn “{command}” để lưu theo hồ sơ, hoặc cho mình biết ngày và thời lượng muốn đổi."
+            answer = f"{period}. Bấm “{command}” để tạo thực đơn theo hồ sơ, hoặc cho mình biết ngày và thời lượng muốn đổi."
             if english:
                 command = "Confirm week" if days == 7 else "Confirm day"
-                answer = f"Draft for {start:%d/%m/%Y} to {end:%d/%m/%Y}. Reply “{command}” to save using your profile."
+                answer = f"Draft for {start:%d/%m/%Y} to {end:%d/%m/%Y}. Click “{command}” to create the meal plan using your profile."
             return MealReply(answer, {"view": "generate", "pendingGeneration": draft}, cancel_pending=True)
         if inline_generation and confirm:
             return MealReply(
@@ -1461,6 +1470,7 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                          status="answered" if any(item.ingredients for item in scoped) else "insufficient_evidence")
     if task == "ingredients" and snapshot.data_mode == "http" and len(meals) == 1 and len(items) > 1 and not named:
         rows, missing = [], []
+        wants_preparation = bool(re.search(r"\b(?:cach (?:che bien|chuan bi|nau|lam)|cong thuc)\b", text))
         for item in items:
             names = ", ".join(ingredient.name for ingredient in item.ingredients)
             if names:
@@ -1468,25 +1478,33 @@ def handle_meal_chat(gateway, owner, message, context=None, action=None, authori
                 rows.append(f"• {item.name} — {names}{note}.")
             else:
                 missing.append(item.name)
+            if wants_preparation:
+                if item.preparation_steps:
+                    rows.append("  Cách chế biến: " + " ".join(item.preparation_steps))
+                else:
+                    rows.append(f"  {item.name}: chưa có bước chế biến được xác minh trong dữ liệu công thức.")
         available = bool(rows)
         if missing:
             rows.append("Chưa có công thức để lập danh sách cho " + ", ".join(missing)
                         + ". Mình chưa thể suy nguyên liệu hay định lượng từ tên món.")
-        return MealReply(f"Nguyên liệu {LABELS[meals[0]].lower()} ngày {plan.date:%d/%m/%Y}\n" + "\n".join(rows),
+        heading = "Nguyên liệu và cách chế biến" if wants_preparation else "Nguyên liệu"
+        return MealReply(f"{heading} {LABELS[meals[0]].lower()} ngày {plan.date:%d/%m/%Y}\n" + "\n".join(rows),
                          payload, status="answered" if available else "insufficient_evidence")
     if task == "ingredients" and snapshot.data_mode == "http" and not english and len(items) == 1:
         item = items[0]
-        if re.search(r"\b(?:cach chuan bi|bao nhieu gam|gap doi|gay di ung)\b", text):
+        if re.search(r"\b(?:cach chuan bi|cach che bien|cach nau|cach lam|bao nhieu gam|gap doi|gay di ung)\b", text):
             payload["showDishes"] = True
             if "gay di ung" in text:
                 names = ", ".join(ing.name for ing in item.ingredients)
                 return MealReply((f"{item.name} có ghi {names}. " if names else "Món chưa có danh sách nguyên liệu. ")
                                  + "Hãy mở chi tiết để đối chiếu với hồ sơ và kiểm tra cả gia vị, nguy cơ tiếp xúc chéo. Không thể xác nhận an toàn chỉ từ danh sách này.", payload)
-            if "cach chuan bi" in text:
+            if re.search(r"\bcach (?:chuan bi|che bien|nau|lam)\b", text):
                 if item.preparation_steps:
-                    return MealReply(f"Cách chuẩn bị {item.name}:\n" + "\n".join(
+                    names = ", ".join(ing.name for ing in item.ingredients)
+                    return MealReply((f"Nguyên liệu: {names}.\n" if names else "") + f"Cách chuẩn bị {item.name}:\n" + "\n".join(
                         f"{idx}. {step}" for idx, step in enumerate(item.preparation_steps, 1)), payload)
-                return MealReply(f"Mở chi tiết {item.name}, chọn Cách chuẩn bị để xem các bước nấu đã lưu của đúng món.", payload)
+                names = ", ".join(ing.name for ing in item.ingredients)
+                return MealReply((f"Nguyên liệu: {names}. " if names else "") + f"Dữ liệu của {item.name} chưa có các bước chế biến được xác minh.", payload)
             if "bao nhieu gam" in text:
                 if any(i.grams_per_serving is not None or i.source_amount for i in item.ingredients):
                     rows = [f"{i.name}: " + (f"{number(i.grams_per_serving)} g" if i.grams_per_serving is not None

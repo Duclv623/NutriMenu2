@@ -220,6 +220,10 @@ def test_preference_does_not_follow_a_different_or_stale_plan(selected_meal):
     ('Thịt gà làm món gì?', ['gà']),
     ('món nào làm từ cá?', ['cá']),
     ('Chất đạm có tác dụng gì?', []),
+    ('Món nào có GL cao hơn?', []),
+    ('Món nào có GI thấp?', []),
+    ('Tôi muốn ăn sáng nhiều chất xơ hơn. Nên chọn loại ngũ cốc nào?', []),
+    ('Tôi muốn giảm cân nhưng chỉ để ý đến món ăn, vậy đã đủ chưa?', []),
 ])
 def test_catalog_search_hints(message, expected):
     assert dish_search_terms(message) == expected

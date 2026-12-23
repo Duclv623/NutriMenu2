@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from rag_app.document_catalog import DocumentCatalog
+from rag_app.domain import MessageFeedback
 from rag_app.ingestion import corpus_fingerprint, load_manifest
 
 
@@ -18,6 +19,9 @@ def test_postgres_migration_preserves_ratings_and_rag_catalog(system):
     with store.connect() as db:
         assert db.execute('SELECT rating FROM messages WHERE id=%s', (mid,)).fetchone() == ('helpful',)
         assert db.execute('SELECT rating FROM feedback WHERE message=%s', (mid,)).fetchone() == ('helpful',)
+    store.set_feedback('owner', sid, mid, MessageFeedback(rating=None))
+    store.initialize_history()
+    assert store.history('owner', sid, include_feedback=True)[0]['rating'] is None
     with store.connect() as db:
         db.execute("UPDATE messages SET rating='not_helpful' WHERE id=%s", (mid,))
     store.history_db.initialize(retire_feedback=True)

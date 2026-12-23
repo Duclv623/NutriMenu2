@@ -198,15 +198,114 @@ it.each([1, 7])("locks duplicate submits and closing until the %i-day dialog fin
   expect(data.plans).toHaveLength(0);
 });
 
-it("shows a saved reply without a feedback row", async () => {
-  workspace();
-  vi.mocked(rag.chat).mockResolvedValueOnce({ session_id: "s", message_id: "m", answer: "Câu trả lời cũ", citations: [], warnings: [], history_saved: true });
+const savedAnswer = { session_id: "s", message_id: "m", intent: "knowledge", answer: "Câu trả lời cũ",
+  citations: [], warnings: [], history_saved: true };
+
+it("rates a saved answer without sending a chat request and can undo a rating", async () => {
+  const data = workspace();
+  vi.mocked(rag.chat).mockResolvedValueOnce(savedAnswer);
+  vi.mocked(rag.feedback).mockResolvedValue(undefined);
   render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
   fireEvent.click(screen.getByText("Gợi ý chuẩn bị rau củ cho đầu tuần."));
-  const log = screen.getByRole("log");
-  expect(await within(log).findByText("Câu trả lời cũ")).toBeVisible();
-  expect(within(log).queryByRole("button", { name: /hữu ích/ })).toBeNull();
-  expect(log.querySelector(".feedback-actions")).toBeNull();
+  const actions = await screen.findByRole("group", { name: "Thao tác với câu trả lời" });
+  const buttons = within(actions).getAllByRole("button");
+  expect(buttons.map(button => button.getAttribute("aria-label"))).toEqual([
+    "Hữu ích", "Chưa hữu ích", "Trả lời lại", "Sao chép",
+  ]);
+  const [like, dislike, retry] = buttons;
+  fireEvent.click(like);
+  await waitFor(() => expect(like).toHaveAttribute("aria-pressed", "true"));
+  expect(rag.feedback).toHaveBeenCalledWith("s", "m", { rating: "helpful" });
+  fireEvent.click(dislike);
+  expect(retry).toBeDisabled();
+  expect(screen.getByText("Gửi đánh giá")).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("Lạc đề"));
+  fireEvent.click(screen.getByText("Hủy"));
+  expect(rag.feedback).toHaveBeenCalledTimes(1);
+  expect(like).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(dislike);
+  fireEvent.click(screen.getByLabelText("Thiếu ý"));
+  fireEvent.click(screen.getByText("Gửi đánh giá"));
+  await waitFor(() => expect(dislike).toHaveAttribute("aria-pressed", "true"));
+  expect(like).toHaveAttribute("aria-pressed", "false");
+  expect(rag.feedback).toHaveBeenLastCalledWith("s", "m", { rating: "not_helpful", reason: "incomplete" });
+  expect(data.conversations[0].messages.at(-1)?.feedback?.reason).toBe("incomplete");
+  fireEvent.click(dislike);
+  await waitFor(() => expect(dislike).toHaveAttribute("aria-pressed", "false"));
+  expect(rag.feedback).toHaveBeenLastCalledWith("s", "m", { rating: null });
+  expect(rag.chat).toHaveBeenCalledTimes(1);
+  expect(data.conversations[0].messages).toHaveLength(2);
+});
+
+it("keeps a failed reason available for retry and applies late feedback only to its original conversation", async () => {
+  const data = workspace();
+  const minimize = vi.fn();
+  vi.mocked(rag.chat).mockResolvedValueOnce(savedAnswer);
+  let resolve!: () => void;
+  vi.mocked(rag.feedback).mockRejectedValueOnce(new Error("offline")).mockReturnValueOnce(
+    new Promise(done => { resolve = done; }),
+  );
+  render(<MemoryRouter><ChatPage mode="compact" onMinimize={minimize} /></MemoryRouter>);
+  await waitFor(() => expect(rag.context).toHaveBeenCalled());
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Chất xơ là gì?" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  const dislike = await screen.findByLabelText("Chưa hữu ích");
+  fireEvent.click(dislike);
+  fireEvent.keyDown(screen.getByLabelText("Lạc đề"), { key: "Escape" });
+  expect(screen.queryByText("Gửi đánh giá")).toBeNull();
+  expect(minimize).not.toHaveBeenCalled();
+  fireEvent.click(dislike);
+  fireEvent.click(screen.getByLabelText("Lạc đề"));
+  fireEvent.click(screen.getByText("Gửi đánh giá"));
+  expect(await screen.findByText(/Chưa lưu được đánh giá/)).toBeVisible();
+  expect(dislike).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByLabelText("Lạc đề")).toBeChecked();
+  fireEvent.click(screen.getByText("Gửi đánh giá"));
+  expect(screen.getByText("Gửi đánh giá")).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("Tạo hội thoại mới"));
+  await act(async () => resolve());
+  expect(screen.queryByText("Câu trả lời cũ")).toBeNull();
+  expect(data.conversations[0].messages.at(-1)?.feedback?.reason).toBe("off_topic");
+  expect(rag.chat).toHaveBeenCalledTimes(1);
+});
+
+it("copies the visible answer and regenerates separately without losing the draft or original rating", async () => {
+  const data = workspace();
+  const copy = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText: copy } });
+  vi.mocked(rag.chat).mockResolvedValueOnce({ ...savedAnswer, clarification_question: "Bạn muốn biết thêm gì?" })
+    .mockResolvedValueOnce({ ...savedAnswer, message_id: "m2", answer: "Nội dung mới" });
+  vi.mocked(rag.feedback).mockResolvedValue(undefined);
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  const question = "Gợi ý chuẩn bị rau củ cho đầu tuần.";
+  fireEvent.click(screen.getByText(question));
+  fireEvent.click(await screen.findByLabelText("Sao chép"));
+  expect(copy).toHaveBeenCalledWith("Câu trả lời cũ\n\nBạn muốn biết thêm gì?");
+  fireEvent.click(screen.getByLabelText("Hữu ích"));
+  await waitFor(() => expect(screen.getByLabelText("Trả lời lại")).toBeEnabled());
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: "Đang soạn" } });
+  fireEvent.click(screen.getByLabelText("Trả lời lại"));
+  expect(await screen.findByText("Nội dung mới")).toBeVisible();
+  expect(rag.chat).toHaveBeenCalledTimes(2);
+  const retry = vi.mocked(rag.chat).mock.calls[1];
+  expect([retry[0], retry[1], retry[5], retry[9]]).toEqual([question, "s", undefined, "m"]);
+  expect(screen.getByLabelText("Nhập câu hỏi")).toHaveValue("Đang soạn");
+  expect(data.conversations[0].messages[1].feedback?.rating).toBe("helpful");
+  expect(data.conversations[0].messages.at(-1)?.feedback).toBeUndefined();
+});
+
+it("disables regeneration for meal operations even with a saved reply", async () => {
+  workspace();
+  vi.mocked(rag.chat).mockResolvedValueOnce({ ...savedAnswer, intent: "menu_request",
+    meal_result: { view: "generate", pendingGeneration: { days: 1, date: "2030-12-22" } } });
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.click(screen.getByText("Gợi ý chuẩn bị rau củ cho đầu tuần."));
+  const retry = await screen.findByLabelText("Trả lời lại");
+  expect(retry).toBeDisabled();
+  fireEvent.click(retry);
+  expect(rag.chat).toHaveBeenCalledTimes(1);
+  expect(mealPlanService.generate).not.toHaveBeenCalled();
+  expect(mealPlanService.swap).not.toHaveBeenCalled();
 });
 
 it("starts a new conversation from the compact header and preserves the saved chat and plan", async () => {
@@ -522,6 +621,65 @@ it("selects the day returned by a dated question and sends that plan on the next
   expect(mealPlanService.generate).not.toHaveBeenCalled();
 });
 
+it.each([1, 7] as const)("confirms a %i-day chat draft using the inline button only once", async days => {
+  const data = workspace();
+  const draft = { date: "2026-12-12", days };
+  const plans = Array.from({ length: days }, (_, offset) => ({
+    ...data.plans[0], id: `created-${offset}`, date: `2026-12-${12 + offset}`, version: 1,
+  }));
+  data.plans = [];
+  const command = days === 7 ? "Xác nhận tạo tuần" : "Xác nhận tạo ngày";
+  vi.mocked(rag.chat).mockResolvedValueOnce({
+    session_id: "draft-session", message_id: "draft", answer: `Nhắn “${command}” để lưu theo hồ sơ.`,
+    citations: [], warnings: [], history_saved: true,
+    meal_result: { view: "generate", pendingGeneration: draft },
+  }).mockResolvedValueOnce({
+    session_id: "draft-session", message_id: "confirmed", answer: "Đã nhận yêu cầu tạo thực đơn.",
+    citations: [], warnings: [], history_saved: true,
+    meal_result: { view: "generate", autoCreate: true, generation: draft },
+  });
+  vi.mocked(mealPlanService.generate).mockResolvedValueOnce(plans);
+  vi.mocked(rag.context).mockResolvedValue({ dataMode: "http", plan: plans[0], profile: {} });
+  vi.mocked(rag.confirmMeal).mockResolvedValue(undefined);
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Nhập câu hỏi"), { target: { value: `Tạo thực đơn ${days} ngày` } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  const confirm = await screen.findByRole("button", { name: command }, { timeout: 5000 });
+  expect(screen.getByText(`Bấm “${command}” để lưu theo hồ sơ.`)).toBeVisible();
+  expect(mealPlanService.generate).not.toHaveBeenCalled();
+  fireEvent.click(confirm);
+  fireEvent.click(confirm);
+  await waitFor(() => expect(rag.confirmMeal).toHaveBeenCalledWith("draft-session", "confirmed", expect.objectContaining({ planId: plans[0].id })));
+  expect(rag.chat).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(rag.chat).mock.calls[1].slice(0, 2)).toEqual([command, "draft-session"]);
+  expect(mealPlanService.generate).toHaveBeenCalledTimes(1);
+  expect(mealPlanService.generate).toHaveBeenCalledWith(draft, data.profile.version, undefined, expect.any(AbortSignal));
+  expect(screen.queryByRole("button", { name: command })).not.toBeInTheDocument();
+});
+
+it("offers confirmation only for the latest draft after the user changes the duration", async () => {
+  workspace();
+  vi.mocked(rag.chat).mockResolvedValueOnce({
+    session_id: "draft-session", message_id: "day", answer: "Nhắn “Xác nhận tạo ngày” để lưu theo hồ sơ.",
+    citations: [], warnings: [], history_saved: true,
+    meal_result: { view: "generate", pendingGeneration: { date: "2026-12-12", days: 1 } },
+  }).mockResolvedValueOnce({
+    session_id: "draft-session", message_id: "week", answer: "Nhắn “Xác nhận tạo tuần” để lưu theo hồ sơ.",
+    citations: [], warnings: [], history_saved: true,
+    meal_result: { view: "generate", pendingGeneration: { date: "2026-12-12", days: 7 } },
+  });
+  render(<MemoryRouter initialEntries={["/tro-ly?plan="]}><ChatPage /></MemoryRouter>);
+  const input = screen.getByLabelText("Nhập câu hỏi");
+  fireEvent.change(input, { target: { value: "Tạo thực đơn 1 ngày" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  await screen.findByRole("button", { name: "Xác nhận tạo ngày" }, { timeout: 5000 });
+  fireEvent.change(input, { target: { value: "Cho 7 ngày đi" } });
+  fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
+  expect(await screen.findByRole("button", { name: "Xác nhận tạo tuần" }, { timeout: 5000 })).toBeEnabled();
+  expect(screen.queryByRole("button", { name: "Xác nhận tạo ngày" })).not.toBeInTheDocument();
+  expect(mealPlanService.generate).not.toHaveBeenCalled();
+});
+
 function createTomorrow(existing = true) {
   const data = workspace();
   const plan = { ...data.plans[0], id: "created", date: "2026-12-12", version: 1 };
@@ -663,6 +821,7 @@ it("shows streamed nutrition text before the request resolves and adds sources o
   fireEvent.click(screen.getByLabelText("Gửi câu hỏi"));
   await waitFor(() => expect(screen.getByRole("log").querySelector(".message-revealing")).toHaveTextContent(/^Hãy/));
   const streamedMessage = screen.getByRole("log").querySelector(".chat-message.assistant");
+  expect(screen.queryByLabelText("Sao chép")).toBeNull();
   const visibleText = streamedMessage?.querySelector(".message-text")?.textContent;
   expect(screen.queryByText(answer)).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Nhãn dinh dưỡng/ })).not.toBeInTheDocument();
@@ -671,6 +830,9 @@ it("shows streamed nutrition text before the request resolves and adds sources o
   expect(streamedMessage?.querySelector(".message-text")?.textContent).toContain(visibleText);
   expect(await screen.findByText(answer)).toBeVisible();
   expect(await screen.findByRole("button", { name: /Nhãn dinh dưỡng/ })).toBeVisible();
+  expect(await screen.findByLabelText("Sao chép")).toBeEnabled();
+  expect(screen.getByLabelText("Hữu ích")).toBeDisabled();
+  expect(screen.getByLabelText("Trả lời lại")).toBeDisabled();
 });
 
 it("shows the saved dinner dishes below the answer that gives their total calories", async () => {

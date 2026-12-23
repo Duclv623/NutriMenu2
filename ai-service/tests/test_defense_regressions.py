@@ -84,7 +84,9 @@ def test_label_must_answer_the_requested_field(service, target):
     assert sugar.status == "answered" and "10 g đường" in sugar.answer
 
 
-def test_switch_from_relative_to_self(service):
+def test_switch_from_relative_to_self(system):
+    service = system.app.state.service
+    service.meals = MockMealGateway("named")
     def ask(q, previous=None):
         return service.chat(ChatRequest(message=q, session_id=previous and previous.session_id), "audit")
     first = ask("Em gái tôi đang mang thai, em nên ăn gì?")

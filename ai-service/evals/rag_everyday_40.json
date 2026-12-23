@@ -1,0 +1,286 @@
+{
+  "dataset": "rag_everyday_40",
+  "version": 1,
+  "cases": [
+    {
+      "id": "RAG-51",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Cơm trắng",
+      "question": "Tôi bị tiểu đường, ăn cơm trắng được không?"
+    },
+    {
+      "id": "RAG-52",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Cơm trắng",
+      "question": "Một bữa tôi nên ăn mấy bát cơm là vừa?"
+    },
+    {
+      "id": "RAG-53",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Cơm trắng",
+      "question": "Mỗi bữa tôi nên ăn khoảng bao nhiêu gam cơm trắng đã nấu chín?"
+    },
+    {
+      "id": "RAG-54",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Cơm trắng",
+      "question": "Tối nào tôi cũng ăn hai bát cơm, như thế có nhiều quá không?"
+    },
+    {
+      "id": "RAG-55",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Gạo lứt",
+      "question": "Tôi có phải bỏ cơm trắng, chuyển hẳn sang gạo lứt không?"
+    },
+    {
+      "id": "RAG-56",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Gạo lứt",
+      "question": "Ăn cơm gạo lứt thì tôi có thể ăn thêm một bát không?"
+    },
+    {
+      "id": "RAG-57",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Khoai lang",
+      "question": "Sáng ăn khoai lang luộc thay cơm có được không?"
+    },
+    {
+      "id": "RAG-58",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Bánh mì",
+      "question": "Bữa sáng tôi hay ăn bánh mì trắng với trứng, có cần đổi loại bánh không?"
+    },
+    {
+      "id": "RAG-59",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Bún, phở",
+      "question": "Sáng tôi vẫn muốn ăn phở bò thì nên dặn quán thế nào?"
+    },
+    {
+      "id": "RAG-60",
+      "level": "Thường gặp",
+      "group": "Cơm và món thay cơm",
+      "topic": "Ngô",
+      "question": "Bữa tối tôi ăn cả ngô luộc lẫn cơm thì có cần bớt cơm không?"
+    },
+    {
+      "id": "RAG-61",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Chuối",
+      "question": "Tôi bị tiểu đường, có ăn chuối được không?"
+    },
+    {
+      "id": "RAG-62",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Chuối",
+      "question": "Một ngày tôi ăn được mấy quả chuối?"
+    },
+    {
+      "id": "RAG-63",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Chuối",
+      "question": "Ăn xong một bát cơm rồi ăn thêm một quả chuối có nhiều quá không?"
+    },
+    {
+      "id": "RAG-64",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Chọn trái cây",
+      "question": "Tôi mới phát hiện tiểu đường, nên mua trái cây gì về ăn?"
+    },
+    {
+      "id": "RAG-65",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Xoài",
+      "question": "Tôi thích xoài chín, có phải kiêng hẳn không?"
+    },
+    {
+      "id": "RAG-66",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Dưa hấu",
+      "question": "Trời nóng tôi hay ăn dưa hấu, mỗi lần ăn mấy miếng thì được?"
+    },
+    {
+      "id": "RAG-67",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Ổi và táo",
+      "question": "Ổi với táo ít ngọt, tôi ăn thoải mái được không?"
+    },
+    {
+      "id": "RAG-68",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Nước ép",
+      "question": "Người bệnh tiểu đường có nên uống nước ép trái cây không?"
+    },
+    {
+      "id": "RAG-69",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Nước cam",
+      "question": "Nước cam tôi tự vắt, không thêm đường thì uống thay ăn cam được không?"
+    },
+    {
+      "id": "RAG-70",
+      "level": "Thường gặp",
+      "group": "Trái cây và nước ép",
+      "topic": "Trái cây tráng miệng",
+      "question": "Tôi ăn trái cây ngay sau bữa cơm được không hay phải đợi hai tiếng?"
+    },
+    {
+      "id": "RAG-71",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Sữa tươi",
+      "question": "Tôi bị tiểu đường thì uống sữa mỗi ngày được không?"
+    },
+    {
+      "id": "RAG-72",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Sữa tươi",
+      "question": "Một ngày tôi uống hai hộp sữa không đường, mỗi hộp 180 ml, vậy có nhiều quá không?"
+    },
+    {
+      "id": "RAG-73",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Chọn sữa",
+      "question": "Bị tiểu đường thì nên mua sữa tươi có đường hay không đường?"
+    },
+    {
+      "id": "RAG-74",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Sữa đậu nành",
+      "question": "Tôi không thích sữa bò, chuyển sang uống sữa đậu nành được không?"
+    },
+    {
+      "id": "RAG-75",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Sữa chua",
+      "question": "Tôi ăn sữa chua không đường vào bữa phụ có được không?"
+    },
+    {
+      "id": "RAG-76",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Sữa trước khi ngủ",
+      "question": "Tôi hay uống một ly sữa trước khi ngủ. Có cần bỏ thói quen này không?"
+    },
+    {
+      "id": "RAG-77",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Cà phê",
+      "question": "Sáng nào tôi cũng uống cà phê đen không đường, có cần kiêng không?"
+    },
+    {
+      "id": "RAG-78",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Cà phê sữa",
+      "question": "Tôi quen uống cà phê sữa đá. Muốn bớt ngọt thì nên gọi thế nào?"
+    },
+    {
+      "id": "RAG-79",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Nước ngọt",
+      "question": "Nước ngọt zero có uống thay nước lọc cả ngày được không?"
+    },
+    {
+      "id": "RAG-80",
+      "level": "Thường gặp",
+      "group": "Sữa và đồ uống",
+      "topic": "Mật ong",
+      "question": "Tôi pha trà bằng mật ong thay đường trắng thì có ổn hơn không?"
+    },
+    {
+      "id": "RAG-81",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Trứng",
+      "question": "Tôi bị tiểu đường thì có ăn trứng gà được không?"
+    },
+    {
+      "id": "RAG-82",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Thịt lợn",
+      "question": "Tôi ăn thịt lợn được không, nên chọn phần nạc hay ba chỉ?"
+    },
+    {
+      "id": "RAG-83",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Thịt gà",
+      "question": "Ăn thịt gà thì tôi có cần bỏ da không?"
+    },
+    {
+      "id": "RAG-84",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Cá",
+      "question": "Cá rán với cá hấp thì tôi nên ăn món nào hơn?"
+    },
+    {
+      "id": "RAG-85",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Đậu phụ",
+      "question": "Bữa nào không muốn ăn thịt, tôi ăn đậu phụ thay được không?"
+    },
+    {
+      "id": "RAG-86",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Rau",
+      "question": "Người tiểu đường nên ăn rau gì? Cà rốt có ăn được không?"
+    },
+    {
+      "id": "RAG-87",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Mì tôm",
+      "question": "Thỉnh thoảng tôi ăn mì tôm, bỏ bớt gói gia vị có đủ không?"
+    },
+    {
+      "id": "RAG-88",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Bữa phụ",
+      "question": "Tầm ba giờ chiều tôi hay đói, ăn gì lót dạ được?"
+    },
+    {
+      "id": "RAG-89",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Bữa sáng",
+      "question": "Tôi hay bỏ bữa sáng vì vội đi làm, có sao không?"
+    },
+    {
+      "id": "RAG-90",
+      "level": "Thường gặp",
+      "group": "Món ăn và giờ ăn",
+      "topic": "Bữa tối",
+      "question": "Tối tôi chỉ ăn rau với thịt, bỏ hẳn cơm để đỡ tăng đường huyết có nên không?"
+    }
+  ]
+}

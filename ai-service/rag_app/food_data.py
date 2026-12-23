@@ -31,6 +31,7 @@ SOURCES = {
                 'url':'/api/documents/vtn-fct-2007/pdf'},
     'usda': {'title': 'USDA FoodData Central — thực phẩm tham khảo', 'year': 2026,
              'url': 'https://fdc.nal.usda.gov/'},
+    'taco': {'title': 'NEPA – UNICAMP, TACO 4', 'year': 2011, 'url': 'https://www.nepa.unicamp.br/taco/'},
 }
 FOOD_ALIASES = {
     'nin_foods:7089': ('ức gà sống', 'lườn gà sống', 'ức gà công nghiệp sống'),
@@ -62,7 +63,7 @@ class FoodPlan(BaseModel):
     operation: Literal['lookup','compare','sum','search']
     items: list[FoodItem] = Field(max_length=5)
     nutrients: list[str] = Field(default_factory=list,max_length=15)
-    dataset: Literal['auto','nin_foods','nin_dishes','fct2007','usda'] = 'auto'
+    dataset: Literal['auto','nin_foods','nin_dishes','fct2007','usda','taco'] = 'auto'
     clarification: str = ''
 
 
@@ -287,6 +288,9 @@ class FoodCatalog:
             elif q in {name,r['_english']} or any(q == normalized(a) and compatible_spelling(query, a)
                                                    for a in r.get('aliases', [])):
                 score=100
+            elif r['dataset'] == 'taco':
+                # Do not turn a partial name (or a different preparation) into a boiled portion.
+                continue
             elif q and re.search(r'\b'+re.escape(q)+r'\b',name):
                 score=75-len(name.split())*.3
             else:
@@ -308,14 +312,14 @@ class FoodCatalog:
         if is_intake_advice(query) or is_glycemic_comparison(query):
             return False
         q=food_quantity_text(query)
-        return bool(re.search(r'\b(?:nin_foods|nin_dishes|fct2007|usda):[a-z0-9-]+\b',q)
+        return bool(re.search(r'\b(?:nin_foods|nin_dishes|fct2007|usda|taco):[a-z0-9-]+\b',q)
             or re.search(r'\d+(?:[.,]\d+)?\s*(?:g|gram|kg|ml|lit)\b',q)
             or re.search(r'bao nhieu|ham luong|thanh phan|chua (?:chat|gi)|tra cuu|so sanh|nhieu (?:dam|protein|calo|canxi)|it (?:calo|duong)|tong (?:calo|dam|dinh duong)',q)
             and any(re.search(r'\b'+term+r'\b', q) for term in ('thuc pham','mon an','sua','com','pho','trung','thit','rau','gao','chuoi')))
 
     def bind_explicit_ids(self,plan,question):
         """A user's selected source ID takes precedence over model name parsing."""
-        ids=list(dict.fromkeys(re.findall(r'\b(?:nin_foods|nin_dishes|fct2007|usda):[A-Za-z0-9-]+\b',question)))
+        ids=list(dict.fromkeys(re.findall(r'\b(?:nin_foods|nin_dishes|fct2007|usda|taco):[A-Za-z0-9-]+\b',question)))
         known=[rid for rid in ids if rid in self.records]
         if len(known)==1 and len(plan.items)==1:
             plan.items[0].name=known[0]
@@ -364,9 +368,11 @@ class FoodCatalog:
         question = re.sub(r'\s+(?:bn|bnh)\s+', ' bao nhiêu ', question, flags=re.I)
         question = re.sub(r'\s+(?:v|vậy|nhỉ)\s*(?=[?!.]*$)', '', question, flags=re.I)
         summed = re.fullmatch(r'\s*(?:tổng|tính tổng)\s+(.+?)\s+(?:có\s+)?bao nhiêu\s+(.+?)[?!.]*\s*', question, re.I)
-        if summed:
-            parts = re.split(r'\s+và\s+|\s*\+\s*', summed[1], flags=re.I)
-            fields = [s.strip(' ?!.') for s in re.split(r'\s+và\s+|,', summed[2], flags=re.I)]
+        sum_first = re.fullmatch(r'\s*(?:tổng|tính tổng)\s+(năng lượng|calo|kcal|protein|đạm|carbs?|carbohydrate|glucid|chất béo|chất xơ)\s+(?:của\s+)?(\d.+?)[?!.]*\s*', question, re.I)
+        if summed or sum_first:
+            food_text, nutrient_text = (summed[1], summed[2]) if summed else (sum_first[2], sum_first[1])
+            parts = re.split(r'\s+và\s+|\s*\+\s*', food_text, flags=re.I)
+            fields = [s.strip(' ?!.') for s in re.split(r'\s+và\s+|,', nutrient_text, flags=re.I)]
             items = []
             for part in parts:
                 match = re.fullmatch(r'(\d+(?:[.,]\d+)?)\s*(g|gram|gam|kg)\s+(.+)', part, re.I)
@@ -382,7 +388,7 @@ class FoodCatalog:
                 return FoodPlan(operation='sum', items=items, nutrients=fields)
             return None
         quantity = r'(?P<amount>\d+(?:[.,]\d+)?)\s*(?P<unit>g|gram|gam|kg|ml)'
-        suffix = (r'\s+(?:có\s+)?(?:bao nhiêu|bao nhieu|mấy)\s+'
+        suffix = (r'\s+(?:(?:có|chứa|cung cấp|chua|cung cap)\s+)?(?:bao nhiêu|bao nhieu|mấy)\s+'
                   r'(?:(?:gam|gram|g)\s+)?(?P<nutrients>.+?)[?!.]*\s*')
         match = re.fullmatch(rf'\s*{quantity}\s+(?P<name>.+?){suffix}', question, re.I)
         if not match:

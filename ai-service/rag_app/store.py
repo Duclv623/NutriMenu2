@@ -36,8 +36,14 @@ class Store(ChromaCorpus):
     def session_exists(self, owner, session):
         return self.history_db.session_exists(owner, session)
 
-    def history(self, owner, session, limit=50, before=None):
-        return self.history_db.history(owner, session, limit, before)
+    def history(self, owner, session, limit=50, before=None, *, include_feedback=False):
+        return self.history_db.history(owner, session, limit, before, include_feedback=include_feedback)
+
+    def set_feedback(self, owner, session, message, feedback):
+        self.history_db.set_feedback(owner, session, message, feedback)
+
+    def regeneration_source(self, owner, session, message):
+        return self.history_db.regeneration_source(owner, session, message)
 
     def sessions(self, owner):
         return self.history_db.sessions(owner)

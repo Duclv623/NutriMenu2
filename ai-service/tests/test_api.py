@@ -124,10 +124,14 @@ def test_history_consent_ownership_and_delete(system):
 def test_method_and_volume_questions_do_not_request_a_product(system):
     gi = ask(system.client, "Chỉ số đường huyết GI được xác định bằng phép thử nào theo tài liệu của Đại học Sydney?").json()
     assert gi["status"] == "answered" and gi["intent"] == "knowledge"
-    assert gi["citations"][0]["source_id"] == "sydney-about-gi" and "glucose" in gi["answer"]
+    assert gi['response_strategy'] == 'evidence_rag'
+    assert gi['citations'][0]['source_id'].startswith('sydney-')
+    assert gi['citations'][0]['chunk_id'] == system.provider.generate_calls[-1][1][0].chunk.id
     volume = ask(system.client, "Tôi chỉ có cái bát đong nước 250 ml. Đổ đầy thức ăn là tôi có thể ghi ngay 250 g lên nhật ký chứ?").json()
-    assert volume["status"] == "needs_clarification" and volume["intent"] == "knowledge"
-    assert "cân bát" in volume["answer"] and "khối lượng riêng" in volume["clarification_question"]
+    assert volume["intent"] == "knowledge" and volume['response_strategy'] == 'evidence_rag'
+    assert not volume['reference_result'] and not volume['food_result']
+    assert "250 ml" in system.provider.generate_calls[-1][0]
+    assert volume['answer'] == 'Nội dung giả lập chỉ dùng cho kiểm thử. [C1]'
     assert not system.provider.plan_calls
 
 
@@ -174,7 +178,9 @@ def test_source_pdf_allowlist(system):
     assert system.client.get("/api/documents/byt1353/pdf").status_code == 404
     assert system.client.get("/api/documents/not-real/pdf").status_code == 404
     docs = system.client.get("/api/documents").json()
-    assert len(docs) == 37
+    manifest = load_manifest(system.cfg.source_manifest)["sources"]
+    assert len(docs) == len(manifest)
+    assert {d["id"] for d in docs} == {d["id"] for d in manifest}
 
 
 def test_cross_origin_rejected(system):

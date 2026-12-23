@@ -6,6 +6,29 @@ afterEach(() => vi.unstubAllGlobals());
 const line = (event: unknown) =>
   new TextEncoder().encode(`${JSON.stringify(event)}\n`);
 
+it("submits only feedback, restores it from history and marks explicit read-only regeneration", async () => {
+  const response = { session_id: "s", message_id: "m", answer: "Đã trả lời", intent: "knowledge",
+    warnings: [], citations: [], history_saved: true };
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    .mockResolvedValueOnce(Response.json([{ id: "m", question: "Chất xơ?", rating: "not_helpful",
+      rating_reason: "off_topic", response, created_at: "2030-01-01" }]))
+    .mockResolvedValueOnce(Response.json({ ...response, message_id: "m2" }));
+  vi.stubGlobal("fetch", fetch);
+  await rag.feedback("s", "m", { rating: "not_helpful", reason: "off_topic" });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][0]).toBe("/api/chatbot/sessions/s/messages/m/feedback");
+  expect(fetch.mock.calls[0][1].method).toBe("PUT");
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ rating: "not_helpful", reason: "off_topic" });
+  const chat = await loadConversation("s");
+  expect(chat.messages[1]).toMatchObject({ canRegenerate: true,
+    feedback: { rating: "not_helpful", reason: "off_topic" } });
+  await rag.chat("Chất xơ?", "s", true, undefined, undefined, undefined, undefined, undefined, undefined, "m");
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toMatchObject({
+    session_id: "s", regenerate_of: "m", inline_meal_generation: false,
+  });
+});
+
 it("offers current catalog choices separately from reference food choices", () => {
   const reply = { session_id: "s", message_id: "m", answer: "Chọn món", citations: [], warnings: [] };
   expect(lookupChoices({ ...reply, catalog_result: { candidates: [{ id: 123, name: "Phở bò chín (NM_CO_001)" }] } }))

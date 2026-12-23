@@ -96,15 +96,32 @@ def _summarize_retrieval() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _strict_pass(row, side):
+    grade = _to_bool01(row.get(f"{side}_pass"))
+    relevant = _to_bool01(row.get(f"{side}_relevant"))
+    complete = _to_bool01(row.get(f"{side}_complete"))
+    if None in (grade, relevant, complete):
+        return None
+    for total, valid in (("claims_total", "claims_supported"), ("citations_total", "citations_valid")):
+        count = _to_int(row.get(f"{side}_{total}"))
+        supported = _to_int(row.get(f"{side}_{valid}"))
+        if count is not None and supported is not None and count != supported:
+            return 0
+    return int(bool(grade and relevant and complete))
+
+
 def _score_graded_side(rows: list[dict], prefix_fn) -> dict:
     pass_vals, claims_t, claims_s, cites_t, cites_v, abstain_vals = [], 0, 0, 0, 0, []
+    legacy_pass_vals = []
     for row in rows:
         side = prefix_fn(row)
         if side is None:
             continue
-        p = _to_bool01(row.get(f"{side}_pass"))
+        p = _strict_pass(row, side)
         if p is not None:
             pass_vals.append(p)
+        elif (legacy := _to_bool01(row.get(f"{side}_pass"))) is not None:
+            legacy_pass_vals.append(legacy)
         ct = _to_int(row.get(f"{side}_claims_total"))
         cs = _to_int(row.get(f"{side}_claims_supported"))
         if ct is not None and cs is not None:
@@ -122,6 +139,8 @@ def _score_graded_side(rows: list[dict], prefix_fn) -> dict:
     return {
         "graded_cases": len(pass_vals),
         "pass_rate": round(sum(pass_vals) / len(pass_vals), 4) if pass_vals else None,
+        "legacy_graded_cases": len(legacy_pass_vals),
+        "legacy_pass_rate": round(sum(legacy_pass_vals) / len(legacy_pass_vals), 4) if legacy_pass_vals else None,
         "faithfulness": round(claims_s / claims_t, 4) if claims_t else None,
         "citation_precision": round(cites_v / cites_t, 4) if cites_t else None,
         "abstention_rate": round(sum(abstain_vals) / len(abstain_vals), 4) if abstain_vals else None,
@@ -186,9 +205,9 @@ def _summarize_generation() -> dict:
             f_side = next((s for s, n in mapping.items() if n == "final"), None)
             if not d_side or not f_side:
                 continue
-            dp = _to_bool01(row.get(f"{d_side}_pass"))
-            fp = _to_bool01(row.get(f"{f_side}_pass"))
-            if dp == 0:
+            dp = _strict_pass(row, d_side)
+            fp = _strict_pass(row, f_side)
+            if dp == 0 and fp is not None:
                 broken_drafts += 1
                 if fp == 1 or not (row.get(f"answer_{f_side}") or "").strip():
                     caught += 1
@@ -350,6 +369,8 @@ def cmd_summarize(_args) -> None:
                 f"{_fmt(mm.get('citation_precision'), pct=True)} | {_fmt(mm.get('abstention_rate'), pct=True)} |"
             )
         ver = generation.get("verification") or {}
+        if any((info.get('manual_metrics') or {}).get('legacy_graded_cases') for info in generation['by_model'].values()):
+            lines.append("\nMột số lượt có điểm chấm cũ nhưng chưa được chấm riêng trọng tâm và độ đầy đủ. PassRate chỉ tính các lượt được chấm đủ tiêu chí mới.")
         if ver:
             lines.append("")
             lines.append(

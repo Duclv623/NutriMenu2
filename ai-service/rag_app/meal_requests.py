@@ -133,6 +133,12 @@ def dish_search_terms(message):
     term = ingredient_term(value) if value else None
     if term:
         term = ingredient_term(re.sub(r"\s+(?:không|khong|được không|duoc khong|trong hệ thống|trong he thong)\s*$", "", term, flags=re.I).strip())
+        # A nutrient comparison or dietary goal is not a catalog ingredient.
+        # Keep Vietnamese "gì" distinct from the abbreviation GI.
+        if (re.search(r"\bGI\b", term) or re.search(
+                r"\b(?:gl|chi so duong huyet|tai luong duong huyet|chat xo|giam can|tang can)\b",
+                fold(term))):
+            return []
     return [term] if term and len(term) <= 80 else []
 
 

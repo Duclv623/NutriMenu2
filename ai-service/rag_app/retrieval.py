@@ -93,6 +93,7 @@ def is_noodle_meal_advice(query: str) -> bool:
     return bool(
         re.search(r'\b(?:an|bua sang|sang)\b.*\b(?:pho|bun|(?<!banh )mi|mien|hu tieu)\b', q)
         and not re.search(r'\b(?:so sanh|nhanh hon|chi so duong huyet|calo|kcal|thanh phan|thuc don|bang)\b', q)
+        and not re.search(r'\b(?:mi an lien|mi tom|mi goi)\b', q)
         and not re.search(r'\bGI\b', query)
     )
 
@@ -136,6 +137,39 @@ def expand_query(query: str) -> str:
         if is_noodle_meal_advice(query):
             expanded += " noodle dishes less noodles more vegetables clear soup lean meat"
     return expanded
+
+
+def named_sources(query: str) -> list[str]:
+    named = []
+    query_folded = fold(query)
+    for source, aliases in {
+        "byt5481-nutrition": ("bo y te", "5481"),
+        "nin-healthy-meals": ("vien dinh duong",),
+        "endocrine-diet": ("benh vien noi tiet",),
+        "niddk-healthy-living": ("niddk",),
+        "vtn-fct-2007": ("2007", "fct", "bang thanh phan"),
+        "cdc-": ("cdc",),
+        "ada-": ("ada",),
+        "usda-": ("usda",),
+        "sydney-": ("dai hoc sydney", "university of sydney"),
+    }.items():
+        if any(re.search(r"\b" + re.escape(alias) + r"\b", query_folded) for alias in aliases):
+            named.append(source)
+
+    return named
+
+
+def source_matches(group, source_id):
+    if group == "nin-healthy-meals":
+        return source_id.startswith("nin-")
+    return source_id.startswith(group) if group.endswith("-") else source_id == group
+
+
+def asks_about_snacks(query: str) -> bool:
+    return bool(re.search(
+        r'\b(?:bua phu|an vat|an nhe|an dem|an xe|bua xe|lot da|lot bung|doi (?:giua|luc|vao)|'
+        r'giua (?:cac |hai |2 )?bua|ha duong huyet|truoc khi (?:di )?ngu|chia (?:nho |thanh )?'
+        r'(?:(?:\w+) )?bua|phan bo (?:cac )?bua|bua nho|snacks?|between meals)\b', fold(query)))
 
 
 class Retriever:
@@ -199,30 +233,30 @@ class Retriever:
             raise ValueError("Phương thức truy xuất không hợp lệ.")
         if (mode == "dense" and query_vector is None) or not self.chunks or not tokens(query):
             return []
-        named = []
         query_folded = fold(query)
-        for source, aliases in {
-            "byt5481-nutrition": ("bo y te", "5481"),
-            "nin-healthy-meals": ("vien dinh duong",),
-            "endocrine-diet": ("benh vien noi tiet",),
-            "niddk-healthy-living": ("niddk",),
-            "vtn-fct-2007": ("2007", "fct", "bang thanh phan"),
-        }.items():
-            if any(alias in query_folded for alias in aliases):
-                named.append(source)
-        allowed = {i for i, c in enumerate(self.chunks) if not named or c.source_id in named
-                   or 'nin-healthy-meals' in named and (c.source_id.startswith('nin-') or 'dinh duong' in fold(c.title))}
+        named = named_sources(query)
+
+        allowed = {i for i, chunk in enumerate(self.chunks)
+                   if not named or any(source_matches(g, chunk.source_id) for g in named)}
         # Requested intake quantities need portion evidence; a plate-area diagram
         # cannot determine how much of a named mixed dish somebody should eat.
-        from rag_app.safety import is_intake_quantity_request
+        from rag_app.safety import asks_personal_portion, is_intake_quantity_request
         current_question = query.rsplit('\nCâu hỏi tiếp: ', 1)[-1]
-        if is_intake_quantity_request(current_question) and not re.search(r'\bdia\b|\bplate\b', query_folded):
+        if (is_intake_quantity_request(current_question) or asks_personal_portion(current_question)) and not re.search(
+                r'\bdia\b|\bplate\b', query_folded):
             allowed = {i for i in allowed if not re.search(
                 r'phuong phap dia|the plate method|chia dia', fold(self.chunks[i].section))}
-        if named == ['nin-healthy-meals']:
-            allowed={i for i,c in enumerate(self.chunks) if c.source_id.startswith('nin-')}
+        # Household utensils estimate a portion, not nutrient changes in equal
+        # weights. Keep those passages for explicit measure and source requests.
+        current = fold(current_question)
+        if (not named
+                and re.search(r'\b(?:song|truoc khi nau)\b', current)
+                and re.search(r'\b(?:chin|sau khi nau)\b', current)
+                and re.search(r'\b(?:dinh duong|nang luong|kcal|calo|giu chat|retention|yield)\b', current)
+                and not re.search(r'\b(?:bat|chen|thia|muong|muoi canh|dung cu|uoc luong|ho gia dinh|nin)\b', current)):
+            allowed = {i for i in allowed if self.chunks[i].source_id != 'nin-cooked-weight-reference-2017'}
         # Snack-specific evidence cannot decide a breakfast/general-food query.
-        snack_question = re.search(r"\b(?:bua phu|an vat|giua (?:cac )?bua|ha duong huyet|truoc khi (?:di )?ngu)\b", fold(expand_query(query)))
+        snack_question = asks_about_snacks(query)
         if not snack_question:
             allowed = {i for i in allowed if 'b) su dung bua phu' not in fold(self.chunks[i].section)}
         # A sugar claim on a food label asks how to account for that food,
@@ -237,24 +271,16 @@ class Retriever:
                 re.search(r'\bdem (?:luong )?(?:carbohydrate|carb)\b', fold(self.chunks[i].section))
                 and 'insulin' in fold(self.chunks[i].text)
             )}
-        table_request = re.search(r"\b(?:bang|thuc don|tham khao|mau|thu [2-7]|chu nhat)\b", query_folded)
-        meal_slot = re.search(r"\b(?:bua|buoi) (?:sang|trua|toi)\b", query_folded)
-        suitability = re.search(r"\b(?:an|uong)\b.*\b(?:duoc (?:khong|ko)|nhu the nao|the nao|co on)\b", query_folded)
-        if meal_slot and not suitability:
-            table_request = True
+        # "Bằng", "bảng" and "băng" collapse to the same folded token.
+        # A meal time or "một bữa" alone is not a request for a sample menu.
+        table_request = bool(re.search(r"\b(?:thuc don|tham khao|thu [2-7]|chu nhat|bang (?:so|dinh|thanh))\b", query_folded)
+                             or re.search(r"\b(?:bảng|mẫu)\b", unicodedata.normalize('NFC', query.lower())))
         # Naming breakfast while asking suitability is not a request for a
         # sample menu. Menu quantities cannot establish personal suitability.
         if not table_request:
             # A sample menu lists foods but does not prove their biochemical
             # classification or recommendations. Keep it for explicit table asks.
             allowed = {i for i in allowed if not any(loc.startswith('t') for loc in self.chunks[i].locators)}
-        # Explicit narrow subjects should retain their own evidence, rather than
-        # generic energy paragraphs that share many words with the follow-up.
-        subjects = [term for term in ("bua phu", "can bang nang luong", "can nang ly tuong") if term in query_folded]
-        if subjects:
-            matching = {i for i in allowed if any(term in fold(self.chunks[i].text) for term in subjects)}
-            if matching:
-                allowed = matching
         # A request naming a subsection needs evidence from that subsection.
         # This preserves distinctions when overview and detail give different ranges.
         heading = re.search(r"\bmuc (chat beo|nang luong|chat dam|glucid|carbs?|protein|protid|lipid|chat xo)\b", query_folded)
@@ -266,15 +292,6 @@ class Retriever:
             matching = {i for i in allowed if aliases.get(label, label) in fold(self.chunks[i].section)}
             if matching:
                 allowed = matching
-        noodle_advice = is_noodle_meal_advice(query)
-        # Fetch portion and ordering guidance as distinct evidence for mixed dishes.
-        # Score each candidate with the same query vector and similarity threshold.
-        guidance = []
-        if noodle_advice:
-            for source, section in (("singhealth-noodle-choices", None),
-                                    ("niddk-healthy-living", "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ.")):
-                guidance.append([i for i in sorted(allowed) if self.chunks[i].source_id == source
-                                 and (section is None or self.chunks[i].section == section)])
         if mode == "bm25":
             dense = None
             scores = self._keyword_scores(query, allowed)
@@ -282,10 +299,6 @@ class Retriever:
             dense = np.full(len(self.chunks), np.nan)
             ids = [self.chunks[i].id for i in sorted(allowed)]
             results = self.chroma.search(query_vector, ids, limit=30)
-            for group in guidance:
-                group_ids = [self.chunks[i].id for i in group]
-                if group_ids and not any(chunk_id in results for chunk_id in group_ids):
-                    results.update(self.chroma.search(query_vector, group_ids, limit=1))
             for chunk_id, score in results.items():
                 position = self.chunk_positions.get(chunk_id)
                 if position not in allowed or not np.isfinite(score):
@@ -305,16 +318,11 @@ class Retriever:
         if len(named) > 1:
             representatives = []
             for source in named:
-                candidates = [i for i in scores if self.chunks[i].source_id == source]
+                candidates = [i for i in scores if source_matches(source, self.chunks[i].source_id)]
                 if candidates:
                     representative = max(candidates, key=scores.__getitem__)
                     representatives.append(representative)
             selected = list(dict.fromkeys(representatives + selected))[:top_k]
-        if guidance and top_k >= 2:
-            required = [max(matches, key=scores.__getitem__) for group in guidance
-                        if (matches := [i for i in group if i in scores])]
-            selected = list(dict.fromkeys(required + selected))[:top_k]
-            selected.sort(key=lambda i: (-scores[i], self.chunks[i].id))
         # Keep a source's explicitly linked qualification with its definition.
         # Example: "no added sugar" needs the same handout's moderation caveat.
         # Never use arbitrary neighbouring chunks or cross-source assumptions.

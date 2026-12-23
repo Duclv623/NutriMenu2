@@ -20,7 +20,7 @@ def usda_reference_ids():
 def test_all_sources_and_pdf_pages_accounted_for():
     catalog=get_catalog()
     expected_usda = usda_reference_ids()
-    assert catalog.status()['datasets']=={'nin_foods':853,'nin_dishes':1250,'fct2007':526,'usda':len(expected_usda)}
+    assert catalog.status()['datasets']=={'nin_foods':853,'nin_dishes':1250,'fct2007':526,'usda':len(expected_usda),'taco':1}
     assert {r['id'] for r in catalog.records.values() if r['dataset'] == 'usda'} == expected_usda
     assert catalog.status()['unknown_portion_records']==1250
     assert all(r['reference_amount_g']==100 for r in catalog.records.values() if r['dataset']!='nin_dishes')
@@ -225,7 +225,8 @@ def test_nutrition_api_citations_and_ui_are_connected(system):
     assert system.client.get('/api/documents/vtn-fct-2007/pdf').status_code==200
     last=system.client.get('/api/foods?offset=2620&limit=20').json()
     expected_usda = usda_reference_ids()
-    assert last['total']==2629+len(expected_usda) and len(last['results'])==9+len(expected_usda)
+    assert last['total']==2630+len(expected_usda) and len(last['results'])==10+len(expected_usda)
+    assert [r['id'] for r in last['results'] if r['dataset']=='taco'] == ['taco:408']
     assert [r['dataset'] for r in last['results']].count('fct2007') == 9
     assert {r['id'] for r in last['results'] if r['dataset'] == 'usda'} == expected_usda
     assert system.client.get('/api/foods?dataset=nin_dishes&offset=1250').json()['results']==[]

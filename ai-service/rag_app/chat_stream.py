@@ -19,6 +19,7 @@ class ReplyStream:
         self.send = send
         self.stopped = stopped
         self.text = ""
+        self.preserve_glucid = False
 
     def check(self):
         if self.stopped.is_set():
@@ -32,13 +33,16 @@ class ReplyStream:
 
     def prefix(self, text: str):
         self.check()
-        text = carbs_text(text)
+        if not self.preserve_glucid:
+            text = carbs_text(text)
         if text.startswith(self.text) and text != self.text:
             self.send({"type": "delta", "text": text[len(self.text):]})
             self.text = text
 
 
 active_reply: ContextVar[ReplyStream | None] = ContextVar("active_reply", default=None)
+
+_SOURCE_GROUP = re.compile(r"\s*(?:\(C\d+(?:\s*,\s*C\d+)*\)|\[C\d+(?:\s*,\s*C\d+)+\])")
 
 
 def checked_answer_parts(blocks, allowed_ids):
@@ -52,7 +56,15 @@ def checked_answer_parts(blocks, allowed_ids):
             return None, [], "unapproved_link_or_marker"
         if classify(block.text) == "medication":
             return None, [], "medication_instruction"
-        parts.append(block.text.strip() + " " + " ".join(f"[{item}]" for item in ids))
+        # Collapse a duplicate group only when every ID belongs to this
+        # reviewed block, even if other IDs were retrieved for the question.
+        def remove_duplicate(match):
+            return "" if all(i in ids for i in re.findall(r"C\d+", match[0])) else match[0]
+
+        text = _SOURCE_GROUP.sub(remove_duplicate, block.text).strip()
+        if not text or _SOURCE_GROUP.search(text):
+            return None, [], "unapproved_link_or_marker"
+        parts.append(text + " " + " ".join(f"[{item}]" for item in ids))
         used.extend(ids)
     return parts, used, None
 

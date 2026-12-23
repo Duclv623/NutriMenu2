@@ -14,8 +14,10 @@ def test_declared_diabetes_does_not_turn_food_question_into_diagnosis(system):
     question = 'Tôi bị tiểu đường type 2, có phải bỏ hẳn cơm trắng không?'
     response = system.client.post('/api/chat', json={'message': question}).json()
     assert response['status'] == 'answered' and response['intent'] == 'knowledge'
-    assert response['answer_origin'] == 'static' and response['citations']
-    assert 'không nhất thiết phải bỏ hẳn cơm trắng' in response['answer']
+    assert response['answer_origin'] == 'custom_provider' and response['citations']
+    assert response['response_strategy'] == 'evidence_rag'
+    assert system.provider.generate_calls[-1][0] == question
+    assert response['answer'] == 'Nội dung giả lập chỉ dùng cho kiểm thử. [C1]'
     assert not system.provider.policy_calls
 
 

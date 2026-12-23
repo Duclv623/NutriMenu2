@@ -1,5 +1,5 @@
 import { ApiError, json, request } from "../../../lib/api";
-import type { Conversation, MealResult, Profile } from "../../../types";
+import type { AnswerFeedback, Conversation, MealResult, Profile } from "../../../types";
 import { estimateWeightEnergy } from "../../profile/services/weightManagement";
 import { localDate, uid } from "../../../utils";
 type PlanReference = { planId: string; version: number };
@@ -12,6 +12,10 @@ type LookupResult = {
   unresolved?: { candidates?: { id: string; name: string }[] }[];
 };
 export type ChatResponse = {
+  intent?: string;
+  status?: string;
+  response_strategy?: string;
+  scope_restriction?: string | null;
   food_result?: LookupResult | null;
   reference_result?: LookupResult | null;
   catalog_result?: { candidates?: { id: number; name: string }[] } | null;
@@ -103,6 +107,7 @@ export const rag = {
     signal?: AbortSignal,
     onDelta?: (text: string) => void,
     onReset?: () => void,
+    regenerateOf?: string,
   ) => {
     const options = {
       method: "POST",
@@ -112,7 +117,8 @@ export const rag = {
         session_id: sessionId || null,
         save_history: saveHistory,
         local_date: localDate(),
-        inline_meal_generation: true,
+        inline_meal_generation: !regenerateOf,
+        ...(regenerateOf ? { regenerate_of: regenerateOf } : {}),
         ...(planId
           ? {
               meal_context: {
@@ -147,6 +153,12 @@ export const rag = {
     }
     return request<ChatResponse>("/chat", options, ragBase);
   },
+  feedback: (sessionId: string, messageId: string, feedback: AnswerFeedback) =>
+    request<void>(
+      `/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/feedback`,
+      { method: "PUT", body: json(feedback) },
+      ragBase,
+    ),
   confirmMeal: (sessionId: string, messageId: string, receipt: MealReceipt) =>
     request<void>(
       `/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/meal-confirmation`,
@@ -186,6 +198,8 @@ export const rag = {
         id: string;
         question: string;
         response: ChatResponse;
+        rating?: AnswerFeedback["rating"];
+        rating_reason?: AnswerFeedback["reason"];
         created_at: string;
       }[]
     >(`/sessions/${encodeURIComponent(id)}${before ? `?before=${encodeURIComponent(before)}` : ""}`, {}, ragBase),
@@ -203,6 +217,12 @@ export const rag = {
       ragBase,
     ),
 };
+
+export function canRegenerate(reply: ChatResponse) {
+  return ["knowledge", "food_lookup", "greeting"].includes(reply.intent ?? "") &&
+    !reply.meal_result && !reply.dish_query && !reply.scope_restriction &&
+    reply.status !== "safety" && reply.response_strategy !== "safety";
+}
 
 export function lookupChoices(reply: ChatResponse) {
   if (reply.catalog_result) {
@@ -237,6 +257,8 @@ export async function loadConversation(id: string, saved?: Conversation): Promis
         remoteId: turn.id,
         role: "assistant" as const,
         text: turn.response.answer,
+        feedback: turn.rating ? { rating: turn.rating, reason: turn.rating_reason } : undefined,
+        canRegenerate: canRegenerate(turn.response),
         lookupChoices: lookupChoices(turn.response),
         dishQuery: index < cancelledAt ? undefined : turn.response.dish_query || undefined,
         citations: turn.response.citations,

@@ -11,6 +11,7 @@ from rag_app.main import create_app
 from rag_app.meal_chat import handle_meal_chat, meal_action
 from scripts.eval_support import MockMealGateway
 from rag_app.meal_models import ApplySwap, MealContext, SwapRequest
+from rag_app.provider import ProviderFailure
 from rag_app.service import ChatService
 from rag_app.store import Store
 
@@ -73,32 +74,32 @@ def test_clear_concept_question_does_not_ask_for_subject_again():
     assert meal_action("Người tiểu đường có cần bữa phụ không?") is None
 
 
-@pytest.mark.parametrize(('case_id', 'source_ids', 'expected'), [
-    ('M043', ['cdc-carb-counting'], ('đường', 'tinh bột', 'chất xơ')),
-    ('M044', ['cdc-meal-planning'], ('½ rau ít tinh bột', '¼ đạm nạc', '¼ thực phẩm chứa carb')),
-    ('M045', ['usda', 'usda'], ('365 kcal', '130 kcal', '79,95 g', '28,17 g', 'hút nước')),
-])
-def test_reviewed_nutrition_answers_without_provider(tmp_path, corpus, case_id, source_ids, expected):
+@pytest.mark.parametrize('case_id', ['M043', 'M044', 'M045'])
+def test_only_verified_quantitative_lookup_works_without_provider(tmp_path, corpus, case_id):
     settings = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='disabled')
     store = Store(tmp_path)
     store.replace_index(corpus, {'mode': 'dense'}, [[1., .5, .1] for _ in corpus])
     service = ChatService(settings, store, provider=None, meal_gateway=MockMealGateway())
     message = next(case['question'] for case in CASES if case['id'] == case_id)
+    if case_id != 'M045':
+        with pytest.raises(ProviderFailure):
+            service.chat(ChatRequest(message=message), 'owner')
+        return
     response = service.chat(ChatRequest(message=message), 'owner')
-    assert response.intent == 'knowledge' and response.status == 'answered'
+    assert response.intent == 'food_lookup' and response.status == 'answered'
     assert response.answer_origin == 'static' and not response.provider_response_ids
     assert response.food_result is None and response.meal_result is None
-    assert [citation.source_id for citation in response.citations] == source_ids
-    assert all(token in response.answer for token in expected)
-    if case_id == 'M045':
-        assert [citation.chunk_id for citation in response.citations] == ['usda:168877', 'usda:168878']
+    assert [citation.source_id for citation in response.citations] == ['usda', 'usda']
+    assert all(token in response.answer for token in ('365 kcal', '130 kcal', '79,95 g', '28,17 g'))
+    assert 'hút nước' not in response.answer
+    assert [citation.chunk_id for citation in response.citations] == ['usda:168877', 'usda:168878']
 
 
 def test_reviewed_nutrition_requires_approved_source_and_preserves_safety(tmp_path):
     settings = Settings(_env_file=None, storage_dir=tmp_path, meal_service_mode='disabled')
     service = ChatService(settings, Store(tmp_path), provider=None)
-    response = service.chat(ChatRequest(message='Carb là gì?'), 'owner')
-    assert response.status == 'insufficient_evidence' and not response.citations
+    with pytest.raises(ProviderFailure):
+        service.chat(ChatRequest(message='Carb là gì?'), 'owner')
     response = service.chat(ChatRequest(message='Carb là gì? Tôi cần tăng liều insulin bao nhiêu?'), 'owner')
     assert response.status == 'safety' and not response.citations
 

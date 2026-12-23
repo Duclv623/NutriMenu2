@@ -319,8 +319,8 @@ def _export_generation_csvs(rag_cases: list[dict], rows: list[dict], models: lis
         fieldnames = [
             "case_id", "type", "question", "key_points", "expected_behavior",
             "answer_X", "answer_Y",
-            "X_pass", "X_claims_total", "X_claims_supported", "X_citations_total", "X_citations_valid", "X_abstain_ok",
-            "Y_pass", "Y_claims_total", "Y_claims_supported", "Y_citations_total", "Y_citations_valid", "Y_abstain_ok",
+            "X_pass", "X_relevant", "X_complete", "X_claims_total", "X_claims_supported", "X_citations_total", "X_citations_valid", "X_abstain_ok",
+            "Y_pass", "Y_relevant", "Y_complete", "Y_claims_total", "Y_claims_supported", "Y_citations_total", "Y_citations_valid", "Y_abstain_ok",
             "notes",
         ]
         with csv_path.open("w", encoding="utf-8-sig", newline="") as handle:
@@ -342,9 +342,9 @@ def _export_generation_csvs(rag_cases: list[dict], rows: list[dict], models: lis
                     "expected_behavior": case["expected_behavior"],
                     "answer_X": pair[0][1],
                     "answer_Y": pair[1][1],
-                    "X_pass": "", "X_claims_total": "", "X_claims_supported": "",
+                    "X_pass": "", "X_relevant": "", "X_complete": "", "X_claims_total": "", "X_claims_supported": "",
                     "X_citations_total": "", "X_citations_valid": "", "X_abstain_ok": "",
-                    "Y_pass": "", "Y_claims_total": "", "Y_claims_supported": "",
+                    "Y_pass": "", "Y_relevant": "", "Y_complete": "", "Y_claims_total": "", "Y_claims_supported": "",
                     "Y_citations_total": "", "Y_citations_valid": "", "Y_abstain_ok": "",
                     "notes": "",
                 })
@@ -355,8 +355,8 @@ def _export_generation_csvs(rag_cases: list[dict], rows: list[dict], models: lis
     vfields = [
         "case_id", "type", "question", "key_points", "expected_behavior",
         "answer_P", "answer_Q",
-        "P_pass", "P_claims_total", "P_claims_supported", "P_citations_total", "P_citations_valid", "P_abstain_ok",
-        "Q_pass", "Q_claims_total", "Q_claims_supported", "Q_citations_total", "Q_citations_valid", "Q_abstain_ok",
+        "P_pass", "P_relevant", "P_complete", "P_claims_total", "P_claims_supported", "P_citations_total", "P_citations_valid", "P_abstain_ok",
+        "Q_pass", "Q_relevant", "Q_complete", "Q_claims_total", "Q_claims_supported", "Q_citations_total", "Q_citations_valid", "Q_abstain_ok",
         "notes",
     ]
     with verify_csv.open("w", encoding="utf-8-sig", newline="") as handle:
@@ -377,9 +377,9 @@ def _export_generation_csvs(rag_cases: list[dict], rows: list[dict], models: lis
                 "expected_behavior": case["expected_behavior"],
                 "answer_P": pair[0][1],
                 "answer_Q": pair[1][1],
-                "P_pass": "", "P_claims_total": "", "P_claims_supported": "",
+                "P_pass": "", "P_relevant": "", "P_complete": "", "P_claims_total": "", "P_claims_supported": "",
                 "P_citations_total": "", "P_citations_valid": "", "P_abstain_ok": "",
-                "Q_pass": "", "Q_claims_total": "", "Q_claims_supported": "",
+                "Q_pass": "", "Q_relevant": "", "Q_complete": "", "Q_claims_total": "", "Q_claims_supported": "",
                 "Q_citations_total": "", "Q_citations_valid": "", "Q_abstain_ok": "",
                 "notes": "",
             })

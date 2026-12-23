@@ -48,9 +48,16 @@ serving, and gram-based conversion requires a known cooked serving weight.
 The PostgreSQL schema has four tables:
 
 - `sessions` holds conversation ownership and creation time.
-- `messages` holds each question, the JSONB response with citations, and a nullable `rating`.
+- `messages` holds each question, the JSONB response with citations, and nullable
+  `rating`, `rating_reason` and `rating_updated_at` fields.
 - `document_types` classifies approved nutrition sources.
 - `documents` holds the catalog, source file names, and ingestion metadata.
+
+Startup adds missing feedback columns without discarding earlier ratings.
+Only the owner can rate a saved reply. A negative rating requires one reason
+code. An undo clears the rating and reason while keeping the update timestamp
+to prevent a legacy vote from being imported again. Feedback is excluded from
+the model's context and does not trigger regeneration or training.
 
 To upgrade an existing installation, back up PostgreSQL and stop processes using
 the old version of the AI service. Run this command against the target database

@@ -4294,6 +4294,9 @@ td > div > a {
   font-size: 12px;
   color: var(--text-secondary);
 }
+.chat-generation-action {
+  margin-top: 10px;
+}
 .message-notes summary {
   cursor: pointer;
   width: fit-content;
@@ -4304,6 +4307,101 @@ td > div > a {
   border-left: 2px solid #c5d2bf;
   line-height: 1.7;
   background: var(--surface-page);
+}
+.answer-icons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 6px 0 0 -7px;
+}
+.answer-icons .icon-button {
+  --target: 32px;
+  border-radius: var(--radius-full);
+}
+.answer-icons .icon-button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--surface-highlight);
+  color: var(--brand-dark);
+}
+.answer-icons .icon-button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.answer-feedback {
+  width: min(100%, 440px);
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-page);
+  font-size: 13px;
+}
+.answer-feedback fieldset {
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+.answer-feedback legend {
+  padding: 0;
+  margin-bottom: 9px;
+  font-size: inherit;
+  font-weight: 600;
+}
+.answer-feedback fieldset > div,
+.answer-submit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.answer-feedback label {
+  position: relative;
+  display: inline-flex;
+  font-size: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+.answer-feedback input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+.answer-feedback label span {
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 6px 10px;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+}
+.answer-feedback label:hover span,
+.answer-feedback input:checked + span {
+  background: var(--surface-highlight);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+.answer-feedback input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.answer-feedback p {
+  margin: 8px 0 0;
+  color: var(--accent-danger);
+}
+.answer-submit {
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.answer-submit .button {
+  min-block-size: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+@media (pointer: coarse) {
+  .answer-icons .icon-button {
+    --target: 40px;
+  }
 }
 .chat-page .citations {
   gap: 5px;

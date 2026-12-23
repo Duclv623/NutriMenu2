@@ -42,9 +42,10 @@ class SequenceEndpoint:
 
 
 def test_empty_meal_draft_retries_partial_principles_and_reviews_them(system):
-    from rag_app.nutrition_reference import CDC_REFERENCES, nutrition_reference_hits
-    hits = nutrition_reference_hits(*CDC_REFERENCES["plate"][:2],
-                                    system.app.state.service.document_catalog.read_manifest, system.store)
+    from rag_app.retrieval import Hit
+    chunks = Retriever(system.store).chunks
+    plate = next(c for c in chunks if c.source_id == 'ada-plate' and 'phương pháp đĩa' in c.text.lower())
+    hits = [Hit(chunk=plate, score=1.0, dense_score=1.0)]
     assert hits
     empty = GeneratedAnswer(supported=False, blocks=[], uncertainty='Chưa có riêng món phở.')
     partial = GeneratedAnswer(supported=True, blocks=[AnswerBlock(
@@ -95,6 +96,8 @@ def test_responses_schema_store_false_redaction(system):
     assert answer._provider_response_ids == ["resp_generation_test", "resp_review_test"]
     assert answer._provider_model == system.cfg.openai_model
     review_input = json.loads(endpoint.calls[1]["input"][1]["content"])
+    draft_input = json.loads(endpoint.calls[0]["input"][1]["content"])
+    assert draft_input['SOURCE_EXCERPTS'] == review_input['SOURCE_EXCERPTS']
     # A second unnumbered copy caused real DOCX line-ID mistakes.
     assert all('text' not in source and source['evidence_lines'] for source in review_input['SOURCE_EXCERPTS'])
 
@@ -327,3 +330,101 @@ def test_quota_failure_is_actionable_without_leaking_upstream_data(system, monke
 def test_key_not_in_config_repr():
     cfg = Settings(openai_api_key="secret-test-value", _env_file=None)
     assert "secret-test-value" not in repr(cfg)
+
+
+@pytest.mark.parametrize("question, text, missing", [
+    ("Vì sao cần chú ý chất xơ bên cạnh tổng carb?", "Chất xơ giúp tiêu hóa chậm hơn.", True),
+    ("Chất xơ có phải là carbohydrate không?", "Chất xơ không phải là carbohydrate.", True),
+    ("Vì sao cần xem chất xơ và tổng carbohydrate?", "Chất xơ là một loại carbohydrate.", False),
+    ("Tại sao xét cả chất xơ và tổng carb?", "Tổng carb gồm đường, tinh bột và chất xơ.", False),
+    ("Vì sao nên ăn chất xơ?", "Chất xơ giúp tiêu hóa chậm hơn.", False),
+])
+def test_relation_checked_after_grounding(question, text, missing):
+    draft = GeneratedAnswer(supported=True, blocks=[AnswerBlock(text=text, citation_ids=['C1'])], uncertainty='')
+    review = GroundingReview(accepted_blocks=[ReviewedBlock(block_index=0,
+        evidence=[EvidenceSpan(citation_id='C1', line_ids=[0])])])
+    answer = apply_grounding_review(draft, review, [{'id': 'C1', 'text': text}], question)
+    checks = answer._grounding_review
+    assert ('fiber_carb_relation' in checks['unresolved_goals']) == missing
+    assert bool(checks['server_rejections']) == missing
+
+
+@pytest.mark.parametrize("question, claim, evidence", [
+    ("Vì sao cần chú ý chất xơ và tổng carbohydrate?",
+     "Chất xơ là một loại carbohydrate nhưng không làm tăng đường huyết.",
+     "Chất xơ làm chậm quá trình tiêu hóa."),
+    ("Thực phẩm sống và chín khác nhau thế nào?",
+     "Hệ số yield giúp tính chính xác giá trị dinh dưỡng.",
+     "Hệ số yield phản ánh thay đổi khối lượng khi nấu."),
+    ("Thực phẩm sống và chín khác nhau thế nào?",
+     "Giá trị dinh dưỡng của thực phẩm chín được tính toán từ thực phẩm sống.",
+     "Nutrient composition of a cooked food may be calculated from the uncooked food."),
+    ("Tại sao 100 g thực phẩm sống và chín khác nhau?",
+     "Kích cỡ bát khiến giá trị dinh dưỡng khác nhau.",
+     "Dung tích bát và kích cỡ phần ăn được ước lượng theo hộ."),
+])
+def test_review_cannot_license_stronger_conclusions(question, claim, evidence):
+    draft = GeneratedAnswer(supported=True, blocks=[AnswerBlock(text=claim, citation_ids=['C1'])], uncertainty='')
+    review = GroundingReview(accepted_blocks=[ReviewedBlock(block_index=0,
+        evidence=[EvidenceSpan(citation_id='C1', line_ids=[0])])])
+    answer = apply_grounding_review(draft, review, [{'id': 'C1', 'text': evidence}], question)
+    assert not answer.supported
+    assert answer._grounding_review['server_rejections']
+
+
+@pytest.mark.parametrize("claim, invalid", [
+    ("Có sự khác biệt về trọng lượng giữa 100 g thực phẩm sống và 100 g thực phẩm chín.", True),
+    ("80g thịt sống và 80 gam thịt chín có khối lượng khác nhau.", True),
+    ("100 g thực phẩm sống và 100 g thực phẩm chín không tương đương về khối lượng và thành phần dinh dưỡng.", True),
+    ("100 g thực phẩm sống và 100 g thực phẩm chín không tương đương về khối lượng nguyên liệu ban đầu.", False),
+    ("80 g thịt sống và 80 g thịt chín không tương đương về khối lượng nước.", False),
+    ("100 g thịt sống và 100 g thịt chín khác nhau về giá trị dinh dưỡng.", False),
+    ("100 g thịt sống và 100 g thịt chín có thể cần lượng nguyên liệu ban đầu khác nhau.", False),
+    ("100 g thịt sống và 80 g thịt chín có trọng lượng khác nhau.", False),
+    ("Không có sự khác biệt về trọng lượng giữa 100g sống và 100g chín.", False),
+])
+def test_weight_comparison_preserves_the_stated_portions(claim, invalid):
+    from rag_app.provider import contradicts_equal_weights
+    from rag_app.retrieval import fold
+    assert contradicts_equal_weights(fold(claim)) is invalid
+
+
+@pytest.mark.parametrize("question", [
+    "Vì sao 80 g thịt sống và 80 gam thịt chín có lượng calo khác nhau?",
+    "Giải thích khác biệt dinh dưỡng giữa thực phẩm sống và chín cùng khối lượng.",
+    "Vì sao 80 g thịt sống và 65 g thịt chín có lượng calo khác nhau?",
+    "Tại sao 1 kg cá sống và 1 g cá chín có dinh dưỡng khác nhau?",
+    "Vì sao nấu chín làm thay đổi dinh dưỡng?",
+    "100 g thịt sống và 100 g thịt chín bao nhiêu calo?",
+])
+def test_no_answer_is_inserted_between_generation_and_review(system, question):
+    source = 'Hút nước, mất nước có thể làm thay đổi khối lượng. Hệ số yield phản ánh thay đổi này.'
+    hit = SimpleNamespace(chunk=SimpleNamespace(source_id='usda-cooking-yields', text=source,
+        title='Yield', section='Yield', year=2014, pages=[1], language='vi'))
+    draft = GeneratedAnswer(supported=True, uncertainty='', blocks=[
+        AnswerBlock(text="Hệ số yield phản ánh thay đổi khối lượng.", citation_ids=['C1'])])
+    review = GroundingReview(accepted_blocks=[ReviewedBlock(block_index=0,
+        evidence=[EvidenceSpan(citation_id='C1', line_ids=[0])])])
+    endpoint = SequenceEndpoint([SimpleNamespace(id=str(i), status='completed',
+        output_parsed=value, usage=None) for i, value in enumerate([draft, review])])
+    provider = OpenAIProvider(system.cfg, client=SimpleNamespace(responses=SimpleNamespace(parse=endpoint)))
+    checked, _ = provider.generate(question, [hit], [])
+    reviewed = json.loads(endpoint.calls[1]['input'][1]['content'])['blocks']
+    assert reviewed == [draft.blocks[0].model_dump()]
+    assert checked.blocks == draft.blocks
+
+
+@pytest.mark.parametrize("claim, rejected", [
+    ("Ưu tiên ngũ cốc nguyên hạt và rau nhiều vì chúng ít carbohydrate và giàu chất xơ.", True),
+    ("Rau không tinh bột và ngũ cốc nguyên hạt đều ít carb.", True),
+    ("Rau không tinh bột ít carbohydrate. Ưu tiên ngũ cốc nguyên hạt.", False),
+    ("Rau không tinh bột ít carbohydrate, còn ngũ cốc nguyên hạt cung cấp chất xơ.", False),
+    ("Không nên coi ngũ cốc nguyên hạt là ít carbohydrate.", False),
+])
+def test_review_keeps_nutrition_properties_with_their_subject(claim, rejected):
+    source = 'Rau không tinh bột ít carbohydrate. Ưu tiên ngũ cốc nguyên hạt thay ngũ cốc tinh chế.'
+    draft = GeneratedAnswer(supported=True, uncertainty='', blocks=[AnswerBlock(text=claim, citation_ids=['C1'])])
+    review = GroundingReview(accepted_blocks=[ReviewedBlock(block_index=0,
+        evidence=[EvidenceSpan(citation_id='C1', line_ids=[0])])])
+    checked = apply_grounding_review(draft, review, [{'id':'C1','text':source}], 'Chất xơ có vai trò gì?')
+    assert bool(checked._grounding_review['server_rejections']) == rejected

@@ -30,11 +30,12 @@ def test_new_ordinary_question_stays_on_its_topic_with_a_meal_open(system):
     first = service.chat(ChatRequest(message="Xem thực đơn mẫu hôm nay"), "alice")
     question = "Tối nay mình có cà chua, nấu món gì nhanh được nhỉ?"
     result = service.chat(ChatRequest(message=question, session_id=first.session_id), "alice")
-    planned_question, prior_turns = system.provider.plan_calls[-1]
+    planned_question, hits, prior_turns = system.provider.generate_calls[-1]
+    assert hits and not system.provider.plan_calls
     profile = backend_profile_payload(planned_question)["profile"]
     assert planned_question == question and not prior_turns
     assert set(profile) == {"allergies", "restrictedIngredients", "preferences"}
-    assert result.response_strategy == "direct_llm" and result.meal_result is None
+    assert result.response_strategy == "evidence_rag" and result.meal_result is None
 
 
 def test_taste_and_convenience_are_distinct_from_health_assessment():
@@ -110,15 +111,21 @@ def test_other_preparations_and_intake_advice_do_not_use_reference_portion(quest
     assert nutrition_reference_topic(question) is None
 
 
-def test_sugar_label_comparison_distinguishes_same_weight_and_whole_package(system):
+def generated_question(system, response):
+    assert response['status'] == 'answered' and response['response_strategy'] == 'evidence_rag'
+    assert response['answer_origin'] == 'custom_provider' and 'Nội dung giả lập' in response['answer']
+    query, hits, _ = system.provider.generate_calls[-1]
+    assert response['citations'][0]['chunk_id'] == hits[0].chunk.id
+    assert not system.provider.plan_calls and not system.provider.direct_calls
+    return query
+
+
+def test_sugar_label_comparison_needs_evidence_not_arithmetic(system):
     response = system.client.post("/api/chat", json={
         "message": "Xem nhãn hai hộp sữa chua khác cỡ để biết hộp nào nhiều đường hơn thế nào?",
     }).json()
-    assert response["status"] == "answered" and response["answer_origin"] == "static"
-    assert all(term in response["answer"] for term in ("đường tổng", "cùng 100 g", "cả hộp"))
-    citation, = response["citations"]
-    assert citation["source_id"] == "nin-labels"
-    assert not system.provider.plan_calls
+    query = generated_question(system, response)
+    assert 'khác cỡ' in query and 'nhiều đường' in query and not response['food_result']
 
 
 def test_safety_precedes_ordinary_cooking_even_with_plan_context(system):
@@ -137,29 +144,31 @@ def test_safety_precedes_ordinary_cooking_even_with_plan_context(system):
     ("Có gợi ý món gì mang đi làm mà không cần hâm lại vì không có lò vi sóng?",
      "udel-food-safety", ("túi giữ nhiệt có đá", "Nếu không giữ lạnh được")),
 ])
-def test_quick_cooking_references_include_relevant_safety_instructions(system, question, source_id, instructions):
+def test_cooking_templates_do_not_replace_retrieval(system, question, source_id, instructions):
     response = system.client.post("/api/chat", json={"message": question}).json()
-    assert response["status"] == "answered" and response["answer_origin"] == "static"
-    assert all(instruction in response["answer"] for instruction in instructions)
-    citation, = response["citations"]
-    assert citation["source_id"] == source_id and citation["document_url"].startswith("https://")
-    assert not system.provider.plan_calls
+    assert generated_question(system, response) == question
+    assert not any(instruction in response['answer'] for instruction in instructions)
+    # These legacy template sources aren't in the published corpus. Only
+    # retrieved chunks may be cited, even for apparently routine advice.
+    _, hits, _ = system.provider.generate_calls[-1]
+    assert response['retrieval_method'] == 'dense' and system.provider.embed_calls
+    assert all(c['chunk_id'] in {h.chunk.id for h in hits} for c in response['citations'])
+    if not any(h.chunk.source_id == source_id for h in hits):
+        assert all(c['source_id'] != source_id for c in response['citations'])
 
 
 def test_reference_cooking_suggestions_do_not_override_ingredient_exclusion(system):
     response = system.client.post("/api/chat", json={
         "message": "Úp mì mà mình dị ứng trứng thì có thể thêm gì?",
     }).json()
-    assert response["answer_origin"] != "static" and system.provider.plan_calls
+    assert 'dị ứng trứng' in generated_question(system, response)
 
 
 def test_seasoning_reference_answers_before_cooking_without_assuming_dish_is_already_salty(system):
     response = system.client.post("/api/chat", json={
         "message": "Mình định kho cá, nêm sao cho bớt mặn mà vẫn thơm?",
     }).json()
-    assert response["status"] == "answered" and response["answer_origin"] == "static"
-    assert "ít nước mắm hoặc muối ngay từ đầu" in response["answer"]
-    assert response["citations"][0]["source_id"] == "ada-cooking"
+    assert 'định kho cá' in generated_question(system, response)
     assert nutrition_reference_topic("Lỡ tay nêm nồi cá kho quá mặn, làm sao cứu cho bớt mặn?") is None
 
 
@@ -182,11 +191,11 @@ def test_contextual_recipe_edits_keep_recent_constraints_and_reset_on_topic_chan
         reply = service.chat(ChatRequest(message=question, session_id=session), 'alice')
         assert reply.meal_result is None and reply.status == 'answered'
         session = reply.session_id
-    resolved, _, history = system.provider.direct_calls[3]
+    resolved, _, history = system.provider.generate_calls[3]
     assert resolved.startswith(conversation[0] + '\nCâu hỏi tiếp: ')
     assert [turn['question'] for turn in history] == conversation[:3]
-    assert not system.provider.direct_calls[4][2]
-    assert [turn['question'] for turn in system.provider.direct_calls[5][2]] == conversation[4:5]
+    assert not system.provider.generate_calls[4][2]
+    assert [turn['question'] for turn in system.provider.generate_calls[5][2]] == conversation[4:5]
 
 
 def test_requested_sugar_label_arithmetic_uses_user_values_not_reference_foods(system):
@@ -206,13 +215,11 @@ def test_requested_sugar_label_arithmetic_uses_user_values_not_reference_foods(s
     assert not system.provider.plan_calls
 
 
-def test_implicit_label_question_identifies_total_sugar_and_comparison_basis(system):
+def test_implicit_label_question_routes_to_evidence(system):
     reply = system.client.post('/api/chat', json={
         'message': 'Hai hộp sữa chua khác cỡ, nhìn dòng nào để biết loại nào nhiều đường hơn?',
     }).json()
-    assert reply['status'] == 'answered' and 'đường tổng' in reply['answer']
-    assert 'cùng 100 g' in reply['answer'] and reply['citations'][0]['source_id'] == 'nin-labels'
-    assert not system.provider.plan_calls
+    assert 'khác cỡ' in generated_question(system, reply)
 
 
 def test_scope_and_recipe_type_follow_a_saved_meal_portion_lookup(system):
@@ -231,15 +238,15 @@ def test_scope_and_recipe_type_follow_a_saved_meal_portion_lookup(system):
     assert third.meal_result['selectedItemIds'] == ['dinner-rice']
     assert 'Khác loại' in third.answer and '150 g' in third.answer
     assert outside.status == 'answered' and outside.meal_result is None
-    assert 'gừng' in outside.answer and 'tỏi' not in outside.answer
+    assert 'không bỏ hành' in system.provider.generate_calls[-1][0]
     system.provider.response_plan = ResponsePlan(
         strategy='direct_llm', goal='practical_steps', focus='Cách nấu món vừa chọn',
     )
     followup = service.chat(ChatRequest(
         message='Món đó làm sao?', session_id=session, meal_context=pinned_meal,
     ), 'alice')
-    assert followup.meal_result is None and followup.response_strategy == 'direct_llm'
-    assert system.provider.direct_calls[-1][2][-1]['question'] == 'Cho mình hỏi ngoài thực đơn: mua gì để nấu canh bí đỏ không bỏ hành?'
+    assert followup.meal_result is None and followup.response_strategy == 'evidence_rag'
+    assert system.provider.generate_calls[-1][2][-1]['question'] == 'Cho mình hỏi ngoài thực đơn: mua gì để nấu canh bí đỏ không bỏ hành?'
     reopened = service.chat(ChatRequest(
         message='Tiện hỏi chuyện khác, xem bữa sáng trong thực đơn đang lưu.', session_id=session,
         meal_context=pinned_meal,
@@ -247,7 +254,7 @@ def test_scope_and_recipe_type_follow_a_saved_meal_portion_lookup(system):
     assert reopened.meal_result['selectedItemIds'] == ['breakfast-pho']
 
 
-def test_direct_recipe_with_ground_meat_includes_reviewed_temperature_source(system):
+def test_unsourced_recipe_cannot_be_rescued_with_a_preselected_citation(system):
     system.provider.response_plan = ResponsePlan(
         strategy='direct_llm', goal='practical_steps', focus='Nấu canh',
     )
@@ -255,10 +262,9 @@ def test_direct_recipe_with_ground_meat_includes_reviewed_temperature_source(sys
         text='Nấu canh cải thịt băm. Nấu chín kỹ thịt băm trước khi thêm rau cải.', citation_ids=[],
     )], uncertainty='')
     reply = system.client.post('/api/chat', json={'message': 'Nấu món gì với cải và thịt băm?'}).json()
-    assert reply['status'] == 'answered' and reply['response_strategy'] == 'direct_llm'
-    assert '71,1 °C' in reply['answer'] and '73,9 °C' in reply['answer']
-    citation, = reply['citations']
-    assert citation['source_id'] == 'usda-fsis-food-safety' and citation['id'] == 'C1'
+    assert reply['status'] == 'insufficient_evidence' and reply['response_strategy'] == 'evidence_rag'
+    assert not reply['citations'] and 'Nấu canh cải' not in reply['answer']
+    assert system.provider.generate_calls and not system.provider.direct_calls
 
 
 def test_cost_constrains_ordinary_ordering_without_waiving_nutrition_sources():
@@ -268,36 +274,31 @@ def test_cost_constrains_ordinary_ordering_without_waiving_nutrition_sources():
     assert constrain_plan(plan, 'Có 40k, tài liệu nào khuyến cáo cách chọn món?').strategy == 'evidence_rag'
 
 
-def test_budget_and_packed_lunch_suggestions_have_grounded_defaults(system):
+def test_budget_and_packed_lunch_keep_user_constraints_in_rag(system):
     budget = system.client.post('/api/chat', json={
         'message': 'Có 40k, đi quán cơm gọi sao để có món mặn với rau?',
     }).json()
-    assert budget['status'] == 'answered' and '40 nghìn' in budget['answer']
-    assert 'tổng suất' in budget['answer'] and budget['meal_result'] is None
+    assert '40k' in generated_question(system, budget) and budget['meal_result'] is None
     packed = system.client.post('/api/chat', json={
         'message': 'Dùng túi giữ nhiệt với đá gel thì nên xếp đồ ăn thế nào?',
     }).json()
-    assert packed['status'] == 'answered' and 'đá gel đã đông' in packed['answer']
-    assert 'hộp nhân đã lạnh' in packed['answer'] and packed['citations'][0]['source_id'] == 'udel-food-safety'
+    assert 'đá gel' in generated_question(system, packed)
 
 
-def test_vegetable_storage_prioritizes_cut_produce_and_cites_both_conditions(system):
+def test_storage_question_preserves_both_foods_for_rag(system):
     reply = system.client.post('/api/chat', json={
         'message': 'Tủ lạnh chỉ còn một chỗ. Nên ưu tiên cất bắp cải hay cà rốt trước?',
     }).json()
-    assert reply['status'] == 'answered' and 'đã cắt' in reply['answer']
-    assert 'còn nguyên, ưu tiên bắp cải' in reply['answer']
-    assert [c['source_id'] for c in reply['citations']] == ['cdc-produce-safety', 'vce-food-storage']
+    query = generated_question(system, reply)
+    assert 'bắp cải' in query and 'cà rốt' in query
 
 
-def test_multiday_shopping_prioritizes_the_shorter_keeping_vegetable(system):
+def test_multiday_shopping_is_not_a_saved_plan_lookup(system):
     reply = system.client.post('/api/chat', json={
         'message': 'Gợi ý ba loại rau củ mua một lần, nấu lần lượt trong ba bữa tối đầu tuần.',
     }).json()
-    assert reply['status'] == 'answered'
-    assert 'bông cải xanh vào bữa đầu, bắp cải bữa sau và cà rốt cuối cùng' in reply['answer']
-    citation, = reply['citations']
-    assert citation['id'] == 'C1' and citation['source_id'] == 'vce-food-storage'
+    assert 'ba bữa tối' in generated_question(system, reply)
+    assert not reply['meal_result']
 
 
 def test_shopping_followup_compares_calories_using_the_food_catalog(system):

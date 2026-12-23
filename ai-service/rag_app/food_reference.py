@@ -1,4 +1,4 @@
-"""Small verified USDA snapshots, separate from the original NIN exports."""
+"""Verified USDA and TACO snapshots, separate from the original NIN exports."""
 import hashlib
 import json
 import re
@@ -11,6 +11,40 @@ NUTRIENTS = {
     1079: ('fiber', 'Chất xơ', 'g'),
     1093: ('sodium', 'Natri', 'mg'),
 }
+
+
+TACO_SHA256 = 'd465ae4478c14db204f7c9e315ad3298f9e267137ecf2b4c5dedcc8a35be7fd5'
+
+
+def _taco_breast(path):
+    # The cooking protocol on pp. 132–133 establishes water cooking, not
+    # just an unspecified cooked state. See scripts/collect_taco_reference.py.
+    data = path.read_text(encoding='utf-8')
+    if hashlib.sha256(data.encode()).hexdigest() != TACO_SHA256:
+        raise ValueError('TACO source checksum changed')
+    raw = json.loads(data)
+    nutrients = []
+    for key, name, unit in (('energy', 'Năng lượng', 'kcal'), ('protein', 'Chất đạm', 'g'),
+                            ('fat', 'Chất béo', 'g'), ('carbohydrate', 'Carbohydrate', 'g'),
+                            ('sodium', 'Natri', 'mg')):
+        column = key + '_' + unit
+        value = raw[column]
+        nutrients.append({'key': key, 'name': name, 'unit': unit, 'raw_value': value,
+                          'value': float(value.replace(',', '.')), 'source_key': column})
+    assumption = 'Tạm tính phần thịt bỏ da, cân sau khi luộc và để ráo.'
+    return {
+        'id': 'taco:' + raw['code'], 'code': raw['code'], 'dataset': 'taco',
+        'name': 'Ức gà luộc bỏ da', 'name_en': 'Chicken breast, boiled, skinless',
+        'aliases': ['ức gà luộc', 'ức gà bỏ da luộc', 'lườn gà luộc', 'lườn gà luộc bỏ da',
+                    'lườn gà bỏ da luộc', 'ức gà luộc không da', 'ức gà không da luộc'],
+        'alias_assumptions': {'ức gà luộc': assumption, 'lườn gà luộc': assumption},
+        'reference_amount_g': raw['basis_g'], 'basis': '100 g phần thịt bỏ da sau khi luộc và để ráo',
+        'page': None, 'source_metadata': {**raw, 'raw_file': path.name},
+        'limitations': 'TACO, bảng 1, mã 408, trang 52–53. Cách chế biến ở trang 132–133. ' + raw['preparation'],
+        'source': {'title': 'NEPA – UNICAMP, TACO 4 (2011), bảng 1, mã 408', 'year': 2011,
+                   'url': raw['source_url'] + '#page=55'},
+        'nutrients': nutrients,
+    }
 
 
 def load_food_references(root):
@@ -58,4 +92,7 @@ def load_food_references(root):
                         'nutrients': nutrients,
                         'source': {'title': 'USDA FoodData Central — ' + raw['dataType'],
                                    'url': entry['source_url'], 'year': int(re.search(r'\b(?:19|20)\d{2}\b', raw['publicationDate'])[0])}})
+    taco = folder / 'taco-408.json'
+    if taco.exists():
+        records.append(_taco_breast(taco))
     return records

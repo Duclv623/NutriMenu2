@@ -15,8 +15,9 @@ def test_actual_food_quantities_and_ids_are_preserved(question):
     assert get_catalog().looks_like_lookup(question)
 
 
-def test_profile_comparison_reaches_knowledge_planner(system):
+def test_profile_comparison_reaches_evidence_generation(system):
     result = system.client.post('/api/chat', json={'message':PROFILE}).json()
     assert result['intent']=='knowledge'
     assert result['food_result'] is None
-    assert system.provider.plan_calls
+    assert not system.provider.plan_calls and result['response_strategy'] == 'evidence_rag'
+    assert system.provider.generate_calls[-1][0] == PROFILE

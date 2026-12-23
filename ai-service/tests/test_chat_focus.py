@@ -55,8 +55,10 @@ def test_explicit_breakfast_table_still_retrieves_sample_menu(corpus_search):
 def test_daily_rice_intake_uses_guideline_evidence_without_food_table(system):
     response = system.client.post('/api/chat', json={'message': 'Một ngày tôi nên ăn bao nhiêu gram cơm?'}).json()
     assert response['intent'] == 'knowledge' and response['food_result'] is None
-    assert response['citations'] and response['citations'][0]['source_id'] == 'cdc-meal-planning'
-    assert 'chưa thể xác định số gram' in response['answer']
+    query, hits, _ = system.provider.generate_calls[-1]
+    assert 'bao nhiêu gram cơm' in query and response['response_strategy'] == 'evidence_rag'
+    assert response['citations'][0]['chunk_id'] == hits[0].chunk.id
+    assert response['answer'] == 'Nội dung giả lập chỉ dùng cho kiểm thử. [C1]'
     assert not system.provider.policy_calls
 
 
@@ -73,8 +75,10 @@ def test_contrastive_no_added_sugar_followup_retains_juice_context(system):
     second = system.client.post('/api/chat', json={
         'message': 'Nhưng tôi không cho thêm đường mà?', 'session_id': first['session_id']}).json()
     assert second['intent'] == 'knowledge' and second['status'] == 'answered'
-    assert 'nước ép' in second['answer'].lower() and 'đường tự nhiên' in second['answer'].lower()
-    assert second['citations'][0]['source_id'] == 'byt5481-nutrition'
+    query, hits, history = system.provider.generate_calls[-1]
+    assert history and 'nước ép' in query.lower() and 'không cho thêm đường' in query.lower()
+    assert second['response_strategy'] == 'evidence_rag'
+    assert second['citations'][0]['chunk_id'] == hits[0].chunk.id
 
 
 def test_fresh_vague_referent_asks_for_subject_before_retrieving(system):

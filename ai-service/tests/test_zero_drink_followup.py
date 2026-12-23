@@ -46,19 +46,24 @@ def test_zero_followup_rejects_real_but_irrelevant_alcohol_evidence():
 
 @pytest.mark.parametrize('saved', [False, True])
 def test_zero_followup_service_keeps_topic_without_reasking_drink(system, saved):
+    if saved and not system.cfg.postgres_dsn.get_secret_value():
+        pytest.skip('Saved history needs the isolated PostgreSQL test schema')
     first = system.client.post('/api/chat', json={'message': TOPIC, 'save_history': saved}).json()
     result = system.client.post('/api/chat', json={'message': 'ngày uống mấy lon được', 'session_id': first['session_id'], 'save_history': saved}).json()
-    assert result['status'] == 'answered' and result['answer_origin'] == 'static'
-    assert 'zero' in result['answer'] and 'số lon tối đa' in result['answer']
-    assert 'không có căn cứ' in result['answer']
-    assert result['citations'] and all(c['source_id'] != 'byt5481-alcohol' for c in result['citations'])
-    assert not system.provider.generate_calls
+    assert result['status'] == 'answered' and result['response_strategy'] == 'evidence_rag'
+    assert len(system.provider.generate_calls) == 2
+    query, hits, history = system.provider.generate_calls[-1]
+    assert TOPIC in query and 'ngày uống mấy lon được' in query and history
+    assert result['answer_origin'] == 'custom_provider'
+    assert result['answer'] == 'Nội dung giả lập chỉ dùng cho kiểm thử. [C1]'
+    assert result['citations'][0]['chunk_id'] == hits[0].chunk.id
     assert result['clarification_question'] is None
 
 
-def test_zero_quantity_states_precise_evidence_limit():
-    result = reviewed('Sản phẩm có chất thay thế đường cần dùng vừa phải.', TOPIC + '\nCâu hỏi tiếp: ngày uống mấy lon được')
-    assert 'chưa đủ căn cứ' in result.uncertainty and 'zero' in result.uncertainty
+def test_zero_quantity_does_not_inject_a_prepared_limit_or_warning():
+    text = 'Sản phẩm có chất thay thế đường cần dùng vừa phải.'
+    result = reviewed(text, TOPIC + '\nCâu hỏi tiếp: ngày uống mấy lon được')
+    assert result.uncertainty == '' and [b.text for b in result.blocks] == [text]
 
 
 def test_direct_zero_decision_needs_moderation_evidence():
@@ -84,4 +89,4 @@ def test_short_direct_refusal_still_needs_moderation_evidence(text):
 def test_daily_followup_does_not_inherit_unlimited_decision_requirement():
     result = reviewed('Mình chưa đủ căn cứ chốt số lon nước ngọt zero nên uống mỗi ngày.', TOPIC + '\nCâu hỏi tiếp: ngày uống mấy lon được')
     assert result.supported and not result._grounding_review['server_rejections']
-    assert 'chưa đủ căn cứ' in result.uncertainty
+    assert 'chưa đủ căn cứ' in result.blocks[0].text and not result.uncertainty

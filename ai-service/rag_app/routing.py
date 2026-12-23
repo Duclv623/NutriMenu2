@@ -40,9 +40,22 @@ def culinary_request(question: str) -> bool:
     return bool(taste_request(question) or preparation or ordering or shared)
 
 
+def educational_request(question: str) -> bool:
+    """An example or a quoted claim can contain weights and meal names."""
+    q = fold(question)
+    return bool(re.search(
+        r'\b(?:nghien cuu|tac gia|doi chung|huong dan cua|theo huong dan|theo tai lieu|'
+        r'mau thuan|suy ra|lap luan|can cu|kiem chung|giai thich|dinh nghia|'
+        r'bo sot|su khac biet|khai niem|can biet gi|tai lieu nay|co the dung thang|'
+        r'nhom nao|loai .{1,24} nao (?:de|nen|phu hop)|kieu mon nao|co sao khong|co nhieu qua|co it qua|'
+        r'nhieu qua khong|it qua khong|co hop ly|co phu hop|nen chon|nen tranh)\b', q)
+        or re.search(r'\b(?:nhan|bao bi|bang thanh phan)\b.*\b(?:bo sung gi|can gi|hieu|y nghia|the nao)\b', q)
+        or re.search(r'\b(?:phan nao|vi tri nao)\b.*\bdia\b', q))
+
+
 def label_reading_request(question: str) -> bool:
     q = fold(question)
-    return bool(re.search(r'\b(?:doc|xem|nhin|doi chieu|phan biet)\b.*\bnhan\b|'
+    return bool(re.search(r'\b(?:doc|xem|nhin|doi chieu|phan biet|so|so sanh)\b.*\bnhan\b|'
                           r'\b(?:co|ghi|tren) nhan\b.*\b(?:xem|nhin|phan biet)\b', q)
                 or re.search(r'\b(?:hop|lo|chai|goi|san pham)\b', q) and re.search(
                     r'\b(?:nhin|xem|doc) dong nao\b.*\b(?:duong|calo|dam|carbs?|natri|chat beo)\b', q))
@@ -59,6 +72,43 @@ def nutrition_decision_requires_sources(question: str) -> bool:
         r'|\b(?:vi sao|tai sao|nen|doi|thay)\b.*\b(?:chien|ran|hap|nuong|luoc)\b'
         r'|\b(?:van dong|tap luyen|ngoi lien tuc|ngoi lau)\b.*\b(?:nen|can|thay doi|tot|suc khoe|gio|khac|nhu cau|ngoi van phong)\b'
         r'|\b(?:nen|can)\b.*\b(?:van dong|tap luyen)\b', q))
+
+
+def has_work_hours(question: str) -> bool:
+    q = fold(question)
+    return bool(re.search(r'\b(?:ca lam|lam ca|ca dem|di lam|shift)\b', q) and
+                re.search(r'\b\d{1,2}\s*(?:gio|h|:\d{2})?\s*(?:den|toi|-)\s*\d{1,2}\s*(?:gio|h|:\d{2})\b', q))
+
+
+def rule_based_evidence_plan(question: str) -> ResponsePlan | None:
+    """Skip model planning only for clear, standalone educational requests."""
+    q = fold(question).strip(' .?!')
+    if (len(q.split()) > 35 or culinary_request(question)
+            or re.search(r'\b(?:ca dem|ca lam|lam ca|gio ngu|lich an|gio an|di ung|thuoc|insulin|'
+                         r'trieu chung|toi bi|minh bi|ho so|thuc don cua|neu toi|neu minh)\b', q)):
+        return None
+
+    named_source = re.search(
+        r'\btheo (?:(?:huong dan|khuyen cao) cua )?(?:bo y te|who|cdc|niddk|ada|vien dinh duong|benh vien)\b', q)
+    nutrition_why = (re.match(r'^(?:vi sao|tai sao)\b', q) and re.search(
+        r'\b(?:chat xo|glucid|carbs?|carbohydrates?|protein|chat dam|chat beo|natri|gia tri dinh duong)\b', q))
+    definition = re.search(r'\b(?:la gi|tac dung gi|vai tro gi|loi ich gi|khai niem|dinh nghia)\b', q)
+    general_guidance = re.match(r'^(?:nguoi (?:benh )?|benh nhan )(?:mac )?(?:tieu duong|dai thao duong)\b', q)
+    daily_salt_limit = (re.search(r'\b(?:muoi|natri)\b', q)
+                        and re.search(r'\b(?:mot ngay|moi ngay|hang ngay|trong ngay)\b', q)
+                        and re.search(r'\b(?:bao nhieu|toi da|gioi han)\b', q))
+    if not daily_salt_limit and re.search(r'\b(?:toi|minh|cua toi|cua minh)\b', q):
+        return None
+    if nutrition_why:
+        return ResponsePlan(strategy='evidence_rag', goal='explanation', focus=question[:300])
+    if not (named_source or definition or general_guidance or daily_salt_limit):
+        return None
+
+    plan = constrain_plan(ResponsePlan(strategy='direct_llm', goal='explanation',
+                                       focus=question[:300]), question)
+    # Reuse the existing source requirements instead of broadening the direct
+    # answering policy. Ambiguous, practical and personal requests still use the planner.
+    return plan if plan.strategy == 'evidence_rag' else None
 
 
 def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
@@ -97,7 +147,9 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     shopping = re.search(r'\b(?:di cho|mua)\b', q) and re.search(
         r'\b(?:rau|rau cu|trai cay|hoa qua|do chin|bao quan|nau)\b', q)
     portions_at_event = re.search(r"\b(?:an cuoi|tiec|buffet|tung dot)\b", q) and re.search(r"\b(?:lay|gap|chia)\b", q)
-    if portions_at_event and not (clinical or source_request or re.search(r"\b(?:gam|gram|kcal|calo|dinh duong)\b", q)):
+    if portions_at_event and re.search(r"\b(?:khau phan|can doi|dinh duong)\b", q):
+        plan = plan.model_copy(update={'strategy': 'practical_rag', 'goal': 'practical_steps'})
+    elif portions_at_event and not (clinical or source_request or re.search(r"\b(?:gam|gram|kcal|calo|dinh duong)\b", q)):
         plan = plan.model_copy(update={'strategy': 'direct_llm'})
     elif source_request or nutrition_explanation or exact and (not budget_math or clinical) or label_reading_request(question):
         plan = plan.model_copy(update={'strategy': 'evidence_rag'})
@@ -115,6 +167,11 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
                 r'thoai mai|an toan|nhu the nao|the nao)\b', q))):
         plan = plan.model_copy(update={'strategy': 'practical_rag'})
     clarification = plan.clarification_question.strip()
+    if plan.goal == 'schedule' and has_work_hours(question) and clarification:
+        if re.search(r'\b(?:ngu|gio ngu)\b', fold(clarification)) and not re.search(r'\bngu (?:luc|tu|vao)\s*\d', q):
+            plan = plan.model_copy(update={'clarification_question': 'Bạn thường ngủ vào khung giờ nào sau ca làm?'})
+        elif re.search(r'\b(?:ca lam|gio lam|gio di lam)\b', fold(clarification)):
+            plan = plan.model_copy(update={'clarification_question': ''})
     if (is_noodle_meal_advice(question)
             and re.search(r'\b(?:gio (?:di lam|ngu)|ca lam|lich (?:lam|sinh hoat))\b', fold(clarification))
             and not re.search(r'\b(?:gio|lich|ca (?:lam|sang|chieu|dem)|di lam|ngu|thoi diem|luc nao|khi nao)\b', q)):
@@ -122,24 +179,54 @@ def constrain_plan(plan: ResponsePlan, question: str) -> ResponsePlan:
     if clarification and (not clarification.endswith('?') or re.search(r'https?://|\[[CP]\d+\]', clarification)):
         plan = plan.model_copy(update={'clarification_question': ''})
     if not plan.clarification_question and is_carb_per_meal_question(question):
-        # Ask for missing context, without turning a daily reference into a prescription.
-        target = re.search(r'\d+(?:[.,]\d+)?\s*(?:kcal|calo|g(?:am|ram)?\s+(?:glucid|carbs?|carbohydrates?|chat bot duong))\b', q)
-        target = target or re.search(r'\b(?:chua|khong) co muc tieu\b', q)
-        meals = re.search(
-            r'\b(?:an|chia(?: thanh)?|co)\s+\d+\s*bua\b'
-            r'|\b\d+\s*bua\s*(?:chinh|phu|(?:moi|mot)\s+ngay|/\s*ngay)\b', q)
-        current = fold(question.rsplit('\nCâu hỏi tiếp: ', 1)[-1]).strip(' .!?')
-        meals = meals or re.fullmatch(r'\d+\s*bua', current)
-        if not target and not meals:
-            clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa, và thường ăn mấy bữa chính, mấy bữa phụ?'
-        elif not target:
-            clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa?'
-        elif not meals:
-            clarification = 'Bạn thường chia thành mấy bữa chính và mấy bữa phụ mỗi ngày?'
-        else:
-            clarification = ''
-        plan = plan.model_copy(update={'clarification_question': clarification})
+        plan = plan.model_copy(update={'clarification_question': carb_clarification(question)})
     return plan
+
+
+def carb_clarification(question: str) -> str:
+    q = fold(question)
+    # Ask for missing context, without turning a daily reference into a prescription.
+    target = re.search(r'\d+(?:[.,]\d+)?\s*(?:kcal|calo|g(?:am|ram)?\s+(?:glucid|carbs?|carbohydrates?|chat bot duong))\b', q)
+    target = target or re.search(r'\b(?:chua|khong) co muc tieu\b', q)
+    meals = re.search(
+        r'\b(?:an|chia(?: thanh)?|co)\s+\d+\s*bua\b'
+        r'|\b\d+\s*bua\s*(?:chinh|phu|(?:moi|mot)\s+ngay|/\s*ngay)\b', q)
+    current = fold(question.rsplit('\nCâu hỏi tiếp: ', 1)[-1]).strip(' .!?')
+    meals = meals or re.fullmatch(r'\d+\s*bua', current)
+    if not target and not meals:
+        clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa, và thường ăn mấy bữa chính, mấy bữa phụ?'
+    elif not target:
+        clarification = 'Bạn đã có mục tiêu Carbs hoặc năng lượng mỗi ngày do chuyên gia hướng dẫn chưa?'
+    elif not meals:
+        clarification = 'Bạn thường chia thành mấy bữa chính và mấy bữa phụ mỗi ngày?'
+    else:
+        clarification = ''
+    return clarification
+
+
+def portion_clarification(message: str) -> str | None:
+    """Collect missing observations only. Never supply a quantity or nutritional advice."""
+    q = fold(message)
+    measured = re.search(r'\d+\s*(?:g|gam|gram|ml|lit|kg)\b', q)
+    if re.search(r'\b(?:uong|ly|coc|chai|lon)\b', q):
+        if not measured:
+            return 'Mỗi lần bạn uống bao nhiêu ml và trên nhãn ghi gì cho một khẩu phần?'
+        if 'nhan' not in q:
+            return 'Bạn có thể cho biết thông tin dinh dưỡng trên nhãn và kế hoạch ăn trong ngày của bạn không?'
+    if not measured:
+        container = re.search(r'\b(bát|tô|chén|đĩa)\b', message.lower())
+        pieces = re.search(r'\b(quả|trái|miếng|lát|củ)\b', message.lower())
+        if container and not re.search(r'\b(?:day bat|lung bat|voi bat|nua bat|bat nho|bat lon)\b', q):
+            extra = f' và mỗi {pieces[0]} cỡ nào' if pieces else ''
+            return (f'Bạn thường dùng {container[0]} cỡ nào, lấy đầy hay vơi{extra}, '
+                    'và còn ăn gì cùng bữa theo kế hoạch của mình?')
+        if pieces:
+            return f'Mỗi {pieces[0]} thường to cỡ nào hoặc nặng bao nhiêu gam, và kế hoạch ăn trong ngày của bạn thế nào?'
+        if re.search(r'\b(?:gam|gram|g)\b', q):
+            return 'Bạn thường ăn bao nhiêu gam sau khi chế biến, kèm những món gì và đã có mục tiêu cho bữa đó chưa?'
+    if not re.search(r'\b(?:muc tieu|ke hoach|chuyen gia)\b', q):
+        return 'Bạn thường ăn phần này cùng những món gì và đã có kế hoạch khẩu phần cho bữa đó chưa?'
+    return None
 
 
 def direct_text_is_allowed(answer) -> bool:

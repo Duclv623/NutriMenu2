@@ -78,20 +78,22 @@ def test_latest_profile_context_is_not_embedding_or_shared_state(system):
     service = system.app.state.service
     gateway = service.meals = MockMealGateway()
     service.chat(ChatRequest(message='Tôi nên chọn trái cây thế nào?',save_history=False), 'a')
-    assert system.provider.plan_calls[-1][0].backend_profile['weight'] == 60
+    assert system.provider.generate_calls[-1][0].backend_profile['weight'] == 60
     update(gateway, weight=81, preferences=['ăn chay'])
     service.profile_changed('a')
     service.chat(ChatRequest(message='Tôi nên chọn trái cây thế nào?',save_history=False), 'a')
-    question = system.provider.plan_calls[-1][0]
+    question = system.provider.generate_calls[-1][0]
     assert question.backend_profile['weight'] == 81 and question.backend_profile['profileVersion'] == 2 and 'ăn chay' in question.backend_profile['preferences']
     assert str(question) == 'Tôi nên chọn trái cây thế nào?'
     service.chat(ChatRequest(message='Tôi nên chọn trái cây thế nào?',save_history=False), 'b')
-    assert system.provider.plan_calls[-1][0].backend_profile['weight'] == 60
-    before = len(system.provider.plan_calls)
+    assert system.provider.generate_calls[-1][0].backend_profile['weight'] == 60
+    before = len(system.provider.generate_calls)
     response = service.chat(ChatRequest(message='Carbohydrate là gì?',save_history=False), 'a')
-    assert response.answer_origin == 'static' and response.citations[0].source_id == 'cdc-carb-counting'
-    assert len(system.provider.plan_calls) == before
-    assert system.provider.embed_calls == [['Tôi nên chọn trái cây thế nào?']]
+    assert response.response_strategy == 'evidence_rag' and response.citations
+    assert len(system.provider.generate_calls) == before + 1
+    assert not hasattr(system.provider.generate_calls[-1][0], 'backend_profile')
+    assert system.provider.embed_calls == [['Tôi nên chọn trái cây thế nào?'], ['Carbohydrate là gì?']]
+    assert not any(hasattr(q, 'backend_profile') for batch in system.provider.embed_calls for q in batch)
 
 
 def test_emergency_and_medication_win_over_profile_fact(tmp_path):
@@ -165,7 +167,7 @@ def test_profile_scope_applies_to_intake_question_without_pronoun(system):
     assert result.status == 'safety' and result.intent == 'special_population'
     assert not system.provider.generate_calls
     service.chat(ChatRequest(message=query), 'adult')
-    assert system.provider.plan_calls[-1][0].backend_profile['age'] == 45
+    assert system.provider.generate_calls[-1][0].backend_profile['age'] == 45
 
 
 def test_demo_disabled_in_production_even_with_injected_mock(tmp_path):

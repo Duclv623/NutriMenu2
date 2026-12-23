@@ -1,4 +1,4 @@
-"""Outages use the active approved passages, never a second embedding space."""
+"""Dense knowledge turns must fail closed on provider outages."""
 from types import SimpleNamespace
 
 import pytest
@@ -44,28 +44,27 @@ def test_translated_candidates_do_not_authorize_unreviewed_quotes():
     assert not substantial_match(set(tokens(question)), set(tokens(chunk.text)))
 
 
-def test_embedding_outage_uses_bm25_then_recovers_without_caching_failure(system, monkeypatch):
+def test_embedding_outage_never_uses_bm25_and_does_not_cache_failure(system, monkeypatch):
     ask = {"message": "Người tiểu đường nên ăn trái cây thế nào?"}
     with monkeypatch.context() as patch:
         patch.setattr(system.provider, "embed", offline)
         result = system.client.post("/api/chat", json=ask).json()
-    assert result["retrieval_method"] == "bm25" and result["citations"]
-    assert all(h.dense_score is None for h in system.provider.generate_calls[-1][1])
+    assert result["retrieval_method"] is None and not result["citations"]
+    assert result["status"] == "insufficient_evidence" and not system.provider.generate_calls
     assert system.client.post("/api/chat", json=ask).json()["retrieval_method"] == "dense"
 
 
-@pytest.mark.parametrize("stage", ["plan_response", "generate"])
-def test_outage_shows_verbatim_citation_without_claiming_review(system, monkeypatch, stage):
+@pytest.mark.parametrize("stage", ["embed", "generate"])
+def test_outage_never_displays_a_passage_instead_of_review(system, monkeypatch, stage):
     monkeypatch.setattr(system.provider, stage, offline)
     system.store.replace_index([passage()], {"mode": "dense", "embedding_identity": system.cfg.embedding_identity},
                                [[1, .5, .1]])
     result = system.client.post("/api/chat", json={"message": QUESTION}).json()
     assert result["answer_origin"] == "static" and result["model"] is None
-    assert result["status"] == "insufficient_evidence" and "[C1]" in result["answer"]
-    assert result["citations"][0]["quote"] == TEXT
+    assert result["status"] == "insufficient_evidence" and "[C1]" not in result["answer"]
+    assert not result["citations"] and TEXT not in result["answer"]
     assert not system.provider.policy_calls
-    if stage == "plan_response":
-        assert not system.provider.embed_calls
+    assert not system.provider.plan_calls and not system.provider.direct_calls
 
 
 @pytest.mark.parametrize("chunk", [
@@ -75,7 +74,8 @@ def test_outage_shows_verbatim_citation_without_claiming_review(system, monkeypa
 ])
 def test_no_unqualified_or_irrelevant_excerpt(system, monkeypatch, chunk):
     system.provider.error = ProviderUnavailable("offline")
-    monkeypatch.setattr(system.app.state.service, "retriever", lambda: engine([chunk]))
+    system.store.replace_index([chunk], {"mode": "dense", "embedding_identity": system.cfg.embedding_identity},
+                               [[1, .5, .1]])
     result = system.client.post("/api/chat", json={"message": QUESTION}).json()
     assert result["status"] == "insufficient_evidence" and not result["citations"]
 

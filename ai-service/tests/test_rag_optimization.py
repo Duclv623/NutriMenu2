@@ -28,6 +28,31 @@ def search(engine, query='calo', top_k=1):
     return engine.search(query, top_k=top_k, query_vector=[1., 0.], min_dense=.9, mode='dense')
 
 
+def test_equal_weight_cooking_question_excludes_household_measures_only():
+    engine = retriever([
+        chunk('a', 'Cách cân hộ gia đình', source='nin-cooked-weight-reference-2017'),
+        chunk('b', 'Khối lượng thay đổi', source='usda-cooking-yields'),
+        chunk('c', 'Giữ chất', source='usda-retention'),
+    ], primary_count=3)
+    question = 'Cùng 150 g, vì sao dinh dưỡng khi còn sống khác sau khi nấu?'
+    assert {hit.chunk.id for hit in search(engine, question, 5)} == {'b', 'c'}
+    for q in ('Đo một bát cơm chín và một bát gạo sống khác nhau bao nhiêu kcal?',
+              'Theo Viện Dinh dưỡng, thực phẩm sống và chín được cân thế nào?',
+              'Thực phẩm đã nấu chín được tính bằng dụng cụ gì?'):
+        assert 'a' in {hit.chunk.id for hit in search(engine, q, 5)}
+
+
+def test_snack_heading_cannot_displace_a_higher_ranked_hit():
+    chunks = [chunk(str(i), 'Có nhắc đến bữa phụ') for i in range(8)]
+    chunks.append(chunk('z', 'b) Sử dụng bữa phụ'))
+    q = 'Theo Bộ Y tế, bữa phụ có cần tính trong khẩu phần không?'
+    hits = search(retriever(chunks, primary_count=len(chunks)), q, 5)
+    assert [h.chunk.id for h in hits] == ['0', '1', '2', '3', '4']
+    assert 'z' not in {h.chunk.id for h in search(retriever(chunks, primary_count=8), q, 5)}
+    stronger = retriever([chunks[-1], *chunks[:-1]], primary_count=1)
+    assert [h.chunk.id for h in search(stronger, q, 5)] == ['z']
+
+
 def test_chroma_dense_search_respects_existing_source_filter(tmp_path):
     from rag_app.store import Store
 
@@ -115,7 +140,8 @@ def test_generation_and_review_share_evidence_line_ids():
     generator = json.loads(calls[0]['input'][1]['content'])['SOURCE_EXCERPTS'][0]
     reviewer = json.loads(calls[1]['input'][1]['content'])['SOURCE_EXCERPTS'][0]
     assert result.supported and len(calls) == 2
-    assert generator['text'] == source.text and 'text' not in reviewer
+    assert 'text' not in generator and 'text' not in reviewer
+    assert ' '.join(item['text'] for item in generator['evidence_lines']) == ' '.join(source.text.split())
     assert generator['allowed_line_ids'] == reviewer['allowed_line_ids'] == [0, 1]
     assert generator['evidence_lines'] == reviewer['evidence_lines'] == [
         {'id': 0, 'text': '- Dùng vừa phải. Giữ nguyên điều kiện.'},
@@ -138,3 +164,24 @@ def test_revision_feedback_preserves_only_verified_content_and_rechecks():
     assert result.supported and [b.text for b in result.blocks] == [direct]
     assert len(calls) == 4 and calls[3]['text_format'] is GroundingReview
     assert usage == {'input_tokens': 40, 'output_tokens': 20}
+
+
+def test_empty_comparison_can_recover_only_after_an_independent_review():
+    hit = Hit(chunk=chunk('a', 'Các cách chuẩn bị thức ăn'), score=1)
+    empty = GeneratedAnswer(supported=False, blocks=[], uncertainty='')
+    for verdict in (review(), review(0)):
+        provider, calls = provider_with([empty, answer('Ý được mô hình sinh.'), verdict])
+        result, _ = provider.generate('Nên hấp hay nướng bí?', [hit], [])
+        assert len(calls) == 3 and calls[-1]['text_format'] is GroundingReview
+        assert result.supported == bool(verdict.accepted_blocks)
+        assert len(result.blocks) == len(verdict.accepted_blocks)
+        assert len(result._grounding_review['attempts']) == 1
+
+
+def test_empty_revision_cannot_erase_verified_claim_or_bypass_review():
+    first = review(0).model_copy(update={'needs_revision': True})
+    provider, calls = provider_with([answer('Đã kiểm.', 'Chưa kiểm.'), first, answer()])
+    result, _ = provider.generate('Có cần xem loại và khẩu phần?', [Hit(chunk=chunk('a', 'Nhãn'), score=1)], [])
+    assert len(calls) == 3
+    assert [b.text for b in result.blocks] == ['Đã kiểm.']
+    assert result.uncertainty and len(result._grounding_review['attempts']) == 1

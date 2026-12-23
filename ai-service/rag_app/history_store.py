@@ -83,11 +83,14 @@ class PostgresHistory:
             )''')
             db.execute('''ALTER TABLE messages ADD COLUMN IF NOT EXISTS rating TEXT
                 CHECK (rating IN ('helpful', 'not_helpful'))''')
+            db.execute('''ALTER TABLE messages
+                ADD COLUMN IF NOT EXISTS rating_reason TEXT,
+                ADD COLUMN IF NOT EXISTS rating_updated_at TIMESTAMPTZ''')
             if db.execute("SELECT to_regclass('feedback') IS NOT NULL").fetchone()[0]:
                 if retire_feedback:
                     db.execute('LOCK TABLE feedback IN ACCESS EXCLUSIVE MODE')
                 db.execute('''UPDATE messages m SET rating = f.rating FROM feedback f
-                    WHERE m.id = f.message AND m.rating IS NULL''')
+                    WHERE m.id = f.message AND m.rating IS NULL AND m.rating_updated_at IS NULL''')
                 if retire_feedback:
                     db.execute('DROP TABLE feedback')
             db.execute('CREATE INDEX IF NOT EXISTS messages_session ON messages(session, created, id)')
@@ -103,6 +106,26 @@ class PostgresHistory:
                 raise PermissionError('Session không thuộc người dùng')
             db.execute('INSERT INTO messages(id,session,question,response) VALUES (%s,%s,%s,%s)',
                        (message, session, question, Jsonb(response)))
+
+    def set_feedback(self, owner, session, message, feedback):
+        with self.connect() as db:
+            # Keep the timestamp on undo so a legacy rating cannot reappear at startup.
+            updated = db.execute("""
+                UPDATE messages m SET rating=%s, rating_reason=%s, rating_updated_at=now()
+                FROM sessions s WHERE m.session=s.id AND s.owner=%s AND s.id=%s AND m.id=%s
+            """, (feedback.rating, feedback.reason, owner, session, message))
+            if not updated.rowcount:
+                raise PermissionError("Không tìm thấy lượt chat đã lưu.")
+
+    def regeneration_source(self, owner, session, message):
+        with self.connect() as db:
+            row = db.execute("""
+                SELECT m.question, m.response FROM messages m JOIN sessions s ON s.id=m.session
+                WHERE s.owner=%s AND s.id=%s AND m.id=%s
+            """, (owner, session, message)).fetchone()
+            if not row:
+                raise PermissionError("Không tìm thấy lượt chat đã lưu.")
+            return row
 
     def confirm_meal(self, owner, session, message, plan, receipt, additional_plans=()):
         with self.connect() as db:
@@ -121,7 +144,7 @@ class PostgresHistory:
         with self.connect() as db:
             return bool(db.execute('SELECT 1 FROM sessions WHERE id=%s AND owner=%s', (session, owner)).fetchone())
 
-    def history(self, owner, session, limit=50, before=None):
+    def history(self, owner, session, limit=50, before=None, *, include_feedback=False):
         with self.connect() as db:
             if not db.execute('SELECT 1 FROM sessions WHERE id=%s AND owner=%s', (session, owner)).fetchone():
                 raise PermissionError('Session không tồn tại hoặc không thuộc người dùng')
@@ -132,12 +155,13 @@ class PostgresHistory:
                 if not cursor:
                     raise PermissionError("Không tìm thấy lượt chat trong hội thoại")
             boundary = " AND (m.created,m.id)<(%s,%s)" if cursor else ""
-            rows = db.execute('''SELECT m.id,m.question,m.response,m.created FROM messages m
+            rows = db.execute('''SELECT m.id,m.question,m.response,m.created,m.rating,m.rating_reason FROM messages m
                 JOIN sessions s ON s.id=m.session WHERE s.id=%s AND s.owner=%s''' + boundary +
                 ' ORDER BY m.created DESC,m.id DESC LIMIT %s', (session, owner, *(cursor or ()), limit)).fetchall()
         return [{'id': str(mid), 'question': question, 'response': response,
-                 'created_at': created.astimezone(UTC).isoformat()}
-                for mid, question, response, created in reversed(rows)]
+                 'created_at': created.astimezone(UTC).isoformat(),
+                 **({'rating': rating, 'rating_reason': reason} if include_feedback else {})}
+                for mid, question, response, created, rating, reason in reversed(rows)]
 
     def sessions(self, owner):
         with self.connect() as db:

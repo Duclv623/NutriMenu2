@@ -35,7 +35,8 @@ def test_raw_breast_alias_preserves_raw_state():
     assert rows[0]['id'] == 'nin_foods:7089' and rows[0]['match_score'] == 100
 
 
-@pytest.mark.parametrize('name', ['ức gà chiên', 'ức gà luộc', 'ức gà chín còn da'])
+@pytest.mark.parametrize('name', ['ức gà chiên', 'ức gà hấp', 'ức gà chín còn da', 'ức gà luộc còn da',
+                                  'ức gà luộc có da', 'ức gà luộc ướp muối'])
 def test_explicit_unavailable_preparations_are_not_replaced_by_default_estimate(name):
     result = get_catalog().execute(FoodPlan(operation='lookup', items=[FoodItem(name=name, amount=100)]))
     assert not result['items'] and result['unresolved']
@@ -75,11 +76,42 @@ def test_meal_api_keeps_assumptions_visible_and_does_not_ask_for_known_weights(s
 
 
 def test_no_empty_choice_instruction_for_a_missing_record(system):
-    system.provider.food_plan = FoodPlan(operation='lookup', items=[FoodItem(name='ức gà luộc', amount=100)])
-    body = system.client.post('/api/chat', json={'message': '100g ức gà luộc có bao nhiêu calo?'}).json()
+    system.provider.food_plan = FoodPlan(operation='lookup', items=[FoodItem(name='ức gà hấp', amount=100)])
+    body = system.client.post('/api/chat', json={'message': '100g ức gà hấp có bao nhiêu calo?'}).json()
     assert 'lựa chọn bên dưới' not in body['answer']
     assert 'chưa có bản ghi phù hợp' in body['answer']
     assert body['food_result']['unresolved'][0]['reason_code'] == 'missing_record'
+
+
+def test_boiled_breast_uses_drained_edible_basis_with_source(system):
+    question = '100 g ức gà luộc cung cấp bao nhiêu protein?'
+    reply = system.client.post('/api/chat', json={'message': question}).json()
+    assert reply['status'] == 'answered' and reply['response_strategy'] == 'structured_lookup'
+    assert '31,5 g' in reply['answer'] and 'bỏ da' in reply['answer'] and 'để ráo' in reply['answer']
+    cite, = reply['citations']
+    assert cite['chunk_id'] == 'taco:408' and '132–133' in cite['quote']
+    preview = system.client.get(cite['document_url'])
+    assert preview.status_code == 200 and 'unicamp.br' in preview.text and '#page=55' in preview.text
+    assert not system.provider.generate_calls
+
+
+def test_skinless_boiled_breast_scales_only_when_exactly_matched():
+    catalog = get_catalog()
+    plan = catalog.simple_lookup('150 g lườn gà bỏ da luộc chứa bao nhiêu protein?')
+    result = catalog.execute(plan)
+    item, = result['items']
+    assert item['id'] == 'taco:408' and not result['assumptions']
+    assert item['review_status'] == 'verified'
+    assert item['display_nutrients'][0]['amount_value'] == 47.25
+    assert not any(r['dataset'] == 'taco' for r in catalog.search('ức gà'))
+
+
+def test_taco_snapshot_tampering_is_rejected(tmp_path):
+    target = tmp_path / 'common_food_references'
+    shutil.copytree(ROOT / 'data/structured/common_food_references', target)
+    (target / 'taco-408.json').write_text('{}', encoding='utf-8')
+    with pytest.raises(ValueError, match='TACO source checksum'):
+        FoodCatalog(tmp_path)
 
 
 def test_partial_sum_does_not_claim_a_complete_meal_total():

@@ -1,7 +1,7 @@
 import { usePageQuery } from "../../../lib/usePageQuery";
 import { OptimizerGenerateDialog, clearGeneration } from "../../meals/components/OptimizerGenerateDialog";
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
-import { demoReply, lookupChoices, loadConversation, rag, ragDocumentUrl, type MealReceipt } from "../services/chatService";
+import { canRegenerate, demoReply, lookupChoices, loadConversation, rag, ragDocumentUrl, type MealReceipt } from "../services/chatService";
 import {
   useCallback,
   useEffect,
@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useApp } from "../../../store/UserDataProvider";
 import type {
+  AnswerFeedback,
   Citation,
   Conversation,
   Food,
@@ -49,6 +50,7 @@ import { profileService } from "../../profile/services/profileService";
 import { ChatItemStatus, ChatMealDishes, ChatMealPlan, mealPlanIntroduction } from "../components/ChatMealPlan";
 import { ChatDishSuggestions } from "../components/ChatDishSuggestions";
 import { ProgressiveResponse } from "../components/ProgressiveResponse";
+import { AnswerActions } from "../components/AnswerActions";
 import { ApiError } from "../../../lib/api";
 
 import {
@@ -382,8 +384,27 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
       cancelled = true;
     };
   }, [chat.planId, selectedPlan?.version, contextRetry, chatMealsReady]);
-  function keep(next: Conversation, saved: boolean) {
+  // A rating can finish while a chat reply or an earlier page of history is in flight.
+  const feedbackEdits = useRef(new Map<string, AnswerFeedback>());
+  function withRatings(conversation: Conversation): Conversation {
+    const edits = feedbackEdits.current;
+    if (!edits.size) return conversation;
+    return { ...conversation, messages: conversation.messages.map(m => {
+      const feedback = m.remoteId && edits.get(m.remoteId);
+      return feedback && feedback !== m.feedback ? { ...m, feedback } : m;
+    }) };
+  }
+  async function rate(session: string, message: string, value: AnswerFeedback) {
+    await rag.feedback(session, message, value);
     if (!active.current) return;
+    feedbackEdits.current.set(message, value);
+    const patch = (current: Conversation) => current.sessionId === session ? withRatings(current) : current;
+    setChat(patch);
+    update(s => ({ ...s, conversations: s.conversations.map(patch) }));
+  }
+  function keep(conversation: Conversation, saved: boolean) {
+    if (!active.current) return;
+    const next = withRatings(conversation);
     setChat(next);
     if (saved)
       update((s) => ({
@@ -420,9 +441,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     followLatest.current = !earlier;
     setError("");
     try {
-      const next = RAG_ENABLED && saved.sessionId && (!saved.loaded || earlier)
+      const next = withRatings(RAG_ENABLED && saved.sessionId && (!saved.loaded || earlier)
           ? await loadConversation(saved.sessionId, saved)
-          : saved;
+          : saved);
       if (!active.current) return;
       setChat(fromLink && linkedPlan !== null ? { ...next, planId: linkedPlan || undefined } : next);
       update(s => ({ ...s, conversations: s.conversations.map(c => c.id === saved.id ? next : c) }));
@@ -461,6 +482,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     e?: FormEvent,
     suggestion?: string,
     choice?: { itemId: string; action: string },
+    regenerateOf?: string,
   ) {
     e?.preventDefault();
     const message = (suggestion || input).trim();
@@ -490,13 +512,13 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     mealIntroAnchor.current = null;
     followLatest.current = true;
     setError("");
-    if (!suggestion || input.trim() === message) setInput("");
+    if (!regenerateOf && (!suggestion || input.trim() === message)) setInput("");
     const before = chat;
     const controller = new AbortController();
     requestRef.current = controller;
     const ticket = ++requestNumber.current;
     beforeRequest.current = before;
-    sentText.current = message;
+    sentText.current = regenerateOf ? "" : message;
     const pending: Message = { id: uid(), role: "user", text: message };
     const next = {
       ...before,
@@ -528,15 +550,19 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 setLiveText("");
               }
             },
+            regenerateOf,
           )
         : demoReply(message, next, w.profile);
       if (!active.current || ticket !== requestNumber.current) return;
+      if (regenerateOf && (result.meal_result || result.dish_query))
+        throw new Error("Không thể trả lời lại thao tác thực đơn. Bạn hãy gửi yêu cầu mới.");
       const saved = RAG_ENABLED ? result.history_saved === true : true;
       const assistant: Message = {
         id: responseId,
         remoteId: RAG_ENABLED ? result.message_id : undefined,
         role: "assistant",
         text: result.answer,
+        canRegenerate: canRegenerate(result),
         citations: result.citations,
         warnings: result.warnings,
         clarificationQuestion: result.clarification_question,
@@ -580,16 +606,16 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
         if (!w.plans.some(plan => plan.id === answeredPlanId)) await refreshPlans().catch(() => undefined);
       }
       const draft = assistant.mealResult?.generation;
-      if (API_MODE === "api" && assistant.mealResult?.autoCreate && draft)
+      if (!regenerateOf && API_MODE === "api" && assistant.mealResult?.autoCreate && draft)
         await createMeal(replied, assistant, draft);
       return assistant;
     } catch (e) {
       if (!active.current || ticket !== requestNumber.current) return;
       setLiveText("");
       keep(before, false);
-      setInterrupted({ question: message, text: received });
+      if (!regenerateOf) setInterrupted({ question: message, text: received });
       setError((e as Error).message);
-      setInput((current) => current || message);
+      if (!regenerateOf) setInput((current) => current || message);
       if (e instanceof ApiError && e.status === 429) {
         setClock(Date.now());
         setRetryAt(Date.now() + (e.retryAfter || 60) * 1000);
@@ -612,8 +638,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     setLiveText("");
     setReplyId("");
     setError("");
-    setInterrupted({ question: sentText.current, text: liveText, stopped: true });
-    setInput((current) => current || sentText.current);
+    if (sentText.current) {
+      setInterrupted({ question: sentText.current, text: liveText, stopped: true });
+      setInput((current) => current || sentText.current);
+    }
     toast("Đã dừng chờ. Bạn có thể chỉnh câu hỏi hoặc gửi tiếp.");
   }
   function openEditor(
@@ -1047,7 +1075,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
             {chat.messages.length ? (
               [...chat.messages, ...(liveText && replyId && !chat.messages.some(m => m.id === replyId)
                 ? [{ id: replyId, role: "assistant" as const, text: liveText }]
-                : [])].map((m: Message) => {
+                : [])].map((m: Message, index) => {
                 if (creating === m.id) return null;
                 const issue = creationErrors[m.id];
                 const result = m.mealResult;
@@ -1056,6 +1084,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                   (result.context.plan_version === undefined || result.context.plan_version === selectedPlan.version));
                 const currentProposal = API_MODE !== "api" || (contextValid && !!selectedPlan &&
                   result?.proposal?.planId === selectedPlan.id && result.proposal.baseVersion === selectedPlan.version);
+                const pendingDraft = API_MODE === "api" ? result?.pendingGeneration : undefined;
+                const confirmCommand = pendingDraft?.days === 7 ? "Xác nhận tạo tuần" : "Xác nhận tạo ngày";
+                const englishConfirmCommand = pendingDraft?.days === 7 ? "Confirm week" : "Confirm day";
+                const confirmLabel = m.text.includes(`“${englishConfirmCommand}”`) ? englishConfirmCommand : confirmCommand;
                 const draft = API_MODE === "api" && result?.autoCreate ? result.generation : undefined;
                 const pastRequest = m.id === m.remoteId ? draft : undefined;
                 const lookup = pastRequest ?? (issue?.existing?.length ? draft : undefined);
@@ -1065,6 +1097,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 const unconfirmed = pastRequest && !days?.length && chatMealsReady;
                 let text = introduction ?? issue?.text ?? (unconfirmed
                   ? `Chưa xác nhận được thực đơn cho ${generationDate(pastRequest, true)}.` : m.text);
+                if (pendingDraft) {
+                  text = text.replace(`Nhắn “${confirmCommand}”`, `Bấm “${confirmCommand}”`)
+                    .replace(`Reply “${englishConfirmCommand}”`, `Click “${englishConfirmCommand}”`);
+                }
                 if (result?.generation && !result.autoCreate) {
                   text = text.replace("Bạn mở phần thiết lập bên dưới để kiểm tra và xác nhận tạo thực đơn.",
                     "Để tạo và lưu ngay, hãy nhắn lại yêu cầu, bắt đầu bằng “Tạo thực đơn”.");
@@ -1072,6 +1108,10 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                     "To create and save the plan, begin your request with “Create a meal plan”.");
                 }
                 if (m.clarificationQuestion && !text.includes(m.clarificationQuestion)) text += `\n\n${m.clarificationQuestion}`;
+                const answerText = m.role === "assistant" ? carbsText(text) : text;
+                const question = chat.messages[index - 1];
+                const session = chat.sessionId;
+                const remoteId = RAG_ENABLED && m.historySaved && session ? m.remoteId : undefined;
                 return (
                 <article className={`chat-message ${m.role}${m.role === "assistant" && m.id === replyId ? " response-progressive" : ""}`} key={m.id} data-message-id={m.id}>
                   <span className="message-avatar">
@@ -1085,13 +1125,22 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                     <small>
                       {m.role === "assistant" ? "NutriGuide" : "Bạn"}
                     </small>
-                    <ProgressiveResponse text={m.role === "assistant" ? carbsText(text) : text}
+                    <ProgressiveResponse text={answerText}
                       assistant={m.role === "assistant"}
                       animate={m.role === "assistant" && m.id === replyId && mode !== "hidden"}
                       streaming={m.id === replyId && !chat.messages.some(message => message.id === replyId)}
                       onProgress={scrollToLatest}>
                     {RAG_ENABLED && m.role === "assistant" && m.historySaved === false &&
                       <small>Chưa lưu được câu trả lời này vào lịch sử.</small>}
+                    {pendingDraft && m.id === chat.messages.at(-1)?.id && (
+                      <div className="chat-generation-action">
+                        <Button type="button" disabled={busy || !!applying || retryRemaining > 0}
+                          onClick={() => void send(undefined, confirmLabel)}>
+                          <CheckCircle2 size={17} aria-hidden="true" />
+                          {confirmLabel}
+                        </Button>
+                      </div>
+                    )}
                     {!!days?.length && (
                       <ChatMealPlan days={days} plans={w.plans} foods={w.foods}
                         activePlanId={chat.planId} busy={busy || !!applying}
@@ -1209,6 +1258,16 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                       >
                         Xác nhận áp dụng thay đổi
                       </Button>
+                    )}
+                    {m.role === "assistant" && index < chat.messages.length && (
+                      <AnswerActions
+                        text={answerText}
+                        feedback={m.feedback}
+                        onRate={session && remoteId ? value => rate(session, remoteId, value) : undefined}
+                        onRegenerate={remoteId && m.canRegenerate && question?.role === "user"
+                          ? () => void send(undefined, question.text, undefined, remoteId) : undefined}
+                        busy={busy || !!applying || retryRemaining > 0}
+                      />
                     )}
                     </ProgressiveResponse>
                   </div>

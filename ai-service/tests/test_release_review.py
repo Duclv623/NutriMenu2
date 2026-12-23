@@ -72,6 +72,10 @@ def test_refreshed_energy_has_source_evidence():
     assert energy['review_evidence']['evidence_sha256']
 
 
-def test_portion_definition_keeps_intake_principles(system):
-    hits = system.app.state.service.retriever().search('Tôi ăn phở buổi sáng được không?', query_vector=[1, .5, .1])
+@pytest.mark.parametrize('question', ['Tôi ăn phở buổi sáng được không?', 'Sáng ăn bún có được không?'])
+def test_portion_definition_keeps_intake_principles(corpus_search, question):
+    # The system fixture assigns the very same embedding to every document.
+    # Use the corpus text ranking so top-k is independent of chunk ID order.
+    hits = corpus_search(question)
+    assert any('portion size' in h.chunk.section.lower() for h in hits)
     assert any(h.chunk.source_id == 'niddk-healthy-living' and 'Lên kế hoạch lượng' in h.chunk.section for h in hits)

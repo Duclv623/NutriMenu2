@@ -97,17 +97,19 @@ def test_opposing_label_qualifiers_resolve_independently():
     assert [item['calculated_nutrients']['carbohydrate_g'] for item in result['items']] == [4.5, 10.8]
 
 
-def test_yogurt_example_cites_both_reviewed_labels_and_preserves_missing_sugar(system):
+def test_generic_yogurt_advice_does_not_preselect_specific_products(system):
     body = system.client.post('/api/chat', json={
         'message': 'Sữa chua không đường và sữa chua ít đường khác nhau thế nào, loại nào tôi ăn thoải mái được?'
     }).json()
-    assert body['status'] == 'answered' and body['answer_origin'] == 'static'
-    assert len(body['citations']) == 2
-    assert {c['source_id'] for c in body['citations']} == {'mcm-product-37', 'mcm-product-40'}
-    items = {item['id']: item for item in body['reference_result']['items']}
+    assert body['status'] == 'answered' and body['answer_origin'] == 'custom_provider'
+    assert body['response_strategy'] == 'evidence_rag' and not body['reference_result']
+    assert body['citations'][0]['chunk_id'] == system.provider.generate_calls[-1][1][0].chunk.id
+    assert body['answer'] == 'Nội dung giả lập chỉ dùng cho kiểm thử. [C1]'
+
+
+def test_reviewed_yogurt_records_preserve_missing_sugar(system):
+    items = system.app.state.service.supplements.records
     plain = items['supp-mcm-product-40-label-p4']['payload']['nutrients']
     reduced = items['supp-mcm-product-37-label-p5']['payload']['nutrients']
     assert plain['total_sugars_g'] is None and plain['carbohydrate_g'] == 4.5
     assert reduced['total_sugars_g'] == 9 and reduced['carbohydrate_g'] == 10.8
-    assert '4,5' in body['answer'] and '10,8' in body['answer']
-    assert 'không giới hạn' in body['answer'] and 'không áp cho mọi hãng' in body['answer']

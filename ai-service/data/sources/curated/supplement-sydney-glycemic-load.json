@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "source_id": "sydney-glycemic-load",
+  "original_url": "https://glycemicindex.com/2013/06/gi-update-with-prof-jennie-brand-miller-6/",
+  "original_sha256": "09a62738a4123dfba6e9eaf893de90f22576b77f5808231d8fdcf311836c3c29",
+  "segments": [
+    {
+      "section": "Cách xác định tải lượng đường huyết theo khẩu phần",
+      "text": "Tải lượng đường huyết (GL) xét đồng thời chỉ số GI và lượng carbohydrate khả dụng trong phần ăn. GL được tính bằng GI nhân với số gam carbohydrate khả dụng trong khẩu phần, chia cho 100. Vì vậy hai khẩu phần có cùng GI có thể có GL khác nhau khi lượng carbohydrate khả dụng khác nhau. Đây là cách so sánh theo khẩu phần, không phải số đo đường huyết thực tế của người ăn.",
+      "locators": [
+        "article-gl"
+      ],
+      "pages": []
+    }
+  ]
+}

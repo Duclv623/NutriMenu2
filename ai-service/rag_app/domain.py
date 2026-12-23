@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 from rag_app.meal_models import MealContext
 
@@ -77,13 +77,28 @@ class GeneratedAnswer(BaseModel):
     _grounding_model: str | None = PrivateAttr(default=None)
     _provider_response_ids: list[str] = PrivateAttr(default_factory=list)
     _grounding_review: dict | None = PrivateAttr(default=None)
+    _stage_timings_ms: dict[str, int] = PrivateAttr(default_factory=dict)
+
+
+class MessageFeedback(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rating: Literal["helpful", "not_helpful"] | None
+    reason: Literal["inaccurate", "off_topic", "incomplete", "unclear", "sources", "slow"] | None = None
+
+    @model_validator(mode="after")
+    def validate_reason(self):
+        if (self.rating == "not_helpful") != (self.reason is not None):
+            raise ValueError("Chỉ đánh giá chưa hữu ích mới cần một lý do.")
+        return self
 
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     _existing_saved_session: bool = PrivateAttr(default=False)
+    _history_before_regeneration: list[dict] | None = PrivateAttr(default=None)
     message: str = Field(min_length=1, max_length=2000)
     session_id: UUID | None = None
+    regenerate_of: UUID | None = None
     save_history: bool = False
     meal_context: MealContext | None = None
     local_date: date | None = None
@@ -92,6 +107,12 @@ class ChatRequest(BaseModel):
     # Deprecated compatibility field. Chat always uses the configured real API;
     # the UI discloses this behavior and does not offer a cloud/offline switch.
     cloud_consent: bool | None = None
+
+    @model_validator(mode="after")
+    def validate_regeneration(self):
+        if self.regenerate_of and (not self.session_id or self.meal_action or self.inline_meal_generation):
+            raise ValueError("Trả lời lại cần hội thoại gốc và không được kèm thao tác thực đơn.")
+        return self
 
     @field_validator("message")
     @classmethod

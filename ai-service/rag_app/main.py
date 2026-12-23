@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from rag_app.chroma_index import ChromaIndexError
 from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
 from rag_app.config import ROOT, Settings
-from rag_app.domain import ChatRequest, ChatResponse
+from rag_app.domain import ChatRequest, ChatResponse, MessageFeedback
 from rag_app.history_store import HistoryStoreError
 from rag_app.ingestion import original_source_path
 from rag_app.meal_gateway import MealServiceError
@@ -410,6 +410,14 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
     def sessions(owner: str = Depends(current_owner)):
         return store.sessions(owner)
 
+    @app.put("/api/sessions/{session_id}/messages/{message_id}/feedback", status_code=204)
+    def set_feedback(session_id: UUID, message_id: UUID, body: MessageFeedback, owner: str = Depends(current_owner)):
+        try:
+            store.set_feedback(owner, session_id, message_id, body)
+        except PermissionError as error:
+            raise HTTPException(404, "Không tìm thấy lượt chat đã lưu.") from error
+        return Response(status_code=204)
+
     @app.put("/api/sessions/{session_id}/messages/{message_id}/meal-confirmation", status_code=204)
     def confirm_meal(session_id: UUID, message_id: UUID, body: MealConfirmation, request: Request,
                      owner: str = Depends(current_owner)):
@@ -424,7 +432,7 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
     @app.get("/api/sessions/{session_id}")
     def history(session_id: UUID, before: UUID | None = None, owner: str = Depends(current_owner)):
         try:
-            return store.history(owner, str(session_id), before=before)
+            return store.history(owner, str(session_id), before=before, include_feedback=True)
         except PermissionError as error:
             raise HTTPException(404, "Không tìm thấy cuộc trò chuyện") from error
 

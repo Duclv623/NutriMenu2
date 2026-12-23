@@ -84,16 +84,17 @@ def test_selected_context_does_not_hijack_general_english_questions():
     "Can I eat whole fruit if I have type 2 diabetes? Please answer in English and give one snack example.",
     "Can people with type 2 diabetes still eat whole fruit as a snack?",
 ])
-def test_whole_fruit_reply_keeps_example_without_promising_glucose_response(system, question):
+def test_whole_fruit_uses_generated_evidence_without_a_preselected_snack(system, question):
     answer = system.client.post("/api/chat", json={"message": question}).json()
     assert answer["status"] == "answered"
-    assert answer["answer_origin"] == "static"
-    assert "blood glucose responses can vary" in answer["answer"]
-    assert "One snack example is sliced apple." in answer["answer"]
+    assert answer["answer_origin"] == "custom_provider"
+    assert answer["response_strategy"] == "evidence_rag" and system.provider.embed_calls
+    query, hits, _ = system.provider.generate_calls[-1]
+    assert question in query and "Nội dung giả lập" in answer["answer"]
+    assert "One snack example is sliced apple." not in answer["answer"]
     assert "spik" not in answer["answer"].lower()
     citation, = answer["citations"]
-    assert citation["source_id"] == "ada-plate"
-    assert "Fruits (whole" in citation["quote"]
+    assert citation["chunk_id"] == hits[0].chunk.id
     assert not system.provider.plan_calls
 
 

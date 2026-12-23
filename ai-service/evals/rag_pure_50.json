@@ -1,0 +1,306 @@
+{
+  "dataset": "rag_pure_50",
+  "version": 1,
+  "cases": [
+    {
+      "id": "RAG-01",
+      "level": "Cơ bản",
+      "topic": "Tinh bột",
+      "question": "Tôi đổi cơm sang bún hoặc miến vì nghĩ như vậy là đã bỏ tinh bột. Tôi hiểu thế có đúng không?"
+    },
+    {
+      "id": "RAG-02",
+      "level": "Cơ bản",
+      "topic": "Sữa",
+      "question": "Sữa tươi không đường sao vẫn có carbohydrate trên nhãn?"
+    },
+    {
+      "id": "RAG-03",
+      "level": "Cơ bản",
+      "topic": "Trái cây",
+      "question": "Khi chia đĩa thức ăn, nho khô có được tính vào phần rau không?"
+    },
+    {
+      "id": "RAG-04",
+      "level": "Cơ bản",
+      "topic": "Chia đĩa",
+      "question": "Nhà tôi hay ăn nấm, dưa chuột và cà chua. Những món này nằm ở phần nào trên đĩa ăn?"
+    },
+    {
+      "id": "RAG-05",
+      "level": "Cơ bản",
+      "topic": "Ngũ cốc",
+      "question": "Tôi muốn ăn sáng nhiều chất xơ hơn. Ngoài gạo lứt, còn loại ngũ cốc nào dễ dùng?"
+    },
+    {
+      "id": "RAG-06",
+      "level": "Cơ bản",
+      "topic": "Thói quen",
+      "question": "Mới phát hiện tiểu đường, tôi có phải bỏ hẳn những món mình thích không?"
+    },
+    {
+      "id": "RAG-07",
+      "level": "Cơ bản",
+      "topic": "Mua thực phẩm",
+      "question": "Tôi ít đi chợ được. Khi mua rau đông lạnh, tôi nên xem trên bao bì có thêm những gì?"
+    },
+    {
+      "id": "RAG-08",
+      "level": "Cơ bản",
+      "topic": "Đồ uống",
+      "question": "Tôi đi bộ ở cường độ vừa phải sau giờ làm. Có cần mua nước thể thao để uống thay nước lọc không?"
+    },
+    {
+      "id": "RAG-09",
+      "level": "Cơ bản",
+      "topic": "Đạm thực vật",
+      "question": "Đậu đen có chất đạm rồi, vậy khi ăn có cần tính cả phần tinh bột trong đậu không?"
+    },
+    {
+      "id": "RAG-10",
+      "level": "Cơ bản",
+      "topic": "Chế biến",
+      "question": "Dầu vừa dùng để rán cá, tôi lọc sạch cặn rồi để hôm sau xào rau có được không?"
+    },
+    {
+      "id": "RAG-11",
+      "level": "Cơ bản",
+      "topic": "Khẩu phần",
+      "question": "Trên túi bánh ghi một khẩu phần. Đó có phải là lượng tôi được khuyên ăn mỗi lần không?"
+    },
+    {
+      "id": "RAG-12",
+      "level": "Cơ bản",
+      "topic": "Đọc nhãn",
+      "question": "Khi theo dõi lượng carb, tôi nên nhìn dòng tổng carbohydrate hay chỉ nhìn dòng đường trên nhãn?"
+    },
+    {
+      "id": "RAG-13",
+      "level": "Cơ bản",
+      "topic": "Đọc nhãn",
+      "question": "Tôi thấy trên nhãn có cột %DV. Muốn chọn món nhiều chất xơ thì nhìn cột này thế nào?"
+    },
+    {
+      "id": "RAG-14",
+      "level": "Cơ bản",
+      "topic": "Bữa phụ",
+      "question": "Năng lượng từ bữa phụ buổi chiều có tính vào tổng cả ngày không?"
+    },
+    {
+      "id": "RAG-15",
+      "level": "Cơ bản",
+      "topic": "Thói quen",
+      "question": "Bị tiểu đường có nhất thiết phải mua đồ ăn riêng đắt tiền và đổi hẳn cách ăn của cả nhà không?"
+    },
+    {
+      "id": "RAG-16",
+      "level": "Tình huống",
+      "topic": "Ăn ngoài",
+      "question": "Tôi gọi bún cá, quán cho chọn nước dùng trong hoặc nước dùng béo, còn lượng bún và rau thì tùy khách. Tôi nên dặn quán thế nào?"
+    },
+    {
+      "id": "RAG-17",
+      "level": "Tình huống",
+      "topic": "Ăn ngoài",
+      "question": "Quán chỉ có suất cơm rất lớn, kèm khoai chiên và sốt kem. Tôi có thể nhờ quán điều chỉnh những gì mà vẫn gọi suất đó?"
+    },
+    {
+      "id": "RAG-18",
+      "level": "Tình huống",
+      "topic": "Bữa phụ",
+      "question": "Hôm nay tiệc cưới bắt đầu muộn hơn giờ ăn tối của tôi hai tiếng. Nếu ăn nhẹ trước khi đi thì chọn kiểu món nào và tính vào bữa tối ra sao?"
+    },
+    {
+      "id": "RAG-19",
+      "level": "Tình huống",
+      "topic": "Món ngọt",
+      "question": "Tôi làm bánh bằng chuối nghiền thay đường rồi ăn tráng miệng sau bữa cơm. Khi tính carb tôi có thể bỏ qua phần bánh không?"
+    },
+    {
+      "id": "RAG-20",
+      "level": "Tình huống",
+      "topic": "Mua thực phẩm",
+      "question": "Tôi mua cá ngừ hộp để mang đi làm. Giữa loại ngâm dầu và ngâm nước, ngoài phần nước ngâm tôi còn nên xem gì nếu muốn ăn nhạt?"
+    },
+    {
+      "id": "RAG-21",
+      "level": "Tình huống",
+      "topic": "Sữa",
+      "question": "Tôi tính đổi sữa bò sang sữa yến mạch không đường cho bữa sáng. Nếu muốn giữ cả lượng đạm lẫn lượng carb tương đương, tôi phải so nhãn thế nào?"
+    },
+    {
+      "id": "RAG-22",
+      "level": "Tình huống",
+      "topic": "Chế biến",
+      "question": "Nhà tôi bỏ hẳn đường khi ướp thịt nhưng vẫn dùng nhiều sốt BBQ đóng chai. Như vậy đã giảm được cả đường và muối chưa? Có cách ướp nào khác không?"
+    },
+    {
+      "id": "RAG-23",
+      "level": "Tình huống",
+      "topic": "Chia đĩa",
+      "question": "Tôi làm đậu phụ xào bông cải, hai thứ đã trộn chung. Muốn ăn thêm cơm thì hình dung các phần trên đĩa thế nào?"
+    },
+    {
+      "id": "RAG-24",
+      "level": "Tình huống",
+      "topic": "Ăn chay",
+      "question": "Tôi đổi từ đậu phụ sang xúc xích chay vì tiện. Chỉ dựa vào chữ “chay” thì có biết món nào ít muối và ít carb hơn không?"
+    },
+    {
+      "id": "RAG-25",
+      "level": "Tình huống",
+      "topic": "Chia đĩa",
+      "question": "Bữa sáng của tôi có bánh mì, một cốc sữa và một quả táo. Nếu chỉ tính bánh mì là nguồn carb thì tôi bỏ sót gì?"
+    },
+    {
+      "id": "RAG-26",
+      "level": "Tình huống",
+      "topic": "Ca đêm",
+      "question": "Tôi trực đêm, căng tin đóng từ sớm nên thường nhịn đến gần sáng rồi ăn một bữa thật lớn. Tôi có thể chuẩn bị từ nhà thế nào để tránh tình trạng này?"
+    },
+    {
+      "id": "RAG-27",
+      "level": "Tình huống",
+      "topic": "Thói quen",
+      "question": "Tôi muốn giảm cân nhưng chỉ để ý đến món ăn, còn giờ ăn thì thất thường và thường xuyên thiếu ngủ. Theo NIDDK, tôi đang bỏ sót những yếu tố nào?"
+    },
+    {
+      "id": "RAG-28",
+      "level": "Tình huống",
+      "topic": "Trái cây",
+      "question": "Tôi không mua được trái cây tươi mỗi ngày. Nếu chọn trái cây đông lạnh hoặc đóng hộp thì nên để ý thành phần nào ở từng loại?"
+    },
+    {
+      "id": "RAG-29",
+      "level": "Tình huống",
+      "topic": "Bữa tiệc",
+      "question": "Tôi chuẩn bị tiệc gia đình có người mắc tiểu đường. Tôi nên bày rau và nước sốt thế nào để mọi người dễ tự điều chỉnh khẩu phần? Nếu có thêm bánh tráng miệng thì tính thế nào?"
+    },
+    {
+      "id": "RAG-30",
+      "level": "Tình huống",
+      "topic": "Bữa chính",
+      "question": "Cả tuần tôi ăn trưa rất ít cơm để buổi tối ăn bù. Nếu tổng lượng cơm cả ngày vẫn như cũ thì cách chia đó có điểm gì cần cân nhắc?"
+    },
+    {
+      "id": "RAG-31",
+      "level": "Tổng hợp",
+      "topic": "Đọc nhãn",
+      "question": "Hai loại bánh ghi cùng lượng đường cho mỗi khẩu phần. Vì sao tôi vẫn chưa thể kết luận ăn cùng một lượng bánh thì lượng carb nhận được như nhau?"
+    },
+    {
+      "id": "RAG-32",
+      "level": "Tổng hợp",
+      "topic": "Đọc nhãn",
+      "question": "Một hộp ngũ cốc in hình yến mạch rất lớn nhưng trong danh sách nguyên liệu, gạo đứng trước yến mạch. Tôi suy ra được gì về tỷ lệ hai nguyên liệu và có biết chính xác lượng chất xơ không?"
+    },
+    {
+      "id": "RAG-33",
+      "level": "Tổng hợp",
+      "topic": "Đồ ngọt",
+      "question": "Kẹo ghi “không đường” nhưng thành phần có sorbitol. Tại sao nhãn vẫn ghi năng lượng và vì sao có cảnh báo về việc ăn quá nhiều?"
+    },
+    {
+      "id": "RAG-34",
+      "level": "Tổng hợp",
+      "topic": "Bữa phụ",
+      "question": "Bộ Y tế có khuyên mọi người mắc đái tháo đường chia thành sáu bữa nhỏ không? Hãy đối chiếu trường hợp kiểm soát đường huyết tốt với trường hợp vận động cường độ cao kéo dài."
+    },
+    {
+      "id": "RAG-35",
+      "level": "Tổng hợp",
+      "topic": "Chia đĩa",
+      "question": "Một người chia đĩa theo hướng dẫn của Bệnh viện Nội tiết Trung ương, người khác dùng đĩa lớn hơn hẳn nhưng giữ nguyên tỷ lệ. Vì sao không thể kết luận hai người ăn cùng lượng cơm?"
+    },
+    {
+      "id": "RAG-36",
+      "level": "Tổng hợp",
+      "topic": "Chất xơ",
+      "question": "Nếu ăn cơm cùng cá và rau giúp đường huyết tăng chậm hơn, liệu phần carb của cơm có được “triệt tiêu” không? Hãy giải thích vai trò của chất xơ trong bữa này."
+    },
+    {
+      "id": "RAG-37",
+      "level": "Tổng hợp",
+      "topic": "Ngũ cốc",
+      "question": "Tôi nghe Bệnh viện Nội tiết Trung ương khuyên ăn ngũ cốc nguyên hạt, nhưng trên nhãn bánh mì nguyên cám vẫn có nhiều carb. Hai thông tin này có mâu thuẫn không?"
+    },
+    {
+      "id": "RAG-38",
+      "level": "Tổng hợp",
+      "topic": "Ca đêm",
+      "question": "Tôi và đồng nghiệp trực cùng ca nhưng người đi lại liên tục, người ngồi tại bàn. Từ lời khuyên giữ giờ ăn ổn định của CDC, có thể suy ra hai người nên ăn cùng giờ và cùng lượng carb không?"
+    },
+    {
+      "id": "RAG-39",
+      "level": "Tổng hợp",
+      "topic": "Chất béo",
+      "question": "Mẹ tôi bảo dầu nào có nguồn gốc thực vật cũng dùng thay mỡ như nhau. Bộ Y tế hướng dẫn thế nào về dầu dừa, dầu đậu nành và việc dùng lại dầu sau khi rán?"
+    },
+    {
+      "id": "RAG-40",
+      "level": "Tổng hợp",
+      "topic": "Khẩu phần",
+      "question": "Sách của Viện Dinh dưỡng có bảng đổi từ bát sang gam, còn CDC dùng đơn vị cup. Nếu nhà tôi dùng bát ăn cơm riêng thì cần biết gì trước khi áp dụng hai tài liệu này?"
+    },
+    {
+      "id": "RAG-41",
+      "level": "Phản biện",
+      "topic": "Đối chiếu nguồn",
+      "question": "Bộ Y tế nói về tỷ lệ năng lượng từ glucid, còn CDC nói đến một phần tư đĩa dành cho thực phẩm chứa carb. Hai hướng dẫn này có mâu thuẫn không? Mỗi tỷ lệ thực sự đo cái gì?"
+    },
+    {
+      "id": "RAG-42",
+      "level": "Phản biện",
+      "topic": "Đối chiếu nguồn",
+      "question": "CDC có tài liệu nói một đơn vị carb khoảng 15 g, nhưng trong bảng Carb Choices nhóm sữa lại ghi 12 g và rau ít tinh bột ghi 5 g. Có phải bảng tự mâu thuẫn không?"
+    },
+    {
+      "id": "RAG-43",
+      "level": "Phản biện",
+      "topic": "Giới hạn dữ liệu",
+      "question": "Nhãn một loại sốt ghi dinh dưỡng theo 100 ml, trong khi bếp cân phần sốt bằng gam. Nếu chưa có thông tin nào khác, có thể dùng thẳng số gam thay cho số ml không? Cần bổ sung gì?"
+    },
+    {
+      "id": "RAG-44",
+      "level": "Phản biện",
+      "topic": "Đối chiếu nguồn",
+      "question": "Tôi đọc thấy Bộ Y tế khuyên ưu tiên vi chất từ thực phẩm tự nhiên, còn NIDDK lại đề cập việc bổ sung vitamin. Hai tài liệu có bất đồng không và điều kiện nào dễ bị bỏ sót?"
+    },
+    {
+      "id": "RAG-45",
+      "level": "Phản biện",
+      "topic": "Chỉ số GI",
+      "question": "Hai món có cùng số gam glucid nhưng làm đường huyết tăng khác nhau. Theo Bộ Y tế và Đại học Sydney, vì sao chỉ đọc nhãn dinh dưỡng chưa đủ để xác định GI?"
+    },
+    {
+      "id": "RAG-46",
+      "level": "Phản biện",
+      "topic": "Chỉ số GI",
+      "question": "Có người nói khi đo GI, nhà nghiên cứu cho mỗi người ăn đúng 50 g thực phẩm rồi đo đường huyết một lần sau hai giờ. Theo Đại học Sydney, hai chỗ nào trong mô tả này cần sửa?"
+    },
+    {
+      "id": "RAG-47",
+      "level": "Phản biện",
+      "topic": "Phương pháp nghiên cứu",
+      "question": "Trong nghiên cứu GI các món Việt năm 2001, nhóm tác giả dùng gì làm đối chứng và tổng hợp hai lần đo đối chứng ra sao? Vì sao một lần tự đo sau ăn của tôi không thể thay cho quy trình đó?"
+    },
+    {
+      "id": "RAG-48",
+      "level": "Phản biện",
+      "topic": "Chế biến",
+      "question": "Sau khi nướng, miếng thịt nhẹ đi một phần tư. Một bạn kết luận lượng của từng chất dinh dưỡng cũng giảm đúng một phần tư. Dùng hai khái niệm yield và retention của USDA để kiểm tra lập luận này."
+    },
+    {
+      "id": "RAG-49",
+      "level": "Phản biện",
+      "topic": "Giới hạn dữ liệu",
+      "question": "Tôi có bảng hệ số nấu chín của thịt bò từ USDA. Muốn áp dụng cho món bò xào rau có thêm dầu ở nhà, tôi còn thiếu dữ liệu gì và vì sao không thể dùng một hệ số cho cả đĩa?"
+    },
+    {
+      "id": "RAG-50",
+      "level": "Phản biện",
+      "topic": "Kiểm tra trích dẫn",
+      "question": "Một chatbot khẳng định “Theo Bộ Y tế, ai mắc đái tháo đường típ 2 cũng phải ăn đúng 130 g glucid mỗi ngày, chia đều cho ba bữa”. Hãy kiểm tra riêng từng vế theo hướng dẫn 5481 và chỉ rõ mục nào làm căn cứ."
+    }
+  ]
+}

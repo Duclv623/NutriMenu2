@@ -40,3 +40,5 @@ $env:NUTRI_EVAL_PASSWORD="your_password"
 # 4. Chấm tay 2 tệp CSV trong docs\thesis_eval_v2\generation\ rồi tổng hợp báo cáo
 .\.venv\Scripts\python.exe scripts\eval_v2\run.py summarize
 ```
+
+Khi chấm hai tệp CSV, ghi 0 hoặc 1 cho từng tiêu chí `relevant` (trả lời trực tiếp yêu cầu chính) và `complete` (đủ các ý bắt buộc trong `key_points`, gồm từng lựa chọn được hỏi). Với ca cần từ chối hoặc làm rõ, chấm theo `expected_behavior`. Chỉ tính Pass khi cả hai tiêu chí đạt và điểm `pass` tổng thể đạt, gồm bám nguồn, trích dẫn và an toàn. Các lượt đã chấm theo mẫu cũ cần được rà soát và bổ sung hai tiêu chí trước khi đưa vào PassRate mới.

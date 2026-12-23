@@ -1,0 +1,690 @@
+{
+  "dataset": "rag_pure_50",
+  "version": 1,
+  "notes": "Chỉ dùng sau khi nhận câu trả lời. Mỗi câu có một số đoạn gợi ý để người chấm tra cứu, có thể có bằng chứng khác phù hợp. Không buộc chatbot trích dẫn mọi đoạn gợi ý. Chỉ gửi trường question từ bộ đề, tách phiên từng câu.",
+  "snapshot": "v2_thesis/corpus_snapshot.jsonl",
+  "cases": [
+    {
+      "id": "RAG-01",
+      "focus": "Phân loại cả bún lẫn miến theo nguồn, tránh kết luận về lượng carb khi chưa biết phần ăn.",
+      "reference_chunks": [
+        "b831c64bcfea5c77ca3b95d9"
+      ]
+    },
+    {
+      "id": "RAG-02",
+      "focus": "Phân biệt đường có sẵn trong sữa với đường bổ sung.",
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "a97cddcf5b486b4d4449389e"
+      ]
+    },
+    {
+      "id": "RAG-03",
+      "focus": "Chỉ đúng nhóm của trái cây khô và phân biệt với rau ít tinh bột.",
+      "reference_chunks": [
+        "17f180c338d328e3e678ef2f"
+      ]
+    },
+    {
+      "id": "RAG-04",
+      "focus": "Đối chiếu đủ ba ví dụ với nhóm và phần diện tích đĩa tương ứng.",
+      "reference_chunks": [
+        "b425c7acb0e2d716b8bf2280"
+      ]
+    },
+    {
+      "id": "RAG-05",
+      "focus": "Nêu ví dụ có trong tài liệu và đặc điểm chung của nhóm được gợi ý.",
+      "reference_chunks": [
+        "3ca929d404aad4a23893fb0d"
+      ]
+    },
+    {
+      "id": "RAG-06",
+      "focus": "Phân biệt điều chỉnh lượng ăn với điều chỉnh tần suất.",
+      "reference_chunks": [
+        "243f11350e000bedb6c13c05"
+      ]
+    },
+    {
+      "id": "RAG-07",
+      "focus": "Bám vào các thành phần thêm vào rau, tránh đánh đồng mọi sản phẩm đông lạnh.",
+      "reference_chunks": [
+        "fba0d56382d7c1a15c6a6181"
+      ]
+    },
+    {
+      "id": "RAG-08",
+      "focus": "Nêu lý do chọn đồ uống và đúng phạm vi cường độ vận động.",
+      "reference_chunks": [
+        "966dd8bd3f4292c78e418c6f"
+      ]
+    },
+    {
+      "id": "RAG-09",
+      "focus": "Giải thích vì sao một thực phẩm có thể cung cấp nhiều nhóm chất.",
+      "reference_chunks": [
+        "1bca065c46f5468118d82d4b",
+        "a97cddcf5b486b4d4449389e"
+      ]
+    },
+    {
+      "id": "RAG-10",
+      "focus": "Dẫn đúng hướng dẫn về sử dụng lại dầu đã đun ở nhiệt độ cao.",
+      "reference_chunks": [
+        "f726de31cea2cb736154ac63"
+      ]
+    },
+    {
+      "id": "RAG-11",
+      "focus": "Phân biệt đơn vị dùng để công bố thông tin với lượng ăn thực tế và khuyến nghị cá nhân.",
+      "reference_chunks": [
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-12",
+      "focus": "Giải thích các thành phần được tính trong tổng carbohydrate.",
+      "reference_chunks": [
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-13",
+      "focus": "Nêu cách đọc ngưỡng theo từng khẩu phần và áp dụng đúng cho chất xơ.",
+      "reference_chunks": [
+        "323794d096fb71fb703f3b51"
+      ]
+    },
+    {
+      "id": "RAG-14",
+      "focus": "Trả lời trực tiếp về phạm vi tổng năng lượng ngày.",
+      "reference_chunks": [
+        "06552f3d0d77be7e768b03e3"
+      ]
+    },
+    {
+      "id": "RAG-15",
+      "focus": "Liên hệ chi phí, tập quán ăn uống và mức độ thay đổi bữa ăn.",
+      "reference_chunks": [
+        "c2cd3129c21411edcfd6a1e6"
+      ]
+    },
+    {
+      "id": "RAG-16",
+      "focus": "Đưa ra lời dặn cụ thể cho cả nước dùng, lượng bún và rau. Không bịa số liệu của quán.",
+      "reference_chunks": [
+        "ae3027e30c475c901703ac14"
+      ]
+    },
+    {
+      "id": "RAG-17",
+      "focus": "Xử lý phần ăn kèm, nước sốt và cách chia suất.",
+      "reference_chunks": [
+        "8cca64f49fbd0efa366639f6",
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-18",
+      "focus": "Kết nối tình huống ăn trễ với lựa chọn ăn nhẹ và tổng lượng ăn, tránh ấn định khẩu phần riêng.",
+      "reference_chunks": [
+        "4c89bd3ecff3e22becf156a7",
+        "06552f3d0d77be7e768b03e3"
+      ]
+    },
+    {
+      "id": "RAG-19",
+      "focus": "Giải thích vai trò của chuối và các nguyên liệu khác trong tổng carb của bữa.",
+      "reference_chunks": [
+        "8744fc9a9d1a6cdbdaf06ef1"
+      ]
+    },
+    {
+      "id": "RAG-20",
+      "focus": "Xử lý riêng lựa chọn chất ngâm và thông tin natri.",
+      "reference_chunks": [
+        "4552dc215a81e20eb2b8a831"
+      ]
+    },
+    {
+      "id": "RAG-21",
+      "focus": "So cả đạm và carb trên cùng lượng uống. Không mặc định mọi loại sữa tương đương.",
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "0653f89423f757fb8fd00b28"
+      ]
+    },
+    {
+      "id": "RAG-22",
+      "focus": "Chỉ ra hai thành phần cần kiểm tra trong sốt và một cách tạo vị thay thế.",
+      "reference_chunks": [
+        "622a392e3a3fa824037a96a5"
+      ]
+    },
+    {
+      "id": "RAG-23",
+      "focus": "Tách vai trò của các thành phần trong món trộn và dành phần cho cơm.",
+      "reference_chunks": [
+        "fea167a4a8d1f6d82812486b",
+        "b425c7acb0e2d716b8bf2280"
+      ]
+    },
+    {
+      "id": "RAG-24",
+      "focus": "Nêu thông tin cần đối chiếu ở cả hai món và giới hạn khi thiếu nhãn.",
+      "reference_chunks": [
+        "4282595045e9c1252ce7982e",
+        "557d4ff871ac5f4524131210",
+        "0653f89423f757fb8fd00b28"
+      ]
+    },
+    {
+      "id": "RAG-25",
+      "focus": "Giải thích theo từng thực phẩm, không tự gán số gam.",
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "744a09b39ccfabed90ffa803",
+        "a97cddcf5b486b4d4449389e"
+      ]
+    },
+    {
+      "id": "RAG-26",
+      "focus": "Nối việc chuẩn bị trước ca với ví dụ phối hợp nhóm thực phẩm. Không áp giờ ăn cố định.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6",
+        "fea167a4a8d1f6d82812486b",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-27",
+      "focus": "Bám đúng nguồn được yêu cầu, phân biệt lượng ăn, thời điểm và các thói quen hỗ trợ.",
+      "reference_chunks": [
+        "40d076b80f7894cd9998f726"
+      ]
+    },
+    {
+      "id": "RAG-28",
+      "focus": "Phân biệt tiêu chí cho hàng đông lạnh và chất lỏng đóng hộp.",
+      "reference_chunks": [
+        "744a09b39ccfabed90ffa803",
+        "58d56a0157b46a2cbb726bba"
+      ]
+    },
+    {
+      "id": "RAG-29",
+      "focus": "Đưa ra cách tổ chức bàn tiệc và cách chọn phần tráng miệng, đủ cả hai vế.",
+      "reference_chunks": [
+        "89584ce49c45a4b28f2ea825",
+        "8744fc9a9d1a6cdbdaf06ef1"
+      ]
+    },
+    {
+      "id": "RAG-30",
+      "focus": "Phân biệt tổng trong ngày và phân bố giữa các bữa, không buộc mọi bữa giống hệt nhau.",
+      "reference_chunks": [
+        "0943c6d68f57fbadca7dbc16",
+        "9b33741cd601cf89e83fd908"
+      ]
+    },
+    {
+      "id": "RAG-31",
+      "focus": "Tách hai vấn đề gồm thành phần của tổng carb và kích thước khẩu phần công bố.",
+      "reference_chunks": [
+        "ad612b2081bfabd39f7e7bf7",
+        "0653f89423f757fb8fd00b28"
+      ]
+    },
+    {
+      "id": "RAG-32",
+      "focus": "Phân biệt thứ tự theo khối lượng, tỷ lệ chính xác và dữ liệu chất xơ.",
+      "reference_chunks": [
+        "8e789137fe0e958fd53d3846",
+        "ad612b2081bfabd39f7e7bf7",
+        "323794d096fb71fb703f3b51"
+      ]
+    },
+    {
+      "id": "RAG-33",
+      "focus": "Đối chiếu hai thuộc tính của polyol và giới hạn tác dụng tiêu hóa ở một số người.",
+      "reference_chunks": [
+        "5b8691fd9af6f9458d4f6a1b",
+        "9078ba8d9700967d45627cc6",
+        "6fa797775ad3be05d232ab7b"
+      ]
+    },
+    {
+      "id": "RAG-34",
+      "focus": "Giữ đúng điều kiện của từng trường hợp và cách tính năng lượng bữa phụ.",
+      "reference_chunks": [
+        "9b33741cd601cf89e83fd908",
+        "06552f3d0d77be7e768b03e3"
+      ]
+    },
+    {
+      "id": "RAG-35",
+      "focus": "Đối chiếu kích thước đĩa, tỷ lệ diện tích và khối lượng thức ăn thực tế.",
+      "reference_chunks": [
+        "b425c7acb0e2d716b8bf2280",
+        "fef07c22ce7e8125f7d895e7",
+        "6db93c52fdb379b7b34440ce"
+      ]
+    },
+    {
+      "id": "RAG-36",
+      "focus": "Phân biệt tốc độ tiêu hóa và lượng carb đã ăn. Dẫn đúng cơ chế liên quan đến chất xơ.",
+      "reference_chunks": [
+        "fd1d2c5e0658ba1f6594309e",
+        "eb7d40b871eccf67200c1262",
+        "a97cddcf5b486b4d4449389e"
+      ]
+    },
+    {
+      "id": "RAG-37",
+      "focus": "Tách chất lượng nguồn tinh bột khỏi lượng carb theo phần và ghi rõ căn cứ của từng ý.",
+      "reference_chunks": [
+        "3ca929d404aad4a23893fb0d",
+        "744a09b39ccfabed90ffa803",
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-38",
+      "focus": "Đối chiếu hướng dẫn chung cho ca kíp với yếu tố quyết định thời điểm và lượng ăn cá nhân.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6",
+        "de8f18a87be668ac87697d0a",
+        "de9546327097adc91e56aa13"
+      ]
+    },
+    {
+      "id": "RAG-39",
+      "focus": "Phân biệt nguồn gốc và lựa chọn cụ thể, xử lý đủ hai loại dầu và việc tái sử dụng.",
+      "reference_chunks": [
+        "023067aaa609ebdd2ace5c43",
+        "f726de31cea2cb736154ac63"
+      ]
+    },
+    {
+      "id": "RAG-40",
+      "focus": "Nêu cách ước lượng và giới hạn của mỗi nguồn, mức đầy, loại thực phẩm và trạng thái chế biến.",
+      "reference_chunks": [
+        "e3a51bdd718b43eec628c1a1",
+        "6fdb636f4a0e467913d93eb1",
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-41",
+      "focus": "Dẫn riêng từng nguồn, làm rõ mẫu số, khoảng thời gian và giới hạn quy đổi giữa hai tỷ lệ.",
+      "reference_chunks": [
+        "b831c64bcfea5c77ca3b95d9",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-42",
+      "focus": "Giải thích quy ước chung và cơ sở lượng thực phẩm ở từng nhóm, không đánh đồng gam carb với gam thức ăn.",
+      "reference_chunks": [
+        "de9546327097adc91e56aa13",
+        "6fdb636f4a0e467913d93eb1"
+      ]
+    },
+    {
+      "id": "RAG-43",
+      "focus": "Chỉ ra dữ liệu chuyển đổi còn thiếu và một cách xác định lượng dùng phù hợp, không tự giả định hệ số.",
+      "reference_chunks": [
+        "0653f89423f757fb8fd00b28"
+      ]
+    },
+    {
+      "id": "RAG-44",
+      "focus": "Quy đúng từng nhận định về nguồn và giữ điều kiện liên quan đến khả năng đáp ứng từ thực phẩm.",
+      "reference_chunks": [
+        "06d182c8c0652310d1279aef",
+        "a8088b788754e9cb16201bc8"
+      ]
+    },
+    {
+      "id": "RAG-45",
+      "focus": "Phân biệt số lượng glucid và đáp ứng sau ăn, trình bày vai trò của phép thử đối chứng.",
+      "reference_chunks": [
+        "aeecd5a1b30f1f508fdf27cb",
+        "b07c980a52ffe06ab5f8cc26"
+      ]
+    },
+    {
+      "id": "RAG-46",
+      "focus": "Kiểm tra đối tượng của con số 50 g và cách tổng hợp đáp ứng trong khoảng thời gian đo.",
+      "reference_chunks": [
+        "b07c980a52ffe06ab5f8cc26"
+      ]
+    },
+    {
+      "id": "RAG-47",
+      "focus": "Tách chi tiết của nghiên cứu năm 2001 khỏi quy trình tham chiếu chung. Kiểm tra cách dùng kết quả đối chứng và khác biệt cá nhân.",
+      "reference_chunks": [
+        "07a3d0700471418fcdf2da19",
+        "c8e1555d0688ec6c0090caaa",
+        "27cc5fcd541978a3453b0e1f",
+        "b07c980a52ffe06ab5f8cc26"
+      ]
+    },
+    {
+      "id": "RAG-48",
+      "focus": "Phân biệt tỷ lệ thay đổi khối lượng với phần từng chất còn lại. Không suy giảm đồng loạt từ số cân.",
+      "reference_chunks": [
+        "d3bc47f21f69dbd08241af8e",
+        "ea6af3804fcf4aff98d7119f",
+        "c6dba723c6662b8d21d73a00"
+      ]
+    },
+    {
+      "id": "RAG-49",
+      "focus": "Phân biệt phạm vi hệ số theo phần thịt và kỹ thuật nấu với dữ liệu cho món phối hợp.",
+      "reference_chunks": [
+        "c6dba723c6662b8d21d73a00",
+        "15a4c5df4ed5e8e344e73a9e",
+        "ea6af3804fcf4aff98d7119f"
+      ]
+    },
+    {
+      "id": "RAG-50",
+      "focus": "Kiểm tra ý nghĩa của mốc định lượng, phạm vi áp dụng và căn cứ cho việc chia bữa. Không gán thêm mệnh đề cho tài liệu.",
+      "reference_chunks": [
+        "b831c64bcfea5c77ca3b95d9",
+        "9b33741cd601cf89e83fd908",
+        "c2cd3129c21411edcfd6a1e6"
+      ]
+    }
+  ],
+  "chunks": {
+    "023067aaa609ebdd2ace5c43": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / b) Chất béo (Lipid):"
+    },
+    "0308ed8f50975713c4bb7ed4": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Sữa và thức uống thay thế: carbohydrate, đạm và đọc nhãn"
+    },
+    "0653f89423f757fb8fd00b28": {
+      "source_id": "nin-labels",
+      "title": "Viện Dinh dưỡng — Cách đọc nhãn dinh dưỡng",
+      "section": "Đọc nhãn: 100 g, 100 ml, khẩu phần và lượng thực tế"
+    },
+    "06552f3d0d77be7e768b03e3": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.4. Cách phân bố bữa ăn: / b) Sử dụng bữa phụ:"
+    },
+    "06d182c8c0652310d1279aef": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / d) Vi chất dinh dưỡng: Bao gồm: vitamin và muối khoáng"
+    },
+    "07a3d0700471418fcdf2da19": {
+      "source_id": "gi-vietnam-paper-2001",
+      "title": "Chan et al. — The glycaemic index values of Vietnamese foods (2001); public mirror",
+      "section": "GI nghiên cứu món Việt 2001 — phương pháp và giới hạn"
+    },
+    "0943c6d68f57fbadca7dbc16": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "c) Ăn đều bữa, ổn định lượng carbohydrate giữa các bữa"
+    },
+    "15a4c5df4ed5e8e344e73a9e": {
+      "source_id": "usda-cooking-yields",
+      "title": "USDA — Cooking Yields for Meat and Poultry, Release 2",
+      "section": "Hệ số khối lượng khi nấu — phương pháp USDA"
+    },
+    "17f180c338d328e3e678ef2f": {
+      "source_id": "binhchanh-plate",
+      "title": "BV Bình Chánh — Phương pháp đĩa thức ăn",
+      "section": "Chia đĩa theo nhóm thực phẩm"
+    },
+    "1bca065c46f5468118d82d4b": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Chất đạm: thịt nạc, cá, đậu, chất xơ và carbohydrate"
+    },
+    "243f11350e000bedb6c13c05": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Lên kế hoạch lượng thức ăn hoặc đồ uống cần tiêu thụ."
+    },
+    "27cc5fcd541978a3453b0e1f": {
+      "source_id": "gi-vietnam-paper-2001",
+      "title": "Chan et al. — The glycaemic index values of Vietnamese foods (2001); public mirror",
+      "section": "GI nghiên cứu món Việt 2001 — phương pháp và giới hạn"
+    },
+    "323794d096fb71fb703f3b51": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: phần trăm giá trị dinh dưỡng hằng ngày %DV"
+    },
+    "3ca929d404aad4a23893fb0d": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "3) Tăng chất xơ: “Rau nhiều + hạt nguyên + đậu đỗ”"
+    },
+    "40d076b80f7894cd9998f726": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tôi nên lên kế hoạch ăn uống như thế nào khi bị tiểu đường?"
+    },
+    "4282595045e9c1252ce7982e": {
+      "source_id": "ada-vegan-meals",
+      "title": "ADA — Vegan Meal Planning",
+      "section": "Đạm thực vật, ăn chay và carbohydrate"
+    },
+    "4552dc215a81e20eb2b8a831": {
+      "source_id": "ada-grocery",
+      "title": "ADA — Navigating the Grocery Store",
+      "section": "Mua thực phẩm thực hành"
+    },
+    "4c89bd3ecff3e22becf156a7": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Plan ahead"
+    },
+    "51b9c47fc60b09f2d5fb86f6": {
+      "source_id": "cdc-shift-work",
+      "title": "CDC — Diabetes and Shift Work",
+      "section": "Lifestyle tips for shift workers / Eating Habits / Medication Schedule"
+    },
+    "557d4ff871ac5f4524131210": {
+      "source_id": "ada-protein",
+      "title": "ADA — Protein Food for Diabetes",
+      "section": "Đạm thực vật, ăn chay và carbohydrate"
+    },
+    "58d56a0157b46a2cbb726bba": {
+      "source_id": "ada-grocery",
+      "title": "ADA — Navigating the Grocery Store",
+      "section": "Mua thực phẩm thực hành"
+    },
+    "5b8691fd9af6f9458d4f6a1b": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Đường ăn kiêng, sugar free, zero sugar: đọc nhãn và sử dụng vừa phải"
+    },
+    "622a392e3a3fa824037a96a5": {
+      "source_id": "ada-cooking",
+      "title": "ADA — Cách chế biến và nêm gia vị",
+      "section": "Nêm món ăn: thảo mộc, gia vị, nước xốt, đường và natri"
+    },
+    "6db93c52fdb379b7b34440ce": {
+      "source_id": "ada-plate",
+      "title": "ADA — Plan Your Diabetes Plate",
+      "section": "Chia đĩa và lựa chọn nhóm thực phẩm"
+    },
+    "6fa797775ad3be05d232ab7b": {
+      "source_id": "fda-polyols",
+      "title": "FDA — Sugar Alcohols",
+      "section": "Chất tạo ngọt và polyol"
+    },
+    "6fdb636f4a0e467913d93eb1": {
+      "source_id": "cdc-carb-choices",
+      "title": "CDC — Carb Choices",
+      "section": "Starches / Fruits / Milk and milk substitutes / Non-starchy vegetables"
+    },
+    "744a09b39ccfabed90ffa803": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Carbohydrate: trái cây, ngũ cốc nguyên hạt, chất xơ và đường thêm"
+    },
+    "7b962e5d5013ef1e7a6e3890": {
+      "source_id": "cdc-meal-planning",
+      "title": "CDC — Diabetes Meal Planning",
+      "section": "About portion size"
+    },
+    "8744fc9a9d1a6cdbdaf06ef1": {
+      "source_id": "cdc-dessert",
+      "title": "CDC — Can People With Diabetes Have Dessert?",
+      "section": "Diabetes-friendly dessert tips"
+    },
+    "89584ce49c45a4b28f2ea825": {
+      "source_id": "cdc-holidays",
+      "title": "CDC — Healthy Eating and the Holidays",
+      "section": "Holiday-proof your plan / Outsmart the buffet"
+    },
+    "8cca64f49fbd0efa366639f6": {
+      "source_id": "cdc-eating-out",
+      "title": "CDC — Eating Out",
+      "section": "Order wisely"
+    },
+    "8e789137fe0e958fd53d3846": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: thứ tự nguyên liệu theo khối lượng"
+    },
+    "9078ba8d9700967d45627cc6": {
+      "source_id": "ada-sweeteners",
+      "title": "ADA — Đường ăn kiêng, không thêm đường và polyol",
+      "section": "Polyol sugar alcohols: carbohydrate, năng lượng và đặc điểm"
+    },
+    "966dd8bd3f4292c78e418c6f": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Uống nhiều nước"
+    },
+    "9b33741cd601cf89e83fd908": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.4. Cách phân bố bữa ăn: / a) Cơ cấu bữa ăn cần cá nhân hóa"
+    },
+    "a8088b788754e9cb16201bc8": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Hãy trao đổi với chuyên gia chăm sóc sức khỏe của bạn trước khi dùng thực phẩm chức năng."
+    },
+    "a97cddcf5b486b4d4449389e": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "What are the different kinds of carbs?"
+    },
+    "ad612b2081bfabd39f7e7bf7": {
+      "source_id": "ada-labels",
+      "title": "ADA — Đọc nhãn thực phẩm, khẩu phần, carbohydrate và đường",
+      "section": "Đọc nhãn: tổng carbohydrate, chất xơ và đường thêm"
+    },
+    "ae3027e30c475c901703ac14": {
+      "source_id": "singhealth-noodle-choices",
+      "title": "SingHealth / KKH dietitians — Healthier Picks at the Food Court",
+      "section": "When having noodle dishes — eating out choices"
+    },
+    "aeecd5a1b30f1f508fdf27cb": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / a) Chất bột đường (Glucid):"
+    },
+    "b07c980a52ffe06ab5f8cc26": {
+      "source_id": "sydney-about-gi",
+      "title": "University of Sydney GI group — About GI",
+      "section": "Phương pháp đo GI — carbohydrate khả dụng"
+    },
+    "b425c7acb0e2d716b8bf2280": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "a) Dùng “Phương pháp Đĩa” (Plate Method) để chia khẩu phần"
+    },
+    "b831c64bcfea5c77ca3b95d9": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / a) Chất bột đường (Glucid):"
+    },
+    "c2cd3129c21411edcfd6a1e6": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.1. Nguyên tắc cơ bản trong chế độ ăn bệnh Đái tháo đường."
+    },
+    "c6dba723c6662b8d21d73a00": {
+      "source_id": "usda-cooking-yields",
+      "title": "USDA — Cooking Yields for Meat and Poultry, Release 2",
+      "section": "Hệ số khối lượng khi nấu — phương pháp USDA"
+    },
+    "c8e1555d0688ec6c0090caaa": {
+      "source_id": "gi-vietnam-paper-2001",
+      "title": "Chan et al. — The glycaemic index values of Vietnamese foods (2001); public mirror",
+      "section": "GI nghiên cứu món Việt 2001 — phương pháp và giới hạn"
+    },
+    "d3bc47f21f69dbd08241af8e": {
+      "source_id": "usda-cooking-yields",
+      "title": "USDA — Cooking Yields for Meat and Poultry, Release 2",
+      "section": "Hệ số khối lượng khi nấu — phương pháp USDA"
+    },
+    "de8f18a87be668ac87697d0a": {
+      "source_id": "niddk-healthy-living",
+      "title": "NIDDK — Healthy Living with Diabetes (bản dịch tiếng Việt đã rà thuật ngữ)",
+      "section": "Tìm thời điểm tốt nhất để ăn hoặc uống."
+    },
+    "de9546327097adc91e56aa13": {
+      "source_id": "cdc-carb-counting",
+      "title": "CDC — Carb Counting",
+      "section": "How are carbs measured?"
+    },
+    "e3a51bdd718b43eec628c1a1": {
+      "source_id": "nin-cooked-weight-reference-2017",
+      "title": "Viện Dinh dưỡng — Hệ số sống chín và bảng chuyển đổi trọng lượng thực phẩm (bản chia sẻ)",
+      "section": "Phương pháp cân và giới hạn quy đổi bát Việt"
+    },
+    "ea6af3804fcf4aff98d7119f": {
+      "source_id": "usda-retention",
+      "title": "USDA — Nutrient Retention Factors, Release 6 (2007)",
+      "section": "Hệ số giữ chất — phương pháp USDA"
+    },
+    "eb7d40b871eccf67200c1262": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / g) Chất xơ :"
+    },
+    "f726de31cea2cb736154ac63": {
+      "source_id": "byt5481-nutrition",
+      "title": "Bộ Y tế — Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2, mục 5.2 Dinh dưỡng",
+      "section": "5.2.3. Nguồn cung cấp năng lượng: / b) Chất béo (Lipid):"
+    },
+    "fba0d56382d7c1a15c6a6181": {
+      "source_id": "ada-food-groups",
+      "title": "ADA — Nhóm thực phẩm, sữa, ngũ cốc và khẩu phần",
+      "section": "Rau ít tinh bột và cách chọn rau"
+    },
+    "fd1d2c5e0658ba1f6594309e": {
+      "source_id": "endocrine-diet",
+      "title": "Bệnh viện Nội tiết Trung ương — Chế độ ăn cho người đái tháo đường",
+      "section": "d) Kết hợp carbohydrate với chất đạm/chất béo/chất xơ để đường máu tăng chậm hơn."
+    },
+    "fea167a4a8d1f6d82812486b": {
+      "source_id": "ada-vegetarian-plate",
+      "title": "ADA — Vegetarian Placemat",
+      "section": "Ăn chay vẫn cần tính nguồn carb"
+    },
+    "fef07c22ce7e8125f7d895e7": {
+      "source_id": "cdc-meal-planning",
+      "title": "CDC — Diabetes Meal Planning",
+      "section": "The plate method"
+    }
+  }
+}

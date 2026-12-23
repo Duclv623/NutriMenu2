@@ -30,25 +30,26 @@ def test_diacritic_gi_and_ordinary_theo_do_not_force_source_lookup():
     assert constrain_plan(plan('practical_rag', 'schedule'), 'Ăn theo ca đêm nên sắp xếp thế nào?').strategy == 'practical_rag'
 
 
-def test_direct_answer_skips_index_retrieval_and_embedding(system):
+def test_direct_plan_cannot_bypass_missing_index(system):
     system.provider.response_plan = plan()
     system.store.replace_index([], {'mode': 'dense'})
-    result = system.client.post('/api/chat', json={'message': 'Tôi hay quên chuẩn bị đồ ăn mang đi.'}).json()
-    assert result['status'] == 'answered' and result['response_strategy'] == 'direct_llm'
-    assert not result['citations'] and '[C' not in result['answer']
-    assert system.provider.direct_calls and not system.provider.generate_calls
-    assert not system.provider.embed_calls and result['usage']['output_tokens'] == 10
+    result = system.client.post('/api/chat', json={'message': 'Tôi hay quên chuẩn bị đồ ăn mang đi.'})
+    assert result.status_code >= 400
+    assert not system.provider.direct_calls and not system.provider.generate_calls
+    assert not system.provider.embed_calls and not system.provider.plan_calls
 
 
-def test_direct_rephrasing_uses_transient_answer_without_saving_history(system):
+def test_rag_rephrasing_uses_transient_history_without_persisting(system):
     system.provider.response_plan = plan('direct_llm', 'explanation')
     first = system.client.post('/api/chat', json={'message': 'Giải thích carb dễ hiểu.'}).json()
     second = system.client.post('/api/chat', json={
         'message': 'Giải thích lại đơn giản hơn', 'session_id': first['session_id']}).json()
-    question, _, history = system.provider.direct_calls[-1]
+    question, hits, history = system.provider.generate_calls[-1]
+    assert hits and second['citations'] and not system.provider.direct_calls
     assert question.startswith('Giải thích carb dễ hiểu.\nCâu hỏi tiếp: ')
     assert history[-1]['response']['answer'] == first['answer']
-    assert not second['history_saved'] and system.client.get('/api/sessions').json() == []
+    assert not first['history_saved'] and not second['history_saved']
+    assert second['session_id'] == first['session_id']
 
 
 def test_practical_source_prompts_receive_the_expected_user_outcome(system):
@@ -66,31 +67,45 @@ def test_practical_source_prompts_receive_the_expected_user_outcome(system):
     assert len(payloads) == 2 and all(p['RESPONSE_GOAL'] == selected.model_dump() for p in payloads)
 
 
-def test_practical_schedule_asks_missing_context_and_uses_sources(system):
+def test_schedule_uses_evidence_for_both_turns(system):
     question = 'Tôi làm ca đêm, bữa chính và bữa phụ nên sắp xếp thế nào?'
     system.provider.response_plan = plan('practical_rag', 'schedule',
         clarification_question='Bạn làm ca từ mấy giờ đến mấy giờ và thường ngủ lúc nào?')
-    first = system.client.post('/api/chat', json={'message': question, 'save_history': True}).json()
-    assert first['response_strategy'] == 'practical_rag' and first['status'] == 'needs_clarification'
-    assert not first['citations'] and not system.provider.generate_calls
-    assert first['clarification_question'] and not system.provider.direct_calls
-    system.provider.response_plan = plan('practical_rag', 'schedule')
-    # Also work after the transient context is lost and disk history is read.
-    system.app.state.service._transient.clear()
+    first = system.client.post('/api/chat', json={'message': question, 'save_history': False}).json()
+    assert first['response_strategy'] == 'evidence_rag' and first['citations']
+    assert system.provider.generate_calls and not system.provider.direct_calls
+    # No persistent history is required for the second turn.
     second = system.client.post('/api/chat', json={
         'message': 'Ca của tôi từ 22h đến 6h, ngủ từ 8h đến 14h.',
         'session_id': first['session_id']}).json()
-    resolved = system.provider.plan_calls[-1][0]
-    assert resolved.startswith(question + '\nCâu hỏi tiếp: ')
-    assert '22h' in resolved and not second['clarification_question']
-    assert system.provider.practical_calls[-1][3].goal == 'schedule'
+    resolved, hits, history = system.provider.generate_calls[-1]
+    assert '22h' in resolved and '14h' in resolved and hits
+    assert second['response_strategy'] == 'evidence_rag' and second['citations']
+    assert not system.provider.plan_calls and not system.provider.practical_calls
 
 
 def test_explicit_source_request_overrides_direct_router(system):
     system.provider.response_plan = plan()
     result = system.client.post('/api/chat', json={'message': 'Theo NIDDK, ăn trái cây có lợi ích gì?'}).json()
     assert result['response_strategy'] == 'evidence_rag' and result['citations']
-    assert not system.provider.direct_calls
+    assert not system.provider.direct_calls and not system.provider.plan_calls
+    assert system.provider.generate_calls and system.provider.embed_calls
+
+
+def test_clear_educational_question_bypasses_planner_but_still_uses_rag(system):
+    result = system.client.post('/api/chat', json={
+        'message': 'Chất xơ có tác dụng gì đối với người tiểu đường?'}).json()
+    assert result['response_strategy'] == 'evidence_rag' and result['citations']
+    assert not system.provider.plan_calls and system.provider.generate_calls
+
+
+def test_rejected_rag_answer_returns_approved_notice_without_extra_model_calls(system):
+    system.provider.answer = GeneratedAnswer(supported=False, blocks=[], uncertainty='')
+    result = system.client.post('/api/chat', json={
+        'message': 'Theo NIDDK, ăn trái cây có lợi ích gì?'}).json()
+    assert result['status'] == 'insufficient_evidence' and not result['citations']
+    assert result['answer_origin'] == 'static'
+    assert system.provider.generate_calls and not system.provider.policy_calls
 
 
 def test_numeric_food_lookup_bypasses_conversation_router(system):

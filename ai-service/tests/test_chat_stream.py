@@ -6,11 +6,29 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply
+from rag_app.chat_stream import ReplyStream, StreamClosed, active_reply, checked_answer_parts
 from rag_app.config import Settings
 from rag_app.domain import GeneratedAnswer
 from rag_app.gemini_provider import GeminiProvider
 from rag_app.provider import GroundingReview, OpenAIProvider
+
+
+def test_only_verified_parenthetical_source_ids_are_deduplicated():
+    block = SimpleNamespace(text='Tóm tắt (theo khẩu phần). (C1, C2)', citation_ids=['C1', 'C2'])
+    parts, used, error = checked_answer_parts([block], {'C1', 'C2'})
+    assert not error and used == ['C1', 'C2']
+    assert parts == ['Tóm tắt (theo khẩu phần). [C1] [C2]']
+    block.text = 'Tóm tắt (C7).'
+    assert checked_answer_parts([block], {'C1', 'C2', 'C7'})[2] == 'unapproved_link_or_marker'
+
+
+def test_grouped_citations_must_match_this_reviewed_block():
+    block = SimpleNamespace(text='Theo nguồn [C1, C4].', citation_ids=['C1', 'C4'])
+    parts, used, error = checked_answer_parts([block], {'C1', 'C4'})
+    assert not error and used == ['C1', 'C4']
+    assert parts == ['Theo nguồn. [C1] [C4]']
+    block.text = 'Theo nguồn [C1,C3].'
+    assert checked_answer_parts([block], {'C1', 'C3', 'C4'})[2] == 'unapproved_link_or_marker'
 
 
 def review_item(index, citation='C1'):

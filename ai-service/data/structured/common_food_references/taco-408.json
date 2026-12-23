@@ -1,0 +1,26 @@
+{
+  "source_url": "https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf",
+  "pdf_sha256": "2002aec5615b5b1395aaa8fa675635bbb7f712c33f278af5e332f1cac8f108c8",
+  "table": 1,
+  "code": "408",
+  "label": "Frango, peito, sem pele, cozido",
+  "pdf_pages": [
+    55,
+    56
+  ],
+  "printed_pages": [
+    52,
+    53
+  ],
+  "preparation_pdf_pages": [
+    135,
+    136
+  ],
+  "basis_g": 100,
+  "preparation": "Bỏ da, luộc trong nước không thêm gia vị, bỏ nước luộc.",
+  "energy_kcal": "163",
+  "protein_g": "31,5",
+  "fat_g": "3,2",
+  "carbohydrate_g": "0,0",
+  "sodium_mg": "36"
+}

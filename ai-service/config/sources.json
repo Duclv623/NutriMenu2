@@ -1045,6 +1045,32 @@
       "original_collection": "practical_meals_2026-10-31",
       "original_raw_file": "singhealth-noodle-choices.html",
       "original_sha256": "a3c20f9a2197368f897fc94850871c1716019551c111d58846b5c0e52bbf26b6"
+    },
+    {
+      "id": "sydney-glycemic-load",
+      "filename": "supplement-sydney-glycemic-load.json",
+      "format": "curated",
+      "title": "University of Sydney GI group — GI Update with Prof Jennie Brand-Miller (2013)",
+      "url": "https://glycemicindex.com/2013/06/gi-update-with-prof-jennie-brand-miller-6/",
+      "year": 2013,
+      "version": "Trích chọn lọc và đối chiếu công thức 23/12/2026",
+      "enabled": true,
+      "role": "knowledge",
+      "language": "vi",
+      "sha256": "37ebeb7447bc5c40733fa303dd34135ee8bacb80b2d33fa3a923b3d6fdc89fba",
+      "collection_release": "2026-12-23",
+      "segments": [
+        {
+          "section": "Cách xác định tải lượng đường huyết theo khẩu phần"
+        }
+      ],
+      "warnings": [
+        "Nội dung giáo dục/tóm lược có nguồn; chưa thẩm định lâm sàng.",
+        "Chỉ phần chọn lọc được index, không phải toàn bộ tài liệu gốc."
+      ],
+      "original_collection": "rag_supplements_2026-12-23",
+      "original_raw_file": "raw/sydney-glycemic-load.selected-excerpts.en.json",
+      "original_sha256": "09a62738a4123dfba6e9eaf893de90f22576b77f5808231d8fdcf311836c3c29"
     }
   ]
 }

@@ -65,10 +65,19 @@ def test_explicit_subsection_does_not_use_overview(corpus_search):
     assert hits and all('Chất béo' in h.chunk.section for h in hits)
 
 
-def test_snack_followup_retrieval_contains_actual_snack_evidence(corpus_search):
-    hits = corpus_search('Theo Bộ Y tế bữa phụ cần cá nhân hóa không? Năng lượng đó có tính vào cả ngày không?')
+@pytest.mark.parametrize('question', [
+    'Theo Bộ Y tế bữa phụ cần cá nhân hóa không? Năng lượng đó có tính vào cả ngày không?',
+    'Theo Bộ Y tế tôi có nên ăn nhẹ giữa hai bữa không?',
+])
+def test_snack_followup_retrieval_contains_actual_snack_evidence(corpus_search, question):
+    hits = corpus_search(question)
+    # Top-k candidates include context. Check that BOTH necessary claims are
+    # available and that the explicit source restriction applies to every hit.
+    assert hits and all(h.chunk.source_id == 'byt5481-nutrition' for h in hits)
     assert any('b) Sử dụng bữa phụ' in h.chunk.section for h in hits)
-    assert all('bữa phụ' in h.chunk.text.lower() for h in hits)
+    lines = [' '.join(h.chunk.text.lower().split()) for h in hits]
+    assert any('bữa phụ của bn cần cá nhân hóa' in line for line in lines)
+    assert any('năng lượng bữa phụ phải nằm trong tổng mức năng lượng hàng ngày' in line for line in lines)
 
 
 def test_general_protein_question_does_not_use_sample_menu_as_theory(corpus_search):

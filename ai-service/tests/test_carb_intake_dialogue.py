@@ -99,13 +99,14 @@ def test_verified_partial_answer_and_clarification_are_both_returned(system, cor
     assert not system.provider.policy_calls
 
 
-def test_general_missing_context_preserves_planner_question(system):
+def test_explicit_meal_is_not_asked_again_by_an_unused_planner(system):
     system.provider.response_plan = plan(clarification_question='Bạn đang hỏi cho bữa sáng hay bữa tối?')
     system.provider.answer = GeneratedAnswer(supported=False, blocks=[], uncertainty='Thiếu bữa cần hỏi.')
     result = system.client.post('/api/chat', json={'message': 'Bữa sáng tôi nên chọn thực phẩm như thế nào?'}).json()
-    assert result['status'] == 'needs_clarification'
-    assert result['clarification_question'] == 'Bạn đang hỏi cho bữa sáng hay bữa tối?'
-    assert 'cần thêm thông tin' in result['answer']
+    assert result['status'] == 'insufficient_evidence'
+    assert not result['clarification_question'] and not result['citations']
+    assert not system.provider.plan_calls
+    assert system.provider.generate_calls[-1][0].startswith('Bữa sáng')
 
 
 def test_clarification_reply_keeps_carb_topic(system):
@@ -115,7 +116,8 @@ def test_clarification_reply_keeps_carb_topic(system):
         'message': 'Tôi chưa có mục tiêu, tôi ăn 3 bữa chính mỗi ngày.',
         'session_id': first['session_id'],
     }).json()
-    assert system.provider.plan_calls[-1][0].startswith(QUESTION + '\nCâu hỏi tiếp: ')
+    assert not system.provider.plan_calls
+    assert system.provider.generate_calls[-1][0] == QUESTION + '\nCâu hỏi tiếp: ' + 'Tôi chưa có mục tiêu, tôi ăn 3 bữa chính mỗi ngày.'
     assert second['clarification_question'] is None
 
 

@@ -873,6 +873,48 @@ class Type2SolverTest {
         checkSwap(PROTEIN_DISH);
     }
 
+    @Test void lunchFishSwapRequiresConfirmationAndPreservesOtherMeals() {
+        // Use the isolated solver fixture, never the demo account's saved plan.
+        for (var dish : dishes) {
+            if (dish.getRole() != PROTEIN_DISH) continue;
+            boolean lunch = dish.getDishId() == 6L;
+            dish.setValidMealSlots(EnumSet.of(lunch ? MealSlot.CatalogSlot.LUNCH : MealSlot.CatalogSlot.DINNER));
+            if (lunch) dish.setNameVi("Cá hấp");
+        }
+        optimizer.generateOptimalDailyMealPlan(7L, day);
+        var saved = org.mockito.ArgumentCaptor.forClass(MealPlan.class);
+        verify(plans).saveAndFlush(saved.capture());
+        var plan = saved.getValue();
+        var fish = plan.getItems().stream().filter(i -> i.getMealSlot() == LUNCH && i.getDishId() == 6L)
+                .findFirst().orElseThrow();
+        assertEquals("Cá hấp", fish.getDishNameVi());
+        var unchanged = plan.getItems().stream().filter(i -> !i.getId().equals(fish.getId()))
+                .map(i -> List.of(i.getId(), i.getDishId(), i.getMealSlot(), i.getServingScaledX2())).toList();
+        when(plans.findById(42L)).thenReturn(Optional.of(plan));
+        when(plans.findOwnedForUpdate(42L, 7L)).thenReturn(Optional.of(plan));
+        var chicken = dish(100, PROTEIN_DISH);
+        chicken.setNameVi("Gà luộc");
+        dishes.add(chicken);
+        var changes = new CheckedMealChangeService(plans, templates, weights, catalog, engine, executor);
+        var edit = CheckedMealChangeRequest.builder().expectedVersion(0L).itemId(fish.getId())
+                .newDishId(100L).newServingScaledX2(2).build();
+        var preview = changes.preview(7L, 42L, edit);
+        assertTrue(preview.isValidationPassed());
+        assertTrue(preview.getMealsBySlot().get(LUNCH).stream().anyMatch(i -> i.getDishId() == 100L));
+        assertEquals(409, assertThrows(OptimizerBusinessException.class,
+                () -> changes.apply(7L, 42L, edit)).getStatus().value());
+        assertEquals(6L, fish.getDishId());
+        assertEquals(0L, plan.getVersion());
+        edit.setPreviewSignature(preview.getChangeSignature());
+        assertTrue(changes.apply(7L, 42L, edit).isValidationPassed());
+        assertEquals("Gà luộc", fish.getDishNameVi());
+        assertEquals(1L, plan.getVersion());
+        assertEquals(unchanged, plan.getItems().stream().filter(i -> !i.getId().equals(fish.getId()))
+                .map(i -> List.of(i.getId(), i.getDishId(), i.getMealSlot(), i.getServingScaledX2())).toList());
+        assertEquals(409, assertThrows(OptimizerBusinessException.class,
+                () -> changes.apply(7L, 42L, edit)).getStatus().value());
+    }
+
     @Test void previewAndApplySingleSnack() {
         checkSwap(SNACK);
     }

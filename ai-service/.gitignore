@@ -60,6 +60,7 @@ docs/eval_expanded/
 # Runtime source snapshots (keep all other local collection artifacts private).
 /data/collected/**
 !/data/collected/**/
+!/data/collected/rag_supplements_2026-12-23/raw/sydney-glycemic-load.selected-excerpts.en.json
 !/data/collected/practical_meals_2026-10-31/singhealth-noodle-choices.html
 !/data/collected/rag_supplements_2026-10-08/raw/ada-grocery.pdf
 !/data/collected/rag_supplements_2026-10-08/raw/ada-plate.pdf
