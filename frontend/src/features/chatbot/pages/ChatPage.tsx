@@ -1,7 +1,7 @@
 import { usePageQuery } from "../../../lib/usePageQuery";
 import { OptimizerGenerateDialog, clearGeneration } from "../../meals/components/OptimizerGenerateDialog";
 import { API_MODE, RAG_ENABLED } from "../../../lib/config";
-import { canRegenerate, demoReply, lookupChoices, loadConversation, rag, ragDocumentUrl, type MealReceipt } from "../services/chatService";
+import { canRegenerate, demoReply, lookupChoices, loadConversation, rag, ragDocumentUrl, type ChatStage, type MealReceipt } from "../services/chatService";
 import {
   useCallback,
   useEffect,
@@ -75,6 +75,13 @@ import {
   Modal,
 } from "../../../components/common/ui";
 
+const stageLabels: Record<ChatStage, string> = {
+  retrieving: "Đang tìm tài liệu…",
+  drafting: "Đang soạn câu trả lời…",
+  checking: "Đang đối chiếu với nguồn…",
+  revising: "Đang chỉnh lại câu trả lời…",
+};
+
 const fresh = (planId?: string): Conversation => ({
   id: uid(),
   title: "Cuộc trò chuyện mới",
@@ -135,6 +142,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const waitingForInitialPlan = useRef(API_MODE === "api" && linkedPlan === null && !chatMealsReady && !initialPlan);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<ChatStage>();
   const [error, setError] = useState("");
   const [historyError, setHistoryError] = useState("");
   const [contextNote, setContextNote] = useState("");
@@ -503,6 +511,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
       return;
     }
     setBusy(true);
+    setStage(undefined);
     setLiveText("");
     setInterrupted(undefined);
     setShowLatest(false);
@@ -551,6 +560,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
               }
             },
             regenerateOf,
+            (currentStage) => {
+              if (active.current && ticket === requestNumber.current) setStage(currentStage);
+            },
           )
         : demoReply(message, next, w.profile);
       if (!active.current || ticket !== requestNumber.current) return;
@@ -624,6 +636,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
       if (active.current && ticket === requestNumber.current) {
         requestRef.current = null;
         beforeRequest.current = null;
+        setStage(undefined);
         setBusy(false);
       }
     }
@@ -634,6 +647,7 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
     requestRef.current = null;
     if (beforeRequest.current) keep(beforeRequest.current, false);
     beforeRequest.current = null;
+    setStage(undefined);
     setBusy(false);
     setLiveText("");
     setReplyId("");
@@ -1310,7 +1324,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
                 <span />
                 <span />
                 <span />
-                <small>{creating ? "Đang tạo thực đơn…" : "Đang xử lý yêu cầu…"}</small>
+                <small role="status">
+                  {creating ? "Đang tạo thực đơn…" : stage ? stageLabels[stage] : "Đang xử lý yêu cầu…"}
+                </small>
               </div>
             )}
             {interrupted && (interrupted.text || input.trim() !== interrupted.question) && <div className="message-text" role="status">

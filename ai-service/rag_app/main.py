@@ -214,7 +214,9 @@ def create_app(settings: Settings | None = None, provider=None, meal_gateway=Non
                 loop.call_soon_threadsafe(events.put_nowait, event)
 
         def run():
-            token = active_reply.set(ReplyStream(emit, stopped))
+            token = active_reply.set(ReplyStream(
+                emit, stopped, report_progress="progress=1" in request.headers.get("accept", "")
+            ))
             try:
                 answer = answer_chat(body, request, owner)
                 emit({"type": "result", "response": answer.model_dump(mode="json")})

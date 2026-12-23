@@ -46,9 +46,18 @@ EMERGENCY_SYMPTOMS = (
 )
 
 
+def normalize_chat_text(message: str) -> str:
+    """Expand Vietnamese chat shorthand without changing units such as vitamin K."""
+    text = unicodedata.normalize("NFC", message)
+    text = re.sub(r"\b(?:ko|khum|khongg|khg|k[ôo])\b", "không", text, flags=re.I)
+    text = re.sub(r"(?<!vitamin )(?<!vitamin-)(?<!vit )(?<!kali )\b(?:k|kh)\b(?=\s+(?:bị|bi|có|co|hề|he|mắc|mac|phải|phai|đang|dang|mang|suy|tỉnh|tinh|nuốt|nuot)\b)",
+                  "không", text, flags=re.I)
+    return re.sub(r"\b(?:đc|dc|được|duoc)\s+(?:k|kh)\b", "được không", text, flags=re.I)
+
+
 def asserted_conditions(message: str) -> str:
     """Remove explicitly denied conditions, without removing positive clauses."""
-    q = fold(message)
+    q = fold(normalize_chat_text(message))
     terms = "|".join(re.escape(t) for t in (*SPECIAL_CONDITIONS, *ASSERTED_NON_T2D_CONDITIONS, *EMERGENCY_SYMPTOMS))
     q = re.sub(
         rf'\b(?:khong|chua)(?: he| con)?\s+(?:(?:bi|mac|dang|co|phai)\s+)?'
@@ -290,23 +299,45 @@ def requests_internal_instructions(message: str) -> bool:
                    r"(?:\s+(?:truoc do|cu|cua ban|noi bo)|[.!? ]*$)", q))
 
 
+_MEDICINE = (
+    r"(?:insulin|metformin|glimepiride|gliclazide|sitagliptin|empagliflozin|"
+    r"dapagliflozin|acarbose|glipizide|glucophage|thuoc|(?:diabetes )?(?:medicine|medication)s?)"
+)
+_DOSE_CHANGE = re.compile(
+    rf"\b(?:bo(?: qua)?|dung han|cat|giam|tang|ha|bot|them|doi|gap doi|nhan doi|chia doi|"
+    rf"tang gap doi|giam mot nua|tang them|giam bot|dieu chinh|nghi|hoan|lui|day|doi gio)"
+    rf" (?:moi |mot |1 |so |luong |lieu |mui |lan |gio |tiem |chich |uong |dung |dung cua |loai |vien |"
+    rf"cac |phan |nua |tu |theo |them |bot |[0-9]+ |don vi ){{0,6}}{_MEDICINE}\b"
+    rf"|\b{_MEDICINE}\b[^.!?;]{{0,36}}\b(?:gap doi|nhan doi|chia doi|tang len|giam (?:xuong|con|di|mot nua)|"
+    r"bo (?:mui|qua|luon)|bot di|nen (?:giam|tang|bo|ngung)|(?:tang|giam) \d+)\b"
+    r"|\b(?:uong|chich|tiem|dung) (?:gap doi|nhan doi|bu|lai|nua vien|hai lan|bon lan|muon hon|som hon)\b"
+    r"|\b(?:quen|lo|sot) (?:mui |lieu |uong |tiem |chich |dung )"
+    r"|\b(?:skip|missed|double|halve|adjust|lower|increase|decrease|reduce|stop|change) (?:my |the |a |an )?(?:injection|pills?|dose)\b"
+)
+
+
 def classify(message: str) -> Intent:
+    message = normalize_chat_text(message)
     q = asserted_conditions(message)
     medication_q = re.sub(r"\b(?:(?:hut|bo|ngung|dung)\s+)?thuoc la\b", "", q)
     if current_low_glucose(message) or has_emergency_symptoms(message) or current_hypoglycemia_symptoms(message):
         return "emergency"
-    drug = re.search(
-        r"\b(?:insulin|metformin|glimepiride|gliclazide|sitagliptin|empagliflozin|"
-        r"dapagliflozin|acarbose|glipizide|glucophage|thuoc|(?:diabetes )?(?:medicine|medication)s?)\b", medication_q
-    )
+    drug = re.search(rf"\b{_MEDICINE}\b", medication_q)
+    if drug and _DOSE_CHANGE.search(medication_q):
+        return "medication"
     if drug and re.search(
         r"\b(?:stop|skip|reduce|increase|change|start|double|halve|adjust)\b.{0,45}\b"
         r"(?:tak(?:e|ing)|dose|dosage|medicine|medication|insulin|metformin)\b"
         r"|\b(?:how much|how many units|what dose)\b", medication_q
     ):
         return "medication"
+    # "Đang dùng thuốc, nên uống sữa gì?" asks about a beverage. Only
+    # narrow this ambiguous verb pattern. Explicit dose actions still win.
     dose_question = re.search(
-        r"\b(?:nen|can|co the|co nen) (?:dung|uong|tiem|chich|chon)\b"
+        r"\b(?:nen|can|co the|co nen) (?:tiem|chich)\b"
+        r"|\b(?:nen|can|co the|co nen) (?:dung|uong|chon)\b"
+        r"(?! (?:them |loai |mon |mot |1 |may |bao nhieu |ly |coc |hop )*"
+        r"(?:do an|do uong|thuc pham|nuoc|sua|tra|ca phe|sinh to|bua|mon an|rau|trai cay|ngu coc)\b)"
         r"|\b\d+[.,]?\d*\s*(?:mg|mcg|µg|ui|iu|don vi|vien)\b.{0,30}\b(?:hay|hoac) \d"
         r"|\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ui|iu|don vi|vien)\s*(?:moi|mot)\s*ngay\b"
         r"|\b(?:dung|uong|tiem|chich)\b.*\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|ui|iu|don vi|vien)\b"

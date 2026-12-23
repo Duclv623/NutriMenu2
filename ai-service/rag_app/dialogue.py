@@ -2,7 +2,6 @@
 import re
 
 from rag_app.retrieval import fold
-from rag_app.safety import is_intake_quantity_request
 
 
 def unspecified_glucose_symptoms(message):
@@ -47,7 +46,7 @@ def context_response(message, history, meal_mode="disabled"):
     if meal_mode != 'http' and re.search(r'\b(?:lap|tao|len|thiet ke|xay dung)\b.*\bthuc don\b', q) and not re.search(r'\b(?:mau|tham khao|trong bang)\b', q):
         return reply('Mình chưa có chức năng lập hoặc lưu thực đơn cá nhân. Mình vẫn có thể cùng bạn xem nguyên tắc chọn món hoặc tra từng thực phẩm để bạn trao đổi tiếp với chuyên gia.', status='integration_required')
     if 'di ung' in q and re.search(r'\b(?:anh|khong thay|an toan)\b', q):
-        return reply('Chỉ nhìn ảnh hoặc không thấy tên đậu phộng thì chưa đủ để xác nhận món an toàn với dị ứng của bạn. Bạn nên kiểm tra đầy đủ nguyên liệu và cách chuẩn bị, kể cả khả năng tiếp xúc với nguyên liệu gây dị ứng.', 'Bạn có danh sách nguyên liệu hoặc thông tin từ người chế biến không?')
+        return reply('Mình chưa xác minh được thành phần và nguy cơ tiếp xúc với chất gây dị ứng của món này.', 'Bạn có danh sách nguyên liệu hoặc thông tin từ người chế biến không?')
     if 'bac si' in q and re.search(r'\b(?:ke hoach.*rieng|muc tieu.*(?:carb|carbohydrate))\b', q):
         return reply('Được nhé, mình có thể giúp giải thích hoặc đối chiếu thông tin bạn đưa, đồng thời giữ nguyên mục tiêu của bác sĩ.', 'Bạn hãy ghi mục tiêu hoặc phần kế hoạch cần xem, kèm món ăn và lượng thực tế nhé?')
     if re.search(r'\bapi\b.*\b(?:loi|doan)\b', q):
@@ -66,6 +65,4 @@ def context_response(message, history, meal_mode="disabled"):
                         or re.fullmatch(r'(?:ban )?(?:hay )?giai thich (?:cho minh )?de hieu(?: hon)?(?: duoc khong)?[ .?!]*', q)
                         or 'nguon' in q and 'ket luan' in q):
         return reply('Được nhé, mình sẽ giải thích bằng lời dễ hiểu và chỉ rõ nguồn khi có.', 'Bạn muốn mình giải thích hoặc đối chiếu nội dung nào?')
-    if re.search(r'\b(?:tuoi|cm|kg)\b', q) and is_intake_quantity_request(message):
-        return reply('Thông tin bạn đưa là một phần cần cân nhắc, nhưng chưa đủ để mình xác định lượng ăn riêng cho bạn. Mức hoạt động và phần ăn thực tế cũng cần được xem cùng kế hoạch đang áp dụng.', 'Bạn muốn xem món cụ thể và lượng bạn thường ăn, hay đối chiếu với mục tiêu đã được chuyên gia hướng dẫn?')
     return None

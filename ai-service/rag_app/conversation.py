@@ -5,10 +5,57 @@ from rag_app.retrieval import fold
 from rag_app.safety import (
     ASSERTED_NON_T2D_CONDITIONS,
     SPECIAL_CONDITIONS,
+    asserted_conditions,
+    normalize_chat_text,
     has_special_condition,
     is_carb_per_meal_question,
     is_elliptical_intake_followup,
 )
+
+
+_OWN_DENIAL = re.compile(
+    r"\b(?:toi|minh|em) (?:khong|chua)(?: he)? (?:bi |mac |co )?("
+    + "|".join(map(re.escape, sorted((*SPECIAL_CONDITIONS, *ASSERTED_NON_T2D_CONDITIONS), key=len, reverse=True)))
+    + r")\b"
+)
+
+
+def is_correction_only(message):
+    text = re.sub(r'^(?:y toi la |dinh chinh[,:]? |toi noi nham[,:]? )', '', fold(message))
+    return bool(_OWN_DENIAL.fullmatch(text.strip(' .!')))
+
+
+def corrects_own_condition(message, history):
+    """Only retract an explicit first-person statement of the same condition.
+
+    A profile restriction, minor, mixed history or unknown history cannot be
+    cleared just by saying "no" or changing the subject.
+    """
+    text = fold(normalize_chat_text(message))
+    correction = _OWN_DENIAL.search(text)
+    if not correction or has_special_condition(asserted_conditions(message)):
+        return False
+    condition = correction[1]
+    if re.search(r"\b(?:neu|gia su|vi du|khong chac|chua ro|lieu|co phai|hoi ho|me toi|bo toi|con toi|vo toi|chong toi)\b", text):
+        return False
+    if re.search(r"^[,\s]*(?:dung khong|phai khong|hay khong|dung chu|nhi\b|a\?|\?)", text[correction.end():]):
+        return False
+    # Trace the restriction back to its start, including intervening greetings.
+    start = len(history)
+    while start and history[start-1]['response'].get('scope_restriction') == 'special_population':
+        start -= 1
+    if start == len(history) or (start == 0 and len(history) >= 6):
+        return False
+    for i, turn in enumerate(history[start:]):
+        original = fold(normalize_chat_text(turn['question']))
+        if turn['response'].get('restriction_for_relative'):
+            return False
+        if not i and not re.search(rf"\b(?:toi|minh|em) (?:dang |khong |chua |bi |mac |co |he )*{condition}\b", original):
+            return False
+        remaining = re.sub(rf"\b{condition}\b", "", asserted_conditions(original))
+        if has_special_condition(remaining):
+            return False
+    return True
 
 
 def switches_to_self(message):

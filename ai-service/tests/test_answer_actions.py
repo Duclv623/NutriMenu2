@@ -29,6 +29,23 @@ def test_feedback_updates_one_saved_turn_without_calling_the_model(system):
     assert counts == (len(system.provider.generate_calls), len(system.provider.embed_calls))
 
 
+def test_feedback_summary_counts_current_votes_only(system):
+    from scripts.chat_feedback_summary import summarize_feedback
+
+    def rate(sid, mid, rating, reason=None):
+        url = f"/api/sessions/{sid}/messages/{mid}/feedback"
+        assert system.client.put(url, json={"rating": rating, "reason": reason}).status_code == 204
+
+    first, second = saved_turn(system), saved_turn(system)
+    rate(*first, "not_helpful", "off_topic")
+    rate(*first, "not_helpful", "slow")
+    rate(*second, "helpful")
+    assert summarize_feedback(system.store.history_db) == {
+        "days": 30, "total": 2, "helpful": 1, "not_helpful": 1, "reasons": {"slow": 1}}
+    rate(*first, None)
+    assert summarize_feedback(system.store.history_db)["reasons"] == {}
+
+
 def test_feedback_validation_and_ownership(system):
     sid, mid = saved_turn(system)
     other_sid, _ = saved_turn(system)

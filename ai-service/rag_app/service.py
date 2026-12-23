@@ -11,6 +11,8 @@ from rag_app.chroma_index import ChromaIndexError
 from rag_app.config import Settings
 from rag_app.conversation import (
     active_topic_history,
+    corrects_own_condition,
+    is_correction_only,
     switches_to_self,
     describes_relative_condition,
     independent_nutrition_question,
@@ -43,11 +45,13 @@ from rag_app.nutrition_reference import (
 from rag_app.provider import BackendProfileQuestion, Provider, ProviderFailure, ProviderUnavailable, redact
 from rag_app.chat_stream import active_reply, checked_answer_parts
 from rag_app.retrieval import Retriever, fold
-from rag_app.routing import carb_clarification, culinary_request, educational_request, label_reading_request, portion_clarification
+from rag_app.routing import (carb_clarification, culinary_request, educational_request,
+                             label_reading_request, missing_label_details, portion_clarification)
 from rag_app.safety import (
     DISCLAIMER,
     asks_personal_portion,
     classify,
+    normalize_chat_text,
     emergency_answer,
     is_diagnosis_request,
     is_carb_per_meal_question,
@@ -116,7 +120,8 @@ def validate_answer(generated: GeneratedAnswer, citations: list[Citation]):
         return None
     # This is a system statement about the checked answer's limits, not an
     # evidence block or a new medical conclusion. It intentionally has no citation.
-    if 'intake_suitability_decision' in (generated._grounding_review or {}).get('unresolved_goals', []):
+    review = generated._grounding_review or {}
+    if 'intake_suitability_decision' in review.get('unresolved_goals', []):
         blocks.insert(0, 'Mình chưa đủ căn cứ từ các đoạn trích đã kiểm tra để kết luận món này phù hợp riêng cho bạn.')
     return "\n\n".join(blocks), [available[i] for i in dict.fromkeys(used)]
 
@@ -380,15 +385,18 @@ class ChatService:
         provider_client = getattr(self.provider, 'client', None)
         if hasattr(provider_client, 'start_trace'):
             provider_client.start_trace()
-        query = re.sub(r'\bko\b', 'không', redact(request.message), flags=re.IGNORECASE)
+        query = normalize_chat_text(redact(request.message))
         raw_query = query
         language = reply_language(raw_query, history)
         english = language == "en"
         previous_response = history[-1].get('response', {}) if history else {}
         returning_to_self = previous_response.get('restriction_for_relative') and switches_to_self(query)
-        if returning_to_self:
+        correcting = (previous_response.get('scope_restriction') == 'special_population'
+                      and not previous_response.get('restriction_for_relative')
+                      and stated_intent in {'knowledge', 'food_lookup', 'menu_request'} and corrects_own_condition(query, history))
+        if returning_to_self or correcting:
             history, previous_response = [], {}
-        topic_reset = returning_to_self or starts_new_topic(query)
+        topic_reset = returning_to_self or correcting or starts_new_topic(query)
         selected_plan = self.foods.resolve_selection(query, history) if not topic_reset else None
         contextual = bool(history) and is_contextual_followup(query, history)
         context_history = active_topic_history(history) if contextual else []
@@ -603,6 +611,11 @@ class ChatService:
             # They are explicitly marked static, never presented as an AI answer.
             response.timings_ms['safety_routing'] = int((time.perf_counter() - started) * 1000)
             return self.finish_response(response, request, owner, history, query, started)
+        if correcting and is_correction_only(query):
+            response.status = 'needs_clarification'
+            response.answer = 'Mình đã ghi nhận phần bạn đính chính trong cuộc trò chuyện này.'
+            response.clarification_question = 'Bạn muốn hỏi tiếp về món ăn hay vấn đề dinh dưỡng nào?'
+            return self.finish_response(response, request, owner, history, raw_query, started)
         if request.meal_action is None and re.fullmatch(
             r'(?:(?:theo ban|cho hoi)[, ]+)?(?:toi|minh|em) (?:nen|can|phai) (?:giam|tang) '
             r'(?:bao nhieu|may) (?:kg|ky|can|kilogram)(?: (?:thi vua|la du|thi hop ly))?[?!. ]*', fact_query
@@ -1005,6 +1018,8 @@ class ChatService:
                 query = topic_for_turn(raw_query, history) + "\nCâu hỏi tiếp: " + raw_query
             provider_query = with_profile(query)
             response.response_strategy = 'evidence_rag'
+            if live := active_reply.get():
+                live.progress("retrieving")
             stage = time.perf_counter()
             retriever = self.retriever()
             if not retriever.chunks:
@@ -1045,6 +1060,8 @@ class ChatService:
                 response.clarification_question = carb_clarification(query) or None
             elif not english and asks_personal_portion(raw_query) and not is_elliptical_intake_followup(raw_query):
                 response.clarification_question = portion_clarification(raw_query)
+            elif not english:
+                response.clarification_question = missing_label_details(raw_query)
             if hits:
                 citations = make_citations(hits)
                 stage = time.perf_counter()
@@ -1079,10 +1096,15 @@ class ChatService:
                     response.clarification_question = 'Bạn muốn mình hướng dẫn lại món chung với các nguyên liệu đã thống nhất chứ?'
                     return self.finish_response(response, request, owner, history, raw_query, started)
                 if validated:
-                    unresolved = (generated._grounding_review or {}).get('unresolved_goals', [])
-                    response.status = "insufficient_evidence" if 'cooking_method_comparison' in unresolved else "answered"
+                    review = generated._grounding_review or {}
+                    partial = bool(review.get('unresolved_goals') or review.get('incomplete'))
+                    response.status = "insufficient_evidence" if partial else "answered"
                     response.answer, response.citations = validated
-                    if generated.uncertainty.strip():
+                    if partial and 'intake_suitability_decision' not in review.get('unresolved_goals', []):
+                        # A limitation belongs with the answer, not inside collapsed notes.
+                        response.answer += ("\n\nOnly part of your question could be verified against these sources."
+                                            if english else "\n\nMình mới xác minh được một phần câu hỏi từ các nguồn trên.")
+                    if generated.uncertainty.strip() and not partial:
                         response.warnings.append(generated.uncertainty)
                 elif ((generated._grounding_review or {}).get('server_rejections')
                       or (generated._grounding_review or {}).get('review', {}).get('needs_revision')):
@@ -1186,6 +1208,7 @@ class ChatService:
                     for t in history[-3:])):
             topic = fold(topic_for_turn(query, history))
             response.clarification_question = (
+                portion_clarification(query) if re.search(r'\b(?:quả|trái|miếng|lát|củ)\b', query.lower()) else
                 'Bạn thường ăn tô/bát nhỏ hay lớn, và ăn hết hay chỉ một phần?'
                 if re.search(r'\b(?:pho|bun|chao|sup|mien|hu tieu)\b', topic) else
                 'Bạn thường uống cỡ cốc/hộp bao nhiêu ml mỗi lần?' if 'uong' in fold(query) else

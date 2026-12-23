@@ -6,6 +6,7 @@ import random
 import re
 import threading
 import time
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 import httpx
@@ -167,20 +168,35 @@ class GeminiClient:
         return self.finish_parse(text_format, self.candidate_text(candidate), candidate.get('finishReason'),
                                  data.get('responseId'), data.get('usageMetadata', {}))
 
+    @contextmanager
+    def turn_connection(self):
+        """Pool TLS connections only across the sequential calls of one worker turn."""
+        if operation_deadline.get() is None or getattr(self._trace, 'runner', None):
+            yield
+            return
+        with asyncio.Runner() as runner:
+            client = httpx.AsyncClient(base_url=self.http.base_url, headers=self.http.headers,
+                                       transport=self.transport, follow_redirects=False,
+                                       timeout=self.settings.gemini_timeout)
+            self._trace.runner, self._trace.client = runner, client
+            try:
+                yield
+            finally:
+                self._trace.runner = self._trace.client = None
+                runner.run(client.aclose())
+
     async def _timed_stream(self, path, body, consume):
         # Async cancellation interrupts a stalled socket even when heartbeats keep
         # arriving. Only an actual output delta extends the token deadline.
         cfg = self.settings
         loop = asyncio.get_running_loop()
         async with asyncio.timeout(remaining_time(cfg.gemini_first_token_timeout)) as timeout:
-            async with httpx.AsyncClient(base_url=self.http.base_url, headers=self.http.headers,
-                                         transport=self.transport, follow_redirects=False,
-                                         timeout=cfg.gemini_timeout) as client:
-                async with client.stream('POST', path, params={'alt': 'sse'}, json=body) as response:
-                    self.check_response(response.status_code)
-                    async for line in response.aiter_lines():
-                        if consume(line):
-                            timeout.reschedule(loop.time() + remaining_time(cfg.gemini_inter_token_timeout))
+            client = self._trace.client
+            async with client.stream('POST', path, params={'alt': 'sse'}, json=body) as response:
+                self.check_response(response.status_code)
+                async for line in response.aiter_lines():
+                    if consume(line):
+                        timeout.reschedule(loop.time() + remaining_time(cfg.gemini_inter_token_timeout))
 
     def parse_stream(self, *, model, input, text_format, max_output_tokens, on_text, **kwargs):
         path = self.model_path(model, 'streamGenerateContent')
@@ -224,7 +240,8 @@ class GeminiClient:
         def send():
             if operation_deadline.get() is not None:
                 # ChatService runs synchronously in a worker thread, outside the ASGI loop.
-                return asyncio.run(self._timed_stream(path, body, consume))
+                with self.turn_connection():
+                    return self._trace.runner.run(self._timed_stream(path, body, consume))
             with self.http.stream('POST', path, params={'alt': 'sse'}, json=body) as response:
                 self.check_response(response.status_code)
                 for line in response.iter_lines():
@@ -260,6 +277,10 @@ class GeminiProvider(OpenAIProvider):
             'grounding_model':settings.gemini_grounding_model})
         self.client = GeminiClient(settings,transport)
         self._embedder = None
+
+    def generate(self, *args, **kwargs):
+        with self.client.turn_connection():
+            return super().generate(*args, **kwargs)
 
     def _embed(self, texts, documents=False):
         if not texts:

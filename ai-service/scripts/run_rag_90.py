@@ -26,11 +26,12 @@ def result_directory(value):
     return value
 
 
-def questions():
-    cases = [item for name in SETS
+def questions(sets=SETS):
+    cases = [item for name in sets
              for item in json.loads((ROOT / 'evals' / f'{name}.json').read_text('utf-8'))['cases']]
-    assert [x['id'] for x in cases] == [f'RAG-{i:02d}' for i in range(1, 91)]
-    assert len({x['question'] for x in cases}) == 90
+    count = 130 if 'rag_unseen_40' in sets else 90
+    assert [x['id'] for x in cases] == [f'RAG-{i:02d}' for i in range(1, count + 1)]
+    assert len({x['question'] for x in cases}) == count
     return cases
 
 
@@ -87,8 +88,10 @@ class ObservedProvider:
         answer, usage = self.runtime.generate(question, hits, history)
         review = answer._grounding_review or {}
         self.observations['review'] = {
-            k: review.get(k) for k in ('literal_evidence', 'server_rejections', 'unresolved_goals')
+            k: review.get(k) for k in ('literal_evidence', 'server_rejections', 'unresolved_goals', 'incomplete')
         }
+        self.observations['review']['first_rejections'] = (
+            (review.get('attempts') or [{}])[0].get('server_rejections', []))
         self.observations['review']['attempts'] = len(review.get('attempts', []))
         return answer, usage
 
@@ -98,7 +101,8 @@ def digest(data):
 
 
 def run(args):
-    cases = questions()
+    sets = SETS + ('rag_unseen_40',) if args.extra40 else SETS
+    cases = questions(sets)
     directory = BASE.parent / args.output
     cfg = config()
     with Store.from_settings(cfg) as store:
@@ -113,7 +117,7 @@ def run(args):
             assert retriever.chroma is not None and retriever.metadata['mode'] == 'dense'
             meta = dict(code_sha256=digest(b''.join(p.read_bytes() for p in sorted((ROOT/'rag_app').glob('*.py')))),
                         questions_sha256=digest(json.dumps(cases, sort_keys=True).encode()),
-                        review_sha256={n: digest((ROOT/'evals'/f'{n}_review.json').read_bytes()) for n in SETS},
+                        review_sha256={n: digest((ROOT/'evals'/f'{n}_review.json').read_bytes()) for n in sets},
                         revision=retriever.metadata['revision'], embedding=cfg.embedding_identity,
                         model=cfg.active_model, top_k=cfg.top_k, threshold=cfg.min_dense_score,
                         sources=len({c.source_id for c in retriever.chunks}), chunks=len(retriever.chunks),
@@ -180,5 +184,6 @@ if __name__ == '__main__':
     parser.add_argument('--live', action='store_true')
     parser.add_argument('--output', type=result_directory, default='rag_live_90_after')
     parser.add_argument('--interval', type=float, default=12.3)
-    parser.add_argument('--limit', type=int, default=90)
+    parser.add_argument('--extra40', action='store_true', help='Append the 40 separate generalization questions')
+    parser.add_argument('--limit', type=int, default=None)
     run(parser.parse_args())

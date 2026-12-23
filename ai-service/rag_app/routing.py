@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rag_app.answer_style import ANSWER_STYLE_GUIDANCE
 from rag_app.retrieval import fold, is_noodle_meal_advice
-from rag_app.safety import is_carb_per_meal_question
+from rag_app.safety import food_quantity_text, is_carb_per_meal_question
 
 
 class ResponsePlan(BaseModel):
@@ -45,11 +45,13 @@ def educational_request(question: str) -> bool:
     q = fold(question)
     return bool(re.search(
         r'\b(?:nghien cuu|tac gia|doi chung|huong dan cua|theo huong dan|theo tai lieu|'
-        r'mau thuan|suy ra|lap luan|can cu|kiem chung|giai thich|dinh nghia|'
+        r'mau thuan|suy ra|lap luan|can cu|kiem chung|giai thich|dinh nghia|co nhat thiet|'
+        r'co the coi|co the ket luan|co du co so|co chac|con thieu gi|du du lieu|'
         r'bo sot|su khac biet|khai niem|can biet gi|tai lieu nay|co the dung thang|'
         r'nhom nao|loai .{1,24} nao (?:de|nen|phu hop)|kieu mon nao|co sao khong|co nhieu qua|co it qua|'
         r'nhieu qua khong|it qua khong|co hop ly|co phu hop|nen chon|nen tranh)\b', q)
-        or re.search(r'\b(?:nhan|bao bi|bang thanh phan)\b.*\b(?:bo sung gi|can gi|hieu|y nghia|the nao)\b', q)
+        or re.search(r'\b(?:nhan|bao bi|bang thanh phan)\b.*\b(?:bo sung gi|can gi|hieu|y nghia|the nao|tinh duoc|tinh ngay)\b', q)
+        or re.search(r'\b(?:tuong duong|ngang nhau)\b.*\b(?:ve|khong|khong nhi)\b', q)
         or re.search(r'\b(?:phan nao|vi tri nao)\b.*\bdia\b', q))
 
 
@@ -204,9 +206,21 @@ def carb_clarification(question: str) -> str:
     return clarification
 
 
+def missing_label_details(message: str) -> str | None:
+    """Ask for an absent label field or a product's serving basis, never infer either."""
+    q = fold(message)
+    if re.search(r'\b(?:khong|chua|chang) (?:thay |co )?(?:ghi|neu|in|thay)\b.{0,24}\b(?:nhan|bao bi|bang thanh phan)\b', q):
+        return 'Bạn đang xem sản phẩm nào và cần kiểm tra dòng thông tin nào trên nhãn?'
+    if (re.search(r'\b(?:it duong|khong duong|giam duong|tach beo|it beo|it muoi|giam muoi|zero sugar)\b', q)
+            and re.search(r'\b(?:phu hop|co dung duoc|co tot cho|co hop voi)\b', q)
+            and not re.search(r'\d+\s*(?:ml|g|gam|gram|kcal|mg)\b', q)):
+        return 'Bạn có thể cho biết khẩu phần và các giá trị trên bảng dinh dưỡng của sản phẩm này không?'
+    return None
+
+
 def portion_clarification(message: str) -> str | None:
     """Collect missing observations only. Never supply a quantity or nutritional advice."""
-    q = fold(message)
+    q = food_quantity_text(message)
     measured = re.search(r'\d+\s*(?:g|gam|gram|ml|lit|kg)\b', q)
     if re.search(r'\b(?:uong|ly|coc|chai|lon)\b', q):
         if not measured:

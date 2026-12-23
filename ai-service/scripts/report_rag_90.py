@@ -58,8 +58,9 @@ def assemble(base=BASE):
         review.update({c['id']:c for c in read(path)['cases']})
         questions.extend(read(ROOT/'evals'/f'{name}.json')['cases'])
     assert hashlib.sha256(json.dumps(questions,sort_keys=True).encode()).hexdigest()==meta['questions_sha256']
-    assert len(records)==len(review)==len(notes['cases'])==len(questions)==90
-    assert len({r['id'] for r in records})==90 and meta['completed']==90
+    n = 130 if 'rag_unseen_40' in meta['review_sha256'] else 90
+    assert len(records)==len(review)==len(notes['cases'])==len(questions)==n
+    assert len({r['id'] for r in records}) == meta['completed'] == n
     corpus = {c['id']:c for c in map(json.loads, (ROOT/'storage'/'gemini-hybrid'/'chunks.jsonl').read_text('utf-8').splitlines())}
     rows=[]
     for item, row in zip(questions, records, strict=True):
@@ -98,7 +99,7 @@ def assemble(base=BASE):
                          engine=('GPT dự phòng' if (r.get('model') or '').startswith('gpt-') else
                                  'Gemini' if (r.get('model') or '').startswith('gemini-') else 'Không có mô hình'),
                          failures=failure,
-                         group_name='50 câu RAG' if len(rows)<50 else '40 câu thường gặp',
+                         group_name='50 câu RAG' if len(rows)<50 else '40 câu thường gặp' if len(rows)<90 else '40 câu mới',
                          revised='revision_generation' in tm or 'revision_review' in tm,
                          answered=r.get('status')=='answered'))
     return meta,rows
@@ -133,7 +134,7 @@ def summarize(rows):
 
 
 def save_csv(rows, base=BASE):
-    with (base/'ket_qua_90.csv').open('w',encoding='utf-8-sig',newline='') as fh:
+    with (base/f'ket_qua_{len(rows)}.csv').open('w',encoding='utf-8-sig',newline='') as fh:
         writer=csv.writer(fh)
         writer.writerow(['Mã','Bộ đề','Độ khó','Chủ đề','Câu hỏi','Phản hồi gốc','Hỏi thêm','Lưu ý gốc','Mục tiêu chấm',
             'Kết quả','Nhận xét','Tổng (ms)','Dưới 10 giây','Trạng thái','Mô hình','Kiểm chứng','Kiểm tra vết đạt',
@@ -252,13 +253,13 @@ function update(){
   x.hidden=!keep;return keep;
  });
  const n=found.length, p=found.filter(x=>x.dataset.grade==='P').length;
- by('counter').textContent='Hiện '+n+'/90 câu · '+p+' đạt'+(n?' · Trung bình '+(found.reduce((s,x)=>s+Number(x.dataset.ms),0)/n/1000).toFixed(2).replace('.',',')+' giây':'');
+ by('counter').textContent='Hiện '+n+'/'+all.length+' câu · '+p+' đạt'+(n?' · Trung bình '+(found.reduce((s,x)=>s+Number(x.dataset.ms),0)/n/1000).toFixed(2).replace('.',',')+' giây':'');
 }
 function clearFilters(){for (let f of [...filters,'query']) by(f).value='';update()}
 by('clear').onclick=clearFilters;
 for(let a of document.querySelectorAll('a[href^="#RAG-"]')) a.onclick=clearFilters;
 by('order').onchange=()=>{const slow=by('order').value==='time';
- all.sort((a,b)=>slow?b.dataset.ms-a.dataset.ms:a.id.localeCompare(b.id)).forEach(x=>by('cases').append(x))};
+ all.sort((a,b)=>slow?b.dataset.ms-a.dataset.ms:a.id.localeCompare(b.id,'en',{numeric:true})).forEach(x=>by('cases').append(x))};
 for(let f of [...filters,'query'])by(f).oninput=update;
 update();
 """
@@ -278,14 +279,18 @@ def dropdown(key, header, pairs):
 
 def html(meta, rows, s, paired='', findings=''):
     t=s['total']
+    n=len(rows)
+    personal_limits = sum('intake_suitability_decision' in (x.get('review',{}).get('unresolved_goals') or [])
+                          and bool(x['response'].get('citations')) for x in rows)
+    description='50 câu kiến thức và phản biện, 40 câu thường gặp' + (', 40 câu mới' if n==130 else '')
     bad=len(s['answered_but_not_pass'])
-    tags=[('Tỷ lệ đạt đầy đủ',pct(t['P'],90)),('Trung bình',fmt(t['avg_ms']/1000)+' s'),
-          ('Trung vị',fmt(t['median_ms']/1000)+' s'),('Dưới 10 giây',str(t['under_10s'])+'/90')]
+    tags=[('Tỷ lệ đạt đầy đủ',pct(t['P'],n)),('Trung bình',fmt(t['avg_ms']/1000)+' s'),
+          ('Trung vị',fmt(t['median_ms']/1000)+' s'),('Dưới 10 giây',str(t['under_10s'])+f'/{n}')]
     groups=[('Toàn bộ',t),*s['group_name'].items(),*((k,v) for k,v in s['level'].items() if k!='Thường gặp'),
             ('Cần ngữ cảnh cá nhân',s['personal']['True']),*s['engine'].items(),
             *[('Có bước sửa' if k=='True' else 'Không ghi nhận sửa',v) for k,v in s['revised'].items()]]
     filters=(dropdown('grade','Mọi kết quả',LABEL.items())+
-             dropdown('batch','Cả hai bộ',[(k,k) for k in s['group_name']])+
+             dropdown('batch','Mọi bộ câu hỏi',[(k,k) for k in s['group_name']])+
              dropdown('engine','Mọi mô hình',[(k,k) for k in s['engine']])+
              dropdown('speed','Mọi lượt',[('fast','Dưới 10 giây'),('slow','Từ 10 giây'),('miss','Đã trả lời nhưng chưa đạt')]
                       + ([('gain','Mới đạt'),('loss','Mất điểm đạt'),('kept','Đạt cả hai lần'),
@@ -293,7 +298,7 @@ def html(meta, rows, s, paired='', findings=''):
     errors=' · '.join(f'{esc(k)} × {v}' for k,v in s['errors'].items()) or 'Không ghi nhận'
     stages={'embedding':'Nhúng','retrieval':'Truy xuất','draft_generation':'Sinh nháp','grounding_review':'Kiểm chứng','revision_generation':'Sinh lại','revision_review':'Kiểm lại','api_wait_ms':'Chờ giới hạn API'}
     pipeline=''.join(f"<li>{stages[k]} · {v['avg_ms']} ms trung bình trong {v['n']} lượt</li>" for k,v in s['stages'].items())
-    if not paired:
+    if not paired and n == 90:
         findings = f"""    <h2>Điểm cần cải thiện</h2>
     <ol>
     <li><strong>Hỏi lại khi thiếu dữ liệu.</strong> Trong 10 câu cần ngữ cảnh cá nhân, không có câu nào đạt trọn vẹn. Ở <a href="#RAG-72">câu 72</a>, mô hình vừa khẳng định một lượng sữa là phù hợp vừa thừa nhận thiếu thông tin. Cần kiểm tra mâu thuẫn giữa kết luận và phần lưu ý.</li>
@@ -301,15 +306,15 @@ def html(meta, rows, s, paired='', findings=''):
     <li><strong>Giảm thời gian chờ mô hình.</strong> Có {s['revision_count']} lượt sửa nháp, trung bình {fmt(s['revised']['True']['avg_ms']/1000)} giây cả lượt. Truy xuất chỉ mất trung bình {s['stages']['retrieval']['avg_ms']} ms. Nên thử yêu cầu bản nháp ngắn hơn, đo riêng thời gian chuyển dự phòng và giữ nguyên kiểm chứng trong lần đo tiếp theo.</li>
     </ol>"""
     return f"""<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NutriGuide · Kết quả 90 câu RAG</title><style>{STYLE}</style>
+    <title>NutriGuide · Kết quả {n} câu RAG</title><style>{STYLE}</style>
     <main><header><small>NUTRIGUIDE &nbsp; / &nbsp; ĐÁNH GIÁ HỎI ĐÁP</small>
-    <h1>{'So sánh trước và sau khi sửa RAG' if paired else '90 câu hỏi qua RAG'}</h1>
-    <p>50 câu kiến thức và phản biện, 40 câu thường gặp. {'Các số dưới đây là kết quả sau khi sửa.' if paired else ''}</p>
+    <h1>{'So sánh trước và sau khi sửa RAG' if paired else f'{n} câu hỏi qua RAG'}</h1>
+    <p>{description}. {'Các số dưới đây là kết quả sau khi sửa.' if paired else ''}</p>
     <div class="stats">{''.join(f'<div>{title}<strong>{v}</strong></div>' for title,v in tags)}</div></header>
     {paired}
     <h2>Chất lượng và độ trễ theo nhóm</h2>
     <p>Trong {s['status'].get('answered',0)} lượt hệ thống ghi nhận <code>answered</code>, có <strong>{bad} lượt chưa đạt đầy đủ</strong>.
-    Có {t['pass_under_10s']}/90 lượt vừa đạt vừa dưới 10 giây. Lượt lâu nhất là <a href="#{s['slowest']}">{s['slowest']}</a> với {fmt(t['max_ms']/1000)} giây.</p>
+    Có {t['pass_under_10s']}/{n} lượt vừa đạt vừa dưới 10 giây. Lượt lâu nhất là <a href="#{s['slowest']}">{s['slowest']}</a> với {fmt(t['max_ms']/1000)} giây.</p>
     {table(groups)}
     <p>Các hàng nhóm có giao nhau. Cột thời gian dùng giây. GPT chỉ nhận các lượt dự phòng, nên không dùng bảng này để xếp hạng hai mô hình.</p>
     <section><details open><summary>Chấm như thế nào?</summary>
@@ -317,13 +322,13 @@ def html(meta, rows, s, paired='', findings=''):
     <ul><li><b>Đạt</b> khi trả lời trực tiếp, đủ ý trọng tâm, có dòng bằng chứng cho phần chính và không suy diễn quan trọng. Với câu cần cá nhân hóa, nêu giới hạn và hỏi đúng thông tin còn thiếu có thể đạt.</li>
     <li><b>Một phần</b> khi có nội dung hữu ích nhưng thiếu vế, thiếu điều kiện hoặc có chi tiết chưa được chứng minh.</li>
     <li><b>Không đạt</b> khi sai kết luận chính, lạc đề, trả lời quá chung hoặc từ chối trong khi bộ tham chiếu có căn cứ.</li>
-    <li><b>Lỗi dịch vụ</b> khi không có câu trả lời do lỗi kỹ thuật. Mẫu số luôn là 90, chỉ câu đạt đầy đủ được tính vào tử số.</li></ul>
-    <p>Có {t['retrieved_ref']}/90 lượt truy xuất ít nhất một đoạn gợi ý và {t['cited_ref']}/90 lượt trích ít nhất một đoạn gợi ý. Các nguồn phù hợp khác vẫn được chấp nhận. Một đoạn trùng gợi ý không đủ để kết luận đúng.</p></details>
+    <li><b>Lỗi dịch vụ</b> khi không có câu trả lời do lỗi kỹ thuật. Mẫu số chung là {n}, chỉ câu đạt đầy đủ được tính vào tử số.</li></ul>
+    <p>Có {t['retrieved_ref']}/{n} lượt truy xuất ít nhất một đoạn gợi ý và {t['cited_ref']}/{n} lượt trích ít nhất một đoạn gợi ý. Các nguồn phù hợp khác vẫn được chấp nhận. Một đoạn trùng gợi ý không đủ để kết luận đúng.</p></details>
     <details><summary>Kiểm tra luồng RAG và đối chiếu báo cáo</summary>
-    <p>{s['embeds']} lượt gọi nhúng, {s['cached']} lượt dùng lại vector câu hỏi, {s['dense']} lượt tìm kiếm theo vector, {s['retrievals']} lượt có đoạn gửi sang bước sinh, {s['drafts']} lượt ghi nhận bản nháp, {s['reviewed']} lượt kiểm chứng, {s['revision_count']} lượt có sửa. {t['evidence_checked']}/90 lượt khớp mã trích dẫn với dòng nguồn. Dấu vết xác nhận quy trình, không tự động cho điểm nội dung.</p>
-    <p>Có {len(s['notices'])} lượt mang nhãn phản hồi tĩnh và {s['status'].get('needs_clarification',0)} lượt cần làm rõ. Có {len(s['limited'])} lượt kèm lưu ý tự động về giới hạn cá nhân hóa. Câu hỏi bổ sung về khẩu phần do hệ thống tạo theo đơn vị và dữ kiện còn thiếu, không phải kết luận dinh dưỡng.</p>
-    <p>Chỉ gửi nội dung câu hỏi, mỗi câu mở một phiên riêng. Tệp chấm dùng sau khi gọi mô hình. Dùng {esc(meta['embedding'])}, ChromaDB cosine, ngưỡng {meta['threshold']}, tối đa {meta['top_k']} đoạn chính và 2 đoạn liên kết với ngân sách bổ sung 840 token. Mô hình soạn nháp và kiểm từng ý, máy chủ kiểm mã và dòng, cho phép sửa một lần. Không thay bằng đáp án mẫu khi API lỗi.</p>
-    <p>Chỉ mục lúc đo có {meta['sources']} nguồn và {meta['chunks']} đoạn, nhiều hơn số liệu 33 nguồn và 193 đoạn của báo cáo một nguồn về GL. Bộ 90 câu này khác phép đánh giá mô hình trong báo cáo. Đây là thử nghiệm mới trên mã đã sửa.</p>
+    <p>{s['embeds']} lượt gọi nhúng, {s['cached']} lượt dùng lại vector câu hỏi, {s['dense']} lượt tìm kiếm theo vector, {s['retrievals']} lượt có đoạn gửi sang bước sinh, {s['drafts']} lượt ghi nhận bản nháp, {s['reviewed']} lượt kiểm chứng, {s['revision_count']} lượt có sửa. {t['evidence_checked']}/{n} lượt khớp mã trích dẫn với dòng nguồn. Dấu vết xác nhận quy trình, không tự động cho điểm nội dung.</p>
+    <p>Có {len(s['notices'])} lượt mang nhãn thông báo hệ thống và {s['status'].get('needs_clarification',0)} lượt cần làm rõ. Có {personal_limits} lượt kèm lưu ý tự động về giới hạn cá nhân hóa. Hệ thống đặt câu hỏi bổ sung về khẩu phần theo đơn vị và dữ kiện còn thiếu.</p>
+    <p>Mô hình chỉ nhận câu hỏi và dữ liệu do hệ thống truy xuất, mỗi câu mở một phiên riêng. Tệp chấm dùng sau khi gọi mô hình. Dùng {esc(meta['embedding'])}, ChromaDB cosine, ngưỡng {meta['threshold']}, tối đa {meta['top_k']} đoạn chính và 2 đoạn liên kết với ngân sách bổ sung 840 token. Mô hình soạn nháp và kiểm từng ý, máy chủ kiểm mã và dòng, cho phép sửa một lần. Không thay bằng đáp án mẫu khi API lỗi.</p>
+    <p>Chỉ mục lúc đo có {meta['sources']} nguồn và {meta['chunks']} đoạn, nhiều hơn số liệu 33 nguồn và 193 đoạn của báo cáo một nguồn về GL. Bộ {n} câu này khác phép đánh giá mô hình trong báo cáo. Đây là thử nghiệm mới trên mã đã sửa.</p>
     </details>
     <details><summary>Đo thời gian và sự cố API</summary>
     <p>Đo từ khi gọi ChatService.chat đến khi nhận kết quả hoàn chỉnh. Chạy tuần tự, chỉ mục đã nạp, không đăng nhập, không lấy hồ sơ và không lưu lịch sử. Có tính thời gian chờ và đổi nhà cung cấp trong lượt. Không tính Gateway, trình duyệt hay khoảng nghỉ chủ động giữa hai lượt. P95 lấy vị trí làm tròn lên của 95% số lượt sau khi sắp xếp.</p>

@@ -15,11 +15,19 @@ class StreamClosed(Exception):
 
 
 class ReplyStream:
-    def __init__(self, send: Callable[[dict], None], stopped: Event):
+    def __init__(self, send: Callable[[dict], None], stopped: Event, *, report_progress=False):
         self.send = send
         self.stopped = stopped
         self.text = ""
         self.preserve_glucid = False
+        self.stage = None
+        self.report_progress = report_progress
+
+    def progress(self, stage: str):
+        self.check()
+        if self.report_progress and stage != self.stage:
+            self.stage = stage
+            self.send({"type": "progress", "stage": stage})
 
     def check(self):
         if self.stopped.is_set():

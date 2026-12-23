@@ -49,6 +49,11 @@ def replay(row, corpus):
     or invent extra source lines. Map each old quote to its new subdivisions.
     """
     items = row['response']['answer'].split('\n\n')
+    # These disclosed limitations are added by ChatService after the review.
+    # Never count them as sourced model claims, or drop any cited content.
+    if items[-1] in {"Mình mới xác minh được một phần câu hỏi từ các nguồn trên.",
+                     "Only part of your question could be verified against these sources."}:
+        items.pop()
     if 'intake_suitability_decision' in (row['review']['unresolved_goals'] or []):
         items = items[1:]
     evidence = defaultdict(list)
@@ -120,7 +125,7 @@ def main():
     (output / 'checks.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print(code, original, new, 'replayed', len(replayed))
     print('changed blocks', [r['id'] for r in replayed if r['retained'] != r['original']])
-    assert original == {'embed': 90} and new == {'embed': 24}
+    assert original == {'embed': len(records)} and new == {'embed': 24}
 
 
 if __name__ == '__main__':

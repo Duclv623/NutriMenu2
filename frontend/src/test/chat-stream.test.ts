@@ -79,6 +79,33 @@ it("prepends earlier turns under the original title and keeps cancelled proposal
   expect(all.beforeTurn).toBeUndefined();
 });
 
+it("requests live progress and ignores unknown stages and events after the result", async () => {
+  const result = { message_id: "done", answer: "Đã kiểm tra" };
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const stage of ["retrieving", "other", "drafting", "checking", "revising", "checking"])
+        controller.enqueue(line({ type: "progress", stage }));
+      controller.enqueue(line({ type: "result", response: result }));
+      controller.enqueue(line({ type: "progress", stage: "drafting" }));
+      controller.close();
+    },
+  });
+  const fetch = vi.fn().mockResolvedValue(
+    new Response(body, { headers: { "Content-Type": "application/x-ndjson" } }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const stages: string[] = [];
+  const delta = vi.fn();
+  const reply = await rag.chat(
+    "Chất xơ là gì?", undefined, true, undefined, undefined, undefined, undefined,
+    delta, undefined, undefined, (stage) => stages.push(stage),
+  );
+  expect(fetch.mock.calls[0][1].headers.Accept).toBe("application/x-ndjson; progress=1");
+  expect(stages).toEqual(["retrieving", "drafting", "checking", "revising", "checking"]);
+  expect(delta).not.toHaveBeenCalled();
+  expect(reply).toEqual(result);
+});
+
 it("delivers text across UTF-8 and line boundaries before the final event", async () => {
   let stream!: ReadableStreamDefaultController<Uint8Array>;
   const body = new ReadableStream<Uint8Array>({

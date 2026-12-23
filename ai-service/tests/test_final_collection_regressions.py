@@ -15,6 +15,93 @@ def checked(texts, sources, accepted=None, question='Tôi chọn nguồn đạm 
     return apply_grounding_review(answer,review,excerpts,question)
 
 
+def test_review_does_not_invert_reference_ratios():
+    evidence = [("Calculate by dividing the value of the test sample by the value of the control sample.", "en")]
+    assert not checked(["Lấy kết quả đối chứng chia cho giá trị của mẫu thử."], evidence).supported
+    assert checked(["Lấy giá trị của mẫu thử chia cho kết quả đối chứng."], evidence).supported
+
+
+def test_review_keeps_period_and_group_for_totals():
+    source = [("Năng lượng của bữa phụ tính vào tổng năng lượng hàng ngày.", "vi")]
+    assert not checked(["Bữa phụ tính vào tổng năng lượng bữa sáng."], source, question="Có tính bữa phụ không?").supported
+    assert checked(["Bữa phụ tính vào tổng năng lượng hàng ngày."], source, question="Có tính bữa phụ không?").supported
+    plate = [("Nửa đĩa rau, một phần tư đĩa là đạm.", "vi")]
+    assert not checked(["Khi trộn chung đạm và rau, cả món chiếm khoảng nửa đĩa."], plate).supported
+    assert checked(["Trong món trộn chung đạm và rau, phần rau chiếm nửa đĩa."], plate).supported
+
+
+def test_activity_context_never_exempts_an_unverified_food():
+    source = [("Khi vận động, xem lại lựa chọn đồ uống.", "vi")]
+    question = "Khi đạp xe nên chọn đồ uống nào?"
+    assert checked(["Xem lại lựa chọn đồ uống khi vận động như đạp xe."], source, question=question).supported
+    assert not checked(["Chọn đồ uống như nước ép."], source, question=question).supported
+
+
+def test_lists_keep_alternatives_separate_from_effects():
+    src = [("Có thể chọn rau xanh, đậu phụ để hỗ trợ kiểm soát đường huyết.", "vi")]
+    assert checked(["Chọn thực phẩm như rau xanh hay đậu phụ, hỗ trợ kiểm soát đường huyết."], src).supported
+    assert not checked(["Chọn thực phẩm như rau xanh hay thịt gà, hỗ trợ kiểm soát đường huyết."], src).supported
+
+
+def test_approval_of_a_habit_needs_evidence_for_its_timing():
+    src = [("Nhãn sản phẩm ghi lượng carbohydrate.", "vi")]
+    assert not checked(["Uống trước khi ngủ là thói quen có thể duy trì."], src).supported
+    assert checked(["Chưa thể kết luận nên uống trước khi ngủ từ thông tin trên nhãn."], src).supported
+    assert not checked(["Bạn có thể ăn món này thoải mái trong giới hạn."], src).supported
+    assert not checked(["Bạn có thể ăn món này thoải mái, không nên ăn quá nhiều."], src).supported
+    assert checked(["Không nên hiểu điều đó là có thể ăn món này thoải mái."], src).supported
+
+
+def test_drink_list_does_not_authorize_total_replacement():
+    source = [("Other drinks include unsweetened tea.", "en")]
+    for claim in ("Bạn có thể uống thay hoàn toàn nước lọc.",
+                  "Có thể dùng đồ uống này thay cho nước lọc suốt ngày."):
+        assert not checked([claim], source).supported
+    assert checked(["Chưa thể kết luận có thể uống thay nước cả ngày."], source).supported
+    assert checked(["Bạn có thể dùng thay nước ngọt trong ngày."], source).supported
+    assert checked(["Bạn có thể dùng thay toàn bộ nước lọc."],
+                   [("This can replace all drinking water.", "en")]).supported
+
+
+def test_reference_to_a_removed_ratio_requires_an_antecedent():
+    source = [("Chia phần theo tỷ lệ 1:2.", "vi")]
+    reference = "Chia thành các phần theo tỉ lệ trên để ước lượng."
+    assert not checked([reference], source).supported
+    assert checked(["Tỷ lệ là 1:2.", reference], source).supported
+    assert checked(["Đọc tỷ lệ trên nhãn sản phẩm."], source).supported
+    assert checked([reference], source, question="Dùng 1:2 thế nào?").supported
+
+
+def test_body_weight_is_not_the_weight_of_a_food_portion():
+    from rag_app.routing import portion_clarification
+    assert "bát" in portion_clarification("Mình nặng 58 kg, ăn một bát rưỡi thì đủ chưa?")
+    assert "bát" not in portion_clarification("Mình nặng 58 kg, một bát 160 g thì đủ chưa?")
+
+
+@pytest.mark.parametrize("question,decision", [
+    ("Mình ăn cơm ở quán. Có thể tính suất này theo gam được không?", False),
+    ("Từ đĩa ăn suy ra số gram được không?", False),
+    ("Có thể phân loại đồ uống này được không?", False),
+    ("Có thể tính khẩu phần ăn như vậy được không?", False),
+    ("Nếu tính theo gam thì tôi ăn thêm 1,5 bát được không?", True),
+    ("Ăn 1.5 bát buổi trưa có ổn không?", True),
+    ("Vậy tôi uống sữa được ko?", True),
+])
+def test_distinguish_calculation_from_intake_decisions(question, decision):
+    result = checked(["Thông tin về nhóm thực phẩm."], [("Thông tin về nhóm thực phẩm.", "vi")],
+                     question=question)
+    assert ("intake_suitability_decision" in result._grounding_review["unresolved_goals"]) == decision
+
+
+def test_estimates_do_not_guarantee_exact_conversions():
+    question = "Dinh dưỡng lúc sống và chín khác nhau thế nào?"
+    source = [("Khối lượng thay đổi, có thể ước tính theo hệ số.", "vi")]
+    assert not checked(["Hệ số giúp quy đổi chính xác khối lượng và dinh dưỡng."], source,
+                       question=question).supported
+    assert checked(["Không thể quy đổi chính xác lượng dinh dưỡng."], source,
+                   question=question).supported
+
+
 def test_translated_examples_are_not_literal_matched_to_english():
     result=checked(['Bạn có thể chọn đạm thực vật như các loại hạt và bơ hạt.'], [('Plant-based proteins include nuts and nut spreads.','en')])
     assert result.supported

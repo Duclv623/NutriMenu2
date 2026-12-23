@@ -1,0 +1,368 @@
+{
+  "dataset": "rag_unseen_40",
+  "version": 1,
+  "cases": [
+    {
+      "id": "RAG-91",
+      "focus": "Phân biệt hai nhóm trên đĩa và giải thích cách tính phần khoai.",
+      "reference_chunks": [
+        "fef07c22ce7e8125f7d895e7",
+        "17f180c338d328e3e678ef2f",
+        "6db93c52fdb379b7b34440ce",
+        "3b5f2813c9c282c380976853"
+      ]
+    },
+    {
+      "id": "RAG-92",
+      "focus": "Giải thích vai trò đậu khi có cơm, tránh tính đậu như rau ít tinh bột.",
+      "reference_chunks": [
+        "fea167a4a8d1f6d82812486b",
+        "557d4ff871ac5f4524131210",
+        "1bca065c46f5468118d82d4b"
+      ]
+    },
+    {
+      "id": "RAG-93",
+      "focus": "Gợi ý ước lượng các nhóm và giới hạn khi đổi vật đựng, không ấn định gam.",
+      "reference_chunks": [
+        "fef07c22ce7e8125f7d895e7",
+        "6db93c52fdb379b7b34440ce",
+        "17f180c338d328e3e678ef2f",
+        "e3a51bdd718b43eec628c1a1"
+      ]
+    },
+    {
+      "id": "RAG-94",
+      "focus": "Phân biệt tên với thành phần, chỉ cách đối chiếu thực tế.",
+      "reference_chunks": [
+        "8e789137fe0e958fd53d3846",
+        "744a09b39ccfabed90ffa803",
+        "58d56a0157b46a2cbb726bba"
+      ]
+    },
+    {
+      "id": "RAG-95",
+      "focus": "Nêu giới hạn lượng cá nhân, hỏi cỡ bát hoặc phần ăn và liên hệ nguyên tắc có nguồn.",
+      "reference_chunks": [
+        "243f11350e000bedb6c13c05",
+        "7b962e5d5013ef1e7a6e3890",
+        "e3a51bdd718b43eec628c1a1",
+        "9b33741cd601cf89e83fd908"
+      ]
+    },
+    {
+      "id": "RAG-96",
+      "focus": "Hiểu đúng phủ định và đưa lựa chọn thịt có căn cứ, không áp hạn chế bệnh thận.",
+      "reference_chunks": [
+        "1bca065c46f5468118d82d4b",
+        "4c2655fe1f68a27a112c1f22",
+        "aa127b4d267bdb2dbdbca9bf"
+      ]
+    },
+    {
+      "id": "RAG-97",
+      "focus": "So sánh đúng chỉ tiêu và cùng lượng, liên hệ chọn rau hộp.",
+      "reference_chunks": [
+        "fba0d56382d7c1a15c6a6181",
+        "001b14329880b8c6c3b6d297",
+        "323794d096fb71fb703f3b51",
+        "0653f89423f757fb8fd00b28"
+      ]
+    },
+    {
+      "id": "RAG-98",
+      "focus": "Thao tác cụ thể cho món sợi, rau và đạm, không bịa số lượng.",
+      "reference_chunks": [
+        "ae3027e30c475c901703ac14",
+        "8cca64f49fbd0efa366639f6",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-99",
+      "focus": "Nhận ra nhiều nhóm, tách thành phần, nêu hạn chế ước lượng.",
+      "reference_chunks": [
+        "fef07c22ce7e8125f7d895e7",
+        "17f180c338d328e3e678ef2f",
+        "6db93c52fdb379b7b34440ce",
+        "3b5f2813c9c282c380976853"
+      ]
+    },
+    {
+      "id": "RAG-100",
+      "focus": "Đối chiếu cả ba phương pháp theo tiêu chí dầu và nêu giới hạn nếu thiếu bằng chứng.",
+      "reference_chunks": [
+        "e676a690f1e5e219fd50522d",
+        "7293d63740a42fc24e1b64a7",
+        "023067aaa609ebdd2ace5c43"
+      ]
+    },
+    {
+      "id": "RAG-101",
+      "focus": "Không suy ra bằng nhau, liên hệ cỡ phần và thiếu thông tin, không bịa lượng.",
+      "reference_chunks": [
+        "744a09b39ccfabed90ffa803",
+        "6fdb636f4a0e467913d93eb1",
+        "7b962e5d5013ef1e7a6e3890",
+        "485e4f715b88afdad58e857e"
+      ]
+    },
+    {
+      "id": "RAG-102",
+      "focus": "Nêu hai khía cạnh theo nguồn hoặc chỉ rõ giới hạn, không gán lượng cụ thể.",
+      "reference_chunks": [
+        "485e4f715b88afdad58e857e",
+        "744a09b39ccfabed90ffa803",
+        "665f2a52f443320da1c7be62",
+        "eb7d40b871eccf67200c1262"
+      ]
+    },
+    {
+      "id": "RAG-103",
+      "focus": "Trả lời về thay nước và giới hạn của tuyên bố trên nhãn, không coi là uống tùy ý.",
+      "reference_chunks": [
+        "665f2a52f443320da1c7be62",
+        "5b8691fd9af6f9458d4f6a1b",
+        "966dd8bd3f4292c78e418c6f",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-104",
+      "focus": "Xử lý suy luận về đạm, nêu căn cứ cần đối chiếu.",
+      "reference_chunks": [
+        "0308ed8f50975713c4bb7ed4",
+        "001b14329880b8c6c3b6d297"
+      ]
+    },
+    {
+      "id": "RAG-105",
+      "focus": "Phân biệt hai tiêu chí và cách xem nhãn theo phần.",
+      "reference_chunks": [
+        "ad612b2081bfabd39f7e7bf7",
+        "001b14329880b8c6c3b6d297",
+        "0308ed8f50975713c4bb7ed4"
+      ]
+    },
+    {
+      "id": "RAG-106",
+      "focus": "Cách cân đối phần bánh trong bữa theo nguồn, không kê lượng cá nhân.",
+      "reference_chunks": [
+        "8744fc9a9d1a6cdbdaf06ef1",
+        "89584ce49c45a4b28f2ea825"
+      ]
+    },
+    {
+      "id": "RAG-107",
+      "focus": "Đối chiếu loại thành phần và lượng carb trên nhãn.",
+      "reference_chunks": [
+        "9078ba8d9700967d45627cc6",
+        "9edeeb022373d76d9cd9ab2b",
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-108",
+      "focus": "Giải thích cơ sở một phần, số phần thực ăn và trường hợp đã ghi nguyên gói nếu có.",
+      "reference_chunks": [
+        "001b14329880b8c6c3b6d297",
+        "0653f89423f757fb8fd00b28",
+        "27ca52e89e58c0882ec71415"
+      ]
+    },
+    {
+      "id": "RAG-109",
+      "focus": "Phân biệt danh sách nguyên liệu và dòng natri, chú ý lượng dùng.",
+      "reference_chunks": [
+        "9b15c2789515018bcb057cec",
+        "323794d096fb71fb703f3b51",
+        "0653f89423f757fb8fd00b28",
+        "622a392e3a3fa824037a96a5"
+      ]
+    },
+    {
+      "id": "RAG-110",
+      "focus": "Có cách nêm cụ thể và chỉ tiêu cần kiểm tra, không tự gán mức giảm.",
+      "reference_chunks": [
+        "622a392e3a3fa824037a96a5",
+        "7293d63740a42fc24e1b64a7",
+        "9b15c2789515018bcb057cec"
+      ]
+    },
+    {
+      "id": "RAG-111",
+      "focus": "Liên hệ ca làm và ăn dồn, có bước chuẩn bị, không ấn giờ điều trị.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6",
+        "de8f18a87be668ac87697d0a",
+        "9b33741cd601cf89e83fd908"
+      ]
+    },
+    {
+      "id": "RAG-112",
+      "focus": "Nêu nguyên tắc CDC phù hợp lịch xoay ca, cách thực hiện, không bịa khung giờ.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6"
+      ]
+    },
+    {
+      "id": "RAG-113",
+      "focus": "Liên hệ giấc ngủ, thói quen sinh hoạt theo đúng nguồn.",
+      "reference_chunks": [
+        "3ffedd17c1976f273ddb71a9",
+        "de8f18a87be668ac87697d0a",
+        "1041006ea3c94ded565449fc"
+      ]
+    },
+    {
+      "id": "RAG-114",
+      "focus": "Trả lời có điều kiện về nhu cầu bữa phụ và thời điểm, không suy từ đói sang chỉ định.",
+      "reference_chunks": [
+        "06552f3d0d77be7e768b03e3",
+        "de8f18a87be668ac87697d0a",
+        "9b33741cd601cf89e83fd908"
+      ]
+    },
+    {
+      "id": "RAG-115",
+      "focus": "Gợi ý chuẩn bị phù hợp với hoàn cảnh, trích nguồn liên quan.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6",
+        "4c89bd3ecff3e22becf156a7",
+        "966dd8bd3f4292c78e418c6f",
+        "89584ce49c45a4b28f2ea825"
+      ]
+    },
+    {
+      "id": "RAG-116",
+      "focus": "Đánh giá việc ăn bù và phân bố bữa, không đề xuất mức cá nhân vô căn cứ.",
+      "reference_chunks": [
+        "51b9c47fc60b09f2d5fb86f6",
+        "9b33741cd601cf89e83fd908",
+        "de8f18a87be668ac87697d0a"
+      ]
+    },
+    {
+      "id": "RAG-117",
+      "focus": "Nêu hoạt động thực tế và đúng phạm vi khuyến nghị ADA.",
+      "reference_chunks": [
+        "9052ed6fbe99617b775abb53"
+      ]
+    },
+    {
+      "id": "RAG-118",
+      "focus": "Phân biệt nhu cầu cá nhân và hoạt động, không kê khẩu phần.",
+      "reference_chunks": [
+        "06552f3d0d77be7e768b03e3",
+        "0c68d60c7fb39850f9bc7eaf",
+        "de8f18a87be668ac87697d0a"
+      ]
+    },
+    {
+      "id": "RAG-119",
+      "focus": "Đưa thao tác trước khi lấy và lúc chọn thức ăn, tránh khuyên chung chung.",
+      "reference_chunks": [
+        "89584ce49c45a4b28f2ea825",
+        "8cca64f49fbd0efa366639f6",
+        "fef07c22ce7e8125f7d895e7"
+      ]
+    },
+    {
+      "id": "RAG-120",
+      "focus": "Đủ hai bước chuẩn bị trước và xử lý khẩu phần lớn.",
+      "reference_chunks": [
+        "4c89bd3ecff3e22becf156a7",
+        "8cca64f49fbd0efa366639f6",
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-121",
+      "focus": "Giải thích liên hệ giữa GI, carbohydrate khả dụng theo phần và GL.",
+      "reference_chunks": [
+        "5aea1cc139b42adeeda2bd11",
+        "b07c980a52ffe06ab5f8cc26"
+      ]
+    },
+    {
+      "id": "RAG-122",
+      "focus": "Chỉ ra dữ kiện còn thiếu, phân biệt tổng carb với carb khả dụng và GI.",
+      "reference_chunks": [
+        "5aea1cc139b42adeeda2bd11",
+        "b07c980a52ffe06ab5f8cc26",
+        "ad612b2081bfabd39f7e7bf7"
+      ]
+    },
+    {
+      "id": "RAG-123",
+      "focus": "Giải thích cách tổng hợp và vai trò đối chứng đúng nguồn.",
+      "reference_chunks": [
+        "b07c980a52ffe06ab5f8cc26"
+      ]
+    },
+    {
+      "id": "RAG-124",
+      "focus": "Nêu trạng thái, cơ sở khối lượng, cách xử lý hoặc giới hạn chuyển đổi.",
+      "reference_chunks": [
+        "e3a51bdd718b43eec628c1a1",
+        "c6dba723c6662b8d21d73a00",
+        "b49403a951410bb96bb2fb01"
+      ]
+    },
+    {
+      "id": "RAG-125",
+      "focus": "Phân biệt cả nồi và phần ăn, cơ sở chia theo lượng thực tế, lưu ý sai số.",
+      "reference_chunks": [
+        "e3a51bdd718b43eec628c1a1",
+        "c6dba723c6662b8d21d73a00",
+        "e013cfd0a3c919f2e25540d1",
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-126",
+      "focus": "Phân biệt tổng lượng và nồng độ theo khối lượng, điều kiện về chất giữ lại.",
+      "reference_chunks": [
+        "c6dba723c6662b8d21d73a00",
+        "e013cfd0a3c919f2e25540d1",
+        "ea6af3804fcf4aff98d7119f"
+      ]
+    },
+    {
+      "id": "RAG-127",
+      "focus": "Phân biệt phần ăn thực tế, phần nhãn và cách điều chỉnh theo số phần.",
+      "reference_chunks": [
+        "7b962e5d5013ef1e7a6e3890",
+        "001b14329880b8c6c3b6d297",
+        "de9546327097adc91e56aa13"
+      ]
+    },
+    {
+      "id": "RAG-128",
+      "focus": "Nêu quan hệ hai dòng và quyết định khi theo dõi carb.",
+      "reference_chunks": [
+        "ad612b2081bfabd39f7e7bf7",
+        "a97cddcf5b486b4d4449389e",
+        "eb7d40b871eccf67200c1262"
+      ]
+    },
+    {
+      "id": "RAG-129",
+      "focus": "Nêu hai phương pháp theo đúng nguồn, giải thích giới hạn đổi tỷ lệ sang gam.",
+      "reference_chunks": [
+        "fef07c22ce7e8125f7d895e7",
+        "3a26012b6cfcd4b51a53a87f",
+        "7b962e5d5013ef1e7a6e3890"
+      ]
+    },
+    {
+      "id": "RAG-130",
+      "focus": "Xét mẫu số %DV, cỡ khẩu phần và cách so cùng lượng.",
+      "reference_chunks": [
+        "323794d096fb71fb703f3b51",
+        "001b14329880b8c6c3b6d297",
+        "0653f89423f757fb8fd00b28"
+      ]
+    }
+  ]
+}

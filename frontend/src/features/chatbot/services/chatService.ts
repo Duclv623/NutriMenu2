@@ -32,7 +32,10 @@ export type ChatResponse = {
 };
 const ragBase = import.meta.env.VITE_RAG_BASE_URL || "/api/chatbot";
 
+const chatStages = ["retrieving", "drafting", "checking", "revising"] as const;
+export type ChatStage = (typeof chatStages)[number];
 type ChatEvent =
+  | { type: "progress"; stage: ChatStage }
   | { type: "start" | "heartbeat" | "reset_draft" }
   | { type: "delta"; text: string }
   | { type: "result"; response: ChatResponse }
@@ -42,6 +45,7 @@ export async function readChatStream(
   response: Response,
   onDelta: (text: string) => void,
   onReset?: () => void,
+  onProgress?: (stage: ChatStage) => void,
 ): Promise<ChatResponse> {
   const invalid = () =>
     new ApiError("Luồng phản hồi chưa hoàn thành. Vui lòng thử lại.", 502);
@@ -75,6 +79,8 @@ export async function readChatStream(
           throw invalid();
         }
         if (event?.type === "reset_draft" && !result) onReset?.();
+        if (event?.type === "progress" && !result && chatStages.includes(event.stage))
+          onProgress?.(event.stage);
         if (
           event?.type === "delta" &&
           typeof event.text === "string" &&
@@ -108,6 +114,7 @@ export const rag = {
     onDelta?: (text: string) => void,
     onReset?: () => void,
     regenerateOf?: string,
+    onProgress?: (stage: ChatStage) => void,
   ) => {
     const options = {
       method: "POST",
@@ -137,10 +144,10 @@ export const rag = {
           "/chat/stream",
           {
             ...options,
-            headers: { Accept: "application/x-ndjson" },
+            headers: { Accept: onProgress ? "application/x-ndjson; progress=1" : "application/x-ndjson" },
           },
           ragBase,
-          (response) => readChatStream(response, onDelta, onReset),
+          (response) => readChatStream(response, onDelta, onReset, onProgress),
         );
       } catch (error) {
         if (

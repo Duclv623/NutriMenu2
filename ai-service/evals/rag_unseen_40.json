@@ -1,0 +1,286 @@
+{
+  "dataset": "rag_unseen_40",
+  "version": 1,
+  "cases": [
+    {
+      "id": "RAG-91",
+      "topic": "Nhóm thực phẩm",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Khoai tây luộc có được tính cùng phần với xà lách khi chia đĩa không?"
+    },
+    {
+      "id": "RAG-92",
+      "topic": "Đậu và khẩu phần",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ăn chay, bữa trưa có cơm và đậu đỏ. Khi chia đĩa thì phần đậu này nên tính thế nào?"
+    },
+    {
+      "id": "RAG-93",
+      "topic": "Tỷ lệ đĩa",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Dùng bát thay cho đĩa thì áp dụng nguyên tắc chia đĩa ăn ra sao?"
+    },
+    {
+      "id": "RAG-94",
+      "topic": "Chọn ngũ cốc",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Bánh mì ghi nhiều loại hạt có chắc là ngũ cốc nguyên hạt không? Tôi kiểm tra ở đâu?"
+    },
+    {
+      "id": "RAG-95",
+      "topic": "Khẩu phần cá nhân",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi cao 1m65 nặng 62 kg, mỗi bữa ăn một bát rưỡi cơm có ổn ko?"
+    },
+    {
+      "id": "RAG-96",
+      "topic": "Phủ định",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ko bị suy thận, chỉ bị tiểu đường típ 2. Khi chọn thịt cho bữa chính thì ưu tiên gì?"
+    },
+    {
+      "id": "RAG-97",
+      "topic": "Mua thực phẩm",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi mua rau đóng hộp cho tiện. Làm sao biết loại nào ít natri hơn khi hai hộp khác cỡ?"
+    },
+    {
+      "id": "RAG-98",
+      "topic": "Ăn ngoài",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi gọi hủ tiếu, muốn bớt phần sợi nhưng vẫn có rau và đạm. Nói với quán sao cho dễ hiểu?"
+    },
+    {
+      "id": "RAG-99",
+      "topic": "Món trộn",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ăn cơm rang có trứng, đậu Hà Lan và cà rốt. Có thể tính cả đĩa là phần cơm được không?"
+    },
+    {
+      "id": "RAG-100",
+      "topic": "Cách nấu",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Muốn bớt dầu khi làm cá, giữa chiên ngập dầu, hấp và nướng tôi chọn cách nào? Vì sao?"
+    },
+    {
+      "id": "RAG-101",
+      "topic": "Trái cây",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Nho tươi và nho khô đều là trái cây, tôi ăn cùng một bát thì lượng carb giống nhau ko?"
+    },
+    {
+      "id": "RAG-102",
+      "topic": "Nước trái cây",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ép táo bỏ bã, không thêm đường. So với ăn cả quả thì khác gì về chất xơ và đường sẵn có?"
+    },
+    {
+      "id": "RAG-103",
+      "topic": "Đồ uống",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Trà đóng chai ghi không thêm đường, tôi dùng thay nước lọc cả ngày được không?"
+    },
+    {
+      "id": "RAG-104",
+      "topic": "Đồ uống thay sữa",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Thấy sữa hạnh nhân ít đường hơn sữa bò, tôi có thể coi là thay thế tương đương về đạm không?"
+    },
+    {
+      "id": "RAG-105",
+      "topic": "Sữa chua",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Sữa chua vị trái cây có ghi ít béo thì có suy ra ít đường không? Tôi đọc dòng nào?"
+    },
+    {
+      "id": "RAG-106",
+      "topic": "Ăn vặt",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi muốn ăn bánh sinh nhật cùng gia đình, có thể sắp xếp phần bánh trong bữa như thế nào?"
+    },
+    {
+      "id": "RAG-107",
+      "topic": "Chất tạo ngọt",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Kẹo không đường dùng xylitol, có thể bỏ qua khi xem carbohydrate không?"
+    },
+    {
+      "id": "RAG-108",
+      "topic": "Nhãn nhiều phần",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ăn hết một gói bánh có ba khẩu phần. Cần đọc nhãn thế nào để tránh tính thiếu năng lượng?"
+    },
+    {
+      "id": "RAG-109",
+      "topic": "Natri",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Nhãn ghi natri mà tôi đang muốn giảm muối. Tôi có nên chỉ nhìn chữ muối trong bảng nguyên liệu không?"
+    },
+    {
+      "id": "RAG-110",
+      "topic": "Gia vị",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Nhà tôi muốn nấu canh bớt mặn mà vẫn thơm, dùng gia vị gì và để ý gì ở nước sốt pha sẵn?"
+    },
+    {
+      "id": "RAG-111",
+      "topic": "Giờ làm",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi làm ca từ 22 giờ đến 6 giờ, hôm nào cũng ăn dồn lúc tan ca. Có cách nào chủ động sắp xếp bữa hơn không?"
+    },
+    {
+      "id": "RAG-112",
+      "topic": "Luân ca",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tuần này tôi trực sáng, tuần tới trực đêm. Theo CDC nên làm gì để giờ ăn bớt đảo lộn?"
+    },
+    {
+      "id": "RAG-113",
+      "topic": "Giấc ngủ",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi hay ngủ muộn vì công việc. Theo NIDDK, ngoài thức ăn còn yếu tố nào cần để ý khi kiểm soát cân nặng?"
+    },
+    {
+      "id": "RAG-114",
+      "topic": "Khuya",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Trước lúc ngủ tôi thường đói, có phải ai bị tiểu đường cũng nên ăn bữa phụ ban đêm không?"
+    },
+    {
+      "id": "RAG-115",
+      "topic": "Ca trực",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Làm ca đêm thì nên chuẩn bị gì khi chỗ làm chỉ có máy bán nước ngọt và bánh kẹo?"
+    },
+    {
+      "id": "RAG-116",
+      "topic": "Bỏ bữa",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ngủ đến gần trưa ngày nghỉ nên bỏ bữa sáng. Có thể ăn bữa trưa gấp đôi để bù không?"
+    },
+    {
+      "id": "RAG-117",
+      "topic": "Công việc bàn giấy",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi ngồi máy tính liên tục cả buổi. Có thể xen hoạt động nào ngay tại bàn làm việc theo ADA?"
+    },
+    {
+      "id": "RAG-118",
+      "topic": "Đi bộ",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi thường đi bộ sau bữa tối. Có phải cứ vận động là bắt buộc ăn bữa phụ không?"
+    },
+    {
+      "id": "RAG-119",
+      "topic": "Tiệc buffet",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Đi ăn buffet với bạn thì nên xem quầy món ăn và lấy thức ăn thế nào để dễ giữ khẩu phần?"
+    },
+    {
+      "id": "RAG-120",
+      "topic": "Đi công tác",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi phải ăn ở nhà hàng ba ngày liền. Có cách nào chuẩn bị trước khi đến và xử lý suất ăn quá lớn không?"
+    },
+    {
+      "id": "RAG-121",
+      "topic": "GI và GL",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Hai món có cùng GI nhưng lượng carbohydrate khả dụng mỗi phần khác nhau thì GL có giống nhau không?"
+    },
+    {
+      "id": "RAG-122",
+      "topic": "Đọc GI",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Nhãn cho biết tổng lượng carbohydrate, vậy có tính ngay được GL của phần tôi ăn không? Còn thiếu gì?"
+    },
+    {
+      "id": "RAG-123",
+      "topic": "Đo GI",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Theo Đại học Sydney, GI là số đo của một cá nhân hay là kết quả tổng hợp? Vì sao cần thực phẩm đối chứng?"
+    },
+    {
+      "id": "RAG-124",
+      "topic": "Cân trước và sau nấu",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Tôi cân gạo khi còn sống nhưng lại dùng bảng cho cơm chín. Tôi cần kiểm tra gì trước khi tính dinh dưỡng?"
+    },
+    {
+      "id": "RAG-125",
+      "topic": "Công thức nhiều phần",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Nấu cả nồi rồi chia nhiều bát, có nên lấy dinh dưỡng của toàn bộ nguyên liệu cho từng bát không? Làm sao ước lượng?"
+    },
+    {
+      "id": "RAG-126",
+      "topic": "Khối lượng sau nấu",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Theo USDA, nếu miếng thịt sau khi nấu nhẹ hơn thì lượng chất dinh dưỡng tính trên 100 g có nhất thiết thấp hơn không?"
+    },
+    {
+      "id": "RAG-127",
+      "topic": "So sánh phần ăn",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Theo CDC, phần tôi tự lấy trên đĩa và khẩu phần ghi trên bao bì khác nhau thế nào? Nếu ăn nhiều hơn một phần thì sao?"
+    },
+    {
+      "id": "RAG-128",
+      "topic": "Chất xơ",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Một loại ngũ cốc nhiều chất xơ thì có thể bỏ qua dòng tổng carbohydrate khi đọc nhãn không? Giải thích hai dòng."
+    },
+    {
+      "id": "RAG-129",
+      "topic": "Đối chiếu hướng dẫn",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Phương pháp đĩa ăn của CDC với cách đếm carbohydrate của NIDDK khác nhau thế nào? Tôi dùng tỷ lệ đĩa để suy ra đúng số gam được không?"
+    },
+    {
+      "id": "RAG-130",
+      "topic": "Đối chiếu dữ liệu",
+      "level": "Mới",
+      "group": "40 câu mới",
+      "question": "Hai nhãn có cùng %DV natri nhưng một nhãn ghi cho khẩu phần khác cỡ. Có kết luận cùng một lượng thực phẩm chứa natri như nhau được không?"
+    }
+  ]
+}
