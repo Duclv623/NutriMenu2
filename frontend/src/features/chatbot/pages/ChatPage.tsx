@@ -148,6 +148,9 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
   const [contextNote, setContextNote] = useState("");
   const [contextValid, setContextValid] = useState(false);
   const [citation, setCitation] = useState<Citation | null>(null);
+  const sourceUrl = safeUrl(ragDocumentUrl(citation?.source_url));
+  const documentUrl = safeUrl(ragDocumentUrl(citation?.document_url));
+  const citationUrl = documentUrl ?? sourceUrl;
   const [deleteChat, setDeleteChat] = useState<Conversation | null>(null);
   const [applying, setApplying] = useState("");
   const helpOpen = mode === "full" && params.get("help") === "1";
@@ -1482,25 +1485,14 @@ export function ChatPage({ mode = "full", onMinimize }: { mode?: ChatMode; onMin
           <p>{citation.section}</p>
           <blockquote>{citation.quote}</blockquote>
           <div className="actions">
-            {safeUrl(ragDocumentUrl(citation.source_url)) && (
+            {citationUrl && (
               <a
                 className="button secondary"
                 target="_blank"
                 rel="noreferrer"
-                href={safeUrl(ragDocumentUrl(citation.source_url))}
+                href={citationUrl}
               >
-                Mở nguồn gốc
-                <ExternalLink size={15} />
-              </a>
-            )}
-            {safeUrl(ragDocumentUrl(citation.document_url)) && (
-              <a
-                className="button secondary"
-                target="_blank"
-                rel="noreferrer"
-                href={safeUrl(ragDocumentUrl(citation.document_url))}
-              >
-                Xem tài liệu
+                {/#page=\d+/.test(citationUrl) ? "Xem trang trích dẫn" : "Xem tài liệu"}
                 <ExternalLink size={15} />
               </a>
             )}
